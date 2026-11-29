@@ -3652,6 +3652,18 @@
     for (let d = 0; d < 500; d++) twin.step();
     for (let d = 0; d < 10; d++) { for (const h of [8.5, 10, 14, 18]) r.frame((h - 6) / 24, false, d * 100); w.step(); twin.step(); }
     const strip = x => LES.Save.toJSON(x).replace(/"saved":"[^"]*",/, '');
+    // Phase 8: the stadium and the futsal court: several floors, two goals facing along the pitch, a keeper by each
+    // goal and players over the pitch; those who came to train or play take the pitch, the others watch.
+    const st = R.planPublic('stadium', 'my'), fu = R.planPublic('futsal:m', 'uk');
+    const floors = new Set(); for (let rr = 1; rr < st.rows.length - 1; rr++) for (let cc = 0; cc < 14; cc++) floors.add(st.look.floorAt(rr, cc));
+    const goals = p => p.items.filter(it => /goal/.test(it.id) && it.rot).length;
+    check('Phase 8: the stadium has seats, a running track round a pitch with its centre circle and two goals; the futsal court too; ten players\' places with two keepers',
+      ['pub.floor.stand', 'pub.floor.tracklane', 'pub.floor.track', 'pub.floor.pitch'].every(f => floors.has(f)) && goals(st) === 2 && goals(fu) === 2 && st.spots.play.length === 10 && st.spots.play.filter(x => x.pose === 'keeper').length === 2 && fu.spots.audience.length >= 6
+      && ['person.adult.kick.0', 'person.adult.keeper.1', 'person.child.kick.0', 'person.child.fan.1'].every(id => AP.has(id)));
+    const fake = (act, age) => ({ p: w.living.find(q => (age < 13 ? !q.adult && LES.P.age(w, q) >= 6 : q.adult) && q.alive), act, staff: false, age, slot: { act } });
+    const pl = R.placePublic(w, st, [fake('TRAIN', 30), fake('REST', 30), fake('SOCIAL', 9)], -1, 0).people;
+    check('At the stadium, someone who came to train plays on the pitch (kicking or in goal), someone else watches from the seats, a child cheers',
+      /person\.adult\.(kick|keeper)/.test(pl[0] ? pl.find(m => m.kind === 'play' && /adult/.test(m.frame)).frame : '') && pl.some(m => m.kind === 'audience' && /adult\.watch/.test(m.frame)) && pl.some(m => /child\.(kick|fan)/.test(m.frame)), pl.map(m => `${m.kind}:${m.frame}`).join(' '));
     check('Drawing public rooms leaves the simulation exactly as without it', strip(w) === strip(twin));
     cv.remove();
   }

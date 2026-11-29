@@ -43,6 +43,9 @@
     bowling: ['##W########W##', '.L.L.L.L.L.L..', '.L.L.L.L.L.L..', '.L.L.L.L.L.L..', '..............', 'bb....bb......', '..............', '.hhh....hhh...', '------E-------'],
     karaoke: ['##W########W##', '.KKK....KKK...', '.KKK....KKK...', '..............', '..m.......m...', '..............', '.BBB...TT..TT.', '..............', '------E-------'],
     pub: ['##W###o####W##', '....BBB.......', '..............', '.TT..TT..TT...', '..............', '.TT..TT..TT...', '..............', '..............', '------E-------'],
+    // Phase 8 (Nov 2026): the stadium (seats and a team bench, a running track round a football pitch) and the futsal court.
+    stadium: ['##F####Q####F#', 'aaa.aaa.BB.aaa', '..............', '..............', '..............', '..............', '..............', '.k..........o.', '------E-------'],
+    futsal: ['##N##N#Q#N##N#', '.eee.r..q.eee.', '..............', '..............', '..............', '..............', '..............', '..............', '------E-------'],
     gym: ['##W########W##', '.RR.RR.RR.RR..', '..............', '.WW..WW..WW...', '..............', '.dd.....dd....', '..............', '..............', '------E-------'],
     spa: ['##W########W##', '..............', '.MM...MM...MM.', '..............', '..............', '.MM...MM......', '..............', '..........KKK.', '------E-------'],
   };
@@ -60,13 +63,13 @@
     masjid: ['mosque', 'mosque:m', 'mosque'], tokong: ['temple_cn', 'temple_cn:m', 'temple_cn'], kuil: ['temple_hindu', 'temple_hindu:m', 'temple_hindu'], gereja: ['church', 'church:m', 'church'],
     hall: ['hall', 'hall:m', 'hall'], memorial: ['memorial', 'memorial:m', 'memorial'],
     cinema: ['cinema', 'cinema:m', 'cinema'], bowling: ['bowling', 'bowling:m', 'bowling'], karaoke: ['karaoke', 'karaoke:m', 'karaoke'], lounge: ['pub', 'pub:m', 'pub'],
-    gym: ['gym', 'gym:m', 'gym'], spa: ['spa', 'spa:m', 'spa'],
+    gym: ['stadium', 'gym', 'stadium:m'], futsal: ['futsal', 'futsal', 'futsal:m'], spa: ['spa', 'spa:m', 'spa'], // (the Stadium & Gym: mostly the stadium)
   };
   const GROUP = {
     class: 'learn', lab: 'learn', lecture: 'learn', library: 'learn', open: 'office', bank: 'office', trade: 'office', shop: 'shop', food: 'food', cafe: 'food', ward: 'health', clinic: 'health', welfare: 'health',
     factory: 'industry', workshop: 'industry', warehouse: 'industry', depot: 'industry', police: 'justice', court: 'justice', cells: 'justice', rehab: 'justice',
     mosque: 'worship', temple_cn: 'worship', temple_hindu: 'worship', church: 'worship', hall: 'worship', memorial: 'worship',
-    cinema: 'leisure', bowling: 'leisure', karaoke: 'leisure', pub: 'leisure', gym: 'leisure', spa: 'leisure',
+    cinema: 'leisure', bowling: 'leisure', karaoke: 'leisure', pub: 'leisure', gym: 'leisure', spa: 'leisure', stadium: 'leisure', futsal: 'leisure',
   };
   // Floors and walls by plan (or by group).
   const LOOK = {
@@ -77,7 +80,7 @@
     mosque: ['pub.floor.prayer', 'pub.wall.cream'], temple_cn: ['pub.floor.temple', 'pub.wall.red'], temple_hindu: ['pub.floor.temple', 'pub.wall.cream'], church: ['pub.floor.wood', 'pub.wall.cream'],
     hall: ['pub.floor.wood', 'pub.wall.cream'], memorial: ['pub.floor.temple', 'pub.wall.cream'],
     cinema: ['pub.floor.cinema', 'pub.wall.woodpanel'], bowling: ['pub.floor.wood', 'pub.wall.woodpanel'], karaoke: ['pub.floor.cinema', 'pub.wall.woodpanel'], pub: ['pub.floor.wood', 'pub.wall.woodpanel'],
-    gym: ['pub.floor.gym', 'pub.wall.grey'], spa: ['pub.floor.wood', 'pub.wall.cream'],
+    gym: ['pub.floor.gym', 'pub.wall.grey'], spa: ['pub.floor.wood', 'pub.wall.cream'], stadium: ['pub.floor.stand', 'pub.wall.concrete'], futsal: ['pub.floor.courtside', 'pub.netwall'],
   };
   // What each letter of a plan is: [sprite, role, pose]. Roles: teach (staff by the board or altar), counter (staff
   // behind, customers in front), desk (staff seat), work (staff in front of a machine), line (staff behind a belt),
@@ -110,7 +113,9 @@
     cinema: { S: ['pub.cinema_seats', 'audience'] }, bowling: { L: ['pub.lane', 'lane'], b: ['pub.ball_rack', 'decor'] },
     karaoke: { K: ['pub.karaoke', 'sing'], m: ['pub.mic', 'decor'], B: ['pub.bar', 'counter'], T: ['pub.rest_table', 'table', 'eat'] },
     pub: { B: ['pub.bar', 'counter'], T: ['pub.rest_table', 'table', 'eat'] },
-    gym: { R: ['pub.treadmill', 'run'], W: ['pub.weights', 'lift'], d: ['pub.dumbbells', 'decor'] }, spa: { M: ['pub.massage_bed', 'massage'], K: ['pub.reception', 'counter'] },
+    gym: { R: ['pub.treadmill', 'run'], W: ['pub.weights', 'lift'], d: ['pub.dumbbells', 'decor'] },
+    stadium: { a: ['pub.stadium_seats', 'audience'], B: ['pub.team_bench', 'decor'], k: ['pub.cones', 'decor'], o: ['pub.drinks_cooler', 'decor'] },
+    futsal: { e: ['pub.spectator_bench', 'audience'], r: ['pub.shoe_rack', 'decor'], q: ['pub.water_cooler', 'decor'], k: ['pub.ball_basket', 'decor'] }, spa: { M: ['pub.massage_bed', 'massage'], K: ['pub.reception', 'counter'] },
   };
   // Country pieces: the mamak is a cafe, a diner or a noodle shop; the karaoke place a pub (UK) or a bar (US).
   const COUNTRY = {
@@ -119,7 +124,7 @@
   };
   const KARAOKE = { uk: 'pub', us: 'pub' }; // the karaoke kind is a pub in the UK and a bar in the USA
   const WALL = { class: 'pub.whiteboard', 'class:black': 'pub.blackboard', lecture: 'pub.screen', trade: 'pub.trading', food: 'pub.menu', cafe: 'pub.menu', clinic: 'pub.number', welfare: 'pub.number' };
-  const WALL_LETTER = { N: { police: 'pub.notice', workshop: 'pub.toolboard', rehab: 'pub.notice' }, M: 'pub.mihrab', l: 'pub.lanterns', c: 'pub.candles', V: { cinema: 'pub.cinema_screen' }, o: 'pub.bottles' };
+  const WALL_LETTER = { Q: { stadium: 'pub.scoreboard', futsal: 'pub.scoreboard_small' }, F: { stadium: 'pub.floodlight' }, N: { police: 'pub.notice', workshop: 'pub.toolboard', rehab: 'pub.notice', futsal: 'pub.netwall' }, M: 'pub.mihrab', l: 'pub.lanterns', c: 'pub.candles', V: { cinema: 'pub.cinema_screen' }, o: 'pub.bottles' };
 
   R.publicGroup = b => (b && KIND_PLANS[b.kind] && R.available() && A().has('pub.floor.class') ? GROUP[KIND_PLANS[b.kind][0].split(':')[0]] : null);
   R.publicPlanName = (b, country) => {
@@ -176,8 +181,32 @@
     }
     const [floor, wall] = LOOK[base] || LOOK[group];
     const look = { floor: [floor], floorKitchen: [floor], wall: [wall], wallKitchen: wall, window: [`${country || 'my'}.window`, `${country || 'my'}.window_curtain`], extras: [] };
+    if (SPORT[base] && art.has(SPORT[base].floor)) SPORT[base].build(look, items, spots, cols, rows.length);
     return { rows, items, spots, W, H, look, group, name, base };
   };
+
+  // Phase 8: the stadium's floors (seats on concrete, a running track round the pitch) and the futsal court, the
+  // centre circle and the two goals (turned to face along the pitch), and the players' places: a goalkeeper by
+  // each goal, the others spread over the pitch (kicking), two frames each like every pose.
+  const pitch = (items, spots, x0, x1, y0, y1, circle, goal) => {
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, [cw, ch] = A().size(circle), [gw, gh] = A().size(goal);
+    items.push({ id: circle, x: Math.round(cx - cw / 2), y: Math.round(cy - ch / 2), w: cw, h: ch, key: -1, floor: true });
+    for (const [gx, rot] of [[x0, 90], [x1 - gh, -90]]) items.push({ id: goal, x: gx, y: Math.round(cy - gw / 2), w: gh, h: gw, key: -1, floor: true, rot });
+    spots.play = [{ x: x0 + gh + 6, y: cy + 10, key: cy + 10, pose: 'keeper' }, { x: x1 - gh - 6, y: cy + 10, key: cy + 10, pose: 'keeper', flip: true }]; // (the far keeper and the far half face the other way)
+    for (const fy of [0.3, 0.75]) for (const fx of [0.22, 0.4, 0.6, 0.78]) { const y = Math.round(y0 + (y1 - y0) * fy) + 10; spots.play.push({ x: Math.round(x0 + (x1 - x0) * fx), y, key: y, pose: 'kick', flip: fx > 0.5 }); }
+    spots.play.sort((a, b) => (a.pose === 'keeper' ? 0 : 1) - (b.pose === 'keeper' ? 0 : 1) || hash(a.x, a.y) - hash(b.x, b.y));
+  };
+  const SPORT = {
+    stadium: { floor: 'pub.floor.pitch', build(look, items, spots, cols, nr) {
+      look.floorAt = (r, c) => (r === 1 ? 'pub.floor.stand' : r === 2 || r === nr - 2 ? 'pub.floor.tracklane' : r > 2 && r < nr - 2 ? (c === 0 || c === cols - 1 ? 'pub.floor.track' : 'pub.floor.pitch') : null);
+      pitch(items, spots, TS, (cols - 1) * TS, top(3), top(nr - 2), 'pub.pitch_circle', 'pub.goal');
+    } },
+    futsal: { floor: 'pub.floor.futsal', build(look, items, spots, cols, nr) {
+      look.floorAt = (r, c) => (r >= 2 && r <= nr - 2 && c > 0 && c < cols - 1 ? 'pub.floor.futsal' : 'pub.floor.courtside');
+      pitch(items, spots, TS, (cols - 1) * TS, top(2), top(nr - 1), 'pub.court_circle', 'pub.futsal_goal');
+    } },
+  };
+  R.SPORT_ROOMS = Object.keys(SPORT);
 
   // Who is in the building now, staff or visitor, and what they came for: [{ p, staff, act, slot }].
   R.publicScene = function (w, r, b, t) {
@@ -218,12 +247,15 @@
       if (!s.staff && plan.group === 'learn' && !['SCHOOL', 'STUDY', 'ENROLL'].includes(s.act)) order = ['table', 'stand'];
       if (!s.staff && plan.group === 'justice' && (s.p.inst || s.act === 'PRISON')) order = plan.base === 'rehab' ? ['circle', 'table', 'bunk', 'stand'] : ['cell', 'table', 'bunk', 'stand'];
       if (!s.staff && plan.base === 'mosque' && s.p.rel !== 'islam') order = ['stand'];
+      if (!s.staff && SPORT[plan.base]) order = ['TRAIN', 'SOCIAL'].includes(s.act) ? ['play', 'audience', 'stand'] : ['audience', 'stand'];
       let got = null;
       for (const k of order) { const l = free[k]; if (k === 'stand' && standing >= 4) continue; if (l && l.length) { if (k === 'stand') standing++; got = { spot: k === 'stand' ? l.splice(Math.floor(hash(s.p.id, 5) * l.length), 1)[0] : l.shift(), kind: k }; break; } }
       if (!got) { more++; continue; }
       const g = s.age < 3 ? 'baby' : s.age < 13 ? 'child' : 'adult', f = (tick + s.p.id) % 2;
       let pose = got.spot.pose;
       if (g === 'child' && pose === 'sitback' && hash(s.p.id, w.lastDay, Math.floor(tick / 6)) < 0.25) pose = 'hand'; // a hand up in class
+      if (g === 'child' && pose === 'watch' && SPORT[plan.base]) pose = 'fan'; // a child cheers from the stands
+      if (g === 'child' && pose === 'keeper') pose = 'kick';
       if (g === 'child' && ['watch', 'type'].includes(pose)) pose = 'sitback';
       if (g === 'child' && ['serve', 'talk', 'repair', 'carry', 'sing', 'bowl', 'run', 'lift'].includes(pose)) pose = pose === 'bowl' || pose === 'sing' ? 'cheer' : 'stand';
       let frame = g === 'baby' ? 'person.baby.sit' : `person.${g}.${pose}${pose === 'stand' || pose === 'bed' ? '' : `.${f}`}`;
@@ -231,7 +263,7 @@
       if (!A().has(frame)) frame = `person.${g}.stand`;
       const name = s.slot && LES.Ambience && LES.Ambience.outfitFor ? LES.Ambience.outfitFor(s.p, s.slot) : null, def = name && LES.OUTFITS ? LES.OUTFITS[name] : null;
       const of = typeof def === 'function' ? def(s.p.look) : def;
-      out.push({ p: s.p, s: { elder: s.age >= 65 }, act: pose, kind: got.kind, frame, x: got.spot.x, y: got.spot.y, key: got.spot.key, view: got.spot.view === 'top' ? 'top' : 'front', uniform: of && of.shirt ? { shirt: of.shirt, pants: of.pants || s.p.look.pants } : null, staff: s.staff });
+      out.push({ p: s.p, s: { elder: s.age >= 65 }, act: pose, kind: got.kind, frame, x: got.spot.x, y: got.spot.y, key: got.spot.key, flip: !!got.spot.flip, view: got.spot.view === 'top' ? 'top' : 'front', uniform: of && of.shirt ? { shirt: of.shirt, pants: of.pants || s.p.look.pants } : null, staff: s.staff });
     }
     return { people: out, more };
   };

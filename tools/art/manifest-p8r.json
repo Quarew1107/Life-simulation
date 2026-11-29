@@ -1,0 +1,515 @@
+{
+ "batch": "P8R",
+ "fit": "box",
+ "sheets": [
+  {
+   "file": "p8-stadium.png",
+   "rows": [
+    [
+     {
+      "id": "pub.floor.pitch",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.floor.pitchline",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.floor.track",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.floor.tracklane",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.floor.stand",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.floor.tunnel",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     }
+    ],
+    [
+     {
+      "id": "pub.pitch_circle",
+      "w": 48,
+      "h": 48,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.goal",
+      "w": 32,
+      "h": 16,
+      "type": "art"
+     },
+     {
+      "id": "pub.pitch_corner",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.corner_flag",
+      "w": 16,
+      "h": 16,
+      "type": "art"
+     }
+    ],
+    [
+     {
+      "id": "pub.stadium_seats",
+      "w": 48,
+      "h": 16,
+      "type": "art"
+     },
+     {
+      "id": "pub.team_bench",
+      "w": 32,
+      "h": 16,
+      "type": "art"
+     },
+     {
+      "id": "pub.scoreboard",
+      "w": 48,
+      "h": 32,
+      "type": "art"
+     },
+     {
+      "id": "pub.floodlight",
+      "w": 16,
+      "h": 32,
+      "type": "art"
+     }
+    ],
+    [
+     {
+      "id": "pub.commentary",
+      "w": 32,
+      "h": 32,
+      "type": "art"
+     },
+     {
+      "id": "pub.drinks_cooler",
+      "w": 16,
+      "h": 16,
+      "type": "art"
+     },
+     {
+      "id": "pub.cones",
+      "w": 16,
+      "h": 16,
+      "type": "art"
+     },
+     {
+      "id": "pub.football",
+      "w": 6,
+      "h": 6,
+      "type": "art"
+     },
+     {
+      "id": "pub.trophy",
+      "w": 16,
+      "h": 16,
+      "type": "art"
+     }
+    ]
+   ],
+   "boxes": [
+    [
+     146,
+     41,
+     137,
+     140
+    ],
+    [
+     373,
+     41,
+     137,
+     139
+    ],
+    [
+     600,
+     41,
+     137,
+     139
+    ],
+    [
+     827,
+     41,
+     137,
+     139
+    ],
+    [
+     1054,
+     41,
+     138,
+     139
+    ],
+    [
+     1281,
+     41,
+     137,
+     139
+    ],
+    [
+     189,
+     254,
+     255,
+     257
+    ],
+    [
+     585,
+     313,
+     282,
+     139
+    ],
+    [
+     1005,
+     324,
+     118,
+     118
+    ],
+    [
+     1246,
+     308,
+     140,
+     144
+    ],
+    [
+     91,
+     628,
+     345,
+     114
+    ],
+    [
+     500,
+     584,
+     297,
+     164
+    ],
+    [
+     873,
+     573,
+     384,
+     179
+    ],
+    [
+     1335,
+     538,
+     118,
+     219
+    ],
+    [
+     132,
+     802,
+     307,
+     185
+    ],
+    [
+     537,
+     827,
+     163,
+     148
+    ],
+    [
+     806,
+     831,
+     110,
+     144
+    ],
+    [
+     1043,
+     864,
+     84,
+     81
+    ],
+    [
+     1248,
+     814,
+     154,
+     168
+    ]
+   ]
+  },
+  {
+   "file": "p8-futsal.png",
+   "rows": [
+    [
+     {
+      "id": "pub.floor.futsal",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.floor.courtline",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.floor.courtside",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     }
+    ],
+    [
+     {
+      "id": "pub.court_circle",
+      "w": 48,
+      "h": 48,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.futsal_goal",
+      "w": 32,
+      "h": 16,
+      "type": "art"
+     },
+     {
+      "id": "pub.netwall",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     }
+    ],
+    [
+     {
+      "id": "pub.spectator_bench",
+      "w": 48,
+      "h": 16,
+      "type": "art"
+     },
+     {
+      "id": "pub.scoreboard_small",
+      "w": 32,
+      "h": 16,
+      "type": "art"
+     },
+     {
+      "id": "pub.shoe_rack",
+      "w": 16,
+      "h": 16,
+      "type": "art"
+     },
+     {
+      "id": "pub.water_cooler",
+      "w": 16,
+      "h": 16,
+      "type": "art"
+     },
+     {
+      "id": "pub.ball_basket",
+      "w": 16,
+      "h": 16,
+      "type": "art"
+     }
+    ]
+   ],
+   "boxes": [
+    [
+     284,
+     47,
+     149,
+     154
+    ],
+    [
+     556,
+     47,
+     149,
+     154
+    ],
+    [
+     828,
+     47,
+     149,
+     154
+    ],
+    [
+     183,
+     301,
+     353,
+     353
+    ],
+    [
+     676,
+     377,
+     385,
+     194
+    ],
+    [
+     1190,
+     389,
+     175,
+     174
+    ],
+    [
+     55,
+     774,
+     461,
+     162
+    ],
+    [
+     572,
+     767,
+     286,
+     163
+    ],
+    [
+     909,
+     767,
+     166,
+     169
+    ],
+    [
+     1145,
+     725,
+     115,
+     211
+    ],
+    [
+     1332,
+     756,
+     174,
+     180
+    ]
+   ]
+  },
+  {
+   "file": "p8-poses.png",
+   "boxes": [
+    [
+     81,
+     77,
+     209,
+     257
+    ],
+    [
+     375,
+     77,
+     256,
+     257
+    ],
+    [
+     725,
+     88,
+     330,
+     251
+    ],
+    [
+     1111,
+     88,
+     277,
+     251
+    ],
+    [
+     91,
+     765,
+     193,
+     229
+    ],
+    [
+     392,
+     765,
+     256,
+     229
+    ],
+    [
+     808,
+     745,
+     161,
+     249
+    ],
+    [
+     1123,
+     744,
+     228,
+     250
+    ]
+   ],
+   "rows": [
+    [
+     {
+      "id": "person.adult.kick.0",
+      "w": 20,
+      "h": 24,
+      "type": "mask"
+     },
+     {
+      "id": "person.adult.kick.1",
+      "w": 20,
+      "h": 24,
+      "type": "mask"
+     },
+     {
+      "id": "person.adult.keeper.0",
+      "w": 32,
+      "h": 24,
+      "type": "mask"
+     },
+     {
+      "id": "person.adult.keeper.1",
+      "w": 32,
+      "h": 24,
+      "type": "mask"
+     }
+    ],
+    [
+     {
+      "id": "person.child.kick.0",
+      "w": 17,
+      "h": 20,
+      "type": "mask"
+     },
+     {
+      "id": "person.child.kick.1",
+      "w": 20,
+      "h": 20,
+      "type": "mask"
+     },
+     {
+      "id": "person.child.fan.0",
+      "w": 13,
+      "h": 20,
+      "type": "mask"
+     },
+     {
+      "id": "person.child.fan.1",
+      "w": 18,
+      "h": 20,
+      "type": "mask"
+     }
+    ]
+   ]
+  }
+ ],
+ "colours": "own"
+}

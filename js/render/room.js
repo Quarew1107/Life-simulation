@@ -471,13 +471,16 @@
       const ch = rows[r][c], z = zone[r][c];
       const kTile = ch === 'k' || ('TCKF'.includes(ch) && [[0, 1], [0, -1], [1, 0], [-1, 0]].some(([u, v]) => (rows[r + u] || '')[c + v] === 'k')); // a dining room keeps its own floor
       const id = ch === '=' ? pick(L.floor, 1) : kTile ? pick(L.floorKitchen, c + r) : (z === 'parents' || z === 'kids') && L.floorBed ? L.floorBed : pick(L.floor, Math.floor(hash(b.id, r, c) * 4));
-      art.draw(g, id, c * TS, top(r));
+      art.draw(g, (L.floorAt && L.floorAt(r, c)) || id, c * TS, top(r)); // (a stadium or a court: several floors in one room, Phase 8)
       if (ch === '=' && (r + 1 >= rows.length || rows[r + 1][c] !== '=')) art.draw(g, 'mod.railing', c * TS, top(r) + TS - A().size('mod.railing')[1]); // the balcony rail
     }
     for (let c = 0; c < cols; c++) art.draw(g, rows[1][c] === 'k' || 'FCK'.includes(rows[1][c]) ? L.wallKitchen : pick(L.wall, c % 3 === 1 ? 1 : 0), c * TS, 0);
     for (let c = 0; c < cols; c++) if (rows[0][c] === 'W') { const id = pick(L.window, c * 7 + b.id); const [ww] = A().size(id); art.draw(g, id, c * TS + 8 - Math.round(ww / 2), 4); }
     if (cols > 11) art.draw(g, 'home.clock', 10 * TS + 4, 10);
-    for (const it of plan.items) if (it.floor || it.wall) { art.draw(g, it.id, it.x, it.y); if (it.paint && w) paintFrame(g, w, it); }
+    for (const it of plan.items) if (it.floor || it.wall) {
+      if (it.rot) { const [iw, ih] = art.size(it.id); g.save(); g.translate(it.x + it.w / 2, it.y + it.h / 2); g.rotate(it.rot * Math.PI / 180); art.draw(g, it.id, -iw / 2, -ih / 2); g.restore(); continue; } // a goal facing along the pitch
+      art.draw(g, it.id, it.x, it.y); if (it.paint && w) paintFrame(g, w, it);
+    }
     for (let r = 1; r < rows.length; r++) for (let c = 0; c < cols; c++) { // inner walls: a thin top edge
       if (rows[r][c] === '|') art.draw(g, 'home.wall_edge_v', c * TS + 6, top(r));
       if (rows[r][c] === '-') art.draw(g, 'home.wall_edge_h', c * TS, top(r) + 10);
@@ -533,7 +536,7 @@
       const x = Math.round(m.x - spr.width / 2), y = m.view === 'top' ? m.y : Math.round(m.y - spr.height);
       draws.push({ key: m.key, fn: () => {
         if (m.mat) art.draw(q, 'home.sejadah', Math.round(m.x - 6), Math.round(m.y - 20));
-        q.drawImage(spr, x, y);
+        if (m.flip) { q.save(); q.translate(x + spr.width, y); q.scale(-1, 1); q.drawImage(spr, 0, 0); q.restore(); } else q.drawImage(spr, x, y); // (players facing the other goal)
       } });
       if (m.p.id === r.selectedId) marks.push({ x: m.x, y });
       scr.push({ id: m.p.id, rx: m.x, ry: y + spr.height / 2 });
