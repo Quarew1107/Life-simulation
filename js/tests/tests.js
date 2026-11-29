@@ -1277,11 +1277,11 @@
     let found = null;
     for (let d = 0; d < 365 * 40 && !found; d++) { R.step(); if (d % 365 === 0) { await yieldUI(); const A = R.towns[0]; found = A.living.find(p => p.adult && !p.away && !p.inst && p.children.some(id => A.people[id].alive && A.people[id].away && A.people[id].away.town === 1)) || null; } }
     if (found) {
-      const A = R.towns[0], kid = found.children.map(id => A.people[id]).find(c => c.alive && c.away && c.away.town === 1), mirror = R.towns[1].people[kid.away.id], m0 = mirror.cash + mirror.trust;
+      const A = R.towns[0], kid = found.children.map(id => A.people[id]).find(c => c.alive && c.away && c.away.town === 1), mirror = LES.Family.whereNow(A, kid) || R.towns[1].people[kid.away.id], m0 = mirror.cash + mirror.trust; // (where the child lives now, after any later move)
       if (P.invValue(A, found) > 0) F.raiseCash(A, found, P.invValue(A, found) + 1, 'test');
       A.ledger.pay('GENESIS', found, 'cash', A.px(60000));
       A.die(found, 'test');
-      check('E-12: a child in the sister town is paid there; both towns balance', mirror.cash + mirror.trust > m0 && A.checkInvariants().length === 0 && R.towns[1].checkInvariants().length === 0, A.checkInvariants().concat(R.towns[1].checkInvariants()).slice(0, 3).join('; '));
+      check('E-12: a child in the sister town is paid where they live now; both towns balance', mirror.cash + mirror.trust > m0 && A.checkInvariants().length === 0 && R.towns[1].checkInvariants().length === 0, A.checkInvariants().concat(R.towns[1].checkInvariants()).slice(0, 3).join('; '));
     } else check('E-12 needs a parent whose child moved to the sister town (none in 40 years)', false);
   }
 
@@ -3595,6 +3595,58 @@
     check('Every home text is in all five languages', !miss.length, miss.slice(0, 4).join(' '));
   }
 
+  // Businesses that hire people (rules revision 14, Nov 2026): js/sim/bizstaff.js.
+  async function bizStaffTests() {
+    print('--- Businesses that hire people: posts, payroll, layoffs, family, job balance ---', 'info');
+    const D = LES.DEFAULTS, BS = LES.BizStaff, F = LES.Finance, P = LES.P, C = LES.C, L = LES.Labour;
+    const mk = (seed, extra) => new LES.World(Object.assign({}, D, { seed, founders: 200 }, extra || {}));
+    const old = mk('bs-old', { rulesRev: 13 }); for (let d = 0; d < 3 * 365; d++) old.step();
+    check('Older rules (revision 13): businesses employ nobody themselves', !old.bizStaff && !old.people.some(p => p.job && p.job.biz >= 0 && BS.STAFF[old.biz[p.job.biz].type]));
+    // Posts by kind and size.
+    const w = mk('bs-1'); for (let d = 0; d < 40; d++) w.step();
+    const founder = w.living.find(p => p.adult && p.alive && !p.away && p.manages < 0 && P.age(w, p) > 25);
+    w.ledger.pay('GENESIS', founder, 'cash', w.px(500000));
+    const t = C.BIZ.find(x => x.id === 'restaurant');
+    F.startBusiness(w, founder, { type: t, skill: F.bizSkill(founder, t) }, { mc: founder.mcost, risk: -1 });
+    const b = w.biz[w.biz.length - 1], s0 = U => U;
+    b.scale = LES.U.RM(t.scale0);
+    const posts = BS.posts(w, b), stall = { type: 'stall', open: true, scale: 0.8 * LES.U.RM(C.BIZ.find(x => x.id === 'stall').scale0), typeDef: C.BIZ.find(x => x.id === 'stall') };
+    check('Posts by kind and size: a restaurant at its starting size has a cook and two waiters; a small stall none; a bigger business more',
+      b.type === 'restaurant' && posts.chef === 1 && posts.waiter === 2 && !BS.posts(w, stall).waiter && (b.scale *= 2, BS.posts(w, b).waiter === 4), JSON.stringify(posts));
+    b.scale = LES.U.RM(t.scale0);
+    // Hiring: only what it can pay; openings go to the market; a hire is paid by the business.
+    b.lastProfit = w.px(20000); b.payrollLast = 0; b.profitHist = [1, 1, 1];
+    BS.month(w);
+    const open = w.vacancies.filter(v => v.biz === b.id), fam = BS.staffOf(w, b);
+    check('A profitable business posts its openings (or gives one to a relative out of work)', open.length + fam.length === 3, `${open.length} openings, ${fam.length} family`);
+    const b2 = w.biz[w.biz.length - 1]; b2.lastProfit = -w.px(5000);
+    const w2 = mk('bs-1b'); for (let d = 0; d < 40; d++) w2.step();
+    const v0 = open[0], worker = w.living.find(p => p.adult && p.alive && !p.away && !p.job && !p.enrol && !p.retired && p.manages < 0 && P.hasCred(p, v0.job.req) && !BS.isFamily(w, b, p));
+    L.hire(w, worker, v0, 1); w.vacancies = w.vacancies.filter(v => v !== v0);
+    worker.job.shiftsMonth = w.cfg.shiftsPerMonth; w.ledger.pay('GENESIS', b, 'cash', w.px(50000));
+    const bc = b.cash, ec = w.ledger.sec.EMPLOYER.bal; L.payJob(w, worker, worker.job);
+    check('A worker hired by a resident business is paid from the business\'s own cash, not by an outside employer', worker.job.biz === b.id && b.cash < bc && w.ledger.sec.EMPLOYER.bal === ec && b.payrollNow > 0 && !w.checkInvariants().length);
+    // Bad times: three losing months, the newest goes and hiring stops for six months.
+    const before = BS.staffOf(w, b), vac0 = w.vacancies.filter(v => v.biz === b.id).length;
+    b.profitHist = [-1, -1, -1]; BS.month(w);
+    const gone = before.filter(p => !BS.staffOf(w, b).includes(p));
+    check('After three losing months one of the newest workers is let go and the business stops hiring for six months', gone.length === 1 && gone[0].job === null && b.hireFreeze > w.day + 150 && w.vacancies.filter(v => v.biz === b.id).length <= vac0, `${before.length} -> ${before.length - gone.length}`); // (no new openings)
+    if (!worker.job) {} // (the worker may have been the one let go)
+    // A relative's edge; a sale keeps the staff, a closing lays them off.
+    const rel = founder.children.map(id => w.people[id]).find(c => c && c.alive && P.isAdult(w, c)) || (founder.partnerId !== null ? w.people[founder.partnerId] : null);
+    check('A relative of the owner gets a small edge when applying; a stranger none', (!rel || BS.familyBonus(w, rel, v0) > 0) && BS.familyBonus(w, worker, v0) === 0);
+    if (!worker.job || worker.job.biz !== b.id) L.hire(w, worker, Object.assign({}, v0, { biz: b.id }), 1);
+    F.sellBiz(w, b, 'test');
+    check('A business sold to an outside buyer keeps its staff (now paid as an outside employer)', !!worker.job && worker.job.biz === undefined && !w.checkInvariants().length);
+    // Over years: staff work for town businesses, the books balance, a save carries on identically.
+    const y = mk('bs-years'); for (let d = 0; d < 15 * 365; d++) y.step();
+    const sm = BS.summary(y);
+    check('15 years: some townspeople work for resident businesses (a modest share), with no invariant errors', sm.staff > 0 && sm.share < 0.35 && !y.checkInvariants().length, `${sm.staff} staff of ${sm.workers} workers; ${JSON.stringify(sm.stats)}`);
+    const a2 = mk('bs-save'); for (let d = 0; d < 6 * 365; d++) a2.step();
+    const b3 = LES.Save.fromJSON(LES.Save.toJSON(a2)); for (let d = 0; d < 300; d++) { a2.step(); b3.step(); }
+    check('A saved town with business staff carries on identically', a2.hash() === b3.hash() && !!a2.bizStaff);
+  }
+
   async function councilVoteTests() {
     print('--- The council votes on law changes ---', 'info');
     const Pl = LES.Player, GV = LES.Gov, I = LES.I18n;
@@ -3842,6 +3894,7 @@
       await councilVoteTests();
       await housingTests();
       await playHomeTests();
+      await bizStaffTests();
       await buildingArtTests();
       await crimeRevTests();
       await wealthRevTests();
@@ -3877,6 +3930,6 @@
     document.title = failed ? `FAILED ${failed}` : `PASSED ${passed}`;
   }
 
-  window.LES_TESTS = { runAll, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
+  window.LES_TESTS = { runAll, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
   if (/[?&]autorun\b/.test(location.search)) runAll(); // e.g. headless: tests.html?autorun
 })(globalThis.LES);

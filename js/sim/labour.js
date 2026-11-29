@@ -23,6 +23,7 @@
       const days = R.int(w.cfg.vacancyDaysMin, w.cfg.vacancyDaysMax);
       if (w.gov && LES.Services.PUBLIC_JOBS.has(j.id)) { R.pick(LES.World.sitesFor(w, j)); continue; } // the town and private employers post these
       if (w.sys.jobOk.length && !w.sys.jobOk.every(s => s.jobOk(w, j))) { R.pick(LES.World.sitesFor(w, j)); continue; } // e.g. automated away (scenarios)
+      if (w.bizStaff && w.bizStaff.credit >= 1) { w.bizStaff.credit--; R.pick(LES.World.sitesFor(w, j)); continue; } // rev 14: a resident business's opening took its place
       w.vacancies.push({ id: w.nextVacId++, job: j, salary, openDay: day, closeDay: day + days, applicants: [], appSet: new Set(), place: R.pick(LES.World.sitesFor(w, j)) });
       w.stats.vacOpened++;
     }
@@ -60,7 +61,8 @@
       const referral = (p.netMonth > 0 ? 0.04 : 0) + (w.player && LES.Player.referralFor ? LES.Player.referralFor(w, p, v) : 0); // contacts made at the golf club / lounge; a friend's word (Play a Life)
       const fit = v.job.pref && p.specs && v.job.pref.some(s => p.specs.VOC === s || p.specs.MASTER === s) ? 0.05 : 0; // Expansion 1: the right specialisation helps a little
       const hm = w.sys.hireWeight.length ? w.sysMul('hireWeight', p, v) : 1; // e.g. a criminal record
-      cands.push({ p, score: (hw[0] * a + hw[1] * e + hw[2] * q + referral + fit) * hm, tie: w.rng.jobs.next() });
+      const fam = v.biz >= 0 && LES.BizStaff && LES.BizStaff.on(w) ? LES.BizStaff.familyBonus(w, p, v) : 0; // rev 14: the owner's relative
+      cands.push({ p, score: (hw[0] * a + hw[1] * e + hw[2] * q + referral + fit + fam) * hm, tie: w.rng.jobs.next() });
     }
     if (!cands.length) { w.stats.vacUnfilled++; return; }
     cands.sort((x, y) => (y.score - x.score) || (y.tie - x.tie) || (x.p.id - y.p.id));
@@ -75,7 +77,7 @@
       jobId: v.job.id, title: v.job.title, salary, level: 1, startDay: w.day, shiftsMonth: 0,
       lastShiftDay: -1, warnings: 0, place: v.place, perfOk: 0, perfN: 0, cat: v.job.cat,
     };
-    if (v.biz >= 0) p.job.biz = v.biz; // works for a resident's business, which pays the wage
+    if (v.biz >= 0) { p.job.biz = v.biz; if (LES.BizStaff && LES.BizStaff.on(w)) LES.BizStaff.onHire(w, v); } // works for a resident's business, which pays the wage
     if (v.commuteTo !== undefined) { p.job.commuteTo = v.commuteTo; p.job.commuteName = v.commuteName; } // works in a sister town
     p.retired = false;
     const others = nApplicants > 1 ? ` (beat ${nApplicants - 1} other applicant${nApplicants > 2 ? 's' : ''})` : '';

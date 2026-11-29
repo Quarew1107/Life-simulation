@@ -6,6 +6,8 @@
 // without a pattern is shown in English. Loaded with js/i18n/zh-Hans.js (LES.I18n.set).
 LES.I18n.sentences('zh-Hans', [
   // rules revision 11 (rent while held): before the general "Took over ..."
+  [/^Gave a job at (.+) to (.+) \(family\)$/, "把{1}的一份工作给了{2}（家人）"],
+  [/^(.+) let (.+) go \(three losing months\)$/, "{1}辞退了{2}（连续三个月亏损）"],
   [/^Bought a home to let \((.+)\) for (.+) with a (.+) loan$/, "买下一处出租房（{1}），价格{2}，贷款{3}"],
   [/^Sold a let home \((.+)\) for (.+) \((.+)\)$/, "卖掉了一处出租房（{1}），售价{2}（{3}）"],
   [/^Home purchase: (.+?) (stamp duty|transfer tax|deed tax), a (.+) first-home grant$/, "购房：{2}{1}，首套房补贴{3}"],

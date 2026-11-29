@@ -485,7 +485,8 @@
     let mf = 1;
     if (w.bizLoad && t.market) { const M = F.marketSize(w, t), S = w.bizLoad[b.type] || b.scale; if (S > M) mf = M / S; }
     b.marketShare = mf;
-    const revenue = Math.max(0, Math.round(b.scale * mf * price * demand * skillF * shock));
+    const staffF = !t.staff && LES.BizStaff && LES.BizStaff.on(w) ? LES.BizStaff.revenueF(w, b) : 1; // rev 14: the staff
+    const revenue = Math.max(0, Math.round(b.scale * mf * price * demand * skillF * shock * staffF));
     const interest = Math.round(b.debt * (w.gov ? LES.Fiscal.loanRate(w) : 0.06) / 12);
     let opCost = Math.round((b.scale * t.costRatio * (mf < 1 ? 0.4 + 0.6 * mf : 1) + U.RM(t.fixed)) * price * (w.shock ? w.shock.cost : 1));
     let townRev = 0;
@@ -493,6 +494,9 @@
       opCost = Math.max(Math.round(opCost * 0.3), opCost - (b.payrollNow || 0));
       b.payrollLast = b.payrollNow || 0; b.payrollNow = 0;
       townRev = b.townRev || 0; b.townRev = 0;
+    } else if (LES.BizStaff && LES.BizStaff.on(w)) { // rev 14: the real payroll replaces the unseen wage bill in the running costs
+      opCost = Math.max(Math.round(opCost * 0.2), opCost - (b.payrollNow || 0));
+      b.payrollLast = b.payrollNow || 0; b.payrollNow = 0;
     }
     const principal = b.debt > 0 ? Math.min(b.debt, Math.max(w.px(100), Math.round(b.debtOrig / 60))) : 0;
     const profit = revenue + townRev - opCost - interest;
@@ -582,6 +586,7 @@
     if (w.shoplotOwner[b.place] === b.id) delete w.shoplotOwner[b.place];
     if (b.hq !== undefined) { w.town.buildings[b.hq].label = 'Menara (vacant)'; w.townVersion++; }
     if (b.typeDef.staff) LES.Services.onClose(w, b);
+    else if (LES.BizStaff && LES.BizStaff.on(w)) LES.BizStaff.onRelease(w, b, /^sold/.test(b.closeReason || '')); // rev 14: its staff
     for (const k of Object.keys(b.shares)) {
       const p = w.people[Number(k)];
       delete p.shares[b.id];

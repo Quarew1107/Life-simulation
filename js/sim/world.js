@@ -468,6 +468,7 @@
         for (const b of this.biz) if (b.open && b.typeDef.market) load[b.type] = (load[b.type] || 0) + b.scale;
       }
       for (const b of this.biz) if (b.open) F.bizMonth(this, b);
+      if (LES.BizStaff && LES.BizStaff.on(this)) LES.BizStaff.month(this); // rev 14: businesses hire and let go
       Lb.monthClose(this);
       for (const p of this.living) {
         if (!p.alive || !p.adult) continue;
@@ -683,6 +684,7 @@
     checkInvariants() {
       const errs = [];
       if (LES.Housing && this.hous) errs.push(...LES.Housing.check(this));
+      if (LES.BizStaff && this.bizStaff) errs.push(...LES.BizStaff.check(this));
       let total = this.ledger.sectorTotal();
       for (const p of this.people) {
         total += p.cash + p.trust + p.epf;

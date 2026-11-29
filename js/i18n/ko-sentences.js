@@ -3,6 +3,8 @@
 // translations/ko/ko-s1.js — Korean sentence patterns 1-150
 // Added by Claude after the parts were made; first, before the general "Took over ..." (rules revision 11: rent while in prison or rehab).
 LES.I18n.sentences('ko', [
+  [/^Gave a job at (.+) to (.+) \(family\)$/, "{1}의 일자리를 {2}에게 주었다 (가족)"],
+  [/^(.+) let (.+) go \(three losing months\)$/, "{1}이(가) {2}을(를) 내보냈다 (석 달 연속 적자)"],
   [/^Bought a home to let \((.+)\) for (.+) with a (.+) loan$/, "임대용 주택({1})을 {2}에 구입했다 (대출 {3})"],
   [/^Sold a let home \((.+)\) for (.+) \((.+)\)$/, "임대용 주택({1})을 {2}에 팔았다 ({3})"],
   [/^Home purchase: (.+?) (stamp duty|transfer tax|deed tax), a (.+) first-home grant$/, "주택 구입: {1} {2}, 첫 주택 보조금 {3}"],
