@@ -3,6 +3,8 @@
 // translations/ja/ja-s1.js — Japanese sentence patterns 1-150
 // Added by Claude after the parts were made; first, before the general "Took over ..." (rules revision 11: rent while in prison or rehab).
 LES.I18n.sentences('ja', [
+  [/^Got a raise from (.+) \((.+)\/mo\)$/, "{1}から昇給を受けた（月{2}）"],
+  [/^(.+) gave a raise after asking \((.+)\/mo\)$/, "頼んだら{1}が昇給してくれた（月{2}）"],
   [/^Gave a job at (.+) to (.+) \(family\)$/, "{1}の仕事を{2}に任せた（家族）"],
   [/^(.+) let (.+) go \(three losing months\)$/, "{1}が{2}を解雇した（3か月連続の赤字）"],
   [/^Bought a home to let \((.+)\) for (.+) with a (.+) loan$/, "賃貸用の住宅（{1}）を{2}で購入した（ローン{3}）"],

@@ -3647,6 +3647,52 @@
     check('A saved town with business staff carries on identically', a2.hash() === b3.hash() && !!a2.bizStaff);
   }
 
+  // Businesses that hire people, step 2: the played owner's staff, and a real boss (js/sim/player-staff.js).
+  async function playStaffTests() {
+    print('--- Play a Life: your staff (offer a job, raise, let go) and a real boss ---', 'info');
+    const Pl = LES.Player, D = LES.DEFAULTS, P = LES.P, F = LES.Finance, C = LES.C, L = LES.Labour, I = LES.I18n;
+    const req = (w, kind, args) => { w.player.cool = {}; w.player.hoursDay = -1; const r = Pl.request(w, kind, args); Pl.tick(w); return r.command ? r.command.code : r.error; };
+    const w = new LES.World(Object.assign({}, D, { seed: 'pstaff', founders: 200, play: 'random', playStage: 'adult' })); Pl.begin(w);
+    for (let d = 0; d < 3; d++) w.step();
+    const me = w.living.find(q => q.adult && q.alive && !q.away && q.manages < 0 && P.age(w, q) > 28 && P.age(w, q) < 55); w.player.id = me.id; w.player.chain[0].id = me.id;
+    w.ledger.pay('GENESIS', me, 'cash', w.px(500000));
+    const t = C.BIZ.find(x => x.id === 'restaurant');
+    F.startBusiness(w, me, { type: t, skill: F.bizSkill(me, t) }, { mc: me.mcost, risk: -1 });
+    const b = w.biz[w.biz.length - 1]; b.scale = LES.U.RM(t.scale0);
+    const posts = Pl.staffPosts(w, me);
+    check('Your business shows its posts: a cook and two waiters for a restaurant', posts.length === 2 && posts.find(x => x.job === 'waiter').n === 2 && !!Pl.staffCard(w, me), JSON.stringify(posts));
+    // Offer a job to a friend out of work: they decide; a yes hires them at your business.
+    const f = w.living.find(q => q.adult && q.alive && !q.away && !q.inst && !q.job && !q.enrol && !q.retired && q.manages < 0 && q !== me && P.age(w, q) < 50);
+    Pl.addFriend(w, f, 'met', 70);
+    let code = '', n = 0;
+    for (; n < 10 && code !== 'ok'; n++) code = req(w, 'OFFER_JOB', { pid: f.id, job: 'waiter' });
+    check('Offering a job to a friend: they decide; a yes hires them at your business', code === 'ok' && f.job && f.job.biz === b.id && Pl.staffCard(w, me).staff.some(m => m.id === f.id), `${code} after ${n}`);
+    check('An offer for a post that does not exist, or to someone already working for you, is refused with the reason', req(w, 'OFFER_JOB', { pid: f.id, job: 'waiter' }) === 'already' && Pl.check(w, 'OFFER_JOB', { pid: f.id, job: 'surgeon' }).code === 'bad_args');
+    const pay0 = f.job.salary, b0 = (w.player.bonds || {})[f.id];
+    const c2 = req(w, 'RAISE_STAFF', { pid: f.id });
+    check('A raise: 8% more pay, and they grow closer to you', c2 === 'ok' && f.job.salary >= pay0 * 1.07 && w.player.bonds[f.id] > b0);
+    const b1 = w.player.bonds[f.id], c3 = req(w, 'LET_GO', { pid: f.id });
+    check('Letting someone go: their job ends and they take it badly (less close)', c3 === 'ok' && !f.job && w.player.bonds[f.id] < b1 && !w.checkInvariants().length);
+    // A real boss: working for a resident's business, a raise is the owner's decision.
+    const w2 = new LES.World(Object.assign({}, D, { seed: 'pstaff2', founders: 200, play: 'random', playStage: 'adult' })); Pl.begin(w2);
+    for (let d = 0; d < 3; d++) w2.step();
+    const owner = w2.living.find(q => q.adult && q.alive && !q.away && q.manages < 0 && P.age(w2, q) > 30), emp = w2.living.find(q => q.adult && q.alive && !q.away && q !== owner && q.manages < 0 && P.age(w2, q) > 22 && P.age(w2, q) < 50);
+    w2.ledger.pay('GENESIS', owner, 'cash', w2.px(500000));
+    F.startBusiness(w2, owner, { type: t, skill: F.bizSkill(owner, t) }, { mc: owner.mcost, risk: -1 });
+    const b2 = w2.biz[w2.biz.length - 1];
+    if (emp.job) L.endJob(w2, emp, 'test', true);
+    L.hire(w2, emp, { job: C.JOB_BY_ID.waiter, salary: w2.px(2000), place: b2.place, biz: b2.id }, 1);
+    emp.job.startDay -= 400; w2.player.id = emp.id; w2.player.chain[0].id = emp.id;
+    const bb = Pl.bossOf(w2, emp), codes = new Set();
+    for (let k = 0; k < 12; k++) codes.add(req(w2, 'ASK_RAISE', {}));
+    const line = w2.player.journal.slice().reverse().find(j => j.kind === 'cmd' && j.cmd === 'ASK_RAISE');
+    check('Working for a resident business: your boss is a real person, and a raise is their decision', !!bb && bb.boss === owner && [...codes].every(c => c === 'boss_yes' || c === 'boss_no') && I.render(line).includes(P.name(owner)), [...codes].join(','));
+    const keys = ['act.OFFER_JOB', 'cmd.OFFER_JOB.ok', 'cmd.LET_GO.ok_family', 'cmd.ASK_RAISE.boss_no', 'staff.row', 'work.boss'], miss = [];
+    for (const c of ['zh-Hans', 'ja', 'ko', 'es']) { await new Promise(r => I.set(c, r)); for (const k of keys) if (!I.has(k, c)) miss.push(`${c}:${k}`); }
+    await new Promise(r => I.set('en', r));
+    check('Every staff text is in all five languages', !miss.length, miss.join(' '));
+  }
+
   async function councilVoteTests() {
     print('--- The council votes on law changes ---', 'info');
     const Pl = LES.Player, GV = LES.Gov, I = LES.I18n;
@@ -3895,6 +3941,7 @@
       await housingTests();
       await playHomeTests();
       await bizStaffTests();
+      await playStaffTests();
       await buildingArtTests();
       await crimeRevTests();
       await wealthRevTests();
@@ -3930,6 +3977,6 @@
     document.title = failed ? `FAILED ${failed}` : `PASSED ${passed}`;
   }
 
-  window.LES_TESTS = { runAll, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
+  window.LES_TESTS = { runAll, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
   if (/[?&]autorun\b/.test(location.search)) runAll(); // e.g. headless: tests.html?autorun
 })(globalThis.LES);

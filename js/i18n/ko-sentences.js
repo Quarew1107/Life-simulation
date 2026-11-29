@@ -3,6 +3,8 @@
 // translations/ko/ko-s1.js — Korean sentence patterns 1-150
 // Added by Claude after the parts were made; first, before the general "Took over ..." (rules revision 11: rent while in prison or rehab).
 LES.I18n.sentences('ko', [
+  [/^Got a raise from (.+) \((.+)\/mo\)$/, "{1}에게서 월급이 올랐다 (월 {2})"],
+  [/^(.+) gave a raise after asking \((.+)\/mo\)$/, "요청하자 {1}이(가) 월급을 올려 주었다 (월 {2})"],
   [/^Gave a job at (.+) to (.+) \(family\)$/, "{1}의 일자리를 {2}에게 주었다 (가족)"],
   [/^(.+) let (.+) go \(three losing months\)$/, "{1}이(가) {2}을(를) 내보냈다 (석 달 연속 적자)"],
   [/^Bought a home to let \((.+)\) for (.+) with a (.+) loan$/, "임대용 주택({1})을 {2}에 구입했다 (대출 {3})"],

@@ -213,6 +213,19 @@
       <p class="note">${esc(T('care.note'))}</p>`;
   }
   // Your own business: run it (put money in, sell, close) or start one the engine would allow.
+  // Your staff (businesses that hire people, step 2): who works for you, the posts to fill, offers to people you know.
+  function staffHtml(w, p) {
+    const sc = Pl.staffCard && Pl.staffCard(w, p);
+    if (!sc) return '';
+    const s = w.player, busy = (k, pid) => s.pending.some(c => c.kind === k && (pid === undefined || c.args.pid === pid));
+    let h = `<h4>${esc(T('staff.title'))}</h4>`;
+    h += sc.staff.length ? `<ul class="list-plain life-jobs">${sc.staff.map(m => `<li><span>${UI.plink(w, m.id)}${m.family ? ` <small class="muted">· ${esc(T('staff.family'))}</small>` : ''}<br><small class="muted">${esc(T('staff.row', { job: G(m.job), pay: U.fmtMoney(m.pay), fit: Math.round(m.fit * 100) }))}</small></span><span><button class="ghost small" data-raisestaff="${m.id}" ${busy('RAISE_STAFF', m.id) ? 'disabled' : ''}>${esc(T('staff.raise'))}</button> <button class="ghost small" data-letgo="${m.id}" ${busy('LET_GO', m.id) ? 'disabled' : ''}>${esc(T('staff.letgo'))}</button></span></li>`).join('')}</ul>` : `<p class="muted">${esc(T('staff.none'))}</p>`;
+    for (const post of sc.posts.filter(x => x.have < x.n)) {
+      const j = LES.C.JOB_BY_ID[post.job], cands = Pl.staffCandidates(w, p, post.job);
+      h += `<p class="muted">${esc(T('staff.open', { job: G(j.title), have: post.have, n: post.n }))}</p>${cands.length ? `<div class="life-cats">${cands.map(q => `<button class="ghost small" data-offerjob="${q.id}|${post.job}" ${busy('OFFER_JOB', q.id) ? 'disabled' : ''}>${esc(T('staff.offer', { name: name1(q) }))}</button>`).join('')}</div>` : ''}`;
+    }
+    return h + `<p class="note">${esc(T('staff.auto'))}</p>`;
+  }
   function bizHtml(w, p) {
     if (!Pl.bizTypes) return '';
     const s = w.player, busy = k => s.pending.some(c => c.kind === k), b = p.manages >= 0 && w.biz[p.manages] && w.biz[p.manages].open ? w.biz[p.manages] : null;
@@ -252,7 +265,8 @@
     const old = P.age(w, p) >= 55 && !p.retired && Pl.HANDLERS.RETIRE ? `<div class="life-cats"><button data-retire="1" ${busy('RETIRE') ? 'disabled' : ''}>${esc(T('work.retire'))}</button>${p.job && !s.keepWorking && P.age(w, p) >= 58 ? `<button data-keep="1" ${busy('KEEP_WORKING') ? 'disabled' : ''}>${esc(T('work.keep'))}</button>` : ''}</div>` : '';
     const now = p.job ? `<p>${esc(T('work.now', { job: p.job.title, pay: U.fmtMoney(p.job.salary), date: U.fmtDate(p.job.startDay) }))}</p>${Pl.HANDLERS.ASK_RAISE && !p.job.fixedTitle ? `<button class="ghost small" data-raise="1" ${busy('ASK_RAISE') ? 'disabled' : ''}>${esc(T('work.raise'))}</button> <button class="ghost small" data-quit="1" ${busy('QUIT_JOB') ? 'disabled' : ''}>${esc(T('work.quit'))}</button>` : ''}` : '';
     const when = v => { const d = v.closeDay - w.day; return d > 0 ? T('time.inDays', { count: d }) : T('time.today'); };
-    return `${now}${old}${bizHtml(w, p)}${apps.length ? `<h4>${esc(T('jobs.yourApps'))}</h4><ul class="list-plain">${apps.map(a => `<li><span>📄 ${esc(G(a.title))} · ${U.fmtMoney(a.salary)}</span><span class="muted">${esc(T('jobs.decides', { when: a.closeDay > w.day ? T('time.inDays', { count: a.closeDay - w.day }) : T('time.today') }))}</span></li>`).join('')}</ul>` : ''}
+    const bb = Pl.bossOf && Pl.bossOf(w, p), boss = bb ? `<p class="muted">${esc(T('work.boss', { boss: LES.P.name(bb.boss), biz: bb.biz.name }))}</p>` : '';
+    return `${now}${boss}${old}${bizHtml(w, p)}${staffHtml(w, p)}${apps.length ? `<h4>${esc(T('jobs.yourApps'))}</h4><ul class="list-plain">${apps.map(a => `<li><span>📄 ${esc(G(a.title))} · ${U.fmtMoney(a.salary)}</span><span class="muted">${esc(T('jobs.decides', { when: a.closeDay > w.day ? T('time.inDays', { count: a.closeDay - w.day }) : T('time.today') }))}</span></li>`).join('')}</ul>` : ''}
       <h4>${esc(T('jobs.openings'))}</h4>
       ${list.length ? `<ul class="list-plain life-jobs">${list.map(v => {
         const applied = v.appSet.has(p.id), queued = waiting.includes(v.id);
@@ -267,7 +281,7 @@
   // page, the latest lines of your story, settings. Views B (planner) and C (story) come next.
   const ICON = { work: '💼', money: '💰', love: '❤️', health: '🩺', learn: '🎓', community: '🤝', care: '🧸', friends: '👫', school: '🎒' };
   const GROUP = { // the colour of a planned request in the day bar
-    work: ['APPLY_JOB', 'ASK_RAISE', 'QUIT_JOB', 'START_BIZ', 'INJECT', 'SELL_BIZ', 'CLOSE_BIZ', 'RETIRE', 'KEEP_WORKING'],
+    work: ['APPLY_JOB', 'ASK_RAISE', 'QUIT_JOB', 'START_BIZ', 'INJECT', 'SELL_BIZ', 'CLOSE_BIZ', 'RETIRE', 'KEEP_WORKING', 'OFFER_JOB', 'RAISE_STAFF', 'LET_GO'],
     money: ['INVEST', 'SELL', 'BUY_STOCK', 'SELL_STOCK', 'MOVE_HOME', 'BUY_TICKET', 'BUY_HOME', 'BUY_SMALLER', 'SELL_HOME', 'PAY_EXTRA', 'ASK_DEPOSIT', 'BUY_LET', 'SELL_LET'],
     love: ['DATE_NIGHT', 'ASK_DATE', 'ASK_PARTNER', 'PROPOSE', 'SEPARATE', 'COUNSEL', 'BABY_WISH', 'CARE_CHILD', 'CHOOSE_SCHOOL', 'VISIT', 'GIFT', 'AFFAIR', 'END_AFFAIR', 'CONFESS', 'ASK_CARE'],
     friends: ['MAKE_FRIEND', 'MEET_ONLINE', 'HANG_OUT', 'HELP_FRIEND', 'ASK_HELP', 'INTRODUCE'],
@@ -298,7 +312,7 @@
     datenight: ['DATE_NIGHT', () => ({})], meetoff: ['MEET_OFFICIAL', v => ({ role: v })], law: ['PROPOSE_LAW', v => { const i = v.indexOf('|'); return { key: v.slice(0, i), v: v.slice(i + 1) }; }], online: ['MEET_ONLINE', () => ({})], hang: ['HANG_OUT', v => ({ pid: num(v) })], helpfr: ['HELP_FRIEND', v => ({ pid: num(v) })], askjob: ['ASK_HELP', v => ({ pid: num(v), kind: 'job' })],
     askmoney: ['ASK_HELP', v => ({ pid: num(v), kind: 'money' })],
     buyhome: ['BUY_HOME', v => ({ tier: num(v) })], buysmall: ['BUY_SMALLER', () => ({})], sellhome: ['SELL_HOME', () => ({}), 'home.sure'], payextra: ['PAY_EXTRA', v => ({ share: num(v) })],
-    askdep: ['ASK_DEPOSIT', () => ({})], buylet: ['BUY_LET', v => ({ tier: num(v) })], selllet: ['SELL_LET', v => ({ i: num(v) }), 'home.sure'], intro: ['INTRODUCE', v => ({ pid: num(v) })], confess: ['CONFESS', () => ({}), 'love.sure'],
+    askdep: ['ASK_DEPOSIT', () => ({})], offerjob: ['OFFER_JOB', v => { const [pid, job] = v.split('|'); return { pid: num(pid), job }; }], raisestaff: ['RAISE_STAFF', v => ({ pid: num(v) })], letgo: ['LET_GO', v => ({ pid: num(v) }), 'staff.sure'], buylet: ['BUY_LET', v => ({ tier: num(v) })], selllet: ['SELL_LET', v => ({ i: num(v) }), 'home.sure'], intro: ['INTRODUCE', v => ({ pid: num(v) })], confess: ['CONFESS', () => ({}), 'love.sure'],
   };
   const actionOf = b => { for (const k of Object.keys(ACTIONS)) if (b.dataset[k] !== undefined && b.dataset[k] !== '') return [k, ACTIONS[k]]; return null; };
   const whyText = (w, kind, args, r) => LES.I18n.render(Pl.whyNot(w, kind, args, r));

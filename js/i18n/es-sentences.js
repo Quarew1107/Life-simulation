@@ -2,6 +2,8 @@
 // native speaker. Same keys as js/i18n/en.js; see docs/TRANSLATING.md.
 // Added by Claude after the parts were made; first, before the general "Took over ..." (rules revision 11).
 LES.I18n.sentences('es', [
+  [/^Got a raise from (.+) \((.+)\/mo\)$/, "{1} le subió el sueldo ({2} al mes)"],
+  [/^(.+) gave a raise after asking \((.+)\/mo\)$/, "{1} le subió el sueldo tras pedirlo ({2} al mes)"],
   [/^Gave a job at (.+) to (.+) \(family\)$/, "Dio un trabajo en {1} a {2} (familia)"],
   [/^(.+) let (.+) go \(three losing months\)$/, "{1} despidió a {2} (tres meses de pérdidas)"],
   [/^Bought a home to let \((.+)\) for (.+) with a (.+) loan$/, "Compró una vivienda para alquilar ({1}) por {2} con un préstamo de {3}"],
