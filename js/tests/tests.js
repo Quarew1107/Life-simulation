@@ -3569,6 +3569,24 @@
     // A moment that asks for a home request can only offer it when it can happen.
     const tg = Pl.TARGETS;
     check('Home moments ask only for what can happen now (buy when renting, sell when owning)', !!tg.homeBuy(w, p) && !tg.homeSell(w, p) && !tg.homeExtra(w, p));
+    // ChatGPT's 25 home moments (HM-001..025): each has its situation, names and requests in the game, texts in five
+    // languages; offered to an owner, a moment whose choice asks the bank really becomes that request.
+    const hm = Pl.EVENTS.filter(e => /^HM-/.test(e.id)), hmBad = [];
+    for (const e of hm) {
+      if (!Pl.CONDITIONS[e.when] || !Pl.PARAMS[e.params]) hmBad.push(`${e.id}: situation ${e.when}`);
+      for (const c of e.choices) if (c.cmd && (!Pl.HANDLERS[c.cmd] || !Pl.TARGETS[c.target])) hmBad.push(`${e.id}.${c.id}: ${c.cmd}/${c.target}`);
+      if (!Pl.effectsOf(e.id, e.choices[0].id)) hmBad.push(`${e.id}: no effects`);
+    }
+    check('All 25 home moments are in the game: situations, names, requests and effects', hm.length >= 25 && !hmBad.length, hmBad.slice(0, 4).join(' '));
+    const ow = make('ph-hm', (x, q) => q.adult && q.isHead && !!q.own && q.debt.mortgage > 0 && P.age(x, q) < 60);
+    if (ow) {
+      const o = Pl.person(ow), ev = hm.find(e => e.id === 'HM-013'); // (a rate rise: pay extra off the loan, sell, or tighten the budget)
+      const ch = ev && ev.choices.find(c => c.cmd === 'PAY_EXTRA'), item = ev && { uid: `t-${ev.id}`, ev: ev.id, day: ow.day, expires: ow.day + 20, params: Pl.PARAMS[ev.params](ow, o) };
+      if (item) ow.player.inbox.push(item);
+      ow.ledger.pay('GENESIS', o, 'cash', 12 * Math.max(o.mcost, ow.px(1000)));
+      const r = item ? Pl.choose(ow, item.uid, ch.id) : null;
+      check('An owner offered a home moment: the choice that asks for something becomes a real request, its result shown with what changed', !!r && (!!r.command || !!r.error) && ow.player.journal.some(j => j.kind === 'choice' && j.ev === ev.id) && /\S/.test(I.render(ow.player.journal[ow.player.journal.length - 1])), `${ev && ev.id} ${ch && ch.cmd} ${r && (r.error || r.command.kind)}`);
+    } else check('A played owner to offer a home moment to', false);
     // Every home text exists in the five languages.
     const keys = ['act.BUY_HOME', 'cmd.BUY_HOME.ok', 'cmd.BUY_HOME.income', 'cmd.SELL_HOME.ok', 'cmd.PAY_EXTRA.ok', 'cmd.ASK_DEPOSIT.refused', 'cmd.BUY_LET.ok', 'cmd.SELL_LET.ok', 'home.quote', 'home.trend'];
     const miss = [];
