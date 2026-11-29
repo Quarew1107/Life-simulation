@@ -1,0 +1,304 @@
+{
+ "batch": "P8",
+ "fit": "box",
+ "colours": "own",
+ "sheets": [
+  {
+   "file": "p8-lake.png",
+   "rows": [
+    [
+     {
+      "id": "town.lake.my",
+      "w": 224,
+      "h": 176,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "town.lake",
+      "w": 224,
+      "h": 176,
+      "type": "art",
+      "fit": "stretch"
+     }
+    ]
+   ]
+  },
+  {
+   "file": "p8-hill.png",
+   "rows": [
+    [
+     {
+      "id": "town.hill.my",
+      "w": 224,
+      "h": 176,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "town.hill.uk",
+      "w": 224,
+      "h": 176,
+      "type": "art",
+      "fit": "stretch"
+     }
+    ],
+    [
+     {
+      "id": "town.hill.us",
+      "w": 224,
+      "h": 176,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "town.hill.cn",
+      "w": 224,
+      "h": 176,
+      "type": "art",
+      "fit": "stretch"
+     }
+    ]
+   ]
+  },
+  {
+   "file": "p8-forest.png",
+   "rows": [
+    [
+     {
+      "id": "town.forest.my",
+      "w": 224,
+      "h": 176,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "town.forest",
+      "w": 224,
+      "h": 176,
+      "type": "art",
+      "fit": "stretch"
+     }
+    ]
+   ]
+  },
+  {
+   "file": "p8-park.png",
+   "rows": [
+    [
+     {
+      "id": "town.park.my",
+      "w": 128,
+      "h": 176,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "town.park.uk",
+      "w": 128,
+      "h": 176,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "town.park.us",
+      "w": 128,
+      "h": 176,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "town.park.cn",
+      "w": 128,
+      "h": 176,
+      "type": "art",
+      "fit": "stretch"
+     }
+    ]
+   ]
+  },
+  {
+   "file": "p8-strips.png",
+   "rows": [
+    [
+     {
+      "id": "town.strip.plaza",
+      "w": 48,
+      "h": 176,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "town.strip.garden",
+      "w": 48,
+      "h": 176,
+      "type": "art",
+      "fit": "stretch"
+     }
+    ]
+   ]
+  },
+  {
+   "file": "p8-fields.png",
+   "rows": [
+    [
+     {
+      "id": "town.padang.town",
+      "w": 64,
+      "h": 176,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "town.padang.school",
+      "w": 192,
+      "h": 64,
+      "type": "art",
+      "fit": "stretch"
+     }
+    ],
+    [
+     {
+      "id": "town.golf",
+      "w": 224,
+      "h": 176,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "town.futsal",
+      "w": 96,
+      "h": 80,
+      "type": "art",
+      "fit": "stretch"
+     }
+    ]
+   ]
+  },
+  {
+   "file": "p8-lots.png",
+   "rows": [
+    [
+     {
+      "id": "town.lot.1",
+      "w": 224,
+      "h": 176,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "town.lot.2",
+      "w": 224,
+      "h": 176,
+      "type": "art",
+      "fit": "stretch"
+     }
+    ],
+    [
+     {
+      "id": "town.lot.3",
+      "w": 224,
+      "h": 176,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "town.lot.4",
+      "w": 224,
+      "h": 176,
+      "type": "art",
+      "fit": "stretch"
+     }
+    ]
+   ]
+  },
+  {
+   "file": "p8-construction.png",
+   "rows": [
+    [
+     {
+      "id": "town.construction.1",
+      "w": 224,
+      "h": 64,
+      "type": "art",
+      "fit": "stretch"
+     }
+    ],
+    [
+     {
+      "id": "town.construction.2",
+      "w": 224,
+      "h": 64,
+      "type": "art",
+      "fit": "stretch"
+     }
+    ],
+    [
+     {
+      "id": "town.construction.3",
+      "w": 224,
+      "h": 64,
+      "type": "art",
+      "fit": "stretch"
+     }
+    ]
+   ]
+  },
+  {
+   "file": "p8-rail.png",
+   "rows": [
+    [
+     {
+      "id": "town.rail",
+      "w": 224,
+      "h": 32,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "town.rail.crossing",
+      "w": 32,
+      "h": 32,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "town.rail.platform",
+      "w": 96,
+      "h": 32,
+      "type": "art",
+      "fit": "stretch"
+     }
+    ]
+   ]
+  },
+  {
+   "file": "p8-buildings.png",
+   "rows": [
+    [
+     {
+      "id": "town.privschool",
+      "w": 144,
+      "h": 112,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "town.hq",
+      "w": 96,
+      "h": 160,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "town.bank",
+      "w": 48,
+      "h": 64,
+      "type": "art",
+      "fit": "stretch"
+     }
+    ]
+   ]
+  }
+ ]
+}

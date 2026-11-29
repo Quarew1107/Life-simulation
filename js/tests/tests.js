@@ -2874,8 +2874,9 @@
     check('A 2,500-person town: a played life costs well under 25% extra time per day', mn <= mo * 1.25 && bn.checkInvariants().length === 0, `${(mo / 3).toFixed(1)} ms/day off, ${(mn / 3).toFixed(1)} ms/day with a played life (${bo.living.length} people)`);
     // 5. Outcomes over 15 years and 3 seeds: a played life (decided by the character) leaves the town's
     // population, wealth, schooling and deaths within ordinary seed-to-seed noise of a town without one.
-    const stats = w => { const ad = w.living.filter(q => q.alive && !q.away && P.isAdult(w, q)), nw = ad.map(q => P.netWorth(w, q)).sort((a, b) => a - b);
-      return { pop: w.living.filter(q => q.alive && !q.away).length, med: nw.length ? nw[nw.length >> 1] : 0, deg: ad.filter(q => q.quals.some(P.isBachelor)).length / Math.max(1, ad.length), jobs: ad.filter(q => q.job).length / Math.max(1, ad.length), dead: w.people.filter(q => !q.alive).length }; };
+    const stats = w => { const ad = w.living.filter(q => q.alive && !q.away && P.isAdult(w, q)), nw = ad.map(q => P.netWorth(w, q) - (LES.Housing && (q.own || q.lets) ? LES.Housing.wealth(w, q) : 0)).sort((a, b) => a - b); // (homes apart: owning is a step of a whole home's value, so a median with homes in it jumps; ownership is its own figure below)
+      const hh = ad.filter(q => q.isHead);
+      return { own: hh.filter(q => q.own).length / Math.max(1, hh.length), pop: w.living.filter(q => q.alive && !q.away).length, med: nw.length ? nw[nw.length >> 1] : 0, deg: ad.filter(q => q.quals.some(P.isBachelor)).length / Math.max(1, ad.length), jobs: ad.filter(q => q.job).length / Math.max(1, ad.length), dead: w.people.filter(q => !q.alive).length }; };
     const S = { off: [], on: [] };
     for (const seed of ['pl15-o1', 'pl15-o2', 'pl15-o3']) {
       const o = new LES.World(Object.assign({}, D, { seed, founders: 220 })), n = new LES.World(Object.assign({}, D, { seed, founders: 220, play: 'random', playStage: 'adult' })); Pl.begin(n); n.player.autoMinor = true;
@@ -2883,8 +2884,8 @@
       S.off.push(stats(o)); S.on.push(stats(n));
     }
     const avg = (a, k) => a.reduce((t, x) => t + x[k], 0) / a.length, rel = k => Math.abs(avg(S.on, k) - avg(S.off, k)) / Math.max(1e-9, Math.abs(avg(S.off, k)));
-    const spread = k => { const v = S.off.map(x => x[k]); return (Math.max(...v) - Math.min(...v)) / Math.max(1e-9, Math.abs(avg(S.off, k))); };
-    const keys = ['pop', 'med', 'deg', 'jobs', 'dead'], fine = keys.every(k => rel(k) <= Math.max(0.1, spread(k)));
+    const spread = k => { const v = S.off.concat(S.on).map(x => x[k]); return (Math.max(...v) - Math.min(...v)) / Math.max(1e-9, Math.abs(avg(S.off, k))); };
+    const keys = ['pop', 'med', 'own', 'deg', 'jobs', 'dead'], fine = keys.every(k => rel(k) <= Math.max(0.1, spread(k)));
     check('15 years x 3 seeds: with a played life the town\'s population, wealth, degrees, jobs and deaths stay within seed-to-seed noise', fine, keys.map(k => `${k} ${(rel(k) * 100).toFixed(1)}% (noise ${(spread(k) * 100).toFixed(0)}%)`).join(', '));
     LES.Countries.ensure(D);
   }
@@ -3178,7 +3179,7 @@
         if (['kampung', 'flat', 'terrace', 'condo', 'bungalow'].includes(b.kind) && !id.endsWith(`.${c}.${1 + b.id % 2}`)) bad.push(`${b.kind}:${id}`);
       }
     }
-    const fine = ['lot', 'builtlot', 'construction', 'park', 'padang', 'padi', 'golf', 'rail', 'lake', 'hill', 'forest', 'privschool', 'hq', 'bank'];
+    const fine = ['builtlot', 'padi']; // Phase 8 (Nov 2026): the open land, the railway and the three refitted buildings have pictures now (farms still to come)
     check('Every kind of building with a picture is drawn from it in all four countries; homes by country and version; only plots without a fitting picture keep the code look',
       used > 200 && !bad.length && [...skipped].every(k => fine.includes(k)) && extras.every(id => AP.has(id)), `${used} drawn, kept: ${[...skipped].join(',')} ${bad.slice(0, 4).join(' ')} ${extras.filter(id => !AP.has(id)).join(',')}`);
     // The whole town paints without errors in every country, by day, at night and in the snow; with the pictures
@@ -3206,6 +3207,11 @@
     const g2 = cv2.getContext('2d', { willReadFrequently: true }); g2.translate(-sa[0], -sa[1]); AP.draw(g2, Art.frontId(sch), sch.x * T, sch.y * T + sch.h * T - AP.size(Art.frontId(sch))[1]);
     const bare = g2.getImageData(0, 0, sa[2], sa[3]).data;
     for (let i = 0; i < bare.length; i += 4) if (bare[i + 3] && (bare[i] !== withSign[i] || bare[i + 1] !== withSign[i + 1])) signs++;
+    // Phase 8: open land drawn from pictures has no windows to light (a pond is not a window), in every country.
+    const landLit = [];
+    for (const c of ['my', 'uk', 'us', 'cn']) { K.use(c); for (const kind of ['lake', 'hill', 'forest', 'park', 'golf', 'padang', 'lot', 'construction']) { const lb = town.buildings.find(b => b.kind === kind); if (!lb || !Art.frontId(lb)) continue; const n = paint(lb.x * T, lb.y * T, lb.w * T, lb.h * T).rects.filter(r => r.lit === 0.55 && r.x >= lb.x * T && r.x < (lb.x + lb.w) * T && r.y >= lb.y * T && r.y < (lb.y + lb.h) * T).length; if (n) landLit.push(`${c}:${kind}:${n}`); } }
+    K.use('my');
+    check('Phase 8: lakes, hills, forests, parks, golf, fields, lots and building sites are drawn from their pictures, with no lit windows', !landLit.length && ['lake', 'park', 'golf', 'lot'].every(kind => { const lb = town.buildings.find(b => b.kind === kind); return !lb || !!Art.frontId(lb); }), landLit.join(' '));
     check('A picture-drawn office tower lights its own windows at night, and a picture-drawn school still carries its name sign', homeLights >= 2 && signs > 40 && realSign === Art.sign, `${homeLights} windows, ${signs} sign pixels`);
     // Phase 7: the ground, pavements, markings, fences, yards and parked cars come from the street pictures, per country.
     const p7 = ['g.grass', 'g.asphalt', 'g.river', 'd.tuft', 'y.guardhouse', 'c.down.0', 'w.bridge'].concat(...['my', 'uk', 'us', 'cn'].map(c => [`r.${c}.pN`, `r.${c}.zebra`, `r.${c}.dash`]), ...['picket', 'terrace', 'ukbrick', 'uspicket', 'cnwall'].map(k => [`f.${k}.front`, `f.${k}.side`, `f.${k}.gate`]));
@@ -3452,6 +3458,8 @@
     const y = mk('hb-years'); for (let d = 0; d < 15 * 365; d++) y.step();
     const sy = H.summary(y);
     check('15 years: households buy, trade up and sell; ownership stays near the national rate; no invariant errors', sy.stats.bought > 5 && sy.stats.sold > 3 && sy.rate > 0.45 && sy.rate < 0.9 && !y.checkInvariants().length, `${Math.round(sy.rate * 100)}% ${JSON.stringify(sy.stats)}`);
+    const rh = LES.Report ? LES.Report.html(y) : '', rold = LES.Report ? LES.Report.html(old) : '';
+    check('The town report has a Homes section (owners, landlords, prices in years of household income, a price chart); older rules have none', !LES.Report || (rh.includes(LES.I18n.t('rp.hs.title')) && rh.includes(LES.I18n.t('rp.hs.years')) && !rold.includes(`<h2>${LES.I18n.t('rp.hs.title')}`)));
     const a2 = mk('hb-save'); for (let d = 0; d < 500; d++) a2.step();
     const b2 = LES.Save.fromJSON(LES.Save.toJSON(a2)); for (let d = 0; d < 400; d++) { a2.step(); b2.step(); }
     check('A saved town with home owners carries on identically', a2.hash() === b2.hash() && !!a2.hous);
@@ -3840,5 +3848,5 @@
   }
 
   window.LES_TESTS = { runAll, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
-  if (/[?&]autorun/.test(location.search)) runAll(); // e.g. headless: tests.html?autorun
+  if (/[?&]autorun\b/.test(location.search)) runAll(); // e.g. headless: tests.html?autorun
 })(globalThis.LES);

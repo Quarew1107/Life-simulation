@@ -962,13 +962,23 @@
   const CC = () => (UKSTYLE() ? 'uk' : USSTYLE() ? 'us' : CNSTYLE() ? 'cn' : 'my');
   const artHas = id => TOWNART && !!LES.ArtPack && LES.ArtPack.ready && LES.ArtPack.has(id);
   const HOME_ART = new Set(['kampung', 'flat', 'terrace', 'condo', 'bungalow']);
+  // Phase 8 (Nov 2026): open land drawn from pictures too: lakes, hills, forests, parks and the narrow plaza and
+  // garden strips, the padang and the school field, golf, empty lots (four kinds; oil palm only in Malaysia), the
+  // builder's yard by stage, the railway. Land has no windows to light and no roof to snow on.
+  const LAND = new Set(['lake', 'hill', 'forest', 'park', 'padang', 'golf', 'lot', 'construction', 'rail']);
+  function frontIds(b) {
+    const c = CC();
+    if (HOME_ART.has(b.kind)) return [`town.${b.kind}.${c}.${1 + b.id % 2}`];
+    if (b.kind === 'park' && b.w <= 3) return [`town.strip.${b.block && b.block.code === 'X' ? 'plaza' : 'garden'}`];
+    if (b.kind === 'padang') return [b.w <= 4 ? 'town.padang.town' : 'town.padang.school'];
+    if (b.kind === 'lot') { const v = c === 'my' ? [1, 2, 3, 4] : [1, 2, 4]; return [`town.lot.${v[b.id % v.length]}`]; }
+    if (b.kind === 'construction') return [`town.construction.${1 + siteStage(b)}`];
+    return [`town.${b.kind}.${c}`, `town.${b.kind}`];
+  }
   function frontId(b) {
     if (!TOWNART || !LES.ArtPack || !LES.ArtPack.ready) return null;
-    const ids = HOME_ART.has(b.kind) ? [`town.${b.kind}.${CC()}.${1 + b.id % 2}`] : [`town.${b.kind}.${CC()}`, `town.${b.kind}`];
-    const id = ids.find(i => LES.ArtPack.has(i));
-    if (!id) return null;
-    const [fw, fh] = LES.ArtPack.size(id);
-    return fw <= b.w * 16 && fh <= b.h * 16 ? id : null; // a picture bigger than the plot is not used
+    const fits = i => { const [fw, fh] = LES.ArtPack.size(i); return fw <= b.w * 16 && fh <= b.h * 16; }; // a picture bigger than the plot is not used
+    return frontIds(b).find(i => LES.ArtPack.has(i) && fits(i)) || null;
   }
   // A canvas stand-in that draws nothing (the code-drawn look is run on it to paint only the signs).
   const NULLG = (() => { const P = new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => 0 : P), set: () => true, apply: () => P }); return P; })();
@@ -978,6 +988,7 @@
     let f = fronts.get(id);
     if (f) return f;
     const img = LES.ArtPack.pixels(id), W = img.width, H = img.height, d = img.data;
+    if (/^town\.(lake|hill|forest|park|strip|padang|golf|lot|construction|rail)\b/.test(id)) { f = { lights: [], roof: 0, snow: LES.ArtPack.toCanvas(img) }; fronts.set(id, f); return f; } // land: no windows, no roof
     const glass = new Uint8Array(W * H);
     for (let i = 0; i < W * H; i++) { const r = d[i * 4], gg = d[i * 4 + 1], bb = d[i * 4 + 2]; if (d[i * 4 + 3] && bb - r > 45 && bb >= gg && bb > 100) glass[i] = 1; }
     let roof = Math.round(H * 0.5); // the roof ends where the first row of windows starts
@@ -1012,7 +1023,7 @@
     const x = X + Math.floor((W - fw) / 2), y = Y + H - fh; // a smaller picture stands at the front of its plot
     if (!vis(x - 24, y - 24, fw + 48, fh + 48)) return true;
     const f = frontInfo(id);
-    castShadow(g, x, y, fw, fh, 3);
+    if (!LAND.has(b.kind)) castShadow(g, x, y, fw, fh, 3); // (land lies flat)
     if (SNOW) g.drawImage(f.snow, x, y); else LES.ArtPack.draw(g, id, x, y);
     for (const r of f.lights) addLight(x + r.x, y + r.y, r.w, r.h, 0.55);
     const keep = lightRects; lightRects = null; SIGNS = g;

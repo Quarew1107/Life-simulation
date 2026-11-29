@@ -28,7 +28,8 @@ async def run(page, expr, timeout):
                              "--no-first-run", "--disable-gpu", "--allow-file-access-from-files",
                              # a hidden window must not have its timers slowed down (tests pause with setTimeout)
                              "--disable-background-timer-throttling", "--disable-renderer-backgrounding",
-                             "--disable-backgrounding-occluded-windows", "--disable-features=IntensiveWakeUpThrottling", "about:blank"],
+                             "--disable-backgrounding-occluded-windows", "--disable-features=IntensiveWakeUpThrottling,CalculateNativeWinOcclusion",
+                             "about:blank"],
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         ws_url = None
@@ -82,9 +83,17 @@ async def run(page, expr, timeout):
                 if v.startswith("file:") and v.endswith("|complete"):
                     break
                 await asyncio.sleep(0.2)
+            # Keep the page awake. A long run (over ~15 minutes) used to stall with the page "idle": the browser froze
+            # the hidden page, and the next setTimeout(0) the tests yield on never fired. The page is told it is
+            # active and focused, and a heartbeat timer stays pending while the expression runs (Nov 2026).
+            for method, params in (("Page.setWebLifecycleState", {"state": "active"}), ("Emulation.setFocusEmulationEnabled", {"enabled": True})):
+                try:
+                    await call(method, params)
+                except Exception:
+                    pass
             try:
                 r = await asyncio.wait_for(call("Runtime.evaluate", {
-                    "expression": f"(async () => {{ return ({expr}); }})()",
+                    "expression": f"(async () => {{ const __hb = setInterval(() => {{}}, 2000); try {{ return ({expr}); }} finally {{ clearInterval(__hb); }} }})()",
                     "awaitPromise": True, "returnByValue": True}), timeout)
             except asyncio.TimeoutError:
                 # Still running: pause the page and show where it is (an endless loop shows up here).

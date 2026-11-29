@@ -36,7 +36,7 @@
     my: { years: [20, 19, 19, 18, 20], deposit: 0.1, term: 35, endAge: 70, spread: 0.017, dsr: 0.35, outright0: 0.8, target: 0.75, fixYears: 1 },
     uk: { years: [16, 19, 18, 17, 12], deposit: 0.1, term: 30, endAge: 75, spread: 0.02, dsr: 0.35, outright0: 0.3, target: 0.65, fixYears: 5 },
     us: { years: [9, 15, 15, 15, 12], deposit: 0.1, term: 30, endAge: 85, spread: 0.025, dsr: 0.36, outright0: 0.5, target: 0.65, fixYears: 0 },
-    cn: { years: [26, 28, 30, 30, 28], deposit: 0.2, term: 30, endAge: 70, spread: 0.008, dsr: 0.5, outright0: 0.6, target: 0.9, fixYears: 1 },
+    cn: { years: [26, 28, 30, 30, 28], deposit: 0.2, term: 30, endAge: 70, spread: 0.008, dsr: 0.5, outright0: 0.6, target: 0.9, fixYears: 1, helpMul: 1.6 }, // (both families pooling for a deposit is common in China)
   };
   H.rules = w => H.RULES[LES.Countries.of(w.cfg)] || H.RULES.my;
   // A home's name when it is owned: the lowest level is named for renting a room in the packs, so it gets its own.
@@ -269,10 +269,11 @@
   H.familyHelp = function (w, p, tier) {
     const q = H.quote(w, p, tier, { cash: 0 }), need = q.deposit + Math.max(p.mcost, w.px(500)) - LES.Finance.liquid(w, p);
     if (need <= 0) return 0;
-    const R = rng(w), F = LES.Finance, parents = p.parents.map(id => w.people[id]).filter(g => g && g.alive && !g.away && !g.inst).sort((a, b) => a.id - b.id);
+    const R = rng(w), F = LES.Finance, pt = p.partnerId !== null ? w.people[p.partnerId] : null; // both partners' parents may chip in
+    const parents = [...new Set(p.parents.concat(pt && pt.alive ? pt.parents : []))].map(id => w.people[id]).filter(g => g && g.alive && !g.away && !g.inst).sort((a, b) => a.id - b.id);
     const spare = g => Math.max(0, F.liquid(w, g) - 6 * Math.max(g.mcost, w.px(500)));
     if (!parents.length || parents.reduce((a, g) => a + spare(g), 0) < need) return 0;
-    if (R.next() >= U.clamp(0.25 + 0.5 * parents.reduce((a, g) => a + g.pers.resp, 0) / parents.length / 100, 0.1, 0.8)) return 0;
+    if (R.next() >= U.clamp((0.25 + 0.5 * parents.reduce((a, g) => a + g.pers.resp, 0) / parents.length / 100) * (H.rules(w).helpMul || 1), 0.1, 0.9)) return 0;
     let given = 0;
     for (const g of parents) {
       const amt = Math.min(need - given, spare(g));
