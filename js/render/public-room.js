@@ -255,6 +255,7 @@
       let pose = got.spot.pose;
       if (g === 'child' && pose === 'sitback' && hash(s.p.id, w.lastDay, Math.floor(tick / 6)) < 0.25) pose = 'hand'; // a hand up in class
       if (g === 'child' && pose === 'watch' && SPORT[plan.base]) pose = 'fan'; // a child cheers from the stands
+      if (g === 'adult' && pose === 'watch' && SPORT[plan.base] && hash(s.p.id, 7) < 0.5 && A().has('person.adult.cheer.0')) pose = 'cheer'; // half the adults stand and cheer (Phase 8B)
       if (g === 'child' && pose === 'keeper') pose = 'kick';
       if (g === 'child' && ['watch', 'type'].includes(pose)) pose = 'sitback';
       if (g === 'child' && ['serve', 'talk', 'repair', 'carry', 'sing', 'bowl', 'run', 'lift'].includes(pose)) pose = pose === 'bowl' || pose === 'sing' ? 'cheer' : 'stand';

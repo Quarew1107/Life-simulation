@@ -3179,7 +3179,7 @@
         if (['kampung', 'flat', 'terrace', 'condo', 'bungalow'].includes(b.kind) && !id.endsWith(`.${c}.${1 + b.id % 2}`)) bad.push(`${b.kind}:${id}`);
       }
     }
-    const fine = ['builtlot', 'padi']; // Phase 8 (Nov 2026): the open land, the railway and the three refitted buildings have pictures now (farms still to come)
+    const fine = ['builtlot']; // Phase 8 (Nov 2026): the open land, the railway, the three refitted buildings and (8B) the farms have pictures now
     check('Every kind of building with a picture is drawn from it in all four countries; homes by country and version; only plots without a fitting picture keep the code look',
       used > 200 && !bad.length && [...skipped].every(k => fine.includes(k)) && extras.every(id => AP.has(id)), `${used} drawn, kept: ${[...skipped].join(',')} ${bad.slice(0, 4).join(' ')} ${extras.filter(id => !AP.has(id)).join(',')}`);
     // The whole town paints without errors in every country, by day, at night and in the snow; with the pictures
@@ -3209,7 +3209,7 @@
     for (let i = 0; i < bare.length; i += 4) if (bare[i + 3] && (bare[i] !== withSign[i] || bare[i + 1] !== withSign[i + 1])) signs++;
     // Phase 8: open land drawn from pictures has no windows to light (a pond is not a window), in every country.
     const landLit = [];
-    for (const c of ['my', 'uk', 'us', 'cn']) { K.use(c); for (const kind of ['lake', 'hill', 'forest', 'park', 'golf', 'padang', 'lot', 'construction']) { const lb = town.buildings.find(b => b.kind === kind); if (!lb || !Art.frontId(lb)) continue; const n = paint(lb.x * T, lb.y * T, lb.w * T, lb.h * T).rects.filter(r => r.lit === 0.55 && r.x >= lb.x * T && r.x < (lb.x + lb.w) * T && r.y >= lb.y * T && r.y < (lb.y + lb.h) * T).length; if (n) landLit.push(`${c}:${kind}:${n}`); } }
+    for (const c of ['my', 'uk', 'us', 'cn']) { K.use(c); for (const kind of ['lake', 'hill', 'forest', 'park', 'golf', 'padang', 'lot', 'construction', 'padi']) { const lb = town.buildings.find(b => b.kind === kind); if (!lb || !Art.frontId(lb)) continue; const n = paint(lb.x * T, lb.y * T, lb.w * T, lb.h * T).rects.filter(r => r.lit === 0.55 && r.x >= lb.x * T && r.x < (lb.x + lb.w) * T && r.y >= lb.y * T && r.y < (lb.y + lb.h) * T).length; if (n) landLit.push(`${c}:${kind}:${n}`); } }
     K.use('my');
     check('Phase 8: lakes, hills, forests, parks, golf, fields, lots and building sites are drawn from their pictures, with no lit windows', !landLit.length && ['lake', 'park', 'golf', 'lot'].every(kind => { const lb = town.buildings.find(b => b.kind === kind); return !lb || !!Art.frontId(lb); }), landLit.join(' '));
     check('A picture-drawn office tower lights its own windows at night, and a picture-drawn school still carries its name sign', homeLights >= 2 && signs > 40 && realSign === Art.sign, `${homeLights} windows, ${signs} sign pixels`);
@@ -3659,7 +3659,7 @@
     const goals = p => p.items.filter(it => /goal/.test(it.id) && it.rot).length;
     check('Phase 8: the stadium has seats, a running track round a pitch with its centre circle and two goals; the futsal court too; ten players\' places with two keepers',
       ['pub.floor.stand', 'pub.floor.tracklane', 'pub.floor.track', 'pub.floor.pitch'].every(f => floors.has(f)) && goals(st) === 2 && goals(fu) === 2 && st.spots.play.length === 10 && st.spots.play.filter(x => x.pose === 'keeper').length === 2 && fu.spots.audience.length >= 6
-      && ['person.adult.kick.0', 'person.adult.keeper.1', 'person.child.kick.0', 'person.child.fan.1'].every(id => AP.has(id)));
+      && ['person.adult.kick.0', 'person.adult.keeper.1', 'person.child.kick.0', 'person.child.fan.1', 'person.adult.cheer.0', 'person.adult.cheer.1'].every(id => AP.has(id)) && ['my', 'uk', 'us', 'cn'].every(c => AP.has(`town.padi.${c}`)));
     const fake = (act, age) => ({ p: w.living.find(q => (age < 13 ? !q.adult && LES.P.age(w, q) >= 6 : q.adult) && q.alive), act, staff: false, age, slot: { act } });
     const pl = R.placePublic(w, st, [fake('TRAIN', 30), fake('REST', 30), fake('SOCIAL', 9)], -1, 0).people;
     check('At the stadium, someone who came to train plays on the pitch (kicking or in goal), someone else watches from the seats, a child cheers',

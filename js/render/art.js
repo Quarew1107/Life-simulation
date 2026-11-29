@@ -965,7 +965,7 @@
   // Phase 8 (Nov 2026): open land drawn from pictures too: lakes, hills, forests, parks and the narrow plaza and
   // garden strips, the padang and the school field, golf, empty lots (four kinds; oil palm only in Malaysia), the
   // builder's yard by stage, the railway. Land has no windows to light and no roof to snow on.
-  const LAND = new Set(['lake', 'hill', 'forest', 'park', 'padang', 'golf', 'lot', 'construction', 'rail']);
+  const LAND = new Set(['lake', 'hill', 'forest', 'park', 'padang', 'golf', 'lot', 'construction', 'rail', 'padi']); // (padi: the farm field of each country, Phase 8B)
   function frontIds(b) {
     const c = CC();
     if (HOME_ART.has(b.kind)) return [`town.${b.kind}.${c}.${1 + b.id % 2}`];
@@ -988,7 +988,7 @@
     let f = fronts.get(id);
     if (f) return f;
     const img = LES.ArtPack.pixels(id), W = img.width, H = img.height, d = img.data;
-    if (/^town\.(lake|hill|forest|park|strip|padang|golf|lot|construction|rail)\b/.test(id)) { f = { lights: [], roof: 0, snow: LES.ArtPack.toCanvas(img) }; fronts.set(id, f); return f; } // land: no windows, no roof
+    if (/^town\.(lake|hill|forest|park|strip|padang|golf|lot|construction|rail|padi)\b/.test(id)) { f = { lights: [], roof: 0, snow: LES.ArtPack.toCanvas(img) }; fronts.set(id, f); return f; } // land: no windows, no roof
     const glass = new Uint8Array(W * H);
     for (let i = 0; i < W * H; i++) { const r = d[i * 4], gg = d[i * 4 + 1], bb = d[i * 4 + 2]; if (d[i * 4 + 3] && bb - r > 45 && bb >= gg && bb > 100) glass[i] = 1; }
     let roof = Math.round(H * 0.5); // the roof ends where the first row of windows starts
