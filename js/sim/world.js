@@ -469,6 +469,7 @@
       }
       for (const b of this.biz) if (b.open) F.bizMonth(this, b);
       if (LES.BizStaff && LES.BizStaff.on(this)) LES.BizStaff.month(this); // rev 14: businesses hire and let go
+      if (LES.Sport && LES.Sport.on(this)) LES.Sport.month(this); // rev 15: sport, training and coaching
       Lb.monthClose(this);
       for (const p of this.living) {
         if (!p.alive || !p.adult) continue;
@@ -685,6 +686,7 @@
       const errs = [];
       if (LES.Housing && this.hous) errs.push(...LES.Housing.check(this));
       if (LES.BizStaff && this.bizStaff) errs.push(...LES.BizStaff.check(this));
+      if (LES.Sport && this.sport) errs.push(...LES.Sport.check(this));
       let total = this.ledger.sectorTotal();
       for (const p of this.people) {
         total += p.cash + p.trust + p.epf;

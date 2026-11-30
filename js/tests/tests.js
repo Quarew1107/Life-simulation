@@ -2047,7 +2047,7 @@
     const Pl = LES.Player, D = LES.DEFAULTS, P = LES.P, I = LES.I18n;
     LES.Countries.ensure(D);
     const make = (seed, extra) => { const w = new LES.World(Object.assign({}, D, { seed, founders: 150, play: 'random', playStage: 'newborn' }, extra || {})); Pl.begin(w); return w; };
-    const w = make('pl5-t'), off = new LES.World(Object.assign({}, D, { seed: 'pl5-t', founders: 150 }));
+    const w = make('pl5-t3'), off = new LES.World(Object.assign({}, D, { seed: 'pl5-t3', founders: 150 })); // (rules revision 15: in 'pl5-t' the baby now goes to the welfare home, with no carer to reach for)
     check('Start at Birth: nobody is played yet; the badge says you are waiting', w.player.waiting === 'birth' && Pl.person(w) === null && Pl.summary(w).waiting);
     let d = 0;
     for (; d < 900 && w.player.waiting; d++) { w.step(); off.step(); }
@@ -2055,7 +2055,7 @@
     const p = Pl.person(w);
     check('Waiting changes nothing in the town', !w.player.played && w.stableHash() === off.stableHash());
     check('You become the first real baby born in town after play began, with real parents caring for you', !!p && p.alive && !p.migrant && P.age(w, p) < 0.02 && p.parents.length === 2 && (p.caregivers.length > 0 || p.guardian === 'WELFARE') && w.player.chain.length === 1 && w.player.journal.some(e => e.key === 'life.born'), p ? I.render(w.player.journal.find(e => e.key === 'life.born')) : `none after ${d} days`);
-    const w2 = make('pl5-t'), sv = LES.Save.fromJSON(LES.Save.toJSON(w2));
+    const w2 = make('pl5-t3'), sv = LES.Save.fromJSON(LES.Save.toJSON(w2));
     for (let k = 0; k < d; k++) sv.step();
     check('A save made while waiting picks the same baby after loading', sv.player.id === w.player.id && !sv.player.waiting);
     // Reaching for the carer: the carer decides; a "yes" is one real care session, a "no" changes nothing.
@@ -3595,6 +3595,63 @@
     check('Every home text is in all five languages', !miss.length, miss.slice(0, 4).join(' '));
   }
 
+  // Sports careers, step 1 (rules revision 15, Nov 2026): js/sim/sport.js.
+  async function sportTests() {
+    print('--- Sport: sports, skill, rating, training, coaching, injuries ---', 'info');
+    const D = LES.DEFAULTS, SP = LES.Sport, P = LES.P, C = LES.C;
+    const mk = (seed, extra) => new LES.World(Object.assign({}, D, { seed, founders: 200 }, extra || {}));
+    const old = mk('sp-old', { rulesRev: 14 }), off = mk('sp-off', { sport: 'off' });
+    for (let d = 0; d < 400; d++) { old.step(); off.step(); }
+    check('Older rules (revision 14) and the setting off: nobody plays sport', !old.sport && !off.sport && !old.people.concat(off.people).some(p => p.sport));
+    // Rating: body fit, skill, game sense, and the personality that suits the sport.
+    const w = mk('sp-1'); for (let d = 0; d < 40; d++) w.step();
+    const p = w.living.find(q => q.adult && q.alive && !q.away && P.age(w, q) > 20 && P.age(w, q) < 30), swim = SP.BY_ID.swimming;
+    const keep = p.sport; SP.start(w, p, swim, 40);
+    const r0 = SP.rating(p); p.sport.skill = 60; p.sport.best = 60; const r1 = SP.rating(p);
+    const dis = p.pers.dis; p.pers.dis = 90; const r2 = SP.rating(p); p.pers.dis = 10; const r3 = SP.rating(p); p.pers.dis = dis;
+    const att = p.att.slice(); p.att[C.END] = Math.min(10, p.att[C.END] + 2); const r4 = SP.rating(p); p.att = att;
+    check('Rating: more skill, a stronger body for the sport, and the personality that suits it (discipline for swimming) all raise it', r1 > r0 && r2 > r3 && r4 > r1 && r1 >= 0 && r1 <= 100, `${r0.toFixed(1)} ${r1.toFixed(1)} ${r2.toFixed(1)}/${r3.toFixed(1)} ${r4.toFixed(1)}`);
+    // Training: children learn fastest; a coach, a harder load and discipline help; harder near the top.
+    const kid = w.living.find(q => q.alive && !q.away && P.age(w, q) >= 8 && P.age(w, q) < 12);
+    const kidKeep = kid.sport; SP.start(w, kid, swim, 40);
+    const gK = SP.gain(w, kid, -1), gA = SP.gain(w, p, -1), gC = SP.gain(w, p, 0.8);
+    p.sport.load = 'hard'; const gH = SP.gain(w, p, -1), iH = SP.injuryChance(w, p, false); p.sport.load = 'light'; const gL = SP.gain(w, p, -1), iL = SP.injuryChance(w, p, false), iLc = SP.injuryChance(w, p, true);
+    p.sport.load = 'normal'; p.sport.skill = 95; const gTop = SP.gain(w, p, -1); p.sport.skill = 60;
+    check('Training: a child gains faster than an adult like them; a coach 1.3-2x; hard more than light; little room near the top', gK > gA * 0.9 * (0.5 + SP.talent(kid, swim) / 10) / (0.5 + SP.talent(p, swim) / 10) * (0.7 + 0.6 * kid.pers.dis / 100) / (0.7 + 0.6 * p.pers.dis / 100) && gC / gA >= 1.3 && gC / gA <= 2 && gH > gA && gA > gL && gTop < gA / 4, `${gK.toFixed(2)} ${gA.toFixed(2)} ${gC.toFixed(2)} ${gH.toFixed(2)} ${gL.toFixed(2)} ${gTop.toFixed(2)}`);
+    check('Injuries: more likely with a hard load, less with a coach', iH > iL && iLc < iL);
+    // A coach: a real townsperson who was good at the sport; the fee goes through the town's books.
+    const coach = w.living.find(q => q.adult && q.alive && !q.away && q !== p && P.age(w, q) > 30 && P.age(w, q) < 60);
+    const cKeep = coach.sport; SP.start(w, coach, swim, 70);
+    const q = SP.coachQ(w, coach), fee = SP.fee(w, q);
+    w.ledger.pay('GENESIS', p, 'cash', 20 * fee + 4 * p.mcost);
+    const found = SP.findCoach(w, p, new Map());
+    check('Finding a coach: a townsperson with a best skill of 55+ in the same sport, quality 0-1, a monthly fee the payer can afford', !!found && found.c.sport.best >= SP.COACH_MIN && q > 0 && q <= 1 && fee > 0, `${found && found.c.id} q ${q.toFixed(2)} fee ${fee}`);
+    p.sport.coach = found ? found.c.id : coach.id;
+    const pc = p.cash, cc = w.people[p.sport.coach].cash;
+    SP.month(w);
+    const paid = pc - p.cash, got = w.people[p.sport.coach].cash - cc;
+    check('A month with a coach: the student pays the fee to the coach (nothing lost on the way), with no invariant errors', (p.sport.coach < 0 || (paid >= fee * 0.99 && got === paid) || !SP.active(p)) && !w.checkInvariants().length, `${paid} ${got} ${fee}`);
+    p.sport = keep; kid.sport = kidKeep; coach.sport = cKeep;
+    for (const x of w.living) if (x.sport && x.sport.coach >= 0 && (!w.people[x.sport.coach].sport || w.people[x.sport.coach].sport.id !== x.sport.id)) x.sport.coach = -1;
+    // The country's favourites: who picks what.
+    const R = new LES.RNG('sp-pick'), share = (code, sid) => { LES.Countries.use(code); const ww = mk('sp-c-' + code, { country: code }); let n = 0, k = 0; for (const x of ww.living) for (let i = 0; i < 5; i++) { n++; if (SP.pick(ww, x, R).id === sid) k++; } LES.Countries.use(D.country || 'my'); return k / n; };
+    const pp = [share('cn', 'pingpong'), share('uk', 'pingpong'), share('us', 'basketball'), share('uk', 'basketball'), share('my', 'badminton'), share('us', 'badminton')];
+    check('Country favourites: ping pong in China, basketball in the USA, badminton in Malaysia (each more than in the UK or USA)', pp[0] > 2 * pp[1] && pp[2] > 2 * pp[3] && pp[4] > 2 * pp[5], pp.map(x => x.toFixed(2)).join(' '));
+    LES.Countries.use('my');
+    // Over years: a share of children and adults play, coaches teach, nobody breaks the books.
+    const y = mk('sp-years'); for (let d = 0; d < 15 * 365; d++) y.step();
+    const sm = SP.summary(y);
+    check('15 years: about a third of children and one adult in ten play a sport, some with a coach, with no invariant errors', sm.kidShare > 0.15 && sm.kidShare < 0.55 && sm.adultShare > 0.04 && sm.adultShare < 0.3 && sm.coaches > 0 && sm.stats.injuries > 0 && !y.checkInvariants().length, JSON.stringify(sm).slice(0, 300));
+    check('Ratings stay in 0-100 and the best in town are clearly better than beginners', sm.top.length > 0 && sm.top[0].rating <= 100 && sm.top[0].rating > 50);
+    const a2 = mk('sp-save'); for (let d = 0; d < 4 * 365; d++) a2.step();
+    const b2 = LES.Save.fromJSON(LES.Save.toJSON(a2)); for (let d = 0; d < 300; d++) { a2.step(); b2.step(); }
+    check('A saved town with sport carries on identically', a2.hash() === b2.hash() && JSON.stringify(SP.summary(a2)) === JSON.stringify(SP.summary(b2)));
+    const miss = [];
+    for (const c of ['zh-Hans', 'ja', 'ko', 'es']) { await new Promise(r => LES.I18n.set(c, r)); for (const k of ['Sport careers', 'Off: no sport careers']) if (!LES.I18n.hasName(k)) miss.push(`${c}:${k}`); }
+    await new Promise(r => LES.I18n.set('en', r));
+    check('The sport setting is translated in all five languages', !miss.length, miss.join(' '));
+  }
+
   // Businesses that hire people (rules revision 14, Nov 2026): js/sim/bizstaff.js.
   async function bizStaffTests() {
     print('--- Businesses that hire people: posts, payroll, layoffs, family, job balance ---', 'info');
@@ -3971,6 +4028,7 @@
       await playHomeTests();
       await bizStaffTests();
       await playStaffTests();
+      await sportTests();
       await buildingArtTests();
       await crimeRevTests();
       await wealthRevTests();
@@ -4006,6 +4064,6 @@
     document.title = failed ? `FAILED ${failed}` : `PASSED ${passed}`;
   }
 
-  window.LES_TESTS = { runAll, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
+  window.LES_TESTS = { runAll, sportTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
   if (/[?&]autorun\b/.test(location.search)) runAll(); // e.g. headless: tests.html?autorun
 })(globalThis.LES);
