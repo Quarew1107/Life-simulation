@@ -3256,7 +3256,7 @@
     }
     check('All 320 moments and 40 callbacks have effects and English texts (title, situation, choices, results)', orig.length === 320 && cbs.length === 40 && !noFx.length && !noText.length, `${noFx.slice(0, 5)} ${noText.slice(0, 5)}`);
     const per = {}; for (const e of fresh) { const k = e.id.slice(0, 2); per[k] = (per[k] || 0) + 1; }
-    const weak = fresh.filter(e => e.choices.some(c => { const f = Pl.effectsOf(e.id, c.id) || {}; return !(c.cmd || f.trait || f.bond || f.rep || f.grow || f.their || f.susp || f.cost || f.mem); })).map(e => e.id);
+    const weak = fresh.filter(e => e.choices.some(c => { const f = Pl.effectsOf(e.id, c.id) || {}; return !(c.cmd || f.trait || f.bond || f.rep || f.grow || f.their || f.susp || f.cost || f.mem || f.skill || f.form || f.fame || f.inj); })).map(e => e.id); // (skill, form, fame, injury: the sport moments)
     check('The new moments: at least 10 for each stage, 20 for adults and 10 about affairs (mature stories only), each choice with a real effect besides mood', per.BA >= 10 && per.CH >= 10 && per.TE >= 10 && per.AD >= 20 && per.SE >= 10 && per.AF >= 10 && fresh.filter(e => e.id.startsWith('AF')).every(e => e.mature) && fresh.every(e => Pl.CONDITIONS[e.when] || !e.when) && !weak.length, JSON.stringify(per) + weak.join(','));
     check('Every callback borrows a real situation and needs its memory', cbs.every(e => Pl.CONDITIONS[e.when] && (Pl.CALLBACKS.find(c => c.id === e.id) || {}).mem === e.callback));
     // Balance: the mood the reactions add stays close to the old reactions, stage by stage (per choice, on average).
@@ -3781,6 +3781,67 @@
     check('Every sport text is in all five languages', !miss.length, miss.join(' '));
   }
 
+  // Sports careers, step 5 (Nov 2026): ChatGPT's 55 sport moments (SP-001..055), js/sim/player-sport.js and player-moments.js.
+  async function playSportMomentTests() {
+    print('--- Play a Life: sport moments (55 from ChatGPT: situations, names, skill, form, fame, injuries) ---', 'info');
+    const Pl = LES.Player, D = LES.DEFAULTS, P = LES.P, SP = LES.Sport, I = LES.I18n, CO = Pl.CONDITIONS, PA = Pl.PARAMS;
+    const sp = Pl.EVENTS.filter(e => /^SP-/.test(e.id)), bad = [], MOOD = ['happy', 'stress', 'energy', 'time'];
+    for (const e of sp) {
+      if (!CO[e.when] || !PA[e.params]) bad.push(`${e.id}: situation ${e.when}`);
+      if (e.minAge < 7 || e.maxAge > 60) bad.push(`${e.id}: ages`);
+      for (const c of e.choices) {
+        if (c.cmd && (!Pl.HANDLERS[c.cmd] || !Pl.TARGETS[c.target])) bad.push(`${e.id}.${c.id}: ${c.cmd}/${c.target}`);
+        const f = Pl.effectsOf(e.id, c.id);
+        if (!f || !Object.keys(f).some(k => !MOOD.includes(k))) bad.push(`${e.id}.${c.id}: no real effect`);
+      }
+    }
+    check('All 55 sport moments are in the game (ages 7-60): situations, names, requests and a real effect on every choice', sp.length >= 55 && !bad.length, bad.slice(0, 4).join(' '));
+    const miss = [];
+    for (const c of ['zh-Hans', 'ja', 'ko', 'es', 'en']) {
+      await new Promise(r => I.set(c, r));
+      for (const e of sp) if (!I.has(`ev.${e.id}.title`) || !I.has(`ev.${e.id}.a.res`)) miss.push(`${c}:${e.id}`);
+      for (const k of ['fx.skill', 'fx.form', 'fx.fame', 'fx.injury', 'sport.lc.pingpong']) if (!I.has(k)) miss.push(`${c}:${k}`);
+    }
+    check('Sport moments and the words for what changed are in all five languages; {sport} reads in lowercase in English', !miss.length && I.t('sport.lc.badminton') === 'badminton', miss.slice(0, 4).join(' '));
+    // A played parent with a child: the child plays badminton with a town coach; you play and coach too.
+    let w = null, me = null, kid = null;
+    for (let k = 0; k < 30 && !kid; k++) {
+      w = new LES.World(Object.assign({}, D, { seed: `pspm-${k}`, founders: 300, play: 'random', playStage: 'adult' })); Pl.begin(w); for (let d = 0; d < 3; d++) w.step();
+      me = Pl.person(w);
+      kid = me && P.age(w, me) >= 30 && P.age(w, me) < 55 ? me.children.map(id => w.people[id]).find(c => c.alive && !c.away && !c.inst && P.age(w, c) >= 7 && P.age(w, c) < 12) : null;
+    }
+    const coach = w.living.find(q => q.adult && q.alive && !q.away && !q.inst && q !== me && !me.children.includes(q.id) && P.age(w, q) >= 30 && P.age(w, q) < 60);
+    const bad0 = SP.BY_ID.badminton;
+    SP.start(w, coach, bad0, 75); coach.sport.coaching = w.day;
+    SP.start(w, kid, bad0, 20); kid.sport.coach = coach.id;
+    SP.start(w, me, bad0, 60); me.sport.coaching = w.day;
+    const kp = CO.sportKid(w, kid) && PA.sportKid(w, kid), pp = CO.sportParent(w, me) && PA.sportParent(w, me);
+    check('A child who plays: the sport moment names their coach and parent; for you, the parent moment names your child and their coach', !!kp && kp.coach === P.name(coach) && !!kp.parent && kp.sport.key === 'sport.lc.badminton' && !!pp && pp.child === P.name(kid) && pp.coach === P.name(coach), `${JSON.stringify(kp)} ${JSON.stringify(pp)}`);
+    // Coaching: a young player of your sport could join (the moment's request asks them), then they are your student.
+    const np = CO.sportCoachNew(w, me) && PA.sportCoachNew(w, me), tgt = np && Pl.TARGETS.sportStudent(w, me, { params: np });
+    check('As a coach with a free place, a coaching moment names a young player who could join, and asking them is a request you can make', !!np && np.pid === kid.id && !!tgt && Pl.check(w, 'TAKE_STUDENT', tgt).ok, JSON.stringify(np));
+    kid.sport.coach = me.id;
+    const cp = CO.sportCoach(w, me) && PA.sportCoach(w, me);
+    check('With a student, the coach moment names them and their parent', !!cp && cp.student === P.name(kid) && !!cp.parent && cp.pid === kid.id, JSON.stringify(cp));
+    // Injured, and a better coach to look for; a friend for fun.
+    me.injuredUntil = w.day + 10;
+    const ip = CO.sportInjured(w, me) && PA.sportInjured(w, me), fc = Pl.TARGETS.sportFindCoach(w, me);
+    check('Injured: the moment names a coach to visit (its request visits them); looking for a coach finds one with a free place', !!ip && ip.coach === P.name(coach) && ip.pid === coach.id && !!fc && fc.pid === coach.id && CO.sportFun(w, me), `${JSON.stringify(ip)} ${JSON.stringify(fc)}`);
+    me.injuredUntil = 0;
+    check('Not playing, the sport situations are off', (() => { const was = me.sport; me.sport = null; const r = !CO.sportFun(w, me) && !CO.sportInjured(w, me) && !CO.sportPro(w, me); me.sport = was; return r; })());
+    // The four new effects: skill, form, fame, a small injury; shown in the journal's words.
+    const s0 = me.sport.skill, f0 = me.sport.form || 0, out = Pl.applyEffects(w, me, { skill: 2, form: 3, fame: 1, inj: 1 }, {});
+    const txt = I.render(Pl.fxText(out));
+    check('Sport effects: skill +2, form +3, fame +1 and a small injury (one to three weeks), in the journal\'s words', Math.round(me.sport.skill - s0) === 2 && me.sport.form === f0 + 3 && me.sport.fame >= 1 && SP.injured(w, me) && me.injuredUntil - w.day <= 21 && /sport skill \+2/.test(txt) && /injured, \d wk out/.test(txt), txt);
+    // A real choice: a moment offered to you, a story choice that trains your skill and form.
+    me.injuredUntil = 0;
+    const ev = sp.find(e => e.id === 'SP-046'), item = { uid: 't-SP-046', ev: ev.id, day: w.day, expires: w.day + 20, params: PA[ev.params](w, me) };
+    w.player.cool = {}; w.player.hoursDay = -1; w.player.inbox.push(item);
+    const s1 = me.sport.skill, r = Pl.choose(w, item.uid, 'b'); Pl.tick(w);
+    const j = w.player.journal.filter(x => x.kind === 'choice').pop();
+    check('Choosing in a sport moment changes your sport and the journal says so', !!r && !r.error && me.sport.skill > s1 && !!j && j.ev === 'SP-046' && /sport skill/.test(I.render(j)) && !w.checkInvariants().length, `${r && r.error} ${j && I.render(j)}`);
+  }
+
   // Sports careers, step 6 (Nov 2026): Phase 9 art, the sports complex and its rooms.
   async function sportArtTests() {
     print('--- Sport art (Phase 9): the sports complex, its rooms, sport poses, watching your match ---', 'info');
@@ -4203,6 +4264,7 @@
       await sportCompTests();
       await playSportTests();
       await sportArtTests();
+      await playSportMomentTests();
       await buildingArtTests();
       await crimeRevTests();
       await wealthRevTests();
@@ -4238,6 +4300,6 @@
     document.title = failed ? `FAILED ${failed}` : `PASSED ${passed}`;
   }
 
-  window.LES_TESTS = { runAll, sportArtTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
+  window.LES_TESTS = { runAll, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
   if (/[?&]autorun\b/.test(location.search)) runAll(); // e.g. headless: tests.html?autorun
 })(globalThis.LES);

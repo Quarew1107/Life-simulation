@@ -123,6 +123,13 @@
       if (s.affair.susp >= 100 && Pl.affairComesOut) Pl.affairComesOut(w, p, 'found');
     }
     if (e.rep) { const was = s.rep === undefined ? 50 : s.rep; s.rep = U.clamp(was + e.rep, 0, 100); if (s.rep !== was) out.push(['rep', s.rep - was]); }
+    // Sport moments (SP-xxx): skill in your sport (0-100), form for the next matches (-10..10), fame (0-100), a small
+    // injury (one to three weeks out). Only while you play a sport (js/sim/sport.js).
+    const sp = p.sport && LES.Sport && LES.Sport.active(p) ? p.sport : null;
+    if (sp && e.skill) { const was = sp.skill; sp.skill = U.clamp(sp.skill + e.skill, 0, 100); sp.best = Math.max(sp.best || 0, sp.skill); const d = Math.round(sp.skill - was); if (d) out.push(['skill', d]); }
+    if (sp && e.form) { const was = sp.form || 0; sp.form = U.clamp(was + e.form, -10, 10); const d = Math.round(sp.form - was); if (d) out.push(['form', d]); }
+    if (sp && e.fame) { const was = sp.fame || 0; sp.fame = U.clamp(was + e.fame, 0, 100); if (sp.fame !== was) out.push(['fame', sp.fame - was]); }
+    if (sp && e.inj && !(p.injuredUntil > w.day)) { const days = Pl.rng(w).int(7, 21); p.injuredUntil = w.day + days; sp.inj = (sp.inj || 0) + 1; out.push(['injury', Math.ceil(days / 7)]); }
     if (e.mem) (s.memories = s.memories || {})[e.mem] = w.day;
     return out;
   };
@@ -169,6 +176,8 @@
       if (c === 'trait') return { key: x === 'up' ? 'fx.traitUp' : 'fx.trait', params: { trait: { key: `trait.${v}` } } };
       if (c === 'bond') return { key: 'fx.bond', params: { name: v, n: sign(x) } };
       if (c === 'time') return { key: 'fx.time', params: { count: v } };
+      if (c === 'skill' || c === 'form' || c === 'fame') return { key: `fx.${c}`, params: { n: sign(v) } };
+      if (c === 'injury') return { key: 'fx.injury', params: { count: v } };
       return { key: 'fx.cost', params: { amt: v } };
     });
     if (!items.length) return { key: 'fx.list0' };

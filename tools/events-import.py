@@ -65,6 +65,13 @@ def effects(text, names, where):
         m = re.fullmatch(r'COST (\d*\.?\d+) pay', tok)
         if m: e['cost'] = float(m.group(1)); continue
         if re.fullmatch(r'REQUEST \w+', tok): e['req'] = tok.split()[1]; continue
+        # sport moments (SP-xxx, Nov 2026): skill in the sport, form for the next matches, fame, a small injury
+        m = re.fullmatch(r'(SKILL|FORM|FAME) ([+-]\d+)', tok)
+        if m:
+            v = int(m.group(2)); lim = {'SKILL': 4, 'FORM': 10, 'FAME': 3}[m.group(1)]
+            if abs(v) > lim or (m.group(1) == 'SKILL' and v < 0): problems.append(f'{where}: {tok} out of range')
+            e[m.group(1).lower()] = e.get(m.group(1).lower(), 0) + v; continue
+        if tok == 'INJURY minor': e['inj'] = 1; continue
         problems.append(f'{where}: unknown effect "{tok}"')
     return e
 
@@ -128,7 +135,10 @@ DEFAULT_TARGET = {'AFFAIR': 'personInCard', 'END_AFFAIR': 'endAffair', 'CONFESS'
                   'BUY_HOME': 'homeBuy', 'BUY_SMALLER': 'homeSmaller', 'SELL_HOME': 'homeSell', 'PAY_EXTRA': 'homeExtra', 'ASK_DEPOSIT': 'homeDeposit',
                   'BUY_LET': 'homeLet', 'SELL_LET': 'homeSellLet', 'MOVE_HOME': 'homeMoveDown', 'DATE_NIGHT': 'dateNight',
                   # businesses that hire people (Nov 2026, js/sim/player-staff.js)
-                  'OFFER_JOB': 'bizOfferRel', 'RAISE_STAFF': 'bizWorker', 'LET_GO': 'bizWorker', 'ASK_RAISE': 'raise', 'QUIT_JOB': 'quit', 'INJECT': 'inject25'}
+                  'OFFER_JOB': 'bizOfferRel', 'RAISE_STAFF': 'bizWorker', 'LET_GO': 'bizWorker', 'ASK_RAISE': 'raise', 'QUIT_JOB': 'quit', 'INJECT': 'inject25',
+                  # sport (Nov 2026, js/sim/player-sport.js): most need nothing; a coach to ask; the student the moment names
+                  'REST': 'rest', 'FIND_COACH': 'sportFindCoach', 'TAKE_STUDENT': 'sportStudent',
+                  **{k: 'sportNone' for k in ['TRAIN_HARD', 'TRAIN_LIGHT', 'TRY_OUT', 'ENTER_EVENT', 'SIGN_CONTRACT', 'RETIRE_SPORT', 'BECOME_COACH', 'REPORT_BRIBE', 'TAKE_BRIBE', 'USE_SUPPLEMENT']}}
 AFFAIR_WHEN = {'affairChance': ('affairChance', {'other', 'partner'}), 'affairOn': ('affair', {'lover', 'partner'}), 'affairLong': ('affair', {'lover', 'partner'}),
                'affairSuspect': ('affair', {'lover', 'partner'}), 'affairFound': ('affair', {'lover', 'partner'}), 'affairOver': ('affair', {'lover', 'partner'})}
 # Home moments (new-home.txt, IDs HM-xxx): the situations of js/sim/player-home.js and the names each offers.
@@ -137,14 +147,19 @@ HOME_WHEN = {'homeRenting': {'partner'}, 'homeNearDeposit': {'partner'}, 'homePa
              'homeInherited': {'late', 'partner'}, 'homeOwnerSenior': {'child', 'partner'}}
 # Business moments (new-business.txt, IDs BZ-xxx): the situations of js/sim/player-staff.js.
 HOME_WHEN.update({'bizHiring': {'relative', 'partner'}, 'bizStaff': {'worker'}, 'bizLosing': {'worker', 'partner'}, 'bizBoss': {'boss'}, 'bizFamilyBoss': {'boss'}})
+# Sport moments (new-sport.txt, IDs SP-xxx): the situations of js/sim/player-sport.js; each also offers {sport}.
+HOME_WHEN.update({'sportKid': {'sport', 'coach', 'parent'}, 'sportTeen': {'sport', 'coach', 'teammate', 'parent'}, 'sportScouted': {'sport', 'coach', 'parent'},
+                  'sportBigEvent': {'sport', 'coach', 'teammate'}, 'sportPro': {'sport', 'coach', 'teammate', 'partner'}, 'sportInjured': {'sport', 'coach', 'partner'},
+                  'sportFading': {'sport', 'coach', 'partner'}, 'sportCoach': {'sport', 'student', 'parent'}, 'sportCoachNew': {'sport', 'student', 'parent'},
+                  'sportFun': {'sport', 'friend'}, 'sportParent': {'sport', 'child', 'coach'}})
 PH = {}  # names each original moment offers: from its texts
 for k, v in texts['en'].items():
     m = re.match(r'ev\.(\w{2}-\d+)\.', k)
     if m and m.group(1) in EV: PH.setdefault(m.group(1), set()).update(re.findall(r'\{(\w+)\}', v))
 STAGE = {'BA': 'baby', 'CH': 'child', 'TE': 'teen', 'AD': 'adult', 'SE': 'senior', 'AF': 'adult'}
 fresh, mems_new_set, mems_new_used = [], set(), set()
-for f in ['new-baby.txt', 'new-child.txt', 'new-teen.txt', 'new-adult.txt', 'new-senior.txt', 'new-affair.txt', 'new-home.txt', 'new-business.txt']:
-    if not os.path.exists(os.path.join(new, f)) and f in ('new-home.txt', 'new-business.txt'): continue  # (these come later)
+for f in ['new-baby.txt', 'new-child.txt', 'new-teen.txt', 'new-adult.txt', 'new-senior.txt', 'new-affair.txt', 'new-home.txt', 'new-business.txt', 'new-sport.txt']:
+    if not os.path.exists(os.path.join(new, f)) and f in ('new-home.txt', 'new-business.txt', 'new-sport.txt'): continue  # (these come later)
     for b in blocks(os.path.join(new, f)):
         L, ch = parse(b)
         eid = L['ID']; when = L.get('When', '')
@@ -159,7 +174,9 @@ for f in ['new-baby.txt', 'new-child.txt', 'new-teen.txt', 'new-adult.txt', 'new
         elif when.split(';')[0].strip() in AFFAIR_WHEN:
             w0 = when.split(';')[0].strip(); entry = {'when': w0, 'params': AFFAIR_WHEN[w0][0]}; names = AFFAIR_WHEN[w0][1]; src_cmds = {}
         elif when.split(';')[0].strip() in HOME_WHEN:
-            w0 = when.split(';')[0].strip(); entry = {'when': w0, 'params': w0}; names = HOME_WHEN[w0]; src_cmds = {}
+            w0 = when.split(';')[0].strip()
+            if w0 == 'sportCoach' and 'REQUEST TAKE_STUDENT' in b: w0 = 'sportCoachNew'
+            entry = {'when': w0, 'params': w0}; names = HOME_WHEN[w0]; src_cmds = {}
         else: problems.append(f'{eid}: unknown When "{when}"'); continue
         ages = re.match(r'(\d+(?:\.\d+)?) to (\d+(?:\.\d+)?)', L['Ages'])
         fx = [effects(c[3], names, f'{eid}.{c[0]}') for c in ch]
@@ -171,7 +188,8 @@ for f in ['new-baby.txt', 'new-child.txt', 'new-teen.txt', 'new-adult.txt', 'new
         for e in fx:
             if 'mem' in e: mems_new_set.add(e['mem'])
         if needs: mems_new_used.add(needs)
-        stage = STAGE.get(eid[:2]) or ('senior' if float(ages.group(1)) >= 65 else 'adult')  # HM: by age
+        a0 = float(ages.group(1))
+        stage = STAGE.get(eid[:2]) or (('child' if a0 < 12 else 'teen' if a0 < 18 else 'adult' if a0 < 60 else 'senior') if eid[:2] == 'SP' else 'senior' if a0 >= 65 else 'adult')  # HM, BZ: by age; SP: the game's stages
         entry.update({'id': eid, 'stage': stage, 'minAge': float(ages.group(1)), 'maxAge': float(ages.group(2)), 'mature': L.get('Mature', '').lower() == 'yes', 'needs': needs, 'fx': fx, 'targets': targets})
         fresh.append(entry)
         add_texts(eid, L, ch, ['a', 'b', 'c', 'd'][:len(ch)], names, ['ZH', 'JA', 'KO', 'ES'])
@@ -198,35 +216,35 @@ if problems: sys.exit(1)
 
 # ---- The words for what changed (journal, pop-up and profile), in every language ----
 FXW = {
- 'en': {'evt.choseRes': '{result}{fx}', 'fx.list0': '', 'fx.happy': 'happiness {n}', 'fx.stress': 'stress {n}', 'fx.energy': 'energy {n}', 'fx.rep': 'reputation {n}', 'fx.susp': 'suspicion {n}',
+ 'en': {'evt.choseRes': '{result}{fx}', 'fx.list0': '', 'fx.skill': 'sport skill {n}', 'fx.form': 'form {n}', 'fx.fame': 'fame {n}', 'fx.injury': 'injured, {count} wk out', 'fx.happy': 'happiness {n}', 'fx.stress': 'stress {n}', 'fx.energy': 'energy {n}', 'fx.rep': 'reputation {n}', 'fx.susp': 'suspicion {n}',
         'fx.their.happy': '{name} happiness {n}', 'fx.their.stress': '{name} stress {n}', 'fx.grow': '{ability} grows', 'fx.trait': '{trait} +1', 'fx.traitUp': '{trait} levels up!', 'fx.bond': 'closeness with {name} {n}', 'fx.time': '{count} h', 'fx.cost': 'spent {amt}',
         'fx.ab.INT': 'intelligence', 'fx.ab.CHA': 'charisma', 'fx.ab.AGI': 'agility', 'fx.ab.STR': 'strength', 'fx.ab.PER': 'perception',
         'trait.kind': 'Kind', 'trait.brave': 'Brave', 'trait.studious': 'Studious', 'trait.sociable': 'Sociable', 'trait.careful': 'Careful', 'trait.ambitious': 'Ambitious',
         'life.noTraits': 'Your choices will shape your character.', 'life.traitPts': '{count} choices so far', 'life.rep': 'Standing in town {n}', 'life.closest': 'closest: {names}', 'life.susp': 'suspicion {n}',
         'act.CONFESS': 'Tell {other} about the affair', 'cmd.CONFESS.stayed': 'You told {other} about the affair. They stayed, but trust will take time.', 'cmd.CONFESS.left': 'You told {other} about the affair, and they left you.',
         'cmd.CONFESS.no_affair': 'There is nothing to confess.', 'cmd.CONFESS.no_partner': 'You have no partner.', 'cmd.CONFESS.mature_off': 'Mature stories are switched off.'},
- 'zh-Hans': {'evt.choseRes': '{result}{fx}', 'fx.list0': '', 'fx.happy': '幸福感 {n}', 'fx.stress': '压力 {n}', 'fx.energy': '精力 {n}', 'fx.rep': '声望 {n}', 'fx.susp': '怀疑 {n}',
+ 'zh-Hans': {'evt.choseRes': '{result}{fx}', 'fx.list0': '', 'fx.skill': '运动技能 {n}', 'fx.form': '状态 {n}', 'fx.fame': '知名度 {n}', 'fx.injury': '受伤，休息 {count} 周', 'fx.happy': '幸福感 {n}', 'fx.stress': '压力 {n}', 'fx.energy': '精力 {n}', 'fx.rep': '声望 {n}', 'fx.susp': '怀疑 {n}',
         'fx.their.happy': '{name}的幸福感 {n}', 'fx.their.stress': '{name}的压力 {n}', 'fx.grow': '{ability}提升', 'fx.trait': '{trait} +1', 'fx.traitUp': '{trait}升级！', 'fx.bond': '与{name}的亲密度 {n}', 'fx.time': '{count} 小时', 'fx.cost': '花费 {amt}',
         'fx.ab.INT': '智力', 'fx.ab.CHA': '魅力', 'fx.ab.AGI': '敏捷', 'fx.ab.STR': '力量', 'fx.ab.PER': '观察力',
         'trait.kind': '善良', 'trait.brave': '勇敢', 'trait.studious': '好学', 'trait.sociable': '合群', 'trait.careful': '谨慎', 'trait.ambitious': '进取',
         'life.noTraits': '你的选择将塑造你的性格。', 'life.traitPts': '至今 {count} 次选择', 'life.rep': '在镇上的声望 {n}', 'life.closest': '最亲近：{names}', 'life.susp': '怀疑 {n}',
         'act.CONFESS': '向{other}坦白婚外情', 'cmd.CONFESS.stayed': '你向{other}坦白了婚外情。对方留了下来，但信任需要时间重建。', 'cmd.CONFESS.left': '你向{other}坦白了婚外情，对方离开了你。',
         'cmd.CONFESS.no_affair': '没有需要坦白的事。', 'cmd.CONFESS.no_partner': '你没有伴侣。', 'cmd.CONFESS.mature_off': '成人内容已关闭。'},
- 'ja': {'evt.choseRes': '{result}{fx}', 'fx.list0': '', 'fx.happy': '幸福度 {n}', 'fx.stress': 'ストレス {n}', 'fx.energy': '元気 {n}', 'fx.rep': '評判 {n}', 'fx.susp': '疑い {n}',
+ 'ja': {'evt.choseRes': '{result}{fx}', 'fx.list0': '', 'fx.skill': '競技の技術 {n}', 'fx.form': '調子 {n}', 'fx.fame': '知名度 {n}', 'fx.injury': 'けが（{count}週間休み）', 'fx.happy': '幸福度 {n}', 'fx.stress': 'ストレス {n}', 'fx.energy': '元気 {n}', 'fx.rep': '評判 {n}', 'fx.susp': '疑い {n}',
         'fx.their.happy': '{name}の幸福度 {n}', 'fx.their.stress': '{name}のストレス {n}', 'fx.grow': '{ability}が伸びた', 'fx.trait': '{trait} +1', 'fx.traitUp': '{trait}がレベルアップ！', 'fx.bond': '{name}との親しさ {n}', 'fx.time': '{count}時間', 'fx.cost': '{amt}を使った',
         'fx.ab.INT': '知力', 'fx.ab.CHA': '魅力', 'fx.ab.AGI': '敏捷さ', 'fx.ab.STR': '体力', 'fx.ab.PER': '観察力',
         'trait.kind': '優しい', 'trait.brave': '勇敢', 'trait.studious': '勉強熱心', 'trait.sociable': '社交的', 'trait.careful': '慎重', 'trait.ambitious': '野心的',
         'life.noTraits': '選択が性格を形作ります。', 'life.traitPts': 'これまで{count}回の選択', 'life.rep': '町での評判 {n}', 'life.closest': '親しい人：{names}', 'life.susp': '疑い {n}',
         'act.CONFESS': '{other}に浮気を打ち明ける', 'cmd.CONFESS.stayed': '{other}に浮気を打ち明けた。相手は残ったが、信頼の回復には時間がかかる。', 'cmd.CONFESS.left': '{other}に浮気を打ち明け、相手は去っていった。',
         'cmd.CONFESS.no_affair': '打ち明けることはありません。', 'cmd.CONFESS.no_partner': 'パートナーがいません。', 'cmd.CONFESS.mature_off': '大人向けのストーリーは無効になっています。'},
- 'ko': {'evt.choseRes': '{result}{fx}', 'fx.list0': '', 'fx.happy': '행복 {n}', 'fx.stress': '스트레스 {n}', 'fx.energy': '기운 {n}', 'fx.rep': '평판 {n}', 'fx.susp': '의심 {n}',
+ 'ko': {'evt.choseRes': '{result}{fx}', 'fx.list0': '', 'fx.skill': '운동 실력 {n}', 'fx.form': '컨디션 {n}', 'fx.fame': '인지도 {n}', 'fx.injury': '부상, {count}주 휴식', 'fx.happy': '행복 {n}', 'fx.stress': '스트레스 {n}', 'fx.energy': '기운 {n}', 'fx.rep': '평판 {n}', 'fx.susp': '의심 {n}',
         'fx.their.happy': '{name}의 행복 {n}', 'fx.their.stress': '{name}의 스트레스 {n}', 'fx.grow': '{ability} 성장', 'fx.trait': '{trait} +1', 'fx.traitUp': '{trait} 레벨 업!', 'fx.bond': '{name}와의 친밀도 {n}', 'fx.time': '{count}시간', 'fx.cost': '{amt} 지출',
         'fx.ab.INT': '지능', 'fx.ab.CHA': '매력', 'fx.ab.AGI': '민첩', 'fx.ab.STR': '힘', 'fx.ab.PER': '관찰력',
         'trait.kind': '다정함', 'trait.brave': '용감함', 'trait.studious': '성실함', 'trait.sociable': '사교적', 'trait.careful': '신중함', 'trait.ambitious': '야심',
         'life.noTraits': '선택이 성격을 만들어 갑니다.', 'life.traitPts': '지금까지 {count}번의 선택', 'life.rep': '마을 평판 {n}', 'life.closest': '가까운 사람: {names}', 'life.susp': '의심 {n}',
         'act.CONFESS': '{other}에게 외도를 털어놓기', 'cmd.CONFESS.stayed': '{other}에게 외도를 털어놓았다. 상대는 남았지만 신뢰를 되찾는 데는 시간이 걸린다.', 'cmd.CONFESS.left': '{other}에게 외도를 털어놓았고, 상대는 떠났다.',
         'cmd.CONFESS.no_affair': '털어놓을 일이 없습니다.', 'cmd.CONFESS.no_partner': '파트너가 없습니다.', 'cmd.CONFESS.mature_off': '성인용 이야기가 꺼져 있습니다.'},
- 'es': {'evt.choseRes': '{result}{fx}', 'fx.list0': '', 'fx.happy': 'felicidad {n}', 'fx.stress': 'estrés {n}', 'fx.energy': 'energía {n}', 'fx.rep': 'reputación {n}', 'fx.susp': 'sospecha {n}',
+ 'es': {'evt.choseRes': '{result}{fx}', 'fx.list0': '', 'fx.skill': 'habilidad deportiva {n}', 'fx.form': 'forma {n}', 'fx.fame': 'fama {n}', 'fx.injury': 'lesión, {count} sem. de baja', 'fx.happy': 'felicidad {n}', 'fx.stress': 'estrés {n}', 'fx.energy': 'energía {n}', 'fx.rep': 'reputación {n}', 'fx.susp': 'sospecha {n}',
         'fx.their.happy': 'felicidad de {name} {n}', 'fx.their.stress': 'estrés de {name} {n}', 'fx.grow': 'crece tu {ability}', 'fx.trait': '{trait} +1', 'fx.traitUp': '¡{trait} sube de nivel!', 'fx.bond': 'cercanía con {name} {n}', 'fx.time': '{count} h', 'fx.cost': 'gastaste {amt}',
         'fx.ab.INT': 'inteligencia', 'fx.ab.CHA': 'carisma', 'fx.ab.AGI': 'agilidad', 'fx.ab.STR': 'fuerza', 'fx.ab.PER': 'percepción',
         'trait.kind': 'Amable', 'trait.brave': 'Valiente', 'trait.studious': 'Estudioso', 'trait.sociable': 'Sociable', 'trait.careful': 'Prudente', 'trait.ambitious': 'Ambicioso',
@@ -234,6 +252,14 @@ FXW = {
         'act.CONFESS': 'Contarle a {other} la aventura', 'cmd.CONFESS.stayed': 'Le contaste a {other} la aventura. Se quedó, pero recuperar la confianza llevará tiempo.', 'cmd.CONFESS.left': 'Le contaste a {other} la aventura y te dejó.',
         'cmd.CONFESS.no_affair': 'No hay nada que confesar.', 'cmd.CONFESS.no_partner': 'No tienes pareja.', 'cmd.CONFESS.mature_off': 'Las historias para adultos están desactivadas.'},
 }
+# {sport} in a sport moment: the sport's own name in each language (in lowercase where a language writes it so).
+for l in LANGS:
+    src = open(f'js/i18n/{l}.js', encoding='utf-8').read()
+    for sid in ['football', 'basketball', 'badminton', 'tennis', 'pingpong', 'swimming', 'sprint', 'marathon']:
+        m = re.search(r'"sport\.' + sid + r'": "([^"]*)"', src)
+        if not m: problems.append(f'{l}: no name for sport {sid}'); continue
+        FXW[l][f'sport.lc.{sid}'] = m.group(1).lower() if l in ('en', 'es') else m.group(1)
+if problems: print(problems); sys.exit(1)
 SEP = {'en': (' (', ', ', ')'), 'zh-Hans': ('（', '，', '）'), 'ja': ('（', '、', '）'), 'ko': (' (', ', ', ')'), 'es': (' (', ', ', ')')}
 for l, (o, s_, c) in SEP.items():
     for n in range(1, 9): FXW[l][f'fx.list{n}'] = o + s_.join('{' + 'abcdefgh'[i] + '}' for i in range(n)) + c

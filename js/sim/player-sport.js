@@ -293,4 +293,95 @@
       pb: sp.pb && SPC() ? SPC().fmtTime(sp.id, sp.pb) : null, fame: Math.round(sp.fame || 0), next: Pl.sportNext(w, p), last: Pl.sportLast(w), coaching: !!sp.coaching,
       students: sp.coaching ? SP.studentsOf(w, p).map(q => ({ id: q.id, name: name(q) })) : [] });
   };
+  // ---- Sport moments (SP-xxx from ChatGPT, Nov 2026): the situations and the people they name ----
+  // Every situation needs the names it offers to be real people here (except {partner}); {sport} is the sport's name.
+  // sportKid (7-11) / sportTeen (12-17): you play ({coach}, {parent}, a {teammate} for teens); sportScouted (13-19): in an
+  // academy or well above a good rating for your age; sportBigEvent: sports day, the school games, the town marathon, the
+  // nationals or the international games in the next 14 days; sportPro: a sport contract; sportInjured; sportFading:
+  // 28-44, past your sport's peak, still competing; sportCoach: you coach a student whose parent is here ({student},
+  // {parent}); sportCoachNew: you coach with a free place and a young player of your sport could join; sportFun: an
+  // adult who plays for fun ({friend}); sportParent: your child plays ({child}, their {coach}).
+  const ageOf = (w, q) => P.age(w, q);
+  const same = (p, q) => here(q) && q !== p && active(q) && q.sport.id === p.sport.id;
+  const coachFor = (w, p) => { // your own coach, else the club's, else the town's best coach of the sport, else its best older player
+    if (!active(p)) return null;
+    const own = p.sport.coach >= 0 ? w.people[p.sport.coach] : null;
+    if (here(own) && own !== p) return own;
+    const club = w.living.find(q => here(q) && q !== p && q.job && q.job.jobId === 'sportscoach' && q.sport && q.sport.id === p.sport.id);
+    if (club) return club;
+    const cs = SP.coaches(w, p.sport.id).filter(c => c !== p).sort((a, b) => SP.coachQ(w, b) - SP.coachQ(w, a) || a.id - b.id);
+    if (cs.length) return cs[0];
+    return w.living.filter(q => same(p, q) && ageOf(w, q) >= 22 && ageOf(w, q) <= 70 && q.sport.best >= 35).sort((a, b) => b.sport.best - a.sport.best || a.id - b.id)[0] || null;
+  };
+  const parentOf = (w, p) => p.parents.map(id => w.people[id]).filter(q => here(q) && P.isAdult(w, q)).sort((a, b) => a.id - b.id)[0] || null;
+  const teammateOf = (w, p) => { // a clubmate first, else the nearest in age who plays the same sport (within 15 years)
+    const a = ageOf(w, p), L = w.living.filter(q => same(p, q) && Math.abs(ageOf(w, q) - a) <= 15);
+    const mates = p.job && p.job.club ? L.filter(q => q.job && q.job.club) : [];
+    return (mates.length ? mates : L).sort((x, y) => Math.abs(ageOf(w, x) - a) - Math.abs(ageOf(w, y) - a) || x.id - y.id)[0] || null;
+  };
+  const friendOf = (w, p) => {
+    const f = (st(w).friends || []).map(x => w.people[x.id]).filter(q => here(q) && P.isAdult(w, q));
+    return f.find(q => active(q) && q.sport.id === p.sport.id) || f.find(q => active(q)) || f[0]
+      || w.living.filter(q => same(p, q) && P.isAdult(w, q)).sort((a, b) => Math.abs(ageOf(w, a) - ageOf(w, p)) - Math.abs(ageOf(w, b) - ageOf(w, p)) || a.id - b.id)[0] || null;
+  };
+  const withParent = (w, q) => !!parentOf(w, q);
+  const studentOf = (w, p) => (p.sport && p.sport.coaching ? SP.studentsOf(w, p).filter(q => !P.isAdult(w, q) && withParent(w, q)).sort((a, b) => a.id - b.id)[0] || null : null);
+  const prospectOf = (w, p) => { // a young player of your sport who is not yours yet (one without a coach first)
+    if (!on(w) || !p.sport || !p.sport.coaching || SP.studentsOf(w, p).length >= SP.STUDENTS_MAX) return null;
+    return w.living.filter(q => here(q) && q !== p && active(q) && q.sport.id === p.sport.id && ageOf(w, q) >= 7 && !P.isAdult(w, q) && q.sport.coach !== p.id && withParent(w, q))
+      .sort((a, b) => (a.sport.coach >= 0) - (b.sport.coach >= 0) || SP.rating(b) - SP.rating(a) || a.id - b.id)[0] || null;
+  };
+  const kidOf = (w, p) => p.children.map(id => w.people[id]).filter(q => here(q) && !P.isAdult(w, q) && ageOf(w, q) >= 7 && active(q) && !!coachFor(w, q)).sort((a, b) => a.id - b.id)[0] || null;
+  const bigSoon = (w, p) => { // a big event of yours within 14 days (the league's weekly match is not one)
+    if (!active(p) || SP.injured(w, p)) return false;
+    const a = ageOf(w, p), s = SP.sportOf(p), y = w.date.year, soon = (m, dom) => { const t = (y - 1) * 365 + [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334][m] + dom - 1; return t >= w.day && t - w.day <= 14; };
+    return (a >= 7 && a < 12 && soon(6, 12)) || (a >= 12 && a < 18 && soon(8, 20))
+      || (a >= 16 && (p.sport.id === 'marathon' || p.sport.id === 'sprint' || a >= 40) && soon(10, 16))
+      || (a >= 16 && a <= 45 && s.kind !== 'team' && SP.rating(p) >= 65 && soon(11, 10))
+      || (P.isAdult(w, p) && s.kind !== 'team' && y % 4 === 0 && (SP.rating(p) >= 84 || p.sport.champ >= y - 1) && soon(7, 20));
+  };
+  const scouted = (w, p) => active(p) && ageOf(w, p) >= 13 && ageOf(w, p) < 20 && (!!p.sport.academy || SP.rating(p) >= SC().expect(ageOf(w, p)) + 8);
+  const fading = (w, p) => { const a = ageOf(w, p), s = SP.sportOf(p); return active(p) && a >= 28 && a < 45 && a > s.peak[1] && (SC().isPro(p) || SP.rating(p) >= 50); };
+  const partnerName = (w, p) => { const q = p.partnerId !== null ? w.people[p.partnerId] : null; return here(q) ? name(q) : ''; };
+  Object.assign(Pl.CONDITIONS, {
+    sportKid: (w, p) => on(w) && active(p) && ageOf(w, p) >= 7 && ageOf(w, p) < 12 && !!coachFor(w, p) && !!parentOf(w, p),
+    sportTeen: (w, p) => on(w) && active(p) && ageOf(w, p) >= 12 && ageOf(w, p) < 18 && !!coachFor(w, p) && !!parentOf(w, p) && !!teammateOf(w, p),
+    sportScouted: (w, p) => on(w) && scouted(w, p) && !!coachFor(w, p) && !!parentOf(w, p),
+    sportBigEvent: (w, p) => on(w) && bigSoon(w, p) && !!coachFor(w, p) && !!teammateOf(w, p),
+    sportPro: (w, p) => on(w) && active(p) && SC().isPro(p) && !!coachFor(w, p) && !!teammateOf(w, p),
+    sportInjured: (w, p) => on(w) && active(p) && SP.injured(w, p) && !!coachFor(w, p),
+    sportFading: (w, p) => on(w) && fading(w, p) && !!coachFor(w, p),
+    sportCoach: (w, p) => on(w) && P.isAdult(w, p) && !!studentOf(w, p),
+    sportCoachNew: (w, p) => on(w) && P.isAdult(w, p) && !!prospectOf(w, p),
+    sportFun: (w, p) => on(w) && active(p) && P.isAdult(w, p) && !SC().isPro(p) && !!friendOf(w, p),
+    sportParent: (w, p) => on(w) && P.isAdult(w, p) && !!kidOf(w, p),
+  });
+  const who = (k, q) => ({ [k]: q ? name(q) : '' });
+  const sportName = q => ({ sport: { key: `sport.lc.${q && q.sport ? q.sport.id : ''}` } });
+  const pidOf = q => ({ pid: q ? q.id : -1 }); // the person a request in the moment acts on (a coach to visit, a student...)
+  const coachP = (w, p) => { const c = coachFor(w, p); return Object.assign(sportName(p), who('coach', c), pidOf(c)); };
+  const studentP = (w, p, q) => Object.assign(sportName(p), who('student', q), who('parent', q && parentOf(w, q)), pidOf(q));
+  Object.assign(Pl.PARAMS, {
+    sportKid: (w, p) => Object.assign(coachP(w, p), who('parent', parentOf(w, p))),
+    sportTeen: (w, p) => Object.assign(coachP(w, p), who('parent', parentOf(w, p)), who('teammate', teammateOf(w, p))),
+    sportScouted: (w, p) => Object.assign(coachP(w, p), who('parent', parentOf(w, p))),
+    sportBigEvent: (w, p) => Object.assign(coachP(w, p), who('teammate', teammateOf(w, p))),
+    sportPro: (w, p) => Object.assign(coachP(w, p), who('teammate', teammateOf(w, p)), { partner: partnerName(w, p) }),
+    sportInjured: (w, p) => Object.assign(coachP(w, p), { partner: partnerName(w, p) }),
+    sportFading: (w, p) => Object.assign(coachP(w, p), { partner: partnerName(w, p) }),
+    sportCoach: (w, p) => studentP(w, p, studentOf(w, p)),
+    sportCoachNew: (w, p) => studentP(w, p, prospectOf(w, p)),
+    sportFun: (w, p) => { const f = friendOf(w, p); return Object.assign(sportName(p), who('friend', f), pidOf(f)); },
+    sportParent: (w, p) => { const k = kidOf(w, p), c = k && coachFor(w, k); return Object.assign(sportName(k), who('child', k), who('coach', c), pidOf(k)); },
+  });
+  // The requests a sport moment makes: most need nothing; a better coach with a free place; the student it names.
+  Object.assign(Pl.TARGETS, {
+    sportNone: () => ({}),
+    sportFindCoach: (w, p) => {
+      if (!active(p)) return null;
+      const c = SP.coaches(w, p.sport.id).filter(q => q !== p && q.id !== p.sport.coach && SP.studentsOf(w, q).length < SP.STUDENTS_MAX).sort((a, b) => SP.coachQ(w, b) - SP.coachQ(w, a) || a.id - b.id)[0];
+      return c ? { pid: c.id } : null;
+    },
+    sportStudent: (w, p, item) => (item && item.params && item.params.pid >= 0 ? { pid: item.params.pid } : null),
+  });
 })(globalThis.LES = globalThis.LES || {});
