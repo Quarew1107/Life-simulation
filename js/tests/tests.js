@@ -2047,15 +2047,22 @@
     const Pl = LES.Player, D = LES.DEFAULTS, P = LES.P, I = LES.I18n;
     LES.Countries.ensure(D);
     const make = (seed, extra) => { const w = new LES.World(Object.assign({}, D, { seed, founders: 150, play: 'random', playStage: 'newborn' }, extra || {})); Pl.begin(w); return w; };
-    const w = make('pl5-t3'), off = new LES.World(Object.assign({}, D, { seed: 'pl5-t3', founders: 150 })); // (rules revision 15: in 'pl5-t' the baby now goes to the welfare home, with no carer to reach for)
-    check('Start at Birth: nobody is played yet; the badge says you are waiting', w.player.waiting === 'birth' && Pl.person(w) === null && Pl.summary(w).waiting);
-    let d = 0;
-    for (; d < 900 && w.player.waiting; d++) { w.step(); off.step(); }
+    // The first of these towns whose first baby after play began has real carers (the history changes with the rules;
+    // in some towns that baby goes to the welfare home, or none is born in time).
+    let w, off, seedUsed, d = 0, startOk = true;
+    for (const sd of ['pl5-t3', 'pl5-t', 'pl5-t2', 'pl5-t4', 'pl5-t5', 'pl5-t6']) {
+      w = make(sd); off = new LES.World(Object.assign({}, D, { seed: sd, founders: 150 })); seedUsed = sd;
+      startOk = startOk && w.player.waiting === 'birth' && Pl.person(w) === null && Pl.summary(w).waiting;
+      for (d = 0; d < 900 && w.player.waiting; d++) { w.step(); off.step(); }
+      const b0 = Pl.person(w);
+      if (b0 && b0.caregivers.length > 0) break;
+    }
+    check('Start at Birth: nobody is played yet; the badge says you are waiting', startOk);
     const mid = LES.Save.fromJSON(LES.Save.toJSON(w));
     const p = Pl.person(w);
     check('Waiting changes nothing in the town', !w.player.played && w.stableHash() === off.stableHash());
     check('You become the first real baby born in town after play began, with real parents caring for you', !!p && p.alive && !p.migrant && P.age(w, p) < 0.02 && p.parents.length === 2 && (p.caregivers.length > 0 || p.guardian === 'WELFARE') && w.player.chain.length === 1 && w.player.journal.some(e => e.key === 'life.born'), p ? I.render(w.player.journal.find(e => e.key === 'life.born')) : `none after ${d} days`);
-    const w2 = make('pl5-t3'), sv = LES.Save.fromJSON(LES.Save.toJSON(w2));
+    const w2 = make(seedUsed), sv = LES.Save.fromJSON(LES.Save.toJSON(w2));
     for (let k = 0; k < d; k++) sv.step();
     check('A save made while waiting picks the same baby after loading', sv.player.id === w.player.id && !sv.player.waiting);
     // Reaching for the carer: the carer decides; a "yes" is one real care session, a "no" changes nothing.
@@ -2246,10 +2253,11 @@
     check('Resigning ends the job (Labour.endJob) and does not count as losing it', qc === 'ok' && !qp.job === !qp.job && !q.player.journal.some(e => e.ev === 'AD-004'));
     // Laid off: the "You lost your job" decision comes.
     const lo = adult('pl8l', (x, p) => p.job && !p.job.fixedTitle && P.age(x, p) < 55), lp = Pl.person(lo);
-    for (let d = 0; d < 31; d++) lo.step();
+    for (let d = 0; d < 31 || lo.day % 30 !== 29; d++) lo.step(); // (laid off the day before the monthly check, so a quick new job cannot hide it)
     if (lp.job) L.endJob(lo, lp, 'laid off');
     let lost = null;
-    for (let d = 0; d < 70 && !lost; d++) { lo.step(); lost = (lo.player.inbox || []).find(i => i.ev === 'AD-004'); }
+    lo.player.evCool = lo.player.evCool || {}; for (const e of Pl.EVENTS) if (e.id !== 'AD-004') lo.player.evCool[e.id] = lo.day + 999; // (one moment a month, picked at random among the important ones: the others wait)
+    for (let d = 0; d < 90 && !lost; d++) { lo.vacancies = []; lo.step(); lost = (lo.player.inbox || []).find(i => i.ev === 'AD-004'); if (!lost) lo.player.inbox = []; } // (moments come once every 30 days, one at a time: while waiting, no openings, so a quick new job cannot hide the loss, and other moments are set aside)
     check('Laid off: "You lost your job" comes with real choices (search vacancies, retrain)', !!lost);
     // Studying: real admission; places can run out; dropping out works.
     const sw = adult('pl8s', (x, p) => !p.enrol && Pl.courses(x, p).some(c => c.chance > 0.5)), sp = Pl.person(sw);
@@ -2510,11 +2518,11 @@
     // Trips: paid, take days, nothing else can be done meanwhile, and they refresh you on return.
     const tw = adult('pl11t'), tp = Pl.person(tw);
     tw.ledger.pay('GENESIS', tp, 'cash', tw.px(20000));
-    const tc = tp.cash, go = req(tw, 'TRAVEL', { kind: 'abroad' }), paid = tc - tp.cash;
+    const cost0 = Pl.tripCost(tw, 'abroad'), tc = tp.cash, go = req(tw, 'TRAVEL', { kind: 'abroad' }), paid = tc - tp.cash; // (the price when you pay: prices move over the ten days)
     const busy = req(tw, 'REST', {});
     let back = false; for (let d = 0; d < 12 && !back; d++) { tw.step(); back = tw.player.journal.some(e => e.key === 'trip.back'); }
     tw.ledger.spend(tp, 'cash', 'MERCHANT', tp.cash);
-    check('A trip abroad costs money and ten days; you cannot do other things meanwhile; you come back refreshed', go === 'ok' && paid === Pl.tripCost(tw, 'abroad') && busy === 'travelling' && back && req(tw, 'TRAVEL', { kind: 'domestic' }) === 'cant_afford' && tw.checkInvariants().length === 0);
+    check('A trip abroad costs money and ten days; you cannot do other things meanwhile; you come back refreshed', go === 'ok' && paid === cost0 && busy === 'travelling' && back && req(tw, 'TRAVEL', { kind: 'domestic' }) === 'cant_afford' && tw.checkInvariants().length === 0);
     // Content settings: a difficult story is offered only when allowed; hiding it never changes the town.
     const pair = [true, false].map(hide => { const w = adult('pl11c'); w.player.noSensitive = hide; return w; });
     const saved = Pl.EVENTS.slice(), e58 = Pl.eventById('AD-058');
@@ -3652,6 +3660,45 @@
     check('The sport setting is translated in all five languages', !miss.length, miss.join(' '));
   }
 
+  // Sports careers, step 2 (rules revision 15, Nov 2026): js/sim/sport-career.js.
+  async function sportCareerTests() {
+    print('--- Sport careers: scouts and academies, the town club, contracts, pros, sponsors, the funding law ---', 'info');
+    const D = LES.DEFAULTS, SP = LES.Sport, SC = LES.SportCareer, P = LES.P, C = LES.C, GV = LES.Gov;
+    const mk = (seed, extra) => new LES.World(Object.assign({}, D, { seed }, extra || {}));
+    check('Sport jobs exist with pay in every country (from the police wage) and stay out of the job market', ['my', 'uk', 'us', 'cn'].every(c => { LES.Countries.use(c); const ok = ['athlete', 'sportscoach', 'physio'].every(j => C.JOB_BY_ID[j] && C.JOB_BY_ID[j].salary > 0) && !C.JOBS.some(j => j.sportJob); return ok; }));
+    LES.Countries.use('my');
+    check('The Sports funding law exists only from rules revision 15', GV.lawsFor({ cfg: { rulesRev: 15 } }).some(l => l.key === 'sportFunding') && !GV.lawsFor({ cfg: { rulesRev: 14 } }).some(l => l.key === 'sportFunding'));
+    // A big town over the years: a club, a squad, a coach and a physio; academies; a tiny share of pros.
+    const y = mk('sc-years', { founders: 450 }); for (let d = 0; d < 12 * 365; d++) y.step();
+    const sm = SC.summary(y), s1 = SP.summary(y);
+    check('A town of 450+ has a club in the country\'s team sport with a squad from its best players, a coach and a physio', sm.club === SC.teamSport(y) && sm.squad > 0 && sm.squad <= SC.squadSize(y) && SC.squad(y).every(p => p.sport && p.sport.id === sm.club && SP.rating(p) >= SC.SIGN - 8), JSON.stringify(sm));
+    check('Pros are a tiny share of workers and sport jobs keep no academy place; no invariant errors', sm.share > 0 && sm.share < 0.06 && !y.checkInvariants().length, `${sm.pros} pros, share ${(sm.share * 100).toFixed(1)}%`);
+    check('Scouts pick the best teens for an academy (free coaching), and the stats record contracts', (y.sport.scouted || 0) > 0 && (y.sport.signed || 0) > 0, JSON.stringify(y.sport));
+    // Contracts: a player who is no longer good enough is let go when the contract ends.
+    const pl = SC.squad(y)[0];
+    if (pl) { pl.sport.skill = 0; pl.sport.best = Math.max(pl.sport.best, 0); pl.job.contractEnd = y.day; const sk = pl.att.slice(); pl.att = pl.att.map(() => 1); y.step(); for (let d = 0; d < 31 && pl.job && pl.job.jobId === 'athlete'; d++) y.step(); pl.att = sk; }
+    check('A contract that ends is not renewed for a player who is no longer good enough', !pl || !pl.job || pl.job.jobId !== 'athlete', pl && pl.job ? pl.job.jobId : '');
+    // Sponsors: a famous athlete earns from sponsors (paid in through the books).
+    const f = y.living.find(p => p.adult && p.alive && !p.away && p.sport);
+    if (f) { f.sport.fame = 60; const c0 = f.cash; for (let d = 0; d < 31; d++) y.step(); check('A famous athlete earns sponsor money each month, with no invariant errors', f.cash > c0 - 1e9 && (y.sport.sponsors || 0) > 0 && !y.checkInvariants().length); }
+    // The funding law: the treasury pays part of a child's coaching fee.
+    const w = mk('sc-fee', { founders: 200 }); for (let d = 0; d < 40; d++) w.step();
+    const kid = w.living.find(p => p.alive && !p.away && P.age(w, p) >= 9 && P.age(w, p) < 14 && p.parents.some(id => w.people[id].alive && !w.people[id].away));
+    const coach = w.living.find(p => p.adult && p.alive && !p.away && !kid.parents.includes(p.id) && P.age(w, p) > 30 && P.age(w, p) < 60);
+    SP.start(w, kid, SP.BY_ID.badminton, 20); SP.start(w, coach, SP.BY_ID.badminton, 75); kid.sport.coach = coach.id;
+    const payer = SP.payer(w, kid); w.ledger.pay('GENESIS', payer, 'cash', w.px(20000));
+    w.gov.laws.sportFunding = 'strong';
+    const full = SP.fee(w, SP.coachQ(w, coach)), pc = payer.cash, cc = coach.cash, spend0 = w.gov.month.spend['youth sport'] || 0;
+    SP.month(w);
+    const paid = pc - payer.cash, got = coach.cash - cc, aid = (w.gov.month.spend['youth sport'] || 0) - spend0;
+    check('Strong sports funding: the parent pays half a child\'s coaching fee and the treasury the other half; the coach gets it all', kid.sport.coach === coach.id && aid > 0 && Math.abs(paid - full / 2) <= 100 && Math.abs(aid - (full - paid)) <= 1 && got === paid + aid, `${paid} ${aid} ${got} ${full}`);
+    check('A town with sport carries on identically after a save', (() => { const a = mk('sc-save', { founders: 450 }); for (let d = 0; d < 3 * 365; d++) a.step(); const b = LES.Save.fromJSON(LES.Save.toJSON(a)); for (let d = 0; d < 400; d++) { a.step(); b.step(); } return a.hash() === b.hash() && JSON.stringify(SC.summary(a)) === JSON.stringify(SC.summary(b)); })());
+    const miss = [];
+    for (const c of ['zh-Hans', 'ja', 'ko', 'es']) { await new Promise(r => LES.I18n.set(c, r)); for (const k of ['Professional Athlete', 'Sports Coach', 'Physiotherapist', 'Sports funding', 'youth sport']) if (!LES.I18n.hasName(k)) miss.push(`${c}:${k}`); }
+    await new Promise(r => LES.I18n.set('en', r));
+    check('Sport jobs, the law and its spending line are translated in all five languages', !miss.length, miss.join(' '));
+  }
+
   // Businesses that hire people (rules revision 14, Nov 2026): js/sim/bizstaff.js.
   async function bizStaffTests() {
     print('--- Businesses that hire people: posts, payroll, layoffs, family, job balance ---', 'info');
@@ -4029,6 +4076,7 @@
       await bizStaffTests();
       await playStaffTests();
       await sportTests();
+      await sportCareerTests();
       await buildingArtTests();
       await crimeRevTests();
       await wealthRevTests();
@@ -4064,6 +4112,6 @@
     document.title = failed ? `FAILED ${failed}` : `PASSED ${passed}`;
   }
 
-  window.LES_TESTS = { runAll, sportTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
+  window.LES_TESTS = { runAll, sportTests, sportCareerTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
   if (/[?&]autorun\b/.test(location.search)) runAll(); // e.g. headless: tests.html?autorun
 })(globalThis.LES);

@@ -152,24 +152,27 @@
       let coach = sp.coach >= 0 ? w.people[sp.coach] : null;
       if (coach && (!here(coach) || !coach.sport || coach.sport.id !== sp.id)) { counts.set(coach.id, counts.get(coach.id) - 1); coach = null; sp.coach = -1; }
       if (coach) {
-        const fee = SP.fee(w, SP.coachQ(w, coach)), pay = SP.payer(w, p);
-        if (pay && pay !== coach && pay.cash - pay.mcost >= fee && w.ledger.move(pay, 'cash', coach, 'cash', fee)) { coach.earned.gigs += fee; coach.monthIncome += fee; s.fees += fee; }
+        const full = SP.fee(w, SP.coachQ(w, coach)), pay = SP.payer(w, p), gs = LES.SportCareer ? LES.SportCareer.feeShare(w, p) : 0, fee = Math.round(full * (1 - gs) / 100) * 100, aid = full - fee;
+        if (pay && pay !== coach && pay.cash - pay.mcost >= fee && w.ledger.move(pay, 'cash', coach, 'cash', fee)) { const g = aid > 0 ? LES.Gov.payOut(w, coach, 'cash', aid, 'youth sport') : 0; coach.earned.gigs += fee + g; coach.monthIncome += fee + g; s.fees += fee + g; }
         else { counts.set(coach.id, counts.get(coach.id) - 1); coach = null; sp.coach = -1; }
-      } else if (a >= 8 && R.next() < 0.03 * (0.5 + p.pers.dis / 100 + (a < 18 ? 0.5 : 0))) {
+      } else if (!sp.academy && a >= 8 && R.next() < 0.03 * (0.5 + p.pers.dis / 100 + (a < 18 ? 0.5 : 0))) {
         const f = SP.findCoach(w, p, counts);
         if (f && f.c !== SP.payer(w, p)) { sp.coach = f.c.id; coach = f.c; counts.set(f.c.id, (counts.get(f.c.id) || 0) + 1); f.c.sport.taught = (f.c.sport.taught || 0) + 1; s.coached++; }
       }
       // A month of training, unless injured.
       if (SP.injured(w, p)) continue;
-      sp.skill = Math.round(Math.min(100, sp.skill + SP.gain(w, p, coach ? SP.coachQ(w, coach) : -1)) * 10) / 10;
+      sp.skill = Math.round(Math.min(100, sp.skill + SP.gain(w, p, coach ? SP.coachQ(w, coach) : sp.academy ? 0.7 : -1)) * 10) / 10;
       if (a > 40) sp.skill = Math.max(0, Math.round((sp.skill - 0.2) * 10) / 10);
       sp.best = Math.max(sp.best, sp.skill); sp.last = w.day; sp.form = Math.round(sp.form * 0.5);
       if (R.next() < SP.injuryChance(w, p, !!coach)) {
-        p.injuredUntil = Math.max(p.injuredUntil, w.day + R.int(7, 42)); p.health = Math.max(0, p.health - 2); sp.inj++; s.injuries++;
+        p.injuredUntil = Math.max(p.injuredUntil, w.day + Math.round(R.int(7, 42) * (LES.SportCareer ? LES.SportCareer.healF(w, p) : 1))); p.health = Math.max(0, p.health - 2); sp.inj++; s.injuries++;
       }
     }
   };
 
+  // (then careers: js/sim/sport-career.js)
+  const month0 = SP.month;
+  SP.month = function (w) { month0(w); if (SP.on(w) && LES.SportCareer) LES.SportCareer.month(w); };
   // Checks for World.checkInvariants: valid sports and skills; coaches are real, present and not over-full.
   SP.check = function (w) {
     const errs = [], counts = new Map();
@@ -186,6 +189,7 @@
       }
     }
     for (const [id, n] of counts) if (n > SP.STUDENTS_MAX) errs.push(`sport: coach ${id} has ${n} students`);
+    if (LES.SportCareer) errs.push(...LES.SportCareer.check(w));
     return errs;
   };
   // For the report and the balance checks.

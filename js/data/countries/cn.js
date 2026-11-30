@@ -414,6 +414,7 @@
     gov: {
       appointed: { reviewYears: 5, maxTerms: 2 },
       laws: [
+        { key: 'sportFunding', rev: 15, name: 'Sports funding', def: 'strong', options: [['none', 'None'], ['basic', 'Basic: a quarter of children\'s coaching fees and academy places'], ['strong', 'Strong: state sports schools, half of children\'s coaching fees']], econ: { none: 1, basic: 0, strong: -1 } },
         { key: 'firstHome', rev: 13, name: 'First-home help', def: 'relief', options: [['none', 'None (3% deed tax)'], ['relief', '1% deed tax on a first home'], ['grant', '1% deed tax and a 5% purchase subsidy (up to ¥100k)']], econ: { none: 1, relief: 0, grant: -1 } },
         { key: 'incomeTax', name: 'Income tax', def: 'normal', options: [['normal', 'National IIT bands (3-45%), set by Beijing']], econ: { normal: 0 } },
         { key: 'corpTax', name: 'Company tax', def: '25', options: [['25', '25% (national)']], econ: { '25': 0 } },

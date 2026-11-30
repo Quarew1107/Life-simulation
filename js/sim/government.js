@@ -160,6 +160,7 @@
         return d * need - d * (1.3 * 3400 + 0.65 * 11000) / 1000 * ts.pop / ts.adults * costShare(p, ts);
       }
       case 'firstHome': return LES.Housing ? LES.Housing.helpValue(w, p, val) - LES.Housing.helpValue(w, p, cur) : 0; // rules revision 13
+      case 'sportFunding': return LES.SportCareer ? LES.SportCareer.lawValue(w, p, val) - LES.SportCareer.lawValue(w, p, cur) - (LES.SportCareer.lawCost(w, val) - LES.SportCareer.lawCost(w, cur)) / ts.adults * costShare(p, ts) : 0; // rules revision 15
       default: return 0;
     }
   };
@@ -176,6 +177,7 @@
       salesTax: v => (v === LES.Countries.pack.tax.salesTaxRaise ? -0.03 : 0) * rev * 3, // the broader tax brings in more money
       fuelSubsidy: v => LES.Fiscal.FUEL[v].cost * 600 * ts.adults * 0.6,
       firstHome: v => (LES.Housing ? LES.Housing.helpCost(w, v, ts.adults) : 0), // rules revision 13
+      sportFunding: v => (LES.SportCareer ? LES.SportCareer.lawCost(w, v) : 0), // rules revision 15
     }[key];
     if (!cost) return 0;
     return Math.max(0, (cost(val) - cost(w.gov.laws[key])) / rev);

@@ -759,6 +759,7 @@
     // Government: the law catalogue (option values are what the engine uses), leader titles, the leader's pay (share of monthly revenue, min, max), police per 1,000 people (PDRM), monthly cost of public servants, the city council, training cost per trainee a month, the groups outside officials are drawn from.
     gov: {
       laws: [
+        { key: 'sportFunding', rev: 15, name: 'Sports funding', def: 'basic', options: [['none', 'None'], ['basic', 'Basic: a quarter of children\'s coaching fees and academy places'], ['strong', 'Strong: half of children\'s coaching fees and more academy places']], econ: { none: 1, basic: 0, strong: -1 } },
         { key: 'firstHome', rev: 13, name: 'First-home help', def: 'relief', options: [['none', 'None'], ['relief', 'No stamp duty on a first home up to RM500k'], ['grant', 'No stamp duty and a 5% deposit grant (up to RM25k)']], econ: { none: 1, relief: 0, grant: -1 } },
         {
           key: 'incomeTax',

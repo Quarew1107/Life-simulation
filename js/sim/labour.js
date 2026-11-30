@@ -253,7 +253,7 @@
         } else if (shifts >= target) {
           job.warnings = Math.max(0, job.warnings - 1);
         }
-        if (R.next() < m.layoff * (1.6 - perf) * (w.shock ? w.shock.layoff : 1) && !(w.gov && LES.Services.lineOf(job))) { L.endJob(w, p, 'laid off'); continue; } // public servants are not laid off by the business cycle
+        if (R.next() < m.layoff * (1.6 - perf) * (w.shock ? w.shock.layoff : 1) && !(w.gov && LES.Services.lineOf(job)) && !job.sport) { L.endJob(w, p, 'laid off'); continue; } // public servants are not laid off by the business cycle
         // Voluntary quits: stressed, impatient people sometimes walk out.
         const quit = 0.002 + 0.012 * Math.max(0, p.stress - 60) / 40 * (1.3 - p.pers.pat / 100);
         if (R.next() < quit) { L.endJob(w, p, p.stress > 70 ? 'burnt out' : 'resigned'); continue; }
@@ -303,7 +303,7 @@
         job.salary = Math.round(job.salary * (1 + w.infl * R.range(0.4, 1.0)));
         const perf = job.perfN ? job.perfOk / job.perfN : 0.5;
         const pr = U.clamp(0.04 + 0.3 * (perf - 0.6) + 0.025 * p.xp[job.cat], 0.01, 0.35) * m.promoMult;
-        if (job.level < 5 && w.day - job.startDay > 300 && R.next() < pr) {
+        if (job.level < 5 && !job.sport && w.day - job.startDay > 300 && R.next() < pr) {
           job.level++;
           job.salary = Math.round(job.salary * L.promoRaise(w, C.JOB_BY_ID[job.jobId]) / 1000) * 1000;
           P.log(w, p, `Promoted to ${L.title(job)} (${U.fmtMoney(job.salary)}/mo)`, 'career', job.salary >= w.px(10000) ? 1 : 0);
