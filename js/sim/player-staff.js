@@ -109,4 +109,43 @@
     P.log(w, p, `${P.name(boss)} gave a raise after asking (${U.fmtMoney(job.salary)}/mo)`, 'career', 0);
     return { code: 'boss_yes', params: Object.assign(params, { pay: U.fmtMoney(job.salary) }) };
   };
+  // ---- Business moments (BZ-xxx from ChatGPT, Nov 2026): the situations and the people they name ----
+  // bizHiring: you own a business with an open post and a relative out of work qualifies ({relative}, {partner});
+  // bizStaff: someone works for you ({worker}: the longest-serving); bizLosing: your business lost money last month
+  // and has staff ({worker}: the newest, the one a layoff would hit); bizBoss / bizFamilyBoss: you work for a
+  // resident's business, a stranger's or a relative's ({boss}).
+  const related = (p, q) => p.parents.includes(q.id) || p.children.includes(q.id) || q.id === p.partnerId || q.parents.some(id => p.parents.includes(id));
+  const partnerName = (w, p) => { const q = p.partnerId !== null ? w.people[p.partnerId] : null; return q && q.alive ? P.name(q) : ''; };
+  const relJobless = (w, p) => {
+    const ops = Pl.staffPosts(w, p).filter(x => x.have < x.n);
+    if (!ops.length) return null;
+    for (const q of known(w, p).filter(q => related(p, q) && !q.job && !q.enrol && !q.retired && q.manages < 0).sort((a, c) => a.id - c.id)) {
+      const o = ops.find(x => P.hasCred(q, C.JOB_BY_ID[x.job].req));
+      if (o) return { q, job: o.job };
+    }
+    return null;
+  };
+  const staffNow = (w, p) => { const b = on(w) && myBiz(w, p); return b ? BS().staffOf(w, b).filter(here) : []; };
+  const byStart = (list, dir) => list.slice().sort((a, c) => dir * (a.job.startDay - c.job.startDay) || a.id - c.id)[0];
+  const bossNow = (w, p) => (on(w) && P.isAdult(w, p) ? Pl.bossOf(w, p) : null);
+  Object.assign(Pl.CONDITIONS, {
+    bizHiring: (w, p) => on(w) && !!myBiz(w, p) && !!relJobless(w, p),
+    bizStaff: (w, p) => staffNow(w, p).length > 0,
+    bizLosing: (w, p) => staffNow(w, p).length > 0 && myBiz(w, p).lastProfit < 0,
+    bizBoss: (w, p) => { const bb = bossNow(w, p); return !!bb && !related(p, bb.boss); },
+    bizFamilyBoss: (w, p) => { const bb = bossNow(w, p); return !!bb && related(p, bb.boss); },
+  });
+  const person = (k, q) => ({ [k]: q ? P.name(q) : '', pid: q ? q.id : -1 });
+  Object.assign(Pl.PARAMS, {
+    bizHiring: (w, p) => { const r = relJobless(w, p); return Object.assign(person('relative', r && r.q), { job: r ? r.job : '', partner: partnerName(w, p) }); },
+    bizStaff: (w, p) => person('worker', byStart(staffNow(w, p), 1)),
+    bizLosing: (w, p) => Object.assign(person('worker', byStart(staffNow(w, p), -1)), { partner: partnerName(w, p) }),
+    bizBoss: (w, p) => { const bb = bossNow(w, p); return person('boss', bb && bb.boss); },
+    bizFamilyBoss: (w, p) => { const bb = bossNow(w, p); return person('boss', bb && bb.boss); },
+  });
+  // The requests a business moment makes: the job offer to the relative it names, a raise for / letting go of the worker.
+  Object.assign(Pl.TARGETS, {
+    bizOfferRel: (w, p, item) => (item && item.params && item.params.pid >= 0 && item.params.job ? { pid: item.params.pid, job: item.params.job } : null),
+    bizWorker: (w, p, item) => (item && item.params && item.params.pid >= 0 ? { pid: item.params.pid } : null),
+  });
 })(globalThis.LES = globalThis.LES || {});

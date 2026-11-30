@@ -3642,6 +3642,8 @@
     const y = mk('bs-years'); for (let d = 0; d < 15 * 365; d++) y.step();
     const sm = BS.summary(y);
     check('15 years: some townspeople work for resident businesses (a modest share), with no invariant errors', sm.staff > 0 && sm.share < 0.35 && !y.checkInvariants().length, `${sm.staff} staff of ${sm.workers} workers; ${JSON.stringify(sm.stats)}`);
+    const rh = LES.Report && LES.Report.html ? LES.Report.html(y) : '', oh = LES.Report && LES.Report.html ? LES.Report.html(old) : '';
+    check('The town report shows who works for town businesses (the share and the biggest employers); older rules have no such section', rh.includes('<h2>Town businesses as employers</h2>') && rh.includes(LES.U.esc ? LES.U.esc(sm.top[0].name) : sm.top[0].name) && !oh.includes('Town businesses as employers'));
     const a2 = mk('bs-save'); for (let d = 0; d < 6 * 365; d++) a2.step();
     const b3 = LES.Save.fromJSON(LES.Save.toJSON(a2)); for (let d = 0; d < 300; d++) { a2.step(); b3.step(); }
     check('A saved town with business staff carries on identically', a2.hash() === b3.hash() && !!a2.bizStaff);
@@ -3654,7 +3656,8 @@
     const req = (w, kind, args) => { w.player.cool = {}; w.player.hoursDay = -1; const r = Pl.request(w, kind, args); Pl.tick(w); return r.command ? r.command.code : r.error; };
     const w = new LES.World(Object.assign({}, D, { seed: 'pstaff', founders: 200, play: 'random', playStage: 'adult' })); Pl.begin(w);
     for (let d = 0; d < 3; d++) w.step();
-    const me = w.living.find(q => q.adult && q.alive && !q.away && q.manages < 0 && P.age(w, q) > 28 && P.age(w, q) < 55); w.player.id = me.id; w.player.chain[0].id = me.id;
+    const pOk = q => q.partnerId !== null && w.people[q.partnerId].alive && !w.people[q.partnerId].away && !w.people[q.partnerId].inst && !w.people[q.partnerId].enrol && !w.people[q.partnerId].retired && w.people[q.partnerId].manages < 0 && P.age(w, w.people[q.partnerId]) < 60;
+    const me = w.living.find(q => q.adult && q.alive && !q.away && q.manages < 0 && P.age(w, q) > 28 && P.age(w, q) < 55 && pOk(q)); w.player.id = me.id; w.player.chain[0].id = me.id;
     w.ledger.pay('GENESIS', me, 'cash', w.px(500000));
     const t = C.BIZ.find(x => x.id === 'restaurant');
     F.startBusiness(w, me, { type: t, skill: F.bizSkill(me, t) }, { mc: me.mcost, risk: -1 });
@@ -3673,6 +3676,30 @@
     check('A raise: 8% more pay, and they grow closer to you', c2 === 'ok' && f.job.salary >= pay0 * 1.07 && w.player.bonds[f.id] > b0);
     const b1 = w.player.bonds[f.id], c3 = req(w, 'LET_GO', { pid: f.id });
     check('Letting someone go: their job ends and they take it badly (less close)', c3 === 'ok' && !f.job && w.player.bonds[f.id] < b1 && !w.checkInvariants().length);
+    // ChatGPT's 15 business moments (BZ-001..015): each has its situation, names and requests in the game.
+    const bz = Pl.EVENTS.filter(e => /^BZ-/.test(e.id)), bzBad = [];
+    for (const e of bz) {
+      if (!Pl.CONDITIONS[e.when] || !Pl.PARAMS[e.params]) bzBad.push(`${e.id}: situation ${e.when}`);
+      for (const c of e.choices) if (c.cmd && (!Pl.HANDLERS[c.cmd] || !Pl.TARGETS[c.target])) bzBad.push(`${e.id}.${c.id}: ${c.cmd}/${c.target}`);
+      if (!Pl.effectsOf(e.id, e.choices[0].id)) bzBad.push(`${e.id}: no effects`);
+    }
+    check('All 15 business moments are in the game: situations, names, requests and effects', bz.length >= 15 && !bzBad.length, bzBad.slice(0, 4).join(' '));
+    // The situations: a relative out of work with a post open; your staff (the longest-serving); a losing month (the newest).
+    const pt = w.people[me.partnerId];
+    if (pt.job) L.endJob(w, pt, 'test', true);
+    const CO = Pl.CONDITIONS, PA = Pl.PARAMS, hp = CO.bizHiring(w, me) ? PA.bizHiring(w, me) : null, tOffer = hp && Pl.TARGETS.bizOfferRel(w, me, { params: hp });
+    w.player.cool = {};
+    check('A relative out of work and an open post: the hiring moment names them, and its job offer is a request you can make now', !!hp && hp.pid === pt.id && hp.relative === P.name(pt) && !!tOffer && Pl.check(w, 'OFFER_JOB', tOffer).ok, JSON.stringify(hp));
+    for (let k = 0; k < 10 && !(pt.job && pt.job.biz === b.id); k++) req(w, 'OFFER_JOB', tOffer);
+    const sp = CO.bizStaff(w, me) && PA.bizStaff(w, me);
+    b.lastProfit = -w.px(1000); const lp = CO.bizLosing(w, me) && PA.bizLosing(w, me); b.lastProfit = w.px(1000);
+    check('Your staff and a losing month: the moments name the worker, and only a losing month counts as losing', pt.job && pt.job.biz === b.id && !!sp && sp.worker === P.name(pt) && !!lp && lp.pid === pt.id && !CO.bizLosing(w, me) && !CO.bizBoss(w, me), `${JSON.stringify(sp)} ${JSON.stringify(lp)}`);
+    // Offered a staff moment, a choice that gives a raise really becomes that request, its result shown with what changed.
+    const ev = bz.find(e => e.when === 'bizStaff' && e.choices.some(c => c.cmd === 'RAISE_STAFF')), ch = ev && ev.choices.find(c => c.cmd === 'RAISE_STAFF');
+    const item = ev && { uid: `t-${ev.id}`, ev: ev.id, day: w.day, expires: w.day + 20, params: PA[ev.params](w, me) };
+    if (item) { w.player.cool = {}; w.player.hoursDay = -1; w.player.inbox.push(item); }
+    const pay1 = pt.job.salary, r = item ? Pl.choose(w, item.uid, ch.id) : null; Pl.tick(w);
+    check('The raise choice in a staff moment becomes a real raise for that worker, shown in the journal', !!r && !!r.command && pt.job.salary > pay1 && w.player.journal.some(j => j.kind === 'choice' && j.ev === ev.id) && /\S/.test(I.render(w.player.journal.filter(j => j.kind === 'choice').pop())), `${ev && ev.id} ${r && (r.error || r.command.kind)}`);
     // A real boss: working for a resident's business, a raise is the owner's decision.
     const w2 = new LES.World(Object.assign({}, D, { seed: 'pstaff2', founders: 200, play: 'random', playStage: 'adult' })); Pl.begin(w2);
     for (let d = 0; d < 3; d++) w2.step();
@@ -3686,11 +3713,13 @@
     const bb = Pl.bossOf(w2, emp), codes = new Set();
     for (let k = 0; k < 12; k++) codes.add(req(w2, 'ASK_RAISE', {}));
     const line = w2.player.journal.slice().reverse().find(j => j.kind === 'cmd' && j.cmd === 'ASK_RAISE');
+    const fam2 = emp.parents.includes(owner.id) || emp.children.includes(owner.id) || owner.id === emp.partnerId || owner.parents.some(id => emp.parents.includes(id));
+    check('Working for a resident business: the boss moments name your boss (the family ones only when the boss is family)', Pl.CONDITIONS[fam2 ? 'bizFamilyBoss' : 'bizBoss'](w2, emp) && !Pl.CONDITIONS[fam2 ? 'bizBoss' : 'bizFamilyBoss'](w2, emp) && Pl.PARAMS.bizBoss(w2, emp).boss === P.name(owner));
     check('Working for a resident business: your boss is a real person, and a raise is their decision', !!bb && bb.boss === owner && [...codes].every(c => c === 'boss_yes' || c === 'boss_no') && I.render(line).includes(P.name(owner)), [...codes].join(','));
-    const keys = ['act.OFFER_JOB', 'cmd.OFFER_JOB.ok', 'cmd.LET_GO.ok_family', 'cmd.ASK_RAISE.boss_no', 'staff.row', 'work.boss'], miss = [];
+    const keys = ['act.OFFER_JOB', 'cmd.OFFER_JOB.ok', 'cmd.LET_GO.ok_family', 'cmd.ASK_RAISE.boss_no', 'staff.row', 'work.boss', 'rp.bs.title', 'rp.bs.note', 'ev.BZ-001.title', 'ev.BZ-015.c'], miss = [];
     for (const c of ['zh-Hans', 'ja', 'ko', 'es']) { await new Promise(r => I.set(c, r)); for (const k of keys) if (!I.has(k, c)) miss.push(`${c}:${k}`); }
     await new Promise(r => I.set('en', r));
-    check('Every staff text is in all five languages', !miss.length, miss.join(' '));
+    check('Every staff text (and the business moments and report) is in all five languages', !miss.length, miss.join(' '));
   }
 
   async function councilVoteTests() {

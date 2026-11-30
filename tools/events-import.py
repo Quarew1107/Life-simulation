@@ -123,21 +123,25 @@ DEFAULT_TARGET = {'AFFAIR': 'personInCard', 'END_AFFAIR': 'endAffair', 'CONFESS'
                   'VISIT': 'personVisit', 'VOLUNTEER': 'volunteer', 'WELCOME': 'newcomerInCard', 'APPLY_JOB': 'typicalPay',
                   # home buying (Nov 2026, js/sim/player-home.js)
                   'BUY_HOME': 'homeBuy', 'BUY_SMALLER': 'homeSmaller', 'SELL_HOME': 'homeSell', 'PAY_EXTRA': 'homeExtra', 'ASK_DEPOSIT': 'homeDeposit',
-                  'BUY_LET': 'homeLet', 'SELL_LET': 'homeSellLet', 'MOVE_HOME': 'homeMoveDown', 'DATE_NIGHT': 'dateNight'}
+                  'BUY_LET': 'homeLet', 'SELL_LET': 'homeSellLet', 'MOVE_HOME': 'homeMoveDown', 'DATE_NIGHT': 'dateNight',
+                  # businesses that hire people (Nov 2026, js/sim/player-staff.js)
+                  'OFFER_JOB': 'bizOfferRel', 'RAISE_STAFF': 'bizWorker', 'LET_GO': 'bizWorker', 'ASK_RAISE': 'raise', 'QUIT_JOB': 'quit', 'INJECT': 'inject25'}
 AFFAIR_WHEN = {'affairChance': ('affairChance', {'other', 'partner'}), 'affairOn': ('affair', {'lover', 'partner'}), 'affairLong': ('affair', {'lover', 'partner'}),
                'affairSuspect': ('affair', {'lover', 'partner'}), 'affairFound': ('affair', {'lover', 'partner'}), 'affairOver': ('affair', {'lover', 'partner'})}
 # Home moments (new-home.txt, IDs HM-xxx): the situations of js/sim/player-home.js and the names each offers.
 HOME_WHEN = {'homeRenting': {'partner'}, 'homeNearDeposit': {'partner'}, 'homeParentsCould': {'parent', 'partner'}, 'homeNewOwner': {'partner'}, 'homeOwner': {'partner', 'neighbour'},
              'homeBehind': {'partner'}, 'homeRateUp': {'partner'}, 'homeBoom': {'partner'}, 'homeSlump': {'partner'}, 'homeLandlord': {'tenant'}, 'homeTenant': {'landlord'},
              'homeInherited': {'late', 'partner'}, 'homeOwnerSenior': {'child', 'partner'}}
+# Business moments (new-business.txt, IDs BZ-xxx): the situations of js/sim/player-staff.js.
+HOME_WHEN.update({'bizHiring': {'relative', 'partner'}, 'bizStaff': {'worker'}, 'bizLosing': {'worker', 'partner'}, 'bizBoss': {'boss'}, 'bizFamilyBoss': {'boss'}})
 PH = {}  # names each original moment offers: from its texts
 for k, v in texts['en'].items():
     m = re.match(r'ev\.(\w{2}-\d+)\.', k)
     if m and m.group(1) in EV: PH.setdefault(m.group(1), set()).update(re.findall(r'\{(\w+)\}', v))
 STAGE = {'BA': 'baby', 'CH': 'child', 'TE': 'teen', 'AD': 'adult', 'SE': 'senior', 'AF': 'adult'}
 fresh, mems_new_set, mems_new_used = [], set(), set()
-for f in ['new-baby.txt', 'new-child.txt', 'new-teen.txt', 'new-adult.txt', 'new-senior.txt', 'new-affair.txt', 'new-home.txt']:
-    if not os.path.exists(os.path.join(new, f)) and f == 'new-home.txt': continue  # (the home moments come later)
+for f in ['new-baby.txt', 'new-child.txt', 'new-teen.txt', 'new-adult.txt', 'new-senior.txt', 'new-affair.txt', 'new-home.txt', 'new-business.txt']:
+    if not os.path.exists(os.path.join(new, f)) and f in ('new-home.txt', 'new-business.txt'): continue  # (these come later)
     for b in blocks(os.path.join(new, f)):
         L, ch = parse(b)
         eid = L['ID']; when = L.get('When', '')

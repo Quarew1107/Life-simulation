@@ -399,6 +399,16 @@ ${cal ? `<tr><td>${T('rp.wk.outside')}</td><td>${st.vacOutside || 0}</td></tr>` 
 <div class="card"><b>${T('rp.hs.prices')}</b><table><tr><th>${T('rp.hs.level')}</th><th>${T('rp.hs.price')}</th><th>${T('rp.hs.years')}</th></tr>${lv.map(t => `<tr><td>${esc(G(HS.name(w, t)))}</td><td>${U.fmtMoney(sm.prices[t])}</td><td>${pay > 0 ? (sm.prices[t] / pay).toFixed(1) : '–'}</td></tr>`).join('')}</table>
 <p class="note">${T('rp.hs.note', { rate: (HS.rateNow(w) * 100).toFixed(1) })}</p></div>${chart ? `<div class="card"><b>${T('rp.hs.chart')}</b>${chart}</div>` : ''}</div></section>`;
   }
+  function staffSection(w) {
+    const BS = LES.BizStaff;
+    if (!BS || !w.bizStaff) return '';
+    const sm = BS.summary(w), st = sm.stats;
+    const top = sm.top.length ? `<table>${sm.top.map(t => `<tr><td>${esc(G(t.name))}</td><td>${T('rp.bs.staffN', { n: t.n })}</td></tr>`).join('')}</table>` : `<p>${T('rp.bs.none')}</p>`;
+    return `<section><h2>${T('rp.bs.title')}</h2><div class="grid"><div class="card"><table>
+<tr><td>${T('rp.bs.share')}</td><td>${T('rp.bs.shareOf', { pct: pct(sm.share), n: sm.staff, all: sm.workers })}</td></tr>
+<tr><td>${T('rp.bs.hired')}</td><td>${st.hired || 0}</td></tr><tr><td>${T('rp.bs.family')}</td><td>${st.family || 0}</td></tr><tr><td>${T('rp.bs.laidOff')}</td><td>${st.laidOff || 0}</td></tr></table>
+<p class="note">${T('rp.bs.note')}</p></div><div class="card"><b>${T('rp.bs.top')}</b>${top}</div></div></section>`;
+  }
   function countrySection(w) {
     const L = w.living.filter(p => p.alive && p.adult), K = LES.Countries.pack, rows = [];
     if (L.some(p => p.hukou) && LES.China) {
@@ -477,7 +487,7 @@ button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--li
 ${compare}
 ${compareNormal}
 ${officialSection(w)}
-${workSection(w)}${housingSection(w)}
+${workSection(w)}${housingSection(w)}${staffSection(w)}
 ${countrySection(w)}
 <section><h2>${T('rp.charts')}</h2><div class="grid">${charts.map(([t, s]) => `<div class="card"><b>${t}</b>${s}</div>`).join('')}</div></section>
 ${paperSection(w)}
