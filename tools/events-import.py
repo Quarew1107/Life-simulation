@@ -2,6 +2,9 @@
 moments (Idea/Event redesign/...).
 
 Usage:  python -E -P tools/events-import.py "<redesign folder>" "<new moments folder>" <events.json> ["<translations folder>"]
+Since Nov 30 2026 the folders are:
+  python -E -P tools/events-import.py "Idea/Event redesign/redesign" "Idea/Event redesign/new-moments" <events.json> "Idea/Event redesign/translations"
+(a new set of moments from ChatGPT: put its new-<kind>.txt into new-moments/, its summary as summary-<kind>.txt, its zip in new-moments/zips/.)
 
 The redesign folder has redesign-*.txt and summary.txt; the new moments folder has new-*.txt. events.json is the
 game's own list of the original 320 moments (LES.Player.EVENTS dumped from tests.html before this import), used to
