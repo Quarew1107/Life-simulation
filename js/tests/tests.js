@@ -3710,6 +3710,10 @@
     const s = SPC.summary(y), seasons = y.sport.club ? y.sport.club.seasons || [] : [];
     check('12 years: the town club plays a weekly league with a final table every season (the first may be short: a club starts mid-year), and has fans', s.matches > 150 && seasons.length >= 3 && seasons.every(x => x.pos >= 1 && x.pos <= 10) && seasons.slice(1).every(x => x.W + x.D + x.L > 30) && s.fans > 0, JSON.stringify(s).slice(0, 300));
     check('The calendar: sports day, school games, the town marathon and the nationals give medals, times and town records', s.medals.gold > 0 && s.medals.silver > 0 && !!s.records.sprint && !!s.records.marathon && s.marathon && s.marathon.n >= 5, JSON.stringify(s.records));
+    // Step 7 (balance): the league's level follows the club (a strong club moves up to tougher leagues, so it is not top every year);
+    // above national level a time nears the floor but never reaches it (a small town's record is not world class).
+    check('Balance: the club\'s league level follows its strength (never below the bottom league)', !y.sport.club || (typeof y.sport.club.lvl === 'number' && y.sport.club.lvl >= 57 && y.sport.club.lvl < 90), y.sport.club ? `level ${y.sport.club.lvl.toFixed(1)}` : 'no club');
+    check('Balance: a time above national level is faster than at it, but never the floor (sprint at 95: over 10.48 s)', SPC.time('sprint', 95) < SPC.time('sprint', 82) && SPC.time('sprint', 95) > 10.8 * 0.97 + 0.01 && SPC.time('sprint', 82) === 10.8);
     const feed = y.feed.filter(e => e.cat === 'sport');
     check('Results reach the town feed (matches, the league table, the marathon) with no invariant errors', feed.some(e => / beat | lost to | drew /.test(e.text)) && feed.some(e => /in the league|won the league/.test(e.text)) && feed.some(e => /ran the town marathon/.test(e.text)) && !y.checkInvariants().length);
     const med = y.people.find(p => p.sport && p.sport.medals && p.sport.medals.list.length);

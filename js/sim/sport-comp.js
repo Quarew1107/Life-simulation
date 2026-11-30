@@ -20,7 +20,7 @@
   const here = p => p.alive && !p.away && !p.inst;
   const SC = () => LES.SportCareer;
   SPC.TIMED = { sprint: { base: 10.8, spread: 200 }, swimming: { base: 50.5, spread: 150 }, marathon: { base: 8400, spread: 110 } };
-  SPC.time = (sid, perf) => { const t = SPC.TIMED[sid]; return Math.round(t.base * (1 + Math.max(-0.03, (82 - perf) / t.spread)) * 100) / 100; };
+  SPC.time = (sid, perf) => { const t = SPC.TIMED[sid], f = perf > 82 ? -0.03 * (1 - Math.exp(-(perf - 82) / (0.09 * t.spread))) : (82 - perf) / t.spread; return Math.round(t.base * (1 + Math.max(-0.03, f)) * 100) / 100; }; // (above national level the time nears the floor but never reaches it: step 7)
   SPC.fmtTime = (sid, t) => { if (sid !== 'marathon') return `${t.toFixed(2)} s`; const s = Math.round(t), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return `${h}:${String(m).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
   // How well someone plays today (0-110).
   SPC.perf = (w, p, R, big) => SP.rating(p) + 0.5 * SP.form(w, p) + R.normal(0, 4 * (0.7 + 0.6 * p.pers.risk / 100)) + (big ? (p.pers.res - 50) / 10 : 0);
@@ -65,7 +65,8 @@
   };
   const poisson = (R, lam) => { let k = 0, t = Math.exp(-lam), s = t; const u = R.next(); while (u > s && k < 12) { k++; t *= lam / k; s += t; } return k; };
   function match(w, R) {
-    const club = st(w).club, lg = club.lg, home = lg.played % 2 === 0, s = SPC.strength(w, R) + (home ? 2 : 0), o = R.normal(57, 5) + (home ? 0 : 2), opp = oppName(w, R);
+    const club = st(w).club, lg = club.lg, home = lg.played % 2 === 0, s0 = SPC.strength(w, R), s = s0 + (home ? 2 : 0), lvl = club.lvl === undefined ? 57 : club.lvl, o = R.normal(lvl, 5) + (home ? 0 : 2), opp = oppName(w, R);
+    club.lvl = Math.max(57, lvl + (s0 - lvl) * 0.01); // (the league's level follows the club's strength over the seasons: a strong club goes up to tougher leagues, step 7)
     let a, b;
     if (club.sport === 'football') { a = poisson(R, 1.35 * Math.exp((s - o) / 18)); b = poisson(R, 1.35 * Math.exp((o - s) / 18)); }
     else { a = Math.round(78 + (s - o) * 0.7 + R.normal(0, 9)); b = Math.round(78 + (o - s) * 0.7 + R.normal(0, 9)); if (a === b) a += R.next() < 0.5 ? 2 : -2; }
@@ -111,16 +112,16 @@
   // ---- The calendar ----
   function sportsDay(w, R) {
     for (const [lo, hi] of [[7, 9], [10, 11]]) {
-      const kids = w.living.filter(p => active(w, p) && P.age(w, p) >= lo && P.age(w, p) < hi + 1);
-      const top = kids.map(p => ({ p, v: SPC.rawRating(p, SP.BY_ID.sprint) + 0.3 * p.sport.skill + R.normal(0, 6) })).sort((a, b) => b.v - a.v || a.p.id - b.p.id).slice(0, 3);
-      top.forEach((x, i) => medal(w, x.p, i, 'school sports day', 'sprint', 0));
+      const kids = w.living.filter(p => here(p) && !SP.injured(w, p) && P.age(w, p) >= lo && P.age(w, p) < hi + 1); // (every child of the age runs: step 7)
+      const top = kids.map(p => ({ p, v: SPC.rawRating(p, SP.BY_ID.sprint) + (active(w, p) ? 0.3 * p.sport.skill : 0) + R.normal(0, 6) })).sort((a, b) => b.v - a.v || a.p.id - b.p.id).slice(0, 3);
+      top.forEach((x, i) => { if (active(w, x.p)) medal(w, x.p, i, 'school sports day', 'sprint', 0); });
     }
   }
   function schoolGames(w, R) {
     for (const s of SP.SPORTS) {
       const teens = w.living.filter(p => active(w, p) && p.sport.id === s.id && P.age(w, p) >= 12 && P.age(w, p) < 18);
       if (!teens.length) continue;
-      const res = rank(w, R, teens, 7, 45, 10, true);
+      const res = rank(w, R, teens, 15, 46, 10, true); // (a district field: step 7)
       res.slice(0, 3).forEach((x, i) => { if (x.p) { medal(w, x.p, i, 'school games', s.id, 1); fame(x.p, 1); } });
       if (SPC.TIMED[s.id] && s.id !== 'marathon') for (const x of res) if (x.p) timed(w, x.p, s.id, SPC.time(s.id, x.v));
     }
