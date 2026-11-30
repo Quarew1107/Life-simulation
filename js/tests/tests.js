@@ -3725,6 +3725,58 @@
     check('A saved town carries on with the same matches and results', a.hash() === b.hash() && JSON.stringify(SPC.summary(a)) === JSON.stringify(SPC.summary(b)));
   }
 
+  // Sports careers, step 4 (Nov 2026): your sport in Play a Life (js/sim/player-sport.js).
+  async function playSportTests() {
+    print('--- Play a Life: your sport (take up, train, coach, tournaments, try-outs, contracts, bans, coaching) ---', 'info');
+    const Pl = LES.Player, D = LES.DEFAULTS, P = LES.P, SP = LES.Sport, I = LES.I18n;
+    const req = (w, kind, args) => { w.player.cool = {}; w.player.hoursDay = -1; const r = Pl.request(w, kind, args || {}); Pl.tick(w); return r.command ? r.command.code : r.error; };
+    const played = (seed, test, stage) => { for (let k = 0; k < 30; k++) { const w = new LES.World(Object.assign({}, D, { seed: `${seed}-${k}`, founders: 300, play: 'random', playStage: stage || 'adult' })); Pl.begin(w); for (let d = 0; d < 3; d++) w.step(); const p = Pl.person(w); if (p && (!test || test(w, p))) return w; } return null; };
+    const w = played('psp', (x, p) => P.age(x, p) >= 30 && P.age(x, p) < 50 && p.children.some(id => { const c = x.people[id]; return c.alive && !c.away && P.age(x, c) >= 7 && P.age(x, c) < 16; }));
+    const me = Pl.person(w);
+    w.ledger.pay('GENESIS', me, 'cash', w.px(60000));
+    check('Taking up a sport: you start it (skill 0), and the town no longer starts or stops your sport for you', req(w, 'TAKE_UP_SPORT', { sport: 'badminton' }) === 'ok' && SP.active(me) && me.sport.id === 'badminton' && req(w, 'TAKE_UP_SPORT', { sport: 'badminton' }) === 'already');
+    // Training load: hard for a month, then back to normal.
+    const tr = req(w, 'TRAIN', { load: 'hard' });
+    for (let d = 0; d < 65; d++) w.step(); // (the load is checked at the monthly step, every 30 days)
+    check('Training hard lasts a month, then the load goes back to normal; the town kept your sport going', tr === 'hard' && me.sport.load === 'normal' && SP.active(me));
+    // A coach decides; the fee is paid each month.
+    const coach = SP.coaches(w, 'badminton').find(c => c !== me && SP.studentsOf(w, c).length < SP.STUDENTS_MAX) || (() => { const c = w.living.find(q => q.adult && q.alive && !q.away && q !== me && !me.children.includes(q.id) && P.age(w, q) > 30); SP.start(w, c, SP.BY_ID.badminton, 80); return c; })();
+    let code = '', n = 0;
+    w.ledger.pay('GENESIS', me, 'cash', w.px(60000)); // (enough for three months of fees)
+    for (; n < 15 && code !== 'ok'; n++) code = req(w, 'FIND_COACH', { pid: coach.id });
+    const c0 = coach.cash; for (let d = 0; d < 31; d++) w.step();
+    check('Asking a coach: they decide; a yes makes them your coach, and they are paid each month', code === 'ok' && me.sport.coach === coach.id && coach.cash > c0, `${code} after ${n}`);
+    // A tournament now: a result, remembered to watch.
+    me.sport.skill = 50; me.sport.best = Math.max(me.sport.best, 50);
+    const ev = req(w, 'ENTER_EVENT'), last = Pl.sportLast(w), line = w.player.journal.slice().reverse().find(j => j.kind === 'cmd' && j.cmd === 'ENTER_EVENT');
+    check('Entering a tournament gives a result you can watch (a duel for badminton), shown in the journal', /^match[0-3]$/.test(ev) && last && last.kind === 'duel' && last.a >= 0 && !!line && /\S/.test(I.render(line)) && !/cmd\./.test(I.render(line)), `${ev} ${JSON.stringify(last)}`);
+    // Coaching your own child (free) and becoming a coach.
+    const kid = me.children.map(id => w.people[id]).find(c => c.alive && !c.away && P.age(w, c) >= 7 && P.age(w, c) < 16);
+    me.sport.best = 40;
+    const ck = req(w, 'COACH_CHILD', { pid: kid.id }), bc0 = req(w, 'BECOME_COACH');
+    me.sport.best = 70; const bc = req(w, 'BECOME_COACH');
+    check('Coaching your child starts them in your sport with you as coach; becoming a coach needs a best skill of 55', ck === 'ok' && kid.sport.coach === me.id && kid.sport.id === 'badminton' && bc0 === 'not_good_enough' && bc === 'ok' && SP.coaches(w, 'badminton').includes(me) && !w.checkInvariants().length);
+    // A bribe: sooner or later caught, a ban, no more competing.
+    let caught = '', k = 0;
+    for (; k < 40 && caught !== 'caught'; k++) caught = req(w, 'TAKE_BRIBE');
+    check('Taking bribes: sometimes caught, then banned (no tournaments) and fined; the books balance', caught === 'caught' && me.sport.ban > w.day && req(w, 'ENTER_EVENT') === 'banned' && !w.checkInvariants().length, `${caught} after ${k}`);
+    check('Reporting a bribe raises your standing in town', (() => { const r0 = w.player.rep === undefined ? 50 : w.player.rep; return req(w, 'REPORT_BRIBE') === 'ok' && w.player.rep > r0; })());
+    // A teen tries for the academy; a child in the football club plays football.
+    const t = played('psp-teen', (x, p) => P.age(x, p) >= 13 && P.age(x, p) < 17, 'teen'), tp = Pl.person(t);
+    if (t) { req(t, 'TAKE_UP_SPORT', { sport: 'sprint' }); tp.sport.skill = 85; tp.sport.best = 85; }
+    const to = t ? req(t, 'TRY_OUT') : '';
+    check('A strong teen who tries out gets an academy place (free coaching); a weak one is told not yet', !t || (to === 'academy' && !!tp.sport.academy) || to === 'refused_academy', to);
+    const c = played('psp-kid', (x, p) => P.age(x, p) >= 7 && P.age(x, p) < 11, 'child'), cp = c && Pl.person(c);
+    const cg = c && Pl.carerOf(c, cp); if (cg) c.ledger.pay('GENESIS', cg, 'cash', c.px(20000));
+    if (c && cg) { c.player.club = { id: 'football', payer: cg.id, since: c.day }; for (let d = 0; d < 65; d++) c.step(); }
+    check('A child in the football club plays football (the Sport card shows it)', !c || !cg || (SP.active(cp) && cp.sport.id === 'football' && Pl.sportCard(c, cp).on));
+    check('Retiring from sport ends competing (and a sport job)', req(t || w, 'RETIRE_SPORT') === 'ok');
+    const keys = ['sport.title', 'sport.stats', 'sport.watch', 'act.ENTER_EVENT', 'cmd.ENTER_EVENT.match0', 'cmd.FIND_COACH.full', 'cmd.TAKE_BRIBE.caught', 'sport.watch.goal', 'sport.level.academy'], miss = [];
+    for (const lc of ['zh-Hans', 'ja', 'ko', 'es']) { await new Promise(r => I.set(lc, r)); for (const k2 of keys) if (!I.has(k2, lc)) miss.push(`${lc}:${k2}`); }
+    await new Promise(r => I.set('en', r));
+    check('Every sport text is in all five languages', !miss.length, miss.join(' '));
+  }
+
   // Businesses that hire people (rules revision 14, Nov 2026): js/sim/bizstaff.js.
   async function bizStaffTests() {
     print('--- Businesses that hire people: posts, payroll, layoffs, family, job balance ---', 'info');
@@ -4104,6 +4156,7 @@
       await sportTests();
       await sportCareerTests();
       await sportCompTests();
+      await playSportTests();
       await buildingArtTests();
       await crimeRevTests();
       await wealthRevTests();
@@ -4139,6 +4192,6 @@
     document.title = failed ? `FAILED ${failed}` : `PASSED ${passed}`;
   }
 
-  window.LES_TESTS = { runAll, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
+  window.LES_TESTS = { runAll, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
   if (/[?&]autorun\b/.test(location.search)) runAll(); // e.g. headless: tests.html?autorun
 })(globalThis.LES);

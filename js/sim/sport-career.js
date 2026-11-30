@@ -46,7 +46,8 @@
     if (p.sport) p.sport.academy = undefined;
     st(w).signed = (st(w).signed || 0) + 1;
   }
-  const free = (w, p) => here(p) && P.isAdult(w, p) && !p.retired && p.manages < 0 && !(p.job && p.job.sport) && !p.enrol;
+  SC.signPlayer = (w, p, job, rating, extra) => sign(w, p, job, rating, extra); // (Play a Life: a try-out or a contract you asked for)
+  const free = (w, p) => here(p) && P.isAdult(w, p) && !p.retired && p.manages < 0 && !(p.job && p.job.sport) && !(p.sport && p.sport.ban > w.day) && !(w.player && w.player.played && w.player.id === p.id) && !p.enrol;
   // A contract: renewed while the player stays good enough (and young enough), else it ends.
   function contracts(w) {
     for (const p of w.living) {

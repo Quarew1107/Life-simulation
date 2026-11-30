@@ -1101,3 +1101,9 @@ LES.I18n.sentences("zh-Hans", [
   [/^(\d+) (?:person|people) ran the town marathon; (.+) won in (.+)$/, "{1}人参加了镇马拉松；{2}以{3}夺冠"],
 ]); // sport careers, step 3: results and records
 LES.I18n.glossary("zh-Hans", {"gold": "金牌", "silver": "银牌", "bronze": "铜牌", "school sports day": "学校运动会", "school games": "校际运动会", "town marathon": "镇马拉松", "national championships": "全国锦标赛", "international games": "国际运动会", "football": "足球", "basketball": "篮球", "badminton": "羽毛球", "tennis": "网球", "ping pong": "乒乓球", "swimming": "游泳", "sprinting": "短跑", "marathon": "马拉松"}); // sport careers, step 3
+LES.I18n.sentences("zh-Hans", [
+  [/^Won an open (.+) tournament$/, "赢得一项{1}公开赛"],
+  [/^Retired from (.+)$/, "退出{1}比赛"],
+  [/^Banned from (.+) for (.+)$/, "因{2}被{1}禁赛"],
+]); // sports careers, step 4
+LES.I18n.glossary("zh-Hans", {"doping": "服用禁药", "match-fixing": "操纵比赛", "retired from sport": "退出体坛", "banned": "禁赛", "Reported an attempt to fix a match": "举报了一次操纵比赛的企图"}); // sports careers, step 4

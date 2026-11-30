@@ -53,7 +53,7 @@
     for (let i = 0; i < field; i++) all.push({ p: null, v: R.normal(mean, sd) + R.normal(0, 4) });
     return all.sort((a, b) => b.v - a.v || (a.p ? a.p.id : 1e9) - (b.p ? b.p.id : 1e9));
   }
-  const active = (w, p) => here(p) && p.sport && SP.active(p) && !SP.injured(w, p);
+  const active = (w, p) => here(p) && p.sport && SP.active(p) && !SP.injured(w, p) && !(p.sport.ban > w.day); // (a banned athlete does not compete)
 
   // ---- The town club's league ----
   SPC.clubName = w => `${LES.townName(w)} ${st(w).club.sport === 'football' ? 'FC' : 'Basketball Club'}`;
@@ -80,6 +80,8 @@
     const name = SPC.clubName(w);
     w.pushFeed({ day: w.day, pid: -1, text: res === 'W' ? `${name} beat ${opp} ${a}-${b}${home ? ' at home' : ''}` : res === 'L' ? `${name} lost to ${opp} ${a}-${b}${home ? ' at home' : ''}` : `${name} drew ${a}-${b} with ${opp}${home ? ' at home' : ''}`, cat: 'sport', imp: 0 });
     club.last = { day: w.day, opp, a, b, home };
+    const me = w.player && LES.Player ? LES.Player.person(w) : null;
+    if (me && w.player.played && squad.includes(me)) w.player.sportLast = { day: w.day, kind: 'team', sport: club.sport, a, b, opp, home, events: LES.Player.teamTimeline(LES.Player.rng(w), a, b), club: name }; // (Play a Life: watch your match)
     if (home) for (const f of w.living) if (f.fan && here(f)) { if (res === 'W') f.happy = Math.min(100, f.happy + 1); else if (res === 'L') f.happy = Math.max(0, f.happy - 0.5); }
     st(w).matches = (st(w).matches || 0) + 1;
   }
@@ -182,6 +184,7 @@
     if (d.month === 11 && d.dom === 10) nationals(w, R);
     if (d.month === 7 && d.dom === 20 && d.year % 4 === 0) games(w, R);
   };
+  SPC.timedResult = (w, p, sid, t) => timed(w, p, sid, t);
   SPC.summary = function (w) {
     const s = st(w) || {}, L = w.living.filter(p => p.sport && p.sport.medals), med = { gold: 0, silver: 0, bronze: 0 };
     for (const p of L) for (const k of MEDAL) med[k] += p.sport.medals[k];

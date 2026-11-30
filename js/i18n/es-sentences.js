@@ -1843,3 +1843,9 @@ LES.I18n.sentences("es", [
   [/^(\d+) (?:person|people) ran the town marathon; (.+) won in (.+)$/, "{1} personas corrieron el maratón del pueblo; ganó {2} en {3}"],
 ]); // sport careers, step 3: results and records
 LES.I18n.glossary("es", {"gold": "el oro", "silver": "la plata", "bronze": "el bronce", "school sports day": "el día del deporte escolar", "school games": "los juegos escolares", "town marathon": "el maratón del pueblo", "national championships": "el campeonato nacional", "international games": "los juegos internacionales", "football": "fútbol", "basketball": "baloncesto", "badminton": "bádminton", "tennis": "tenis", "ping pong": "tenis de mesa", "swimming": "natación", "sprinting": "velocidad", "marathon": "maratón"}); // sport careers, step 3
+LES.I18n.sentences("es", [
+  [/^Won an open (.+) tournament$/, "Ganó un torneo abierto de {1}"],
+  [/^Retired from (.+)$/, "Se retiró del {1}"],
+  [/^Banned from (.+) for (.+)$/, "Sancionado en {1} por {2}"],
+]); // sports careers, step 4
+LES.I18n.glossary("es", {"doping": "dopaje", "match-fixing": "amaño de partidos", "retired from sport": "retirada deportiva", "banned": "sancionado", "Reported an attempt to fix a match": "Denunció un intento de amañar un partido"}); // sports careers, step 4

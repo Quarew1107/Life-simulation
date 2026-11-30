@@ -47,7 +47,7 @@
       school = `<h4>${esc(T('learn.school'))}</h4><p>${esc(T('learn.schoolNow', { school: T(`school.${cur}`) }))}${asked ? ` <small class="muted">· ${esc(T('school.asked'))}</small>` : ''}</p><button class="ghost small" data-schoolpage="-1">🎒 ${esc(T('love.compare'))}</button>`;
     }
     const plan = P.age(w, p) >= 14 ? `<h4>${esc(T('learn.plan'))}</h4><p class="muted">${s.plan ? esc(T('learn.planNow', { plan: T(`plan.${s.plan}`) })) : esc(T('learn.planNone'))}</p><div class="life-cats">${['degree', 'vocational', 'work'].map(k => `<button class="${s.plan === k ? 'on' : ''}" data-plan="${k}">${esc(T(`plan.${k}`))}</button>`).join('')}</div>` : '';
-    return `${school}<h4>${esc(T('learn.effort'))}</h4><div class="life-cats" role="group">${effBtns}</div><h4>${esc(T('learn.club'))}</h4>${club}<h4>${esc(T('learn.allowance'))}</h4>${allow}${plan}<p class="note">${esc(T('learn.note'))}</p>`;
+    return `${school}<h4>${esc(T('learn.effort'))}</h4><div class="life-cats" role="group">${effBtns}</div><h4>${esc(T('learn.club'))}</h4>${club}<h4>${esc(T('learn.allowance'))}</h4>${allow}${plan}<p class="note">${esc(T('learn.note'))}</p>${sportHtml(w, p)}`;
   }
   // Adults: courses (real admission and places), current studies.
   function adultLearnHtml(w, p) {
@@ -155,12 +155,47 @@
     return `${h}<p class="note">${esc(T('love.note'))}</p>`;
   }
   // Adults and seniors: health, rest, exercise and trips.
+  // Your sport (sports careers step 4): rating, training, coach, events, medals, and the last result to watch.
+  function sportHtml(w, p) {
+    const c = Pl.sportCard && Pl.sportCard(w, p);
+    if (!c) return '';
+    const s = w.player, busy = k => s.pending.some(x => x.kind === k), adult = P.isAdult(w, p), age = P.age(w, p);
+    let h = `<h4>${esc(T('sport.title'))}</h4>`;
+    if (!c.on) {
+      h += `<p class="muted">${esc(T(c.sport ? 'sport.stopped' : 'sport.none'))}</p><div class="life-cats">${LES.Sport.SPORTS.map(x => `<button class="ghost small" data-takeup="${x.id}" ${busy('TAKE_UP_SPORT') ? 'disabled' : ''}>${esc(T(`sport.${x.id}`))}</button>`).join('')}</div>`;
+      return h + (c.medals ? `<p class="muted">${esc(T('sport.medals', c.medals))}</p>` : '');
+    }
+    h += `<p><b>${esc(T(`sport.${c.sport}`))}</b> · ${esc(T(`sport.level.${c.level}`))}</p><p class="muted">${esc(T('sport.stats', { rating: c.rating, skill: c.skill, best: c.best, form: c.form > 0 ? `+${c.form}` : c.form }))}</p>`;
+    if (c.injured) h += `<p>🩹 ${esc(T('sport.injured', { date: U.fmtDate(c.injured) }))}</p>`;
+    if (c.banned) h += `<p>⛔ ${esc(T('sport.banned', { date: U.fmtDate(c.banned) }))}</p>`;
+    h += `<div class="life-cats" role="group"><span class="muted small">${esc(T('sport.load'))}</span>${['light', 'normal', 'hard'].map(k => `<button class="${c.load === k ? 'on' : ''}" data-train="${k}" aria-pressed="${c.load === k}">${esc(T(`sport.load.${k}`))}</button>`).join('')}</div>`;
+    h += `<div class="life-cats"><button data-enter="1" ${busy('ENTER_EVENT') ? 'disabled' : ''}>${esc(T('sport.enter'))}</button>${age >= 13 ? `<button data-tryout="1" ${busy('TRY_OUT') ? 'disabled' : ''}>${esc(T('sport.tryout'))}</button>` : ''}${adult ? `<button data-signc="1" ${busy('SIGN_CONTRACT') ? 'disabled' : ''}>${esc(T('sport.sign'))}</button>` : ''}</div>`;
+    if (c.coach) h += `<p>${esc(T('sport.coachNow', { name: c.coach.name, q: c.coach.q, fee: c.coach.fee }))} <button class="link" data-leavecoach="1">${esc(T('sport.leave'))}</button></p>`;
+    else if (c.level !== 'academy') h += c.coaches.length ? `<div class="life-cats">${c.coaches.map(x => `<button class="ghost small" data-findcoach="${x.id}" ${busy('FIND_COACH') ? 'disabled' : ''}>${esc(T('sport.ask', { name: x.name, q: x.q, fee: x.fee }))}</button>`).join('')}</div>` : `<p class="muted">${esc(T('sport.noCoach'))}</p>`;
+    const bits = [];
+    if (c.medals) bits.push(T('sport.medals', c.medals));
+    if (c.pb) bits.push(T('sport.pb', { pb: c.pb }));
+    if (c.fame) bits.push(T('sport.fame', { fame: c.fame }));
+    if (bits.length) h += `<p class="muted">${esc(bits.join(' · '))}</p>`;
+    if (c.next) h += `<p class="muted">${esc(T('sport.next', { ev: c.next.ev === 'league' ? T('sport.ev.league') : G(c.next.ev), date: U.fmtDate(c.next.day) }))}</p>`;
+    if (c.last) {
+      const L = c.last, txt = L.kind === 'race' ? T('sport.lastRace', { place: L.place + 1, n: L.field.length }) : L.opp ? T('sport.lastTeam', { a: L.a, b: L.b, opp: L.opp }) : T(`sport.out.${Math.min(3, L.place)}`, { score: `${L.a}-${L.b}` });
+      h += `<p>${esc(T('sport.last', { text: txt, date: U.fmtDate(L.day) }))} <button class="ghost small" data-watch="1">▶ ${esc(T('sport.watch'))}</button></p>`;
+    }
+    if (adult) {
+      if (c.coaching) h += `<p class="muted">${esc(c.students.length ? T('sport.coaching', { names: c.students.map(x => x.name).join(', ') }) : T('sport.noStudents'))}</p>`;
+      else if (c.best >= LES.Sport.COACH_MIN && age >= 25) h += `<button class="ghost small" data-becomecoach="1" ${busy('BECOME_COACH') ? 'disabled' : ''}>${esc(T('sport.becomeCoach'))}</button> `;
+      const kids = p.children.map(id => w.people[id]).filter(q => q && q.alive && !q.away && !P.isAdult(w, q) && P.age(w, q) >= 7 && !(q.sport && q.sport.coach === p.id));
+      if (kids.length && c.best >= 30) h += `<div class="life-cats">${kids.slice(0, 3).map(q => `<button class="ghost small" data-coachkid="${q.id}">${esc(T('sport.coachKid', { name: name1(q) }))}</button>`).join('')}</div>`;
+    }
+    return h + `<p><button class="link" data-retiresport="1">${esc(T('sport.retire'))}</button></p><p class="note">${esc(T('sport.note'))}</p>`;
+  }
   function healthHtml(w, p) {
     const s = w.player, busy = k => s.pending.some(c => c.kind === k), ex = s.exercise || 'none', away = s.trip && s.trip.until > w.day;
     return `${away ? `<p><b>${esc(T('trip.on', { trip: T(`trip.${s.trip.kind}`), date: U.fmtDate(s.trip.until) }))}</b></p>` : ''}<div class="life-cats"><button data-doctor="1" ${busy('SEE_DOCTOR') ? 'disabled' : ''}>${esc(T('health.doctor'))}</button><button data-counselling="1" ${busy('COUNSELLING') ? 'disabled' : ''}>${esc(T('health.counselling', { cost: U.fmtMoney(Math.round(0.05 * Pl.typicalPay(w))) }))}</button><button data-rest="1" ${busy('REST') ? 'disabled' : ''}>${esc(T('health.rest'))}</button></div>
       <h4>${esc(T('health.exercise'))}</h4><div class="life-cats" role="group">${['none', 'light', 'regular'].map(k => `<button class="${ex === k ? 'on' : ''}" data-exercise="${k}" aria-pressed="${ex === k}">${esc(T(`exercise.${k}`))}</button>`).join('')}</div>
       <h4>${esc(T('health.trips'))}</h4><div class="life-cats">${Object.keys(Pl.TRIPS).map(k => `<button data-travel="${k}" ${busy('TRAVEL') || away ? 'disabled' : ''}>${esc(T(`trip.${k}`))} · ${U.fmtMoney(Pl.tripCost(w, k))} · ${esc(T('health.days', { count: Pl.TRIPS[k].days }))}</button>`).join('')}</div>
-      <p class="note">${esc(T('health.note'))}</p>`;
+      <p class="note">${esc(T('health.note'))}</p>${sportHtml(w, p)}`;
   }
   // The life has ended: who comes next (a child or grandchild, someone random, someone you pick) or just watch.
   // "A life remembered": the life that just ended, in a few lines (from the engine's own records).
@@ -285,7 +320,7 @@
     money: ['INVEST', 'SELL', 'BUY_STOCK', 'SELL_STOCK', 'MOVE_HOME', 'BUY_TICKET', 'BUY_HOME', 'BUY_SMALLER', 'SELL_HOME', 'PAY_EXTRA', 'ASK_DEPOSIT', 'BUY_LET', 'SELL_LET'],
     love: ['DATE_NIGHT', 'ASK_DATE', 'ASK_PARTNER', 'PROPOSE', 'SEPARATE', 'COUNSEL', 'BABY_WISH', 'CARE_CHILD', 'CHOOSE_SCHOOL', 'VISIT', 'GIFT', 'AFFAIR', 'END_AFFAIR', 'CONFESS', 'ASK_CARE'],
     friends: ['MAKE_FRIEND', 'MEET_ONLINE', 'HANG_OUT', 'HELP_FRIEND', 'ASK_HELP', 'INTRODUCE'],
-    health: ['SEE_DOCTOR', 'COUNSELLING', 'REST', 'SET_EXERCISE', 'TRAVEL'],
+    health: ['SEE_DOCTOR', 'COUNSELLING', 'REST', 'SET_EXERCISE', 'TRAVEL', 'TAKE_UP_SPORT', 'TRAIN', 'TRAIN_HARD', 'TRAIN_LIGHT', 'FIND_COACH', 'LEAVE_COACH', 'TRY_OUT', 'ENTER_EVENT', 'SIGN_CONTRACT', 'RETIRE_SPORT', 'BECOME_COACH', 'TAKE_STUDENT', 'COACH_CHILD', 'USE_SUPPLEMENT', 'TAKE_BRIBE', 'REPORT_BRIBE'],
     learn: ['ENROLL', 'DROP_OUT', 'SET_EFFORT', 'ASK_CLUB', 'QUIT_CLUB', 'ASK_SCHOOL', 'SET_PLAN', 'ASK_ALLOWANCE', 'STOP_SPENDING', 'SET_GOAL'],
     community: ['DONATE', 'VOLUNTEER', 'STAND', 'WELCOME', 'PROPOSE_LAW', 'MEET_OFFICIAL'],
   };
@@ -312,6 +347,9 @@
     datenight: ['DATE_NIGHT', () => ({})], meetoff: ['MEET_OFFICIAL', v => ({ role: v })], law: ['PROPOSE_LAW', v => { const i = v.indexOf('|'); return { key: v.slice(0, i), v: v.slice(i + 1) }; }], online: ['MEET_ONLINE', () => ({})], hang: ['HANG_OUT', v => ({ pid: num(v) })], helpfr: ['HELP_FRIEND', v => ({ pid: num(v) })], askjob: ['ASK_HELP', v => ({ pid: num(v), kind: 'job' })],
     askmoney: ['ASK_HELP', v => ({ pid: num(v), kind: 'money' })],
     buyhome: ['BUY_HOME', v => ({ tier: num(v) })], buysmall: ['BUY_SMALLER', () => ({})], sellhome: ['SELL_HOME', () => ({}), 'home.sure'], payextra: ['PAY_EXTRA', v => ({ share: num(v) })],
+    takeup: ['TAKE_UP_SPORT', v => ({ sport: v })], train: ['TRAIN', v => ({ load: v })], findcoach: ['FIND_COACH', v => ({ pid: num(v) })], leavecoach: ['LEAVE_COACH', () => ({})],
+    tryout: ['TRY_OUT', () => ({})], enter: ['ENTER_EVENT', () => ({})], signc: ['SIGN_CONTRACT', () => ({})], retiresport: ['RETIRE_SPORT', () => ({}), 'sport.retireSure'],
+    becomecoach: ['BECOME_COACH', () => ({})], coachkid: ['COACH_CHILD', v => ({ pid: num(v) })],
     askdep: ['ASK_DEPOSIT', () => ({})], offerjob: ['OFFER_JOB', v => { const [pid, job] = v.split('|'); return { pid: num(pid), job }; }], raisestaff: ['RAISE_STAFF', v => ({ pid: num(v) })], letgo: ['LET_GO', v => ({ pid: num(v) }), 'staff.sure'], buylet: ['BUY_LET', v => ({ tier: num(v) })], selllet: ['SELL_LET', v => ({ i: num(v) }), 'home.sure'], intro: ['INTRODUCE', v => ({ pid: num(v) })], confess: ['CONFESS', () => ({}), 'love.sure'],
   };
   const actionOf = b => { for (const k of Object.keys(ACTIONS)) if (b.dataset[k] !== undefined && b.dataset[k] !== '') return [k, ACTIONS[k]]; return null; };
@@ -506,6 +544,7 @@
       if (b.dataset.succ) { const err = Pl.succeed(w, Number(b.dataset.succ), b.dataset.how); if (err) UI.toast(esc(T(`succ.err.${err}`))); else { UI._lifeSearch = ''; UI.app.focusPlayer(); } redraw(); return; }
       if (b.dataset.succrandom) { const q = Pl.randomHeir(w); if (q && !Pl.succeed(w, q.id, 'random')) UI.app.focusPlayer(); redraw(); return; }
       if (b.dataset.spectate) { Pl.spectate(w); redraw(); return; }
+      if (b.dataset.watch) { if (!(LES.Room && LES.Room.watch && LES.Room.watch(UI.app.renderer, w))) UI.toast(esc(T('sport.noWatch'))); return; } // watch your last match in the stadium
       const a = actionOf(b);
       if (!a) return;
       const [k, [kind, argsOf, sure]] = a;

@@ -1843,3 +1843,9 @@ LES.I18n.sentences("ko", [
   [/^(\d+) (?:person|people) ran the town marathon; (.+) won in (.+)$/, "{1}명이 마을 마라톤을 달렸고 {2}이(가) {3}로 우승"],
 ]); // sport careers, step 3: results and records
 LES.I18n.glossary("ko", {"gold": "금메달", "silver": "은메달", "bronze": "동메달", "school sports day": "학교 운동회", "school games": "학교 대항전", "town marathon": "마을 마라톤", "national championships": "전국 선수권", "international games": "국제 대회", "football": "축구", "basketball": "농구", "badminton": "배드민턴", "tennis": "테니스", "ping pong": "탁구", "swimming": "수영", "sprinting": "단거리 달리기", "marathon": "마라톤"}); // sport careers, step 3
+LES.I18n.sentences("ko", [
+  [/^Won an open (.+) tournament$/, "{1} 오픈 대회 우승"],
+  [/^Retired from (.+)$/, "{1} 은퇴"],
+  [/^Banned from (.+) for (.+)$/, "{2}(으)로 {1} 출전 정지"],
+]); // sports careers, step 4
+LES.I18n.glossary("ko", {"doping": "도핑", "match-fixing": "승부 조작", "retired from sport": "선수 은퇴", "banned": "출전 정지", "Reported an attempt to fix a match": "승부 조작 시도를 신고했다"}); // sports careers, step 4

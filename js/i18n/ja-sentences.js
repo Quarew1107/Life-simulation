@@ -1843,3 +1843,9 @@ LES.I18n.sentences("ja", [
   [/^(\d+) (?:person|people) ran the town marathon; (.+) won in (.+)$/, "{1}人が町のマラソンを走り、{2}が{3}で優勝"],
 ]); // sport careers, step 3: results and records
 LES.I18n.glossary("ja", {"gold": "金メダル", "silver": "銀メダル", "bronze": "銅メダル", "school sports day": "学校の運動会", "school games": "学校対抗大会", "town marathon": "町のマラソン", "national championships": "全国選手権", "international games": "国際大会", "football": "サッカー", "basketball": "バスケットボール", "badminton": "バドミントン", "tennis": "テニス", "ping pong": "卓球", "swimming": "水泳", "sprinting": "短距離走", "marathon": "マラソン"}); // sport careers, step 3
+LES.I18n.sentences("ja", [
+  [/^Won an open (.+) tournament$/, "{1}のオープン大会で優勝"],
+  [/^Retired from (.+)$/, "{1}の競技を引退"],
+  [/^Banned from (.+) for (.+)$/, "{2}のため{1}で出場停止"],
+]); // sports careers, step 4
+LES.I18n.glossary("ja", {"doping": "ドーピング", "match-fixing": "八百長", "retired from sport": "競技引退", "banned": "出場停止", "Reported an attempt to fix a match": "八百長の誘いを通報した"}); // sports careers, step 4

@@ -122,7 +122,8 @@
     if (P.isAdult(w, p)) return p;
     return p.parents.map(id => w.people[id]).filter(q => q && here(q) && P.isAdult(w, q)).sort((a, b) => b.cash - a.cash || a.id - b.id)[0] || null;
   };
-  SP.coaches = (w, sid) => w.living.filter(c => here(c) && c.sport && c.sport.id === sid && c.sport.best >= SP.COACH_MIN && P.isAdult(w, c) && P.age(w, c) >= 22 && P.age(w, c) <= 70);
+  const playedId = w => (w.player && w.player.played && w.player.id >= 0 ? w.player.id : -1); // Play a Life: once you have acted, the played character makes their own sport choices (player-sport.js); before that the town is exactly as without play
+  SP.coaches = (w, sid) => w.living.filter(c => here(c) && c.sport && c.sport.id === sid && c.sport.best >= SP.COACH_MIN && (c.id !== playedId(w) || !!c.sport.coaching) && P.isAdult(w, c) && P.age(w, c) >= 22 && P.age(w, c) <= 70);
   SP.studentsOf = (w, c) => w.living.filter(q => q.sport && q.sport.coach === c.id && here(q));
   // Find a coach with a free place (the best quality the payer can afford three months of).
   SP.findCoach = function (w, p, counts) {
@@ -136,18 +137,19 @@
     if (!SP.on(w)) return;
     const s = st(w);
     if (!s.seeded) seed(w);
-    const R = rng(w), counts = new Map();
+    const R = rng(w), counts = new Map(), me = playedId(w);
     for (const p of w.living) if (p.sport && p.sport.coach >= 0) counts.set(p.sport.coach, (counts.get(p.sport.coach) || 0) + 1);
     for (const p of w.living) {
       if (!here(p)) continue;
       const a = P.age(w, p);
       if (!p.sport || !SP.active(p)) {
+        if (p.id === me) continue;
         if (a <= 60 && R.next() < startP(w, p, a)) { const sp0 = p.sport && p.sport.id && R.next() < 0.7 ? SP.BY_ID[p.sport.id] : SP.pick(w, p, R), old = p.sport; SP.start(w, p, sp0, old && old.id === sp0.id ? old.skill : 0); if (old && old.id === sp0.id) { p.sport.best = old.best; p.sport.inj = old.inj; p.sport.taught = old.taught; } p.sport.load = loadFor(w, p); }
         else if (p.sport && w.day - p.sport.stopped > 90) p.sport.skill = Math.max(0, Math.round((p.sport.skill - 0.3) * 10) / 10); // (an old skill fades)
         continue;
       }
       const sp = p.sport;
-      if (a > 60 || R.next() < stopP(w, p, a)) { if (sp.coach >= 0) counts.set(sp.coach, counts.get(sp.coach) - 1); SP.stop(w, p); continue; }
+      if (p.id !== me && (a > 60 || R.next() < stopP(w, p, a))) { if (sp.coach >= 0) counts.set(sp.coach, counts.get(sp.coach) - 1); SP.stop(w, p); continue; }
       // The coach: keep them while they are here and paid; else maybe look for one.
       let coach = sp.coach >= 0 ? w.people[sp.coach] : null;
       if (coach && (!here(coach) || !coach.sport || coach.sport.id !== sp.id)) { counts.set(coach.id, counts.get(coach.id) - 1); coach = null; sp.coach = -1; }
@@ -155,7 +157,7 @@
         const full = SP.fee(w, SP.coachQ(w, coach)), pay = SP.payer(w, p), gs = LES.SportCareer ? LES.SportCareer.feeShare(w, p) : 0, fee = Math.round(full * (1 - gs) / 100) * 100, aid = full - fee;
         if (pay && pay !== coach && pay.cash - pay.mcost >= fee && w.ledger.move(pay, 'cash', coach, 'cash', fee)) { const g = aid > 0 ? LES.Gov.payOut(w, coach, 'cash', aid, 'youth sport') : 0; coach.earned.gigs += fee + g; coach.monthIncome += fee + g; s.fees += fee + g; }
         else { counts.set(coach.id, counts.get(coach.id) - 1); coach = null; sp.coach = -1; }
-      } else if (!sp.academy && a >= 8 && R.next() < 0.03 * (0.5 + p.pers.dis / 100 + (a < 18 ? 0.5 : 0))) {
+      } else if (p.id !== me && !sp.academy && a >= 8 && R.next() < 0.03 * (0.5 + p.pers.dis / 100 + (a < 18 ? 0.5 : 0))) {
         const f = SP.findCoach(w, p, counts);
         if (f && f.c !== SP.payer(w, p)) { sp.coach = f.c.id; coach = f.c; counts.set(f.c.id, (counts.get(f.c.id) || 0) + 1); f.c.sport.taught = (f.c.sport.taught || 0) + 1; s.coached++; }
       }

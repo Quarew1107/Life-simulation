@@ -446,6 +446,7 @@
 
   // Is the inside view showing now, and of which home? null = show the town.
   R.target = function (r, t, fast) {
+    if (r.watch) { if (R.watchOn && R.watchOn(r) && r.town && r.town.buildings[r.watch.bid]) return { b: r.town.buildings[r.watch.bid], paused: false, watch: true }; r.watch = null; } // watching your match (public-room.js)
     if (!r.roomOn || !r.follow || r.selectedId < 0 || !r.w || !R.available()) return null;
     const p = r.w.people[r.selectedId];
     if (!p || !p.alive || p.away || p.inst) return null;

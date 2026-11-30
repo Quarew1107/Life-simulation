@@ -269,7 +269,79 @@
     return { people: out, more };
   };
 
+
+  // ---- Watch your match (sports careers step 4): your last match, duel or race, played out in the stadium (or the
+  // futsal court for a racket duel) for 16 seconds, with a scoreboard. Presentation only: nothing the simulation reads.
+  R.WATCH_MS = 16000;
+  R.watch = function (r, w) {
+    const P = LES.P, Pl = LES.Player, L = w.player && w.player.sportLast, me = Pl && Pl.person(w), B = r.town && r.town.byKind;
+    if (!L || !me || !R.available() || !A().has('pub.floor.pitch') || !B || B.gym === undefined) return false;
+    const pool = w.living.filter(q => q.alive && !q.away && q !== me && P.age(w, q) >= (P.isAdult(w, me) ? 16 : 7) && P.age(w, q) < (P.isAdult(w, me) ? 45 : 18));
+    const pick = (n, seed) => pool.slice().sort((a, b) => hash(a.id, seed) - hash(b.id, seed)).slice(0, n).map(q => q.id);
+    const squad = LES.SportCareer ? LES.SportCareer.squad(w).filter(q => q !== me).map(q => q.id) : [];
+    const mates = (squad.length >= 4 ? squad.slice(0, 4) : squad.concat(pick(4 - squad.length, L.day))).slice(0, 4);
+    const rivals = pick(12, L.day + 7).filter(id => !mates.includes(id)).slice(0, 5), fans = w.living.filter(q => q.fan && q.alive && !q.away && q !== me).slice(0, 9).map(q => q.id).concat(pick(6, L.day + 11)).slice(0, 9);
+    r.watch = { start: performance.now(), dur: R.WATCH_MS, L, bid: B.gym, me: me.id, mates, rivals, fans };
+    r.roomOn = true; r.selectedId = me.id; r.follow = true;
+    return true;
+  };
+  R.watchOn = r => !!r.watch && performance.now() - r.watch.start < r.watch.dur;
+  const KIT = [{ shirt: '#e63946', pants: '#f4f1e8' }, { shirt: '#1d4e89', pants: '#f4f1e8' }];
+  R.drawWatch = function (r, g, tgt, t, now) {
+    const w = r.w, W0 = r.watch, L = W0.L, country = (w.cfg && w.cfg.country) || 'my', T = LES.I18n.t, P = LES.P;
+    const pname = L.kind === 'duel' ? 'futsal' : 'stadium', sig = `watch|${pname}|${country}`;
+    if (!r._watchPlan || r._watchPlan.sig !== sig) r._watchPlan = { sig, plan: R.planPublic(pname, country) };
+    const plan = r._watchPlan.plan, f = LES.U.clamp((now - W0.start) / W0.dur, 0, 1), people = [], tick = Math.floor(now / 260);
+    const person = (id, x, y, pose, flip, kit) => {
+      const q = w.people[id]; if (!q) return;
+      const age = P.age(w, q), gk = age < 13 ? 'child' : 'adult';
+      let frame = `person.${gk}.${pose}.${(tick + id) % 2}`; if (!A().has(frame)) frame = `person.${gk}.${pose}.0`; if (!A().has(frame)) frame = gk === 'child' ? `person.child.kick.${(tick + id) % 2}` : `person.${gk}.stand`;
+      people.push({ p: q, s: { elder: age >= 65 }, act: pose, kind: 'play', frame, x: Math.round(x), y: Math.round(y), key: Math.round(y), flip: !!flip, view: 'front', uniform: kit || null });
+    };
+    const spots = plan.spots.play || [], aud = plan.spots.audience || [];
+    W0.fans.forEach((id, i) => { const s = aud[i % Math.max(1, aud.length)]; if (s) person(id, s.x, s.y, 'cheer', false, null); });
+    let ball = null, score = null, caption = '';
+    if (L.kind === 'race') {
+      const y0 = R._top(3) + 22, lane = Math.max(10, Math.floor((R._top(plan.rows.length - 2) - R._top(3) - 10) / Math.max(1, L.field.length))), xs = 10, xe = plan.W - 12, tmax = Math.max(...L.field.map(x => x.t)), run = Math.min(1, f / 0.85);
+      const runners = [W0.me].concat(W0.rivals).slice(0, L.field.length);
+      // The field is in finishing order; the played runner is at L.place.
+      const order = []; let k = 1; for (let i = 0; i < L.field.length; i++) order.push(i === L.place ? W0.me : runners[k++]);
+      order.forEach((id, i) => { const fin = L.field[i].t / tmax, x = xs + (xe - xs) * Math.min(1, run / fin); person(id, x, y0 + i * lane, 'run', false, id === W0.me ? KIT[0] : KIT[1]); });
+      score = run >= 1 ? T('sport.watch.raceEnd', { place: L.place + 1, time: LES.SportComp ? LES.SportComp.fmtTime(L.sport, L.field[L.place].t) : '' }) : T('sport.watch.racing');
+    } else if (L.kind === 'duel') {
+      const a = spots[2] || { x: plan.W * 0.3, y: plan.H * 0.6 }, b = { x: plan.W - a.x, y: a.y };
+      person(W0.me, a.x, a.y, 'kick', false, KIT[0]); person(W0.rivals[0], b.x, b.y, 'kick', true, KIT[1]);
+      const ph = (now - W0.start) / 700 % 2, u = ph < 1 ? ph : 2 - ph;
+      ball = { x: a.x + (b.x - a.x) * u, y: a.y - 14 - 16 * Math.sin(Math.PI * (ph % 1)) };
+      const sa = Math.round(L.a * Math.min(1, f / 0.9)), sb = Math.round(L.b * Math.min(1, f / 0.9));
+      score = `${sa} - ${sb}`;
+      if (f >= 0.9) caption = T(`sport.out.${Math.min(3, L.place)}`, { score: `${L.a}-${L.b}` });
+    } else {
+      const ev = (L.events || []).filter(e => e.f <= f), a = ev.filter(e => e.side === 0).length, b = ev.filter(e => e.side === 1).length;
+      const ours = [W0.me].concat(W0.mates), theirs = W0.rivals;
+      spots.forEach((s, i) => { const side = i === 0 ? 0 : i === 1 ? 1 : s.flip ? 1 : 0, list = side === 0 ? ours : theirs, n = i < 2 ? 0 : 1 + Math.floor((i - 2) / 2); const id = i < 2 ? (side === 0 ? (ours[4] || ours[0]) : theirs[4] || theirs[0]) : list[n % list.length]; if (id === undefined) return; const dx = Math.sin(now / 500 + i) * 5, dy = Math.cos(now / 650 + i) * 3; person(id, s.x + dx, s.y + dy, s.pose, s.flip, KIT[side]); });
+      const goal = ev.length && f - ev[ev.length - 1].f < 0.06 ? ev[ev.length - 1] : null;
+      if (goal) { ball = { x: goal.side === 0 ? plan.W - 18 : 18, y: plan.H * 0.58 }; caption = T(L.sport === 'basketball' ? 'sport.watch.basket' : 'sport.watch.goal'); }
+      else { const ps = people.filter(m => m.kind === 'play'), m = ps[Math.floor((now - W0.start) / 800) % Math.max(1, ps.length)], nx = ps[(Math.floor((now - W0.start) / 800) + 3) % Math.max(1, ps.length)], u = ((now - W0.start) % 800) / 800; if (m && nx) ball = { x: m.x + (nx.x - m.x) * u, y: m.y + (nx.y - m.y) * u - 2 }; }
+      score = `${L.club || T('sport.watch.us')} ${a} - ${b} ${L.opp || T('sport.watch.them')}`;
+      if (f >= 0.97) caption = T('sport.watch.full');
+    }
+    const b = r.town.buildings[W0.bid];
+    R._render(r, g, b, plan, sig, people, [], t, now, 0);
+    // The scoreboard, the ball and the caption, in room pixels.
+    const { ox, oy, k } = r._roomRect;
+    g.setTransform(k, 0, 0, k, ox, oy); g.imageSmoothingEnabled = false;
+    if (ball) { g.fillStyle = '#3b2a1d'; g.fillRect(Math.round(ball.x) - 2, Math.round(ball.y) - 2, 5, 5); g.fillStyle = '#f4f1e8'; g.fillRect(Math.round(ball.x) - 1, Math.round(ball.y) - 1, 3, 3); }
+    g.font = '7px monospace'; g.textBaseline = 'top';
+    const box = (text, y) => { const tw = Math.ceil(g.measureText(text).width); g.fillStyle = 'rgba(16,20,26,0.85)'; g.fillRect(Math.round((plan.W - tw) / 2) - 4, y, tw + 8, 11); g.fillStyle = '#f2c14e'; g.fillText(text, Math.round((plan.W - tw) / 2), y + 2); };
+    if (score) box(score, 2);
+    if (caption) box(caption, plan.H - 16);
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    return { scene: [], people };
+  };
+
   R.drawPublic = function (r, g, tgt, t, now) {
+    if (tgt.watch) return R.drawWatch(r, g, tgt, t, now);
     const w = r.w, b = tgt.b, country = (w.cfg && w.cfg.country) || 'my', name = R.publicPlanName(b, country), sig = `pub|${b.kind}|${name}|${country}`;
     if (!r._roomPlan || r._roomPlan.sig !== `${b.id}|${sig}`) r._roomPlan = { sig: `${b.id}|${sig}`, plan: R.planPublic(name, country) };
     const plan = r._roomPlan.plan, scene = R.publicScene(w, r, b, t), placed = R.placePublic(w, plan, scene, r.selectedId, now);
