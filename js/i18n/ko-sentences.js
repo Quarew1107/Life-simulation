@@ -1826,3 +1826,20 @@ LES.I18n.glossary("ko", {"could not keep it up": "유지할 수 없어서", "a l
 LES.I18n.glossary("ko", {"Kampung house": "캄풍 주택", "Small flat": "작은 아파트", "Mobile home": "이동식 주택", "Village house": "마을 주택"});
 LES.I18n.glossary("ko", {"Sport careers": "스포츠 경력", "On: townspeople play sport, train and coach": "켜기: 주민이 운동하고 훈련하고 지도함", "Off: no sport careers": "끄기: 스포츠 경력 없음", "With it on, children pick a sport by the country's favourites and their body, train and get better (faster with a coach, who is a real townsperson paid a monthly fee); some keep playing as adults, and people stop with age, work and injuries.": "켜면 아이들이 나라에서 인기 있는 종목과 체격에 맞춰 운동을 고르고 훈련하며 실력이 늡니다(코치가 있으면 더 빠르며, 코치는 월 수강료를 받는 마을 주민입니다). 어른이 되어도 계속하는 사람도 있고, 나이·일·부상으로 그만두는 사람도 있습니다."}); // sport careers, step 1: the setting
 LES.I18n.glossary("ko", {"Professional Athlete": "프로 선수", "Sports Coach": "스포츠 코치", "Physiotherapist": "물리치료사", "Sports funding": "체육 예산", "youth sport": "청소년 체육", "Basic: a quarter of children's coaching fees and academy places": "기본: 어린이 코칭비의 4분의 1과 아카데미 자리", "Strong: half of children's coaching fees and more academy places": "강화: 어린이 코칭비의 절반과 더 많은 아카데미 자리", "Strong: state sports schools, half of children's coaching fees": "강화: 국립 체육학교, 어린이 코칭비의 절반", "None (families and clubs pay)": "없음(가정과 클럽이 부담)", "contract ended": "계약 만료", "club closed": "클럽 해체"}); // sport careers, step 2: jobs and the law
+LES.I18n.sentences("ko", [
+  [/^Won (gold|silver|bronze) in (.+) at the (.+)$/, "{3} {2} 종목에서 {1} 획득"],
+  [/^Set a town record in (.+): (.+)$/, "{1} 마을 기록 수립: {2}"],
+  [/^Won the league with (.+)$/, "{1}와 함께 리그 우승"],
+  [/^Called up to the national (.+) team$/, "{1} 국가대표로 발탁"],
+  [/^Picked for the international games in (.+)$/, "국제 대회 {1} 대표로 선발"],
+  [/^(.+) beat (.+) (\d+-\d+) at home$/, "{1}, 홈에서 {2}에 {3} 승리"],
+  [/^(.+) beat (.+) (\d+-\d+)$/, "{1}, 원정에서 {2}에 {3} 승리"],
+  [/^(.+) lost to (.+) (\d+-\d+) at home$/, "{1}, 홈에서 {2}에 {3} 패배"],
+  [/^(.+) lost to (.+) (\d+-\d+)$/, "{1}, 원정에서 {2}에 {3} 패배"],
+  [/^(.+) drew (\d+-\d+) with (.+) at home$/, "{1}, 홈에서 {3}와 {2} 무승부"],
+  [/^(.+) drew (\d+-\d+) with (.+)$/, "{1}, 원정에서 {3}와 {2} 무승부"],
+  [/^(.+) won the league!$/, "{1}, 리그 우승!"],
+  [/^(.+) finished (\d+)(?:st|nd|rd|th) in the league$/, "{1}, 리그 {2}위"],
+  [/^(\d+) (?:person|people) ran the town marathon; (.+) won in (.+)$/, "{1}명이 마을 마라톤을 달렸고 {2}이(가) {3}로 우승"],
+]); // sport careers, step 3: results and records
+LES.I18n.glossary("ko", {"gold": "금메달", "silver": "은메달", "bronze": "동메달", "school sports day": "학교 운동회", "school games": "학교 대항전", "town marathon": "마을 마라톤", "national championships": "전국 선수권", "international games": "국제 대회", "football": "축구", "basketball": "농구", "badminton": "배드민턴", "tennis": "테니스", "ping pong": "탁구", "swimming": "수영", "sprinting": "단거리 달리기", "marathon": "마라톤"}); // sport careers, step 3

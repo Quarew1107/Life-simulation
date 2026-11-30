@@ -3234,6 +3234,7 @@ LES.I18n.add('ko', {
   "nw.k.health": "건강",
   "nw.k.edu": "교육",
   "nw.k.career": "일자리",
+  "nw.k.sport": "스포츠",
   "nw.k.money": "돈",
   "nw.k.region": "지역",
   "nw.k.town": "마을",

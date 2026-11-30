@@ -1826,3 +1826,20 @@ LES.I18n.glossary("ja", {"could not keep it up": "維持できなくなったた
 LES.I18n.glossary("ja", {"Kampung house": "カンポンの家", "Small flat": "小さなフラット", "Mobile home": "モバイルホーム", "Village house": "村の家"});
 LES.I18n.glossary("ja", {"Sport careers": "スポーツの道", "On: townspeople play sport, train and coach": "オン：住民がスポーツをし、練習し、指導する", "Off: no sport careers": "オフ：スポーツの道なし", "With it on, children pick a sport by the country's favourites and their body, train and get better (faster with a coach, who is a real townsperson paid a monthly fee); some keep playing as adults, and people stop with age, work and injuries.": "オンにすると、子どもは国で人気のスポーツと体格に合わせて競技を選び、練習して上達します（コーチがいると速く、コーチは月謝を受け取る町の住民です）。大人になっても続ける人もいれば、年齢・仕事・けがでやめる人もいます。"}); // sport careers, step 1: the setting
 LES.I18n.glossary("ja", {"Professional Athlete": "プロアスリート", "Sports Coach": "スポーツコーチ", "Physiotherapist": "理学療法士", "Sports funding": "スポーツ予算", "youth sport": "青少年スポーツ", "Basic: a quarter of children's coaching fees and academy places": "基本：子どもの指導料の4分の1とアカデミー枠", "Strong: half of children's coaching fees and more academy places": "手厚い：子どもの指導料の半分とより多くのアカデミー枠", "Strong: state sports schools, half of children's coaching fees": "手厚い：国立スポーツ学校、子どもの指導料の半分", "None (families and clubs pay)": "なし（家庭とクラブが負担）", "contract ended": "契約満了", "club closed": "クラブ解散"}); // sport careers, step 2: jobs and the law
+LES.I18n.sentences("ja", [
+  [/^Won (gold|silver|bronze) in (.+) at the (.+)$/, "{3}の{2}で{1}を獲得"],
+  [/^Set a town record in (.+): (.+)$/, "{1}で町の記録を更新：{2}"],
+  [/^Won the league with (.+)$/, "{1}でリーグ優勝"],
+  [/^Called up to the national (.+) team$/, "{1}の代表チームに選ばれた"],
+  [/^Picked for the international games in (.+)$/, "国際大会の{1}代表に選ばれた"],
+  [/^(.+) beat (.+) (\d+-\d+) at home$/, "{1}がホームで{2}に{3}で勝利"],
+  [/^(.+) beat (.+) (\d+-\d+)$/, "{1}がアウェーで{2}に{3}で勝利"],
+  [/^(.+) lost to (.+) (\d+-\d+) at home$/, "{1}がホームで{2}に{3}で敗戦"],
+  [/^(.+) lost to (.+) (\d+-\d+)$/, "{1}がアウェーで{2}に{3}で敗戦"],
+  [/^(.+) drew (\d+-\d+) with (.+) at home$/, "{1}がホームで{3}と{2}で引き分け"],
+  [/^(.+) drew (\d+-\d+) with (.+)$/, "{1}がアウェーで{3}と{2}で引き分け"],
+  [/^(.+) won the league!$/, "{1}がリーグ優勝！"],
+  [/^(.+) finished (\d+)(?:st|nd|rd|th) in the league$/, "{1}はリーグ{2}位"],
+  [/^(\d+) (?:person|people) ran the town marathon; (.+) won in (.+)$/, "{1}人が町のマラソンを走り、{2}が{3}で優勝"],
+]); // sport careers, step 3: results and records
+LES.I18n.glossary("ja", {"gold": "金メダル", "silver": "銀メダル", "bronze": "銅メダル", "school sports day": "学校の運動会", "school games": "学校対抗大会", "town marathon": "町のマラソン", "national championships": "全国選手権", "international games": "国際大会", "football": "サッカー", "basketball": "バスケットボール", "badminton": "バドミントン", "tennis": "テニス", "ping pong": "卓球", "swimming": "水泳", "sprinting": "短距離走", "marathon": "マラソン"}); // sport careers, step 3

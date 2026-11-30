@@ -3194,6 +3194,7 @@ LES.I18n.add('zh-Hans', {
   'nw.k.health': "健康",
   'nw.k.edu': "教育",
   'nw.k.career': "工作",
+  'nw.k.sport': "体育",
   'nw.k.money': "金钱",
   'nw.k.region': "地区",
   'nw.k.town': "小镇",

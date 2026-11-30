@@ -3234,6 +3234,7 @@ LES.I18n.add('es', {
   "nw.k.health": "Salud",
   "nw.k.edu": "Educación",
   "nw.k.career": "Trabajo",
+  "nw.k.sport": "Deporte",
   "nw.k.money": "Dinero",
   "nw.k.region": "Región",
   "nw.k.town": "Localidad",

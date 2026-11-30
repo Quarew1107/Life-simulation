@@ -1084,3 +1084,20 @@ LES.I18n.glossary("zh-Hans", {"could not keep it up": "负担不起了", "a let 
 LES.I18n.glossary("zh-Hans", {"Small flat": "小公寓", "Mobile home": "移动房屋", "Village house": "村屋"});
 LES.I18n.glossary("zh-Hans", {"Sport careers": "体育生涯", "On: townspeople play sport, train and coach": "开启：居民参加体育运动、训练和执教", "Off: no sport careers": "关闭：没有体育生涯", "With it on, children pick a sport by the country's favourites and their body, train and get better (faster with a coach, who is a real townsperson paid a monthly fee); some keep playing as adults, and people stop with age, work and injuries.": "开启后，孩子会按本国喜爱的运动和自身体质选择一项运动，通过训练不断进步（有教练时更快，教练是镇上的真实居民，按月收费）；有些人成年后继续运动，人们会因年龄、工作和伤病而停止。"}); // sport careers, step 1: the setting
 LES.I18n.glossary("zh-Hans", {"Professional Athlete": "职业运动员", "Sports Coach": "体育教练", "Physiotherapist": "物理治疗师", "Sports funding": "体育经费", "youth sport": "青少年体育", "Basic: a quarter of children's coaching fees and academy places": "基本：补贴四分之一的儿童训练费并提供青训名额", "Strong: half of children's coaching fees and more academy places": "大力：补贴一半的儿童训练费并提供更多青训名额", "Strong: state sports schools, half of children's coaching fees": "大力：国家体校，补贴一半的儿童训练费", "None (families and clubs pay)": "无（由家庭和俱乐部支付）", "contract ended": "合同到期", "club closed": "俱乐部解散"}); // sport careers, step 2: jobs and the law
+LES.I18n.sentences("zh-Hans", [
+  [/^Won (gold|silver|bronze) in (.+) at the (.+)$/, "在{3}的{2}项目中获得{1}"],
+  [/^Set a town record in (.+): (.+)$/, "创下{1}的镇纪录：{2}"],
+  [/^Won the league with (.+)$/, "随{1}夺得联赛冠军"],
+  [/^Called up to the national (.+) team$/, "入选国家{1}队"],
+  [/^Picked for the international games in (.+)$/, "入选国际运动会{1}项目"],
+  [/^(.+) beat (.+) (\d+-\d+) at home$/, "{1}主场以{3}击败{2}"],
+  [/^(.+) beat (.+) (\d+-\d+)$/, "{1}客场以{3}击败{2}"],
+  [/^(.+) lost to (.+) (\d+-\d+) at home$/, "{1}主场以{3}负于{2}"],
+  [/^(.+) lost to (.+) (\d+-\d+)$/, "{1}客场以{3}负于{2}"],
+  [/^(.+) drew (\d+-\d+) with (.+) at home$/, "{1}主场{2}战平{3}"],
+  [/^(.+) drew (\d+-\d+) with (.+)$/, "{1}客场{2}战平{3}"],
+  [/^(.+) won the league!$/, "{1}夺得联赛冠军！"],
+  [/^(.+) finished (\d+)(?:st|nd|rd|th) in the league$/, "{1}在联赛中排名第{2}"],
+  [/^(\d+) (?:person|people) ran the town marathon; (.+) won in (.+)$/, "{1}人参加了镇马拉松；{2}以{3}夺冠"],
+]); // sport careers, step 3: results and records
+LES.I18n.glossary("zh-Hans", {"gold": "金牌", "silver": "银牌", "bronze": "铜牌", "school sports day": "学校运动会", "school games": "校际运动会", "town marathon": "镇马拉松", "national championships": "全国锦标赛", "international games": "国际运动会", "football": "足球", "basketball": "篮球", "badminton": "羽毛球", "tennis": "网球", "ping pong": "乒乓球", "swimming": "游泳", "sprinting": "短跑", "marathon": "马拉松"}); // sport careers, step 3

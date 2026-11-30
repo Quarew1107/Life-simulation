@@ -1826,3 +1826,20 @@ LES.I18n.glossary("es", {"could not keep it up": "no podía mantenerla", "a let 
 LES.I18n.glossary("es", {"Kampung house": "Casa de kampung", "Small flat": "Piso pequeño", "Mobile home": "Casa móvil", "Village house": "Casa de pueblo"});
 LES.I18n.glossary("es", {"Sport careers": "Carreras deportivas", "On: townspeople play sport, train and coach": "Sí: la gente del pueblo hace deporte, entrena y da clases", "Off: no sport careers": "No: sin carreras deportivas", "With it on, children pick a sport by the country's favourites and their body, train and get better (faster with a coach, who is a real townsperson paid a monthly fee); some keep playing as adults, and people stop with age, work and injuries.": "Activado, los niños eligen un deporte según los favoritos del país y su físico, entrenan y mejoran (más rápido con un entrenador, que es un vecino real que cobra una cuota mensual); algunos siguen de adultos, y la gente lo deja con la edad, el trabajo y las lesiones."}); // sport careers, step 1: the setting
 LES.I18n.glossary("es", {"Professional Athlete": "Deportista profesional", "Sports Coach": "Entrenador deportivo", "Physiotherapist": "Fisioterapeuta", "Sports funding": "Financiación del deporte", "youth sport": "deporte juvenil", "Basic: a quarter of children's coaching fees and academy places": "Básica: una cuarta parte de las cuotas de entrenamiento infantil y plazas de academia", "Strong: half of children's coaching fees and more academy places": "Fuerte: la mitad de las cuotas de entrenamiento infantil y más plazas de academia", "Strong: state sports schools, half of children's coaching fees": "Fuerte: escuelas deportivas estatales, la mitad de las cuotas infantiles", "None (families and clubs pay)": "Ninguna (pagan las familias y los clubes)", "contract ended": "fin de contrato", "club closed": "cierre del club"}); // sport careers, step 2: jobs and the law
+LES.I18n.sentences("es", [
+  [/^Won (gold|silver|bronze) in (.+) at the (.+)$/, "Ganó {1} en {2} en {3}"],
+  [/^Set a town record in (.+): (.+)$/, "Batió el récord del pueblo en {1}: {2}"],
+  [/^Won the league with (.+)$/, "Ganó la liga con {1}"],
+  [/^Called up to the national (.+) team$/, "Convocado por la selección nacional de {1}"],
+  [/^Picked for the international games in (.+)$/, "Seleccionado para los juegos internacionales en {1}"],
+  [/^(.+) beat (.+) (\d+-\d+) at home$/, "{1} venció a {2} {3} en casa"],
+  [/^(.+) beat (.+) (\d+-\d+)$/, "{1} venció a {2} {3} a domicilio"],
+  [/^(.+) lost to (.+) (\d+-\d+) at home$/, "{1} perdió {3} contra {2} en casa"],
+  [/^(.+) lost to (.+) (\d+-\d+)$/, "{1} perdió {3} contra {2} a domicilio"],
+  [/^(.+) drew (\d+-\d+) with (.+) at home$/, "{1} empató {2} con {3} en casa"],
+  [/^(.+) drew (\d+-\d+) with (.+)$/, "{1} empató {2} con {3} a domicilio"],
+  [/^(.+) won the league!$/, "¡{1} ganó la liga!"],
+  [/^(.+) finished (\d+)(?:st|nd|rd|th) in the league$/, "{1} terminó {2}.º en la liga"],
+  [/^(\d+) (?:person|people) ran the town marathon; (.+) won in (.+)$/, "{1} personas corrieron el maratón del pueblo; ganó {2} en {3}"],
+]); // sport careers, step 3: results and records
+LES.I18n.glossary("es", {"gold": "el oro", "silver": "la plata", "bronze": "el bronce", "school sports day": "el día del deporte escolar", "school games": "los juegos escolares", "town marathon": "el maratón del pueblo", "national championships": "el campeonato nacional", "international games": "los juegos internacionales", "football": "fútbol", "basketball": "baloncesto", "badminton": "bádminton", "tennis": "tenis", "ping pong": "tenis de mesa", "swimming": "natación", "sprinting": "velocidad", "marathon": "maratón"}); // sport careers, step 3

@@ -164,6 +164,7 @@
       sp.skill = Math.round(Math.min(100, sp.skill + SP.gain(w, p, coach ? SP.coachQ(w, coach) : sp.academy ? 0.7 : -1)) * 10) / 10;
       if (a > 40) sp.skill = Math.max(0, Math.round((sp.skill - 0.2) * 10) / 10);
       sp.best = Math.max(sp.best, sp.skill); sp.last = w.day; sp.form = Math.round(sp.form * 0.5);
+      if (sp.load !== 'hard') p.stress = Math.max(0, p.stress - 1); // playing eases stress a little (competitions: js/sim/sport-comp.js)
       if (R.next() < SP.injuryChance(w, p, !!coach)) {
         p.injuredUntil = Math.max(p.injuredUntil, w.day + Math.round(R.int(7, 42) * (LES.SportCareer ? LES.SportCareer.healF(w, p) : 1))); p.health = Math.max(0, p.health - 2); sp.inj++; s.injuries++;
       }
