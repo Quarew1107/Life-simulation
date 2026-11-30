@@ -3777,6 +3777,47 @@
     check('Every sport text is in all five languages', !miss.length, miss.join(' '));
   }
 
+  // Sports careers, step 6 (Nov 2026): Phase 9 art, the sports complex and its rooms.
+  async function sportArtTests() {
+    print('--- Sport art (Phase 9): the sports complex, its rooms, sport poses, watching your match ---', 'info');
+    const D = LES.DEFAULTS, SC = LES.SportCareer, SP = LES.Sport, P = LES.P;
+    const mk = (seed, extra) => new LES.World(Object.assign({}, D, { seed }, extra || {}));
+    // The town: a town with a club builds the sports complex (rules revision 15); older rules never do.
+    const w = mk('sart-1', { founders: 500 }); let d = 0;
+    for (; d < 2 * 365 && !(w.town.kinds.arena && w.town.kinds.arena.length); d++) w.step();
+    const K = w.town.kinds, B = w.town.byKind;
+    check('A town with a club builds its sports complex on an empty lot: arena, aquatic centre, tennis courts, basketball court', !!w.sport.club && ['arena', 'aquatic', 'tennis', 'bballcourt'].every(k => K[k] && K[k].length === 1) && w.town.lots.some(id => !w.town.buildings[id].built), `day ${d}`);
+    const old = mk('sart-old', { founders: 500, rulesRev: 14 }); for (let i = 0; i < 60; i++) old.step();
+    check('Older rules (revision 14): no sports complex', !(old.town.kinds.arena && old.town.kinds.arena.length));
+    // Where athletes work: their sport's building.
+    const p = w.living.find(q => q.adult && q.alive && !q.away && !q.job && q.manages < 0 && P.age(w, q) < 35) || w.living.find(q => q.adult && q.alive && !q.away && q.manages < 0 && P.age(w, q) < 35);
+    if (p.job) LES.Labour.endJob(w, p, 'test', true);
+    SP.start(w, p, SP.BY_ID.badminton, 80); SC.signPlayer(w, p, 'athlete', SP.rating(p));
+    check('A badminton pro trains at the arena (a swimmer would at the aquatic centre)', p.job.place === B.arena && SC.VENUE.swimming === 'aquatic' && !w.checkInvariants().length, `${p.job.place} vs ${B.arena}`);
+    if (typeof document === 'undefined' || !LES.Room || !LES.Room.planPublic) { print('(browser only: the rest skipped)'); return; }
+    const AP = LES.ArtPack, R = LES.Room;
+    if (!AP.ready && !AP.failed) AP.init();
+    await AP.whenReady();
+    const ids = ['town.arena', 'town.aquatic', 'town.tennis', 'town.bballcourt', 'pub.floor.courtwood', 'pub.floor.water', 'pub.floor.hardcourt', 'pub.winners_podium', 'pub.tennis_net', 'pub.shuttlecock'];
+    for (const g of ['adult', 'child']) for (const pose of ['dribble', 'bball', 'smash', 'sprint', 'swim']) for (let f = 0; f < 4; f++) ids.push(`person.${g}.${pose}.${f}`);
+    for (const pose of ['shoot', 'tserve', 'pingpong', 'jog', 'warmup', 'coach', 'referee', 'podium', 'injured']) ids.push(`person.adult.${pose}.0`);
+    const miss = ids.filter(i => !AP.has(i));
+    check('Phase 9 art: the buildings, room pieces, props and every sport pose are in the game (adults 24 high, children 20)', !miss.length && AP.size('person.adult.dribble.0')[1] === 24 && AP.size('person.child.dribble.0')[1] === 20, miss.slice(0, 5).join(' '));
+    check('Each sports building fits its plot (the picture is used, not a stand-in)', ['arena', 'aquatic', 'tennis', 'bballcourt'].every(k => { const b = w.town.buildings[B[k]], [fw, fh] = AP.size(`town.${k}`); return fw <= b.w * 16 && fh <= b.h * 16; }));
+    // Rooms: courts and lanes with players' places and seats for fans.
+    const plans = ['arena', 'badminton', 'pool', 'tennis'].map(n => [n, R.planPublic(n, 'my')]);
+    check('The arena, badminton hall, pool and tennis court have players\' places (with their sport\'s pose) and seats', plans.every(([n, pl]) => pl.spots.play && pl.spots.play.length >= 4 && pl.spots.audience.length >= 3 && pl.items.every(it => AP.has(it.id))) && R.planPublic('pool', 'my').spots.play[0].pose === 'swim', plans.map(([n, pl]) => `${n}:${(pl.spots.play || []).length}/${pl.spots.audience.length}`).join(' '));
+    // An athlete at work in the arena plays their own sport.
+    const plan = R.planPublic('badminton', 'my'), placed = R.placePublic(w, plan, [{ p, slot: { act: 'WORK', loc: B.arena }, act: 'WORK', staff: true, age: P.age(w, p) }], -1, 0);
+    const me = placed.people.find(m => m.p === p);
+    check('An athlete at work in the arena is on the court in their sport\'s pose (badminton: the smash)', !!me && me.kind === 'play' && /^person\.adult\.smash\./.test(me.frame), me ? `${me.kind} ${me.frame}` : 'not placed');
+    check('Watching a match picks the sport\'s own room', R.SPORT_ROOM.swimming === 'pool' && R.SPORT_ROOM.basketball === 'arena' && R.SPORT_ROOM.tennis === 'tennis' && R.SPORT_ROOM.football === 'stadium');
+    const names = ['Sports Arena', 'Aquatic Centre', 'Tennis Courts'], tmiss = [];
+    for (const c of ['zh-Hans', 'ja', 'ko', 'es']) { await new Promise(r => LES.I18n.set(c, r)); for (const n of names) if (!LES.I18n.hasName(n)) tmiss.push(`${c}:${n}`); }
+    await new Promise(r => LES.I18n.set('en', r));
+    check('The sports buildings are named in all five languages', !tmiss.length, tmiss.join(' '));
+  }
+
   // Businesses that hire people (rules revision 14, Nov 2026): js/sim/bizstaff.js.
   async function bizStaffTests() {
     print('--- Businesses that hire people: posts, payroll, layoffs, family, job balance ---', 'info');
@@ -4157,6 +4198,7 @@
       await sportCareerTests();
       await sportCompTests();
       await playSportTests();
+      await sportArtTests();
       await buildingArtTests();
       await crimeRevTests();
       await wealthRevTests();
@@ -4192,6 +4234,6 @@
     document.title = failed ? `FAILED ${failed}` : `PASSED ${passed}`;
   }
 
-  window.LES_TESTS = { runAll, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
+  window.LES_TESTS = { runAll, sportArtTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
   if (/[?&]autorun\b/.test(location.search)) runAll(); // e.g. headless: tests.html?autorun
 })(globalThis.LES);

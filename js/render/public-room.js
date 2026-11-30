@@ -46,6 +46,11 @@
     // Phase 8 (Nov 2026): the stadium (seats and a team bench, a running track round a football pitch) and the futsal court.
     stadium: ['##F####Q####F#', 'aaa.aaa.BB.aaa', '..............', '..............', '..............', '..............', '..............', '.k..........o.', '------E-------'],
     futsal: ['##N##N#Q#N##N#', '.eee.r..q.eee.', '..............', '..............', '..............', '..............', '..............', '..............', '------E-------'],
+    // Phase 9 (Nov 2026): the sports complex: the arena (a basketball court, or badminton and ping pong), the pool, the tennis court.
+    arena: ['##W###Q####W##', 'aaa.aaa..aaa..', '..............', '..............', '..............', '..............', '..............', '.BB..r..t...q.', '------E-------'],
+    badminton: ['##W###Q####W##', 'aaa.aaa..aaa..', '..............', '..............', '..............', '..............', '..............', '.TT..TT..t..q.', '------E-------'],
+    pool: ['##W###Z####W##', 'sss.sss..sss..', '..............', '..............', '..............', '..............', '..............', '.l.y...bb..k..', '------E-------'],
+    tennis: ['##W##########W', 'ee..eee..ee...', '..............', '..............', '..............', '..............', '..............', '.u....m....ee.', '------E-------'],
     gym: ['##W########W##', '.RR.RR.RR.RR..', '..............', '.WW..WW..WW...', '..............', '.dd.....dd....', '..............', '..............', '------E-------'],
     spa: ['##W########W##', '..............', '.MM...MM...MM.', '..............', '..............', '.MM...MM......', '..............', '..........KKK.', '------E-------'],
   };
@@ -63,13 +68,13 @@
     masjid: ['mosque', 'mosque:m', 'mosque'], tokong: ['temple_cn', 'temple_cn:m', 'temple_cn'], kuil: ['temple_hindu', 'temple_hindu:m', 'temple_hindu'], gereja: ['church', 'church:m', 'church'],
     hall: ['hall', 'hall:m', 'hall'], memorial: ['memorial', 'memorial:m', 'memorial'],
     cinema: ['cinema', 'cinema:m', 'cinema'], bowling: ['bowling', 'bowling:m', 'bowling'], karaoke: ['karaoke', 'karaoke:m', 'karaoke'], lounge: ['pub', 'pub:m', 'pub'],
-    gym: ['stadium', 'gym', 'stadium:m'], futsal: ['futsal', 'futsal', 'futsal:m'], spa: ['spa', 'spa:m', 'spa'], // (the Stadium & Gym: mostly the stadium)
+    gym: ['stadium', 'gym', 'stadium:m'], futsal: ['futsal', 'futsal', 'futsal:m'], arena: ['arena', 'badminton', 'arena:m'], aquatic: ['pool', 'pool:m', 'pool'], tennis: ['tennis', 'tennis:m', 'tennis'], spa: ['spa', 'spa:m', 'spa'], // (the Stadium & Gym: mostly the stadium)
   };
   const GROUP = {
     class: 'learn', lab: 'learn', lecture: 'learn', library: 'learn', open: 'office', bank: 'office', trade: 'office', shop: 'shop', food: 'food', cafe: 'food', ward: 'health', clinic: 'health', welfare: 'health',
     factory: 'industry', workshop: 'industry', warehouse: 'industry', depot: 'industry', police: 'justice', court: 'justice', cells: 'justice', rehab: 'justice',
     mosque: 'worship', temple_cn: 'worship', temple_hindu: 'worship', church: 'worship', hall: 'worship', memorial: 'worship',
-    cinema: 'leisure', bowling: 'leisure', karaoke: 'leisure', pub: 'leisure', gym: 'leisure', spa: 'leisure', stadium: 'leisure', futsal: 'leisure',
+    cinema: 'leisure', bowling: 'leisure', karaoke: 'leisure', pub: 'leisure', gym: 'leisure', spa: 'leisure', stadium: 'leisure', futsal: 'leisure', arena: 'leisure', badminton: 'leisure', pool: 'leisure', tennis: 'leisure',
   };
   // Floors and walls by plan (or by group).
   const LOOK = {
@@ -81,6 +86,7 @@
     hall: ['pub.floor.wood', 'pub.wall.cream'], memorial: ['pub.floor.temple', 'pub.wall.cream'],
     cinema: ['pub.floor.cinema', 'pub.wall.woodpanel'], bowling: ['pub.floor.wood', 'pub.wall.woodpanel'], karaoke: ['pub.floor.cinema', 'pub.wall.woodpanel'], pub: ['pub.floor.wood', 'pub.wall.woodpanel'],
     gym: ['pub.floor.gym', 'pub.wall.grey'], spa: ['pub.floor.wood', 'pub.wall.cream'], stadium: ['pub.floor.stand', 'pub.wall.concrete'], futsal: ['pub.floor.courtside', 'pub.netwall'],
+    arena: ['pub.floor.arenaside', 'pub.wall.grey'], badminton: ['pub.floor.arenaside', 'pub.wall.grey'], pool: ['pub.floor.deck', 'pub.wall.cream'], tennis: ['pub.floor.hardgreen', 'pub.netwall'],
   };
   // What each letter of a plan is: [sprite, role, pose]. Roles: teach (staff by the board or altar), counter (staff
   // behind, customers in front), desk (staff seat), work (staff in front of a machine), line (staff behind a belt),
@@ -115,6 +121,10 @@
     pub: { B: ['pub.bar', 'counter'], T: ['pub.rest_table', 'table', 'eat'] },
     gym: { R: ['pub.treadmill', 'run'], W: ['pub.weights', 'lift'], d: ['pub.dumbbells', 'decor'] },
     stadium: { a: ['pub.stadium_seats', 'audience'], B: ['pub.team_bench', 'decor'], k: ['pub.cones', 'decor'], o: ['pub.drinks_cooler', 'decor'] },
+    arena: { a: ['pub.arena_seats', 'audience'], B: ['pub.arena_bench', 'decor'], r: ['pub.bball_rack', 'decor'], t: ['pub.racket_table', 'decor'], q: ['pub.arena_cooler', 'decor'] },
+    badminton: { a: ['pub.arena_seats', 'audience'], T: ['pub.pingpong_table', 'decor'], t: ['pub.racket_table', 'decor'], q: ['pub.arena_cooler', 'decor'] },
+    pool: { s: ['pub.pool_seats', 'audience'], l: ['pub.pool_ladder', 'decor'], y: ['pub.lifeguard_chair', 'decor'], b: ['pub.towel_bench', 'decor'], k: ['pub.kickboards', 'decor'] },
+    tennis: { e: ['pub.tennis_bench', 'audience'], u: ['pub.umpire_chair', 'decor'], m: ['pub.ball_machine', 'decor'] },
     futsal: { e: ['pub.spectator_bench', 'audience'], r: ['pub.shoe_rack', 'decor'], q: ['pub.water_cooler', 'decor'], k: ['pub.ball_basket', 'decor'] }, spa: { M: ['pub.massage_bed', 'massage'], K: ['pub.reception', 'counter'] },
   };
   // Country pieces: the mamak is a cafe, a diner or a noodle shop; the karaoke place a pub (UK) or a bar (US).
@@ -124,7 +134,7 @@
   };
   const KARAOKE = { uk: 'pub', us: 'pub' }; // the karaoke kind is a pub in the UK and a bar in the USA
   const WALL = { class: 'pub.whiteboard', 'class:black': 'pub.blackboard', lecture: 'pub.screen', trade: 'pub.trading', food: 'pub.menu', cafe: 'pub.menu', clinic: 'pub.number', welfare: 'pub.number' };
-  const WALL_LETTER = { Q: { stadium: 'pub.scoreboard', futsal: 'pub.scoreboard_small' }, F: { stadium: 'pub.floodlight' }, N: { police: 'pub.notice', workshop: 'pub.toolboard', rehab: 'pub.notice', futsal: 'pub.netwall' }, M: 'pub.mihrab', l: 'pub.lanterns', c: 'pub.candles', V: { cinema: 'pub.cinema_screen' }, o: 'pub.bottles' };
+  const WALL_LETTER = { Q: { stadium: 'pub.scoreboard', futsal: 'pub.scoreboard_small', arena: 'pub.arena_scoreboard', badminton: 'pub.arena_scoreboard' }, Z: { pool: 'pub.lap_clock' }, F: { stadium: 'pub.floodlight' }, N: { police: 'pub.notice', workshop: 'pub.toolboard', rehab: 'pub.notice', futsal: 'pub.netwall' }, M: 'pub.mihrab', l: 'pub.lanterns', c: 'pub.candles', V: { cinema: 'pub.cinema_screen' }, o: 'pub.bottles' };
 
   R.publicGroup = b => (b && KIND_PLANS[b.kind] && R.available() && A().has('pub.floor.class') ? GROUP[KIND_PLANS[b.kind][0].split(':')[0]] : null);
   R.publicPlanName = (b, country) => {
@@ -206,6 +216,46 @@
       pitch(items, spots, TS, (cols - 1) * TS, top(2), top(nr - 1), 'pub.court_circle', 'pub.futsal_goal');
     } },
   };
+
+  // Phase 9: the sports complex's rooms. Courts and the pool fill rows 2-6; players stand on their own half, swimmers
+  // in the four lanes (seen from above). The play spots carry each sport's own pose (stadium and futsal: kick).
+  const court = (spots, x0, x1, y0, y1, pose) => {
+    spots.play = [];
+    for (const fy of [0.3, 0.75]) for (const fx of [0.2, 0.38, 0.62, 0.8]) { const y = Math.round(y0 + (y1 - y0) * fy) + 12; spots.play.push({ x: Math.round(x0 + (x1 - x0) * fx), y, key: y, pose, flip: fx > 0.5 }); }
+  };
+  Object.assign(SPORT, {
+    arena: { floor: 'pub.floor.courtwood', build(look, items, spots, cols, nr) {
+      look.floorAt = (r, c) => (r === 1 || r === nr - 2 ? 'pub.floor.arenaside' : r > 1 && r < nr - 2 ? (c === 0 || c === cols - 1 ? 'pub.floor.arenaside' : c === Math.floor(cols / 2) ? 'pub.floor.woodline' : 'pub.floor.courtwood') : null);
+      const y0 = top(2), y1 = top(nr - 2), cy = (y0 + y1) / 2, [cw, ch] = A().size('pub.arena_circle'), [kw, kh] = A().size('pub.bkey'), [hw, hh] = A().size('pub.hoop_l');
+      items.push({ id: 'pub.arena_circle', x: Math.round(cols * TS / 2 - cw / 2), y: Math.round(cy - ch / 2), w: cw, h: ch, key: -1, floor: true });
+      for (const [kx, rot] of [[TS, 90], [(cols - 1) * TS - kh, -90]]) items.push({ id: 'pub.bkey', x: kx, y: Math.round(cy - kw / 2), w: kh, h: kw, key: -1, floor: true, rot });
+      items.push({ id: 'pub.hoop_l', x: 2, y: Math.round(cy - hh / 2), w: hw, h: hh, key: Math.round(cy + hh / 2) }, { id: 'pub.hoop_r', x: cols * TS - hw - 2, y: Math.round(cy - hh / 2), w: hw, h: hh, key: Math.round(cy + hh / 2) });
+      court(spots, TS * 2, (cols - 2) * TS, y0, y1, 'bball');
+    } },
+    badminton: { floor: 'pub.floor.badminton', build(look, items, spots, cols, nr) {
+      look.floorAt = (r, c) => (r === 1 || r === nr - 2 ? 'pub.floor.arenaside' : r > 1 && r < nr - 2 ? (c === 0 || c === cols - 1 ? 'pub.floor.arenaside' : c === 3 || c === cols - 4 ? 'pub.floor.badmintonline' : 'pub.floor.badminton') : null);
+      const y0 = top(2), y1 = top(nr - 2), [nw, nh] = A().size('pub.badminton_net');
+      items.push({ id: 'pub.badminton_net', x: Math.round(cols * TS / 2 - nw / 2), y: Math.round((y0 + y1) / 2 - nh / 2), w: nw, h: nh, key: Math.round((y0 + y1) / 2 + nh / 2) });
+      court(spots, TS * 2, (cols - 2) * TS, y0, y1, 'smash');
+    } },
+    pool: { floor: 'pub.floor.water', build(look, items, spots, cols, nr) {
+      look.floorAt = (r, c) => (r === 1 || r === nr - 2 ? 'pub.floor.deck' : r === 2 ? 'pub.floor.pooledge' : r > 2 && r < nr - 2 ? (r % 2 === 0 ? 'pub.floor.waterrope' : 'pub.floor.water') : null);
+      spots.play = [];
+      for (let r = 3; r < nr - 2; r++) for (const fx of [0.25, 0.65]) { const y = top(r) + 4; spots.play.push({ x: Math.round(cols * TS * fx), y, key: y + 20, pose: 'swim', view: 'top' }); }
+      for (let r = 3; r < nr - 2; r++) items.push({ id: 'pub.start_block', x: 0, y: top(r), w: 16, h: 16, key: top(r) + 15 });
+    } },
+    tennis: { floor: 'pub.floor.hardcourt', build(look, items, spots, cols, nr) {
+      look.floorAt = (r, c) => (r === 1 || r === nr - 2 || c === 0 || c === cols - 1 ? 'pub.floor.hardgreen' : r > 1 && r < nr - 2 ? (r === 2 || r === nr - 3 ? 'pub.floor.hardcourtline' : 'pub.floor.hardcourt') : null);
+      const y0 = top(2), y1 = top(nr - 2), [nw, nh] = A().size('pub.tennis_net'), [uw, uh] = A().size('pub.umpire_chair');
+      items.push({ id: 'pub.tennis_net', x: Math.round(cols * TS / 2 - nw / 2), y: Math.round((y0 + y1) / 2 - nh / 2), w: nw, h: nh, key: Math.round((y0 + y1) / 2 + nh / 2) });
+      items.push({ id: 'pub.umpire_chair', x: Math.round(cols * TS / 2 - uw / 2), y: top(1) - 6, w: uw, h: uh, key: top(1) + uh - 6 });
+      court(spots, TS * 2, (cols - 2) * TS, y0, y1, 'tserve');
+    } },
+  });
+  // The pose for a sport (people training there, and watching your match).
+  R.SPORT_POSE = { football: 'dribble', basketball: 'bball', badminton: 'smash', tennis: 'tserve', pingpong: 'pingpong', swimming: 'swim', sprint: 'sprint', marathon: 'jog' };
+  R.SPORT_ROOM = { football: 'stadium', sprint: 'stadium', marathon: 'stadium', basketball: 'arena', badminton: 'badminton', pingpong: 'badminton', tennis: 'tennis', swimming: 'pool' };
+  const CHILD_POSE = { tserve: 'smash', pingpong: 'smash', jog: 'sprint', keeper: 'kick', shoot: 'bball', coach: 'stand', referee: 'stand', warmup: 'stand', podium: 'cheer', injured: 'stand' };
   R.SPORT_ROOMS = Object.keys(SPORT);
 
   // Who is in the building now, staff or visitor, and what they came for: [{ p, staff, act, slot }].
@@ -248,11 +298,15 @@
       if (!s.staff && plan.group === 'justice' && (s.p.inst || s.act === 'PRISON')) order = plan.base === 'rehab' ? ['circle', 'table', 'bunk', 'stand'] : ['cell', 'table', 'bunk', 'stand'];
       if (!s.staff && plan.base === 'mosque' && s.p.rel !== 'islam') order = ['stand'];
       if (!s.staff && SPORT[plan.base]) order = ['TRAIN', 'SOCIAL'].includes(s.act) ? ['play', 'audience', 'stand'] : ['audience', 'stand'];
+      if (s.staff && SPORT[plan.base]) order = s.p.job && s.p.job.jobId === 'athlete' ? ['play', 'stand'] : ['stand']; // (Phase 9: athletes train on the court, coaches and physios by it)
       let got = null;
       for (const k of order) { const l = free[k]; if (k === 'stand' && standing >= 4) continue; if (l && l.length) { if (k === 'stand') standing++; got = { spot: k === 'stand' ? l.splice(Math.floor(hash(s.p.id, 5) * l.length), 1)[0] : l.shift(), kind: k }; break; } }
       if (!got) { more++; continue; }
       const g = s.age < 3 ? 'baby' : s.age < 13 ? 'child' : 'adult', f = (tick + s.p.id) % 2;
       let pose = got.spot.pose;
+      if (got.kind === 'play' && s.p.sport && R.SPORT_POSE[s.p.sport.id] && A().has(`person.${g === 'child' ? 'child' : 'adult'}.${CHILD_POSE[R.SPORT_POSE[s.p.sport.id]] && g === 'child' ? CHILD_POSE[R.SPORT_POSE[s.p.sport.id]] : R.SPORT_POSE[s.p.sport.id]}.0`) && (plan.base !== 'stadium' || ['football', 'sprint', 'marathon'].includes(s.p.sport.id))) pose = R.SPORT_POSE[s.p.sport.id]; // (their own sport)
+      if (s.staff && SPORT[plan.base] && s.p.job && s.p.job.jobId === 'sportscoach' && A().has('person.adult.coach.0')) pose = 'coach';
+      if (g === 'child' && CHILD_POSE[pose]) pose = CHILD_POSE[pose];
       if (g === 'child' && pose === 'sitback' && hash(s.p.id, w.lastDay, Math.floor(tick / 6)) < 0.25) pose = 'hand'; // a hand up in class
       if (g === 'child' && pose === 'watch' && SPORT[plan.base]) pose = 'fan'; // a child cheers from the stands
       if (g === 'adult' && pose === 'watch' && SPORT[plan.base] && hash(s.p.id, 7) < 0.5 && A().has('person.adult.cheer.0')) pose = 'cheer'; // half the adults stand and cheer (Phase 8B)
@@ -289,49 +343,58 @@
   const KIT = [{ shirt: '#e63946', pants: '#f4f1e8' }, { shirt: '#1d4e89', pants: '#f4f1e8' }];
   R.drawWatch = function (r, g, tgt, t, now) {
     const w = r.w, W0 = r.watch, L = W0.L, country = (w.cfg && w.cfg.country) || 'my', T = LES.I18n.t, P = LES.P;
-    const pname = L.kind === 'duel' ? 'futsal' : 'stadium', sig = `watch|${pname}|${country}`;
+    // Phase 9: each sport in its own room (the arena, the pool, the tennis court), else the stadium or the futsal court.
+    const room = R.SPORT_ROOM[L.sport], pname = room && SPORT[room] && A().has(SPORT[room].floor) ? room : L.kind === 'duel' ? 'futsal' : 'stadium', sig = `watch|${pname}|${country}`;
     if (!r._watchPlan || r._watchPlan.sig !== sig) r._watchPlan = { sig, plan: R.planPublic(pname, country) };
     const plan = r._watchPlan.plan, f = LES.U.clamp((now - W0.start) / W0.dur, 0, 1), people = [], tick = Math.floor(now / 260);
-    const person = (id, x, y, pose, flip, kit) => {
+    const own = R.SPORT_POSE[L.sport] || 'kick';
+    const person = (id, x, y, pose, flip, kit, view) => {
       const q = w.people[id]; if (!q) return;
-      const age = P.age(w, q), gk = age < 13 ? 'child' : 'adult';
-      let frame = `person.${gk}.${pose}.${(tick + id) % 2}`; if (!A().has(frame)) frame = `person.${gk}.${pose}.0`; if (!A().has(frame)) frame = gk === 'child' ? `person.child.kick.${(tick + id) % 2}` : `person.${gk}.stand`;
-      people.push({ p: q, s: { elder: age >= 65 }, act: pose, kind: 'play', frame, x: Math.round(x), y: Math.round(y), key: Math.round(y), flip: !!flip, view: 'front', uniform: kit || null });
+      const age = P.age(w, q), gk = age < 13 ? 'child' : 'adult', ps = gk === 'child' && CHILD_POSE[pose] ? CHILD_POSE[pose] : pose;
+      let frame = `person.${gk}.${ps}.${(tick + id) % 4}`; if (!A().has(frame)) frame = `person.${gk}.${ps}.${(tick + id) % 2}`; if (!A().has(frame)) frame = `person.${gk}.${ps}.0`; if (!A().has(frame)) frame = gk === 'child' ? `person.child.kick.${(tick + id) % 2}` : `person.${gk}.stand`;
+      people.push({ p: q, s: { elder: age >= 65 }, act: ps, kind: 'play', frame, x: Math.round(x), y: Math.round(y), key: Math.round(y) + (view === 'top' ? 20 : 0), flip: !!flip, view: view || 'front', uniform: kit || null });
     };
-    const spots = plan.spots.play || [], aud = plan.spots.audience || [];
-    W0.fans.forEach((id, i) => { const s = aud[i % Math.max(1, aud.length)]; if (s) person(id, s.x, s.y, 'cheer', false, null); });
-    let ball = null, score = null, caption = '';
-    if (L.kind === 'race') {
-      const y0 = R._top(3) + 22, lane = Math.max(10, Math.floor((R._top(plan.rows.length - 2) - R._top(3) - 10) / Math.max(1, L.field.length))), xs = 10, xe = plan.W - 12, tmax = Math.max(...L.field.map(x => x.t)), run = Math.min(1, f / 0.85);
-      const runners = [W0.me].concat(W0.rivals).slice(0, L.field.length);
-      // The field is in finishing order; the played runner is at L.place.
+    const spots = plan.spots.play || [], aud = plan.spots.audience || [], won = L.kind === 'race' ? L.place < 3 : L.kind === 'duel' ? L.place === 0 : L.a > L.b;
+    W0.fans.forEach((id, i) => { const s = aud[i % Math.max(1, aud.length)]; if (s) person(id, s.x + (i >= aud.length ? 4 : 0), s.y, 'cheer', false, null); });
+    let ball = null, score = null, caption = '', extra = [];
+    const podium = won && f >= 0.9 && A().has('pub.winners_podium') && A().has('person.adult.podium.0');
+    if (podium) { // the winner on the podium
+      const [pw, ph] = A().size('pub.winners_podium'), px0 = Math.round(plan.W * 0.3 - pw / 2), py0 = R._top(5); // (left of the centre line, clear of a net)
+      extra.push({ id: 'pub.winners_podium', x: px0, y: py0, w: pw, h: ph, key: py0 + ph });
+      person(W0.me, px0 + pw / 2, py0 + 3, 'podium', false, KIT[0]); people[people.length - 1].key = py0 + ph + 1; // (in front of the podium)
+      caption = L.kind === 'race' ? T('sport.watch.raceEnd', { place: L.place + 1, time: LES.SportComp ? LES.SportComp.fmtTime(L.sport, L.field[L.place].t) : '' }) : L.kind === 'duel' ? T('sport.out.0', { score: `${L.a}-${L.b}` }) : T('sport.watch.full');
+    } else if (L.kind === 'race') {
+      const swim = L.sport === 'swimming', tmax = Math.max(...L.field.map(x => x.t)), run = Math.min(1, f / 0.85), runners = [W0.me].concat(W0.rivals).slice(0, L.field.length);
+      const lanes = swim ? [3, 4, 5, 6].map(rw => R._top(rw) + 2) : null;
+      const y0 = R._top(3) + 22, lane = Math.max(10, Math.floor((R._top(plan.rows.length - 2) - R._top(3) - 10) / Math.max(1, L.field.length))), xs = swim ? 14 : 10, xe = plan.W - (swim ? 30 : 12);
       const order = []; let k = 1; for (let i = 0; i < L.field.length; i++) order.push(i === L.place ? W0.me : runners[k++]);
-      order.forEach((id, i) => { const fin = L.field[i].t / tmax, x = xs + (xe - xs) * Math.min(1, run / fin); person(id, x, y0 + i * lane, 'run', false, id === W0.me ? KIT[0] : KIT[1]); });
+      order.forEach((id, i) => { if (swim && i >= lanes.length) return; const fin = L.field[i].t / tmax, x = xs + (xe - xs) * Math.min(1, run / fin); person(id, x, swim ? lanes[i] : y0 + i * lane, swim ? 'swim' : own, false, id === W0.me ? KIT[0] : KIT[1], swim ? 'top' : 'front'); });
       score = run >= 1 ? T('sport.watch.raceEnd', { place: L.place + 1, time: LES.SportComp ? LES.SportComp.fmtTime(L.sport, L.field[L.place].t) : '' }) : T('sport.watch.racing');
     } else if (L.kind === 'duel') {
-      const a = spots[2] || { x: plan.W * 0.3, y: plan.H * 0.6 }, b = { x: plan.W - a.x, y: a.y };
-      person(W0.me, a.x, a.y, 'kick', false, KIT[0]); person(W0.rivals[0], b.x, b.y, 'kick', true, KIT[1]);
+      const a = spots[1] || { x: plan.W * 0.3, y: plan.H * 0.6 }, b = { x: plan.W - a.x, y: a.y };
+      if (L.sport === 'pingpong' && A().has('pub.pingpong_table')) { const [tw, th] = A().size('pub.pingpong_table'); extra.push({ id: 'pub.pingpong_table', x: Math.round(plan.W / 2 - tw / 2), y: Math.round(a.y - th), w: tw, h: th, key: a.y - 2 }); a.x = plan.W / 2 - tw / 2 - 8; b.x = plan.W / 2 + tw / 2 + 8; }
+      person(W0.me, a.x, a.y, own, false, KIT[0]); person(W0.rivals[0], b.x, b.y, own, true, KIT[1]);
       const ph = (now - W0.start) / 700 % 2, u = ph < 1 ? ph : 2 - ph;
-      ball = { x: a.x + (b.x - a.x) * u, y: a.y - 14 - 16 * Math.sin(Math.PI * (ph % 1)) };
-      const sa = Math.round(L.a * Math.min(1, f / 0.9)), sb = Math.round(L.b * Math.min(1, f / 0.9));
-      score = `${sa} - ${sb}`;
+      ball = { x: a.x + (b.x - a.x) * u, y: a.y - 14 - 16 * Math.sin(Math.PI * (ph % 1)), id: L.sport === 'tennis' ? 'pub.tennisball' : L.sport === 'pingpong' ? 'pub.pingpongball' : 'pub.shuttlecock' };
+      score = `${Math.round(L.a * Math.min(1, f / 0.9))} - ${Math.round(L.b * Math.min(1, f / 0.9))}`;
       if (f >= 0.9) caption = T(`sport.out.${Math.min(3, L.place)}`, { score: `${L.a}-${L.b}` });
     } else {
       const ev = (L.events || []).filter(e => e.f <= f), a = ev.filter(e => e.side === 0).length, b = ev.filter(e => e.side === 1).length;
-      const ours = [W0.me].concat(W0.mates), theirs = W0.rivals;
-      spots.forEach((s, i) => { const side = i === 0 ? 0 : i === 1 ? 1 : s.flip ? 1 : 0, list = side === 0 ? ours : theirs, n = i < 2 ? 0 : 1 + Math.floor((i - 2) / 2); const id = i < 2 ? (side === 0 ? (ours[4] || ours[0]) : theirs[4] || theirs[0]) : list[n % list.length]; if (id === undefined) return; const dx = Math.sin(now / 500 + i) * 5, dy = Math.cos(now / 650 + i) * 3; person(id, s.x + dx, s.y + dy, s.pose, s.flip, KIT[side]); });
+      const ours = [W0.me].concat(W0.mates), theirs = W0.rivals, foot = L.sport !== 'basketball';
+      spots.forEach((s, i) => { const keeper = foot && i < 2, side = keeper ? i : s.flip ? 1 : 0, list = side === 0 ? ours : theirs, n = keeper ? 0 : 1 + Math.floor((foot ? i - 2 : i) / 2); const id = keeper ? (side === 0 ? (ours[4] || ours[0]) : theirs[4] || theirs[0]) : list[n % list.length]; if (id === undefined) return; const dx = Math.sin(now / 500 + i) * 5, dy = Math.cos(now / 650 + i) * 3; person(id, s.x + dx, s.y + dy, keeper ? 'keeper' : id === W0.me ? own : foot ? 'kick' : own, s.flip, KIT[side]); });
       const goal = ev.length && f - ev[ev.length - 1].f < 0.06 ? ev[ev.length - 1] : null;
-      if (goal) { ball = { x: goal.side === 0 ? plan.W - 18 : 18, y: plan.H * 0.58 }; caption = T(L.sport === 'basketball' ? 'sport.watch.basket' : 'sport.watch.goal'); }
-      else { const ps = people.filter(m => m.kind === 'play'), m = ps[Math.floor((now - W0.start) / 800) % Math.max(1, ps.length)], nx = ps[(Math.floor((now - W0.start) / 800) + 3) % Math.max(1, ps.length)], u = ((now - W0.start) % 800) / 800; if (m && nx) ball = { x: m.x + (nx.x - m.x) * u, y: m.y + (nx.y - m.y) * u - 2 }; }
+      if (goal) { ball = { x: goal.side === 0 ? plan.W - 18 : 18, y: plan.H * 0.58 }; caption = T(foot ? 'sport.watch.goal' : 'sport.watch.basket'); }
+      else { const ps = people.filter(m => m.kind === 'play'), m = ps[Math.floor((now - W0.start) / 800) % Math.max(1, ps.length)], nx = ps[(Math.floor((now - W0.start) / 800) + 3) % Math.max(1, ps.length)], u = ((now - W0.start) % 800) / 800; if (m && nx) ball = { x: m.x + (nx.x - m.x) * u, y: m.y + (nx.y - m.y) * u - 2, id: foot ? null : 'pub.basketball' }; }
       score = `${L.club || T('sport.watch.us')} ${a} - ${b} ${L.opp || T('sport.watch.them')}`;
       if (f >= 0.97) caption = T('sport.watch.full');
     }
+    const plan2 = extra.length ? Object.assign({}, plan, { items: plan.items.concat(extra) }) : plan;
     const b = r.town.buildings[W0.bid];
-    R._render(r, g, b, plan, sig, people, [], t, now, 0);
+    R._render(r, g, b, plan2, sig, people, [], t, now, 0);
     // The scoreboard, the ball and the caption, in room pixels.
     const { ox, oy, k } = r._roomRect;
     g.setTransform(k, 0, 0, k, ox, oy); g.imageSmoothingEnabled = false;
-    if (ball) { g.fillStyle = '#3b2a1d'; g.fillRect(Math.round(ball.x) - 2, Math.round(ball.y) - 2, 5, 5); g.fillStyle = '#f4f1e8'; g.fillRect(Math.round(ball.x) - 1, Math.round(ball.y) - 1, 3, 3); }
+    if (ball && ball.id && A().has(ball.id)) { const [bw, bh] = A().size(ball.id); A().draw(g, ball.id, Math.round(ball.x - bw / 2), Math.round(ball.y - bh / 2)); } else if (ball) { g.fillStyle = '#3b2a1d'; g.fillRect(Math.round(ball.x) - 2, Math.round(ball.y) - 2, 5, 5); g.fillStyle = '#f4f1e8'; g.fillRect(Math.round(ball.x) - 1, Math.round(ball.y) - 1, 3, 3); }
     g.font = '7px monospace'; g.textBaseline = 'top';
     const box = (text, y) => { const tw = Math.ceil(g.measureText(text).width); g.fillStyle = 'rgba(16,20,26,0.85)'; g.fillRect(Math.round((plan.W - tw) / 2) - 4, y, tw + 8, 11); g.fillStyle = '#f2c14e'; g.fillText(text, Math.round((plan.W - tw) / 2), y + 2); };
     if (score) box(score, 2);

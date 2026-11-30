@@ -39,9 +39,17 @@
   SC.wage = (w, job, rating) => Math.round(w.px(C.SPORT_JOBS[job].salary * w.macro().wageMult * U.clamp(0.6 + (rating - 55) / 40, 0.6, 1.6)) / 1000) * 1000;
   // The level a person plays at (for the cards and the report).
   SC.level = (w, p) => (!p.sport || !SP.active(p) ? 'none' : SC.isPro(p) ? (p.job.sportCity ? 'city' : p.job.club ? 'club' : 'pro') : p.sport.academy ? 'academy' : P.age(w, p) < 18 ? 'school' : 'fun');
-  const place = w => { const B = w.town.byKind; return B.gym !== undefined ? B.gym : B.park !== undefined ? B.park : 0; };
+  // Where a sport is played: the sports complex's arena, pool or courts once the town has one, else the Stadium & Gym.
+  SC.VENUE = { basketball: 'arena', badminton: 'arena', pingpong: 'arena', swimming: 'aquatic', tennis: 'tennis' };
+  const place = (w, sid) => { const B = w.town.byKind, v = sid && SC.VENUE[sid]; return v && B[v] !== undefined ? B[v] : B.gym !== undefined ? B.gym : B.park !== undefined ? B.park : 0; };
+  // The sports complex (block 'p', js/data/town.js): built on an empty lot once the town has a club, keeping one lot free.
+  function complex(w) {
+    const t = w.town;
+    if (!st(w).club || (t.kinds.arena && t.kinds.arena.length) || t.lots.filter(id => !t.buildings[id].built).length < 2) return;
+    if (LES.growTown(t, 'p')) { w.townVersion++; st(w).complexDay = w.day; for (const p of w.living) if (p.job && p.job.sport && p.sport) p.job.place = place(w, p.job.jobId === 'athlete' ? p.sport.id : st(w).club.sport); }
+  }
   function sign(w, p, job, rating, extra) {
-    LES.Labour.hire(w, p, { job: C.SPORT_JOBS[job], salary: SC.wage(w, job, rating), place: place(w) }, 1);
+    LES.Labour.hire(w, p, { job: C.SPORT_JOBS[job], salary: SC.wage(w, job, rating), place: place(w, job === 'athlete' && p.sport ? p.sport.id : st(w).club ? st(w).club.sport : null) }, 1);
     Object.assign(p.job, { sport: true, contractEnd: w.day + 365 * (rating >= 70 ? 2 : 1) }, extra || {});
     if (p.sport) p.sport.academy = undefined;
     st(w).signed = (st(w).signed || 0) + 1;
@@ -138,6 +146,7 @@
     const R = rng(w);
     contracts(w);
     club(w);
+    complex(w);
     pros(w, R);
     if (w.date.month === 8 && st(w).scoutYear !== w.date.year) { st(w).scoutYear = w.date.year; scouts(w, R); }
     fame(w);

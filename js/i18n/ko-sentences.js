@@ -1849,3 +1849,4 @@ LES.I18n.sentences("ko", [
   [/^Banned from (.+) for (.+)$/, "{2}(으)로 {1} 출전 정지"],
 ]); // sports careers, step 4
 LES.I18n.glossary("ko", {"doping": "도핑", "match-fixing": "승부 조작", "retired from sport": "선수 은퇴", "banned": "출전 정지", "Reported an attempt to fix a match": "승부 조작 시도를 신고했다"}); // sports careers, step 4
+LES.I18n.glossary("ko", {"Sports Arena": "스포츠 아레나", "Tennis Courts": "테니스장", "Aquatic Centre": "수영장", "Basketball Court": "농구장"}); // sports careers, step 6: the sports complex

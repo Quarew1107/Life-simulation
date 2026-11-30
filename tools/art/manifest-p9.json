@@ -1,0 +1,1874 @@
+{
+ "batch": "P9",
+ "fit": "box",
+ "colours": "own",
+ "sheets": [
+  {
+   "file": "p9-buildings.png",
+   "rows": [
+    [
+     {
+      "id": "town.arena",
+      "w": 128,
+      "h": 96,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "town.aquatic",
+      "w": 128,
+      "h": 80,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "town.tennis",
+      "w": 96,
+      "h": 80,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "town.bballcourt",
+      "w": 64,
+      "h": 64,
+      "type": "art",
+      "fit": "stretch"
+     }
+    ]
+   ],
+   "boxes": [
+    [
+     29,
+     137,
+     551,
+     446
+    ],
+    [
+     630,
+     172,
+     600,
+     414
+    ],
+    [
+     1275,
+     179,
+     477,
+     417
+    ],
+    [
+     1793,
+     211,
+     351,
+     381
+    ]
+   ]
+  },
+  {
+   "file": "p9-arena.png",
+   "rows": [
+    [
+     {
+      "id": "pub.floor.courtwood",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.floor.woodline",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.floor.woodline_o",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.floor.badminton",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.floor.badmintonline",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.floor.arenaside",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     }
+    ],
+    [
+     {
+      "id": "pub.hoop_l",
+      "w": 16,
+      "h": 32,
+      "type": "art"
+     },
+     {
+      "id": "pub.hoop_r",
+      "w": 16,
+      "h": 32,
+      "type": "art"
+     },
+     {
+      "id": "pub.bkey",
+      "w": 48,
+      "h": 48,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.arena_circle",
+      "w": 48,
+      "h": 48,
+      "type": "art",
+      "fit": "stretch"
+     }
+    ],
+    [
+     {
+      "id": "pub.badminton_net",
+      "w": 16,
+      "h": 48,
+      "type": "art"
+     },
+     {
+      "id": "pub.pingpong_table",
+      "w": 32,
+      "h": 16,
+      "type": "art"
+     },
+     {
+      "id": "pub.arena_scoreboard",
+      "w": 48,
+      "h": 32,
+      "type": "art"
+     },
+     {
+      "id": "pub.arena_seats",
+      "w": 48,
+      "h": 16,
+      "type": "art"
+     }
+    ],
+    [
+     {
+      "id": "pub.arena_bench",
+      "w": 32,
+      "h": 16,
+      "type": "art"
+     },
+     {
+      "id": "pub.bball_rack",
+      "w": 16,
+      "h": 16,
+      "type": "art"
+     },
+     {
+      "id": "pub.racket_table",
+      "w": 16,
+      "h": 16,
+      "type": "art"
+     },
+     {
+      "id": "pub.pingpong_basket",
+      "w": 16,
+      "h": 16,
+      "type": "art"
+     },
+     {
+      "id": "pub.arena_cooler",
+      "w": 16,
+      "h": 16,
+      "type": "art"
+     }
+    ]
+   ],
+   "boxes": [
+    [
+     87,
+     59,
+     133,
+     135
+    ],
+    [
+     294,
+     59,
+     133,
+     135
+    ],
+    [
+     501,
+     59,
+     133,
+     135
+    ],
+    [
+     705,
+     59,
+     134,
+     135
+    ],
+    [
+     912,
+     59,
+     133,
+     135
+    ],
+    [
+     1118,
+     59,
+     135,
+     135
+    ],
+    [
+     56,
+     268,
+     169,
+     317
+    ],
+    [
+     311,
+     268,
+     171,
+     317
+    ],
+    [
+     522,
+     256,
+     335,
+     331
+    ],
+    [
+     923,
+     256,
+     341,
+     332
+    ],
+    [
+     57,
+     629,
+     123,
+     232
+    ],
+    [
+     220,
+     699,
+     285,
+     155
+    ],
+    [
+     536,
+     662,
+     355,
+     189
+    ],
+    [
+     933,
+     727,
+     349,
+     123
+    ],
+    [
+     58,
+     944,
+     309,
+     182
+    ],
+    [
+     423,
+     969,
+     188,
+     155
+    ],
+    [
+     664,
+     933,
+     189,
+     191
+    ],
+    [
+     917,
+     988,
+     138,
+     136
+    ],
+    [
+     1139,
+     923,
+     110,
+     202
+    ]
+   ]
+  },
+  {
+   "file": "p9-pool.png",
+   "rows": [
+    [
+     {
+      "id": "pub.floor.water",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.floor.waterrope",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.floor.waterlane",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.floor.pooledge",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.floor.poolcorner",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.floor.deck",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     }
+    ],
+    [
+     {
+      "id": "pub.start_block",
+      "w": 16,
+      "h": 16,
+      "type": "art"
+     },
+     {
+      "id": "pub.lifeguard_chair",
+      "w": 16,
+      "h": 32,
+      "type": "art"
+     },
+     {
+      "id": "pub.pool_ladder",
+      "w": 16,
+      "h": 16,
+      "type": "art"
+     },
+     {
+      "id": "pub.pool_seats",
+      "w": 48,
+      "h": 16,
+      "type": "art"
+     },
+     {
+      "id": "pub.lap_clock",
+      "w": 16,
+      "h": 16,
+      "type": "art"
+     }
+    ],
+    [
+     {
+      "id": "pub.kickboards",
+      "w": 16,
+      "h": 16,
+      "type": "art"
+     },
+     {
+      "id": "pub.towel_bench",
+      "w": 32,
+      "h": 16,
+      "type": "art"
+     },
+     {
+      "id": "pub.flag_line",
+      "w": 48,
+      "h": 16,
+      "type": "art"
+     }
+    ]
+   ],
+   "boxes": [
+    [
+     139,
+     61,
+     175,
+     175
+    ],
+    [
+     404,
+     61,
+     170,
+     175
+    ],
+    [
+     663,
+     61,
+     168,
+     174
+    ],
+    [
+     919,
+     61,
+     170,
+     174
+    ],
+    [
+     1176,
+     61,
+     170,
+     174
+    ],
+    [
+     1432,
+     61,
+     173,
+     174
+    ],
+    [
+     89,
+     401,
+     177,
+     178
+    ],
+    [
+     351,
+     297,
+     212,
+     294
+    ],
+    [
+     638,
+     395,
+     187,
+     185
+    ],
+    [
+     896,
+     395,
+     509,
+     186
+    ],
+    [
+     1465,
+     399,
+     177,
+     180
+    ],
+    [
+     89,
+     664,
+     248,
+     197
+    ],
+    [
+     434,
+     682,
+     404,
+     178
+    ],
+    [
+     943,
+     676,
+     530,
+     184
+    ]
+   ]
+  },
+  {
+   "file": "p9-tennis.png",
+   "rows": [
+    [
+     {
+      "id": "pub.floor.hardcourt",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.floor.hardcourtline",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.floor.hardgreen",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.floor.hardgreenline",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     }
+    ],
+    [
+     {
+      "id": "pub.tennis_net",
+      "w": 16,
+      "h": 64,
+      "type": "art"
+     },
+     {
+      "id": "pub.umpire_chair",
+      "w": 16,
+      "h": 32,
+      "type": "art"
+     },
+     {
+      "id": "pub.ball_machine",
+      "w": 16,
+      "h": 16,
+      "type": "art"
+     },
+     {
+      "id": "pub.tennis_bench",
+      "w": 32,
+      "h": 16,
+      "type": "art"
+     }
+    ]
+   ],
+   "boxes": [
+    [
+     115,
+     116,
+     189,
+     189
+    ],
+    [
+     430,
+     116,
+     190,
+     189
+    ],
+    [
+     745,
+     116,
+     189,
+     189
+    ],
+    [
+     1061,
+     116,
+     189,
+     189
+    ],
+    [
+     100,
+     414,
+     201,
+     587
+    ],
+    [
+     391,
+     559,
+     182,
+     442
+    ],
+    [
+     648,
+     757,
+     183,
+     244
+    ],
+    [
+     903,
+     793,
+     371,
+     208
+    ]
+   ]
+  },
+  {
+   "file": "p9-props.png",
+   "rows": [
+    [
+     {
+      "id": "pub.winners_podium",
+      "w": 48,
+      "h": 16,
+      "type": "art"
+     },
+     {
+      "id": "pub.medal_gold",
+      "w": 16,
+      "h": 16,
+      "type": "art"
+     },
+     {
+      "id": "pub.medal_silver",
+      "w": 16,
+      "h": 16,
+      "type": "art"
+     },
+     {
+      "id": "pub.medal_bronze",
+      "w": 16,
+      "h": 16,
+      "type": "art"
+     },
+     {
+      "id": "pub.trophy_cabinet",
+      "w": 32,
+      "h": 32,
+      "type": "art"
+     }
+    ],
+    [
+     {
+      "id": "pub.finish_arch",
+      "w": 48,
+      "h": 32,
+      "type": "art"
+     },
+     {
+      "id": "pub.floor.startline",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.hurdle",
+      "w": 16,
+      "h": 16,
+      "type": "art"
+     },
+     {
+      "id": "pub.water_station",
+      "w": 32,
+      "h": 16,
+      "type": "art"
+     }
+    ],
+    [
+     {
+      "id": "pub.physio_table",
+      "w": 32,
+      "h": 16,
+      "type": "art"
+     },
+     {
+      "id": "pub.first_aid",
+      "w": 16,
+      "h": 16,
+      "type": "art"
+     },
+     {
+      "id": "pub.tactics_board",
+      "w": 16,
+      "h": 16,
+      "type": "art"
+     },
+     {
+      "id": "pub.basketball",
+      "w": 6,
+      "h": 6,
+      "type": "art"
+     }
+    ],
+    [
+     {
+      "id": "pub.shuttlecock",
+      "w": 6,
+      "h": 6,
+      "type": "art"
+     },
+     {
+      "id": "pub.tennisball",
+      "w": 6,
+      "h": 6,
+      "type": "art"
+     },
+     {
+      "id": "pub.pingpongball",
+      "w": 5,
+      "h": 5,
+      "type": "art"
+     }
+    ]
+   ],
+   "boxes": [
+    [
+     72,
+     117,
+     359,
+     146
+    ],
+    [
+     510,
+     109,
+     111,
+     159
+    ],
+    [
+     702,
+     109,
+     109,
+     159
+    ],
+    [
+     894,
+     109,
+     109,
+     159
+    ],
+    [
+     1090,
+     35,
+     290,
+     272
+    ],
+    [
+     47,
+     347,
+     410,
+     221
+    ],
+    [
+     555,
+     418,
+     139,
+     137
+    ],
+    [
+     801,
+     423,
+     178,
+     128
+    ],
+    [
+     1072,
+     367,
+     310,
+     199
+    ],
+    [
+     97,
+     646,
+     296,
+     154
+    ],
+    [
+     531,
+     635,
+     161,
+     169
+    ],
+    [
+     838,
+     626,
+     162,
+     179
+    ],
+    [
+     1162,
+     648,
+     147,
+     151
+    ],
+    [
+     179,
+     881,
+     140,
+     146
+    ],
+    [
+     514,
+     885,
+     138,
+     142
+    ],
+    [
+     845,
+     896,
+     119,
+     121
+    ]
+   ]
+  },
+  {
+   "file": "p9-poses-ball.png",
+   "rows": [
+    [
+     {
+      "id": "person.adult.dribble.0",
+      "w": 19,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.dribble.1",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.dribble.2",
+      "w": 19,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.dribble.3",
+      "w": 20,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.bball.0",
+      "w": 19,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.bball.1",
+      "w": 18,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.bball.2",
+      "w": 21,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.bball.3",
+      "w": 19,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     }
+    ],
+    [
+     {
+      "id": "person.adult.shoot.0",
+      "w": 11,
+      "h": 21,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.shoot.1",
+      "w": 13,
+      "h": 20,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.shoot.2",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.shoot.3",
+      "w": 22,
+      "h": 23,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.smash.0",
+      "w": 19,
+      "h": 21,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.smash.1",
+      "w": 19,
+      "h": 23,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.smash.2",
+      "w": 20,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.smash.3",
+      "w": 27,
+      "h": 21,
+      "type": "mask",
+      "fit": "stretch"
+     }
+    ],
+    [
+     {
+      "id": "person.adult.tserve.0",
+      "w": 19,
+      "h": 21,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.tserve.1",
+      "w": 18,
+      "h": 23,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.tserve.2",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.tserve.3",
+      "w": 23,
+      "h": 23,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.pingpong.0",
+      "w": 15,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.pingpong.1",
+      "w": 18,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.pingpong.2",
+      "w": 23,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.pingpong.3",
+      "w": 29,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     }
+    ]
+   ],
+   "boxes": [
+    [
+     61,
+     45,
+     152,
+     185
+    ],
+    [
+     289,
+     45,
+     125,
+     186
+    ],
+    [
+     488,
+     45,
+     151,
+     188
+    ],
+    [
+     702,
+     45,
+     154,
+     187
+    ],
+    [
+     969,
+     45,
+     146,
+     184
+    ],
+    [
+     1192,
+     45,
+     139,
+     187
+    ],
+    [
+     1398,
+     45,
+     160,
+     187
+    ],
+    [
+     1612,
+     45,
+     146,
+     184
+    ],
+    [
+     72,
+     335,
+     96,
+     184
+    ],
+    [
+     273,
+     346,
+     116,
+     173
+    ],
+    [
+     461,
+     308,
+     141,
+     211
+    ],
+    [
+     656,
+     312,
+     190,
+     203
+    ],
+    [
+     956,
+     342,
+     160,
+     177
+    ],
+    [
+     1156,
+     321,
+     165,
+     198
+    ],
+    [
+     1366,
+     303,
+     174,
+     207
+    ],
+    [
+     1561,
+     340,
+     229,
+     179
+    ],
+    [
+     20,
+     621,
+     175,
+     194
+    ],
+    [
+     230,
+     599,
+     171,
+     216
+    ],
+    [
+     454,
+     585,
+     149,
+     225
+    ],
+    [
+     643,
+     599,
+     214,
+     216
+    ],
+    [
+     962,
+     619,
+     122,
+     191
+    ],
+    [
+     1156,
+     621,
+     143,
+     189
+    ],
+    [
+     1345,
+     621,
+     187,
+     189
+    ],
+    [
+     1562,
+     621,
+     230,
+     189
+    ]
+   ]
+  },
+  {
+   "file": "p9-poses-race.png",
+   "rows": [
+    [
+     {
+      "id": "person.adult.sprint.0",
+      "w": 17,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.sprint.1",
+      "w": 14,
+      "h": 23,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.sprint.2",
+      "w": 18,
+      "h": 23,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.sprint.3",
+      "w": 14,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.jog.0",
+      "w": 12,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.jog.1",
+      "w": 12,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.jog.2",
+      "w": 12,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.jog.3",
+      "w": 12,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     }
+    ],
+    [
+     {
+      "id": "person.adult.warmup.0",
+      "w": 13,
+      "h": 23,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.warmup.1",
+      "w": 18,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.warmup.2",
+      "w": 13,
+      "h": 23,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.warmup.3",
+      "w": 21,
+      "h": 23,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.coach.0",
+      "w": 15,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.coach.1",
+      "w": 17,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.coach.2",
+      "w": 18,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.coach.3",
+      "w": 20,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     }
+    ],
+    [
+     {
+      "id": "person.adult.referee.0",
+      "w": 11,
+      "h": 22,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.referee.1",
+      "w": 11,
+      "h": 22,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.referee.2",
+      "w": 16,
+      "h": 22,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.referee.3",
+      "w": 17,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.podium.0",
+      "w": 21,
+      "h": 22,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.podium.1",
+      "w": 22,
+      "h": 22,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.podium.2",
+      "w": 22,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.podium.3",
+      "w": 22,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     }
+    ],
+    [
+     {
+      "id": "person.adult.injured.0",
+      "w": 22,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.injured.1",
+      "w": 22,
+      "h": 23,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.injured.2",
+      "w": 22,
+      "h": 23,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.injured.3",
+      "w": 22,
+      "h": 23,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.swim.0",
+      "w": 30,
+      "h": 14,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.swim.1",
+      "w": 29,
+      "h": 14,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.swim.2",
+      "w": 31,
+      "h": 14,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.swim.3",
+      "w": 32,
+      "h": 14,
+      "type": "mask",
+      "fit": "stretch"
+     }
+    ]
+   ],
+   "boxes": [
+    [
+     99,
+     23,
+     115,
+     166
+    ],
+    [
+     312,
+     23,
+     99,
+     157
+    ],
+    [
+     497,
+     23,
+     122,
+     157
+    ],
+    [
+     713,
+     23,
+     94,
+     166
+    ],
+    [
+     1006,
+     23,
+     85,
+     166
+    ],
+    [
+     1205,
+     23,
+     81,
+     166
+    ],
+    [
+     1400,
+     23,
+     83,
+     166
+    ],
+    [
+     1596,
+     23,
+     82,
+     166
+    ],
+    [
+     75,
+     245,
+     99,
+     172
+    ],
+    [
+     260,
+     237,
+     137,
+     179
+    ],
+    [
+     480,
+     248,
+     99,
+     168
+    ],
+    [
+     667,
+     247,
+     154,
+     169
+    ],
+    [
+     974,
+     245,
+     106,
+     171
+    ],
+    [
+     1176,
+     245,
+     121,
+     172
+    ],
+    [
+     1381,
+     245,
+     126,
+     171
+    ],
+    [
+     1593,
+     245,
+     142,
+     171
+    ],
+    [
+     81,
+     479,
+     90,
+     175
+    ],
+    [
+     270,
+     479,
+     89,
+     175
+    ],
+    [
+     452,
+     479,
+     126,
+     175
+    ],
+    [
+     645,
+     461,
+     135,
+     193
+    ],
+    [
+     941,
+     459,
+     150,
+     157
+    ],
+    [
+     1152,
+     459,
+     151,
+     157
+    ],
+    [
+     1363,
+     451,
+     151,
+     165
+    ],
+    [
+     1575,
+     448,
+     151,
+     168
+    ],
+    [
+     44,
+     696,
+     140,
+     153
+    ],
+    [
+     242,
+     703,
+     139,
+     146
+    ],
+    [
+     440,
+     700,
+     140,
+     149
+    ],
+    [
+     639,
+     703,
+     141,
+     146
+    ],
+    [
+     872,
+     740,
+     182,
+     83
+    ],
+    [
+     1112,
+     739,
+     175,
+     84
+    ],
+    [
+     1337,
+     740,
+     186,
+     83
+    ],
+    [
+     1569,
+     742,
+     192,
+     81
+    ]
+   ]
+  },
+  {
+   "file": "p9-poses-kids.png",
+   "rows": [
+    [
+     {
+      "id": "person.child.dribble.0",
+      "w": 16,
+      "h": 20,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.child.dribble.1",
+      "w": 14,
+      "h": 20,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.child.dribble.2",
+      "w": 20,
+      "h": 20,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.child.dribble.3",
+      "w": 16,
+      "h": 20,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.child.bball.0",
+      "w": 15,
+      "h": 18,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.child.bball.1",
+      "w": 13,
+      "h": 18,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.child.bball.2",
+      "w": 14,
+      "h": 20,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.child.bball.3",
+      "w": 13,
+      "h": 18,
+      "type": "mask",
+      "fit": "stretch"
+     }
+    ],
+    [
+     {
+      "id": "person.child.smash.0",
+      "w": 18,
+      "h": 20,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.child.smash.1",
+      "w": 20,
+      "h": 20,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.child.smash.2",
+      "w": 23,
+      "h": 20,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.child.smash.3",
+      "w": 19,
+      "h": 20,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.child.sprint.0",
+      "w": 13,
+      "h": 20,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.child.sprint.1",
+      "w": 13,
+      "h": 20,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.child.sprint.2",
+      "w": 21,
+      "h": 20,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.child.sprint.3",
+      "w": 15,
+      "h": 20,
+      "type": "mask",
+      "fit": "stretch"
+     }
+    ],
+    [
+     {
+      "id": "person.child.swim.0",
+      "w": 22,
+      "h": 10,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.child.swim.1",
+      "w": 24,
+      "h": 11,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.child.swim.2",
+      "w": 21,
+      "h": 12,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.child.swim.3",
+      "w": 24,
+      "h": 10,
+      "type": "mask",
+      "fit": "stretch"
+     }
+    ]
+   ],
+   "boxes": [
+    [
+     76,
+     46,
+     166,
+     204
+    ],
+    [
+     320,
+     46,
+     145,
+     204
+    ],
+    [
+     552,
+     46,
+     201,
+     204
+    ],
+    [
+     819,
+     46,
+     161,
+     204
+    ],
+    [
+     1108,
+     46,
+     168,
+     204
+    ],
+    [
+     1353,
+     47,
+     150,
+     200
+    ],
+    [
+     1589,
+     47,
+     158,
+     227
+    ],
+    [
+     1846,
+     47,
+     153,
+     203
+    ],
+    [
+     67,
+     316,
+     177,
+     199
+    ],
+    [
+     296,
+     316,
+     201,
+     199
+    ],
+    [
+     546,
+     316,
+     231,
+     199
+    ],
+    [
+     800,
+     316,
+     193,
+     199
+    ],
+    [
+     1092,
+     316,
+     130,
+     199
+    ],
+    [
+     1323,
+     317,
+     128,
+     199
+    ],
+    [
+     1498,
+     317,
+     212,
+     199
+    ],
+    [
+     1819,
+     318,
+     154,
+     198
+    ],
+    [
+     285,
+     595,
+     267,
+     121
+    ],
+    [
+     667,
+     596,
+     286,
+     131
+    ],
+    [
+     1085,
+     575,
+     254,
+     145
+    ],
+    [
+     1484,
+     596,
+     281,
+     125
+    ]
+   ]
+  }
+ ],
+ "keep": [
+  "#F08418",
+  "#C8641E",
+  "#FCA028",
+  "#A04A1E",
+  "#CCB49C",
+  "#E4CCB4",
+  "#CCCCCC",
+  "#8C7058",
+  "#5C4430",
+  "#FC840C",
+  "#FC6C0C",
+  "#E46C24",
+  "#CC540C",
+  "#FC9C0C",
+  "#CC8454",
+  "#B46C54",
+  "#9C846C",
+  "#6C543C"
+ ]
+}

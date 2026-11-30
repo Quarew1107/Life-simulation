@@ -1849,3 +1849,4 @@ LES.I18n.sentences("es", [
   [/^Banned from (.+) for (.+)$/, "Sancionado en {1} por {2}"],
 ]); // sports careers, step 4
 LES.I18n.glossary("es", {"doping": "dopaje", "match-fixing": "amaño de partidos", "retired from sport": "retirada deportiva", "banned": "sancionado", "Reported an attempt to fix a match": "Denunció un intento de amañar un partido"}); // sports careers, step 4
+LES.I18n.glossary("es", {"Sports Arena": "Pabellón deportivo", "Tennis Courts": "Pistas de tenis", "Aquatic Centre": "Centro acuático", "Basketball Court": "Cancha de baloncesto"}); // sports careers, step 6: the sports complex

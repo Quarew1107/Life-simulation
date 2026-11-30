@@ -1849,3 +1849,4 @@ LES.I18n.sentences("ja", [
   [/^Banned from (.+) for (.+)$/, "{2}のため{1}で出場停止"],
 ]); // sports careers, step 4
 LES.I18n.glossary("ja", {"doping": "ドーピング", "match-fixing": "八百長", "retired from sport": "競技引退", "banned": "出場停止", "Reported an attempt to fix a match": "八百長の誘いを通報した"}); // sports careers, step 4
+LES.I18n.glossary("ja", {"Sports Arena": "スポーツアリーナ", "Tennis Courts": "テニスコート", "Aquatic Centre": "水泳センター", "Basketball Court": "バスケットコート"}); // sports careers, step 6: the sports complex

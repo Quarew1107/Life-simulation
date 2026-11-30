@@ -1107,3 +1107,4 @@ LES.I18n.sentences("zh-Hans", [
   [/^Banned from (.+) for (.+)$/, "因{2}被{1}禁赛"],
 ]); // sports careers, step 4
 LES.I18n.glossary("zh-Hans", {"doping": "服用禁药", "match-fixing": "操纵比赛", "retired from sport": "退出体坛", "banned": "禁赛", "Reported an attempt to fix a match": "举报了一次操纵比赛的企图"}); // sports careers, step 4
+LES.I18n.glossary("zh-Hans", {"Sports Arena": "体育馆", "Tennis Courts": "网球场", "Aquatic Centre": "游泳馆", "Basketball Court": "篮球场"}); // sports careers, step 6: the sports complex
