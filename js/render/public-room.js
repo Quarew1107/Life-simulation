@@ -314,6 +314,7 @@
       if (g === 'child' && ['watch', 'type'].includes(pose)) pose = 'sitback';
       if (g === 'child' && ['serve', 'talk', 'repair', 'carry', 'sing', 'bowl', 'run', 'lift'].includes(pose)) pose = pose === 'bowl' || pose === 'sing' ? 'cheer' : 'stand';
       let frame = g === 'baby' ? 'person.baby.sit' : `person.${g}.${pose}${pose === 'stand' || pose === 'bed' ? '' : `.${f}`}`;
+      if (plan.relief && g === 'adult') { const rp = s.staff ? 'handout' : got.kind === 'stand' && hash(s.p.id, 13) < 0.4 ? 'carrybox' : null; if (rp && A().has(`person.adult.${rp}.0`)) frame = `person.adult.${rp}.${(tick + s.p.id) % 4}`; } // (Phase 10: the relief centre)
       if (!A().has(frame)) frame = `person.${g}.${pose}.0`;
       if (!A().has(frame)) frame = `person.${g}.stand`;
       const name = s.slot && LES.Ambience && LES.Ambience.outfitFor ? LES.Ambience.outfitFor(s.p, s.slot) : null, def = name && LES.OUTFITS ? LES.OUTFITS[name] : null;
@@ -410,7 +411,7 @@
     for (let i = 0; i < 4; i++) add('pub.relief.cot', W * 0.52 + i * 22, y0);
     add('pub.relief.mat', W * 0.52, y0 + 40); add('pub.relief.mat', W * 0.52 + 44, y0 + 40);
     add('pub.relief.boxes', 16, y0); add('pub.relief.water', 52, y0); add('pub.relief.foodline', 16, y0 + 34); add('pub.relief.desk', 16, y0 + 64); add('pub.relief.firstaid', 56, y0 + 64);
-    return Object.assign({}, plan, { items });
+    return Object.assign({}, plan, { items, relief: true });
   };
   R.drawPublic = function (r, g, tgt, t, now) {
     if (tgt.watch) return R.drawWatch(r, g, tgt, t, now);

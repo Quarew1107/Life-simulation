@@ -593,6 +593,1021 @@
      48
     ]
    ]
+  },
+  {
+   "file": "p10-poses-festival.png",
+   "rows": [
+    [
+     {
+      "id": "person.adult.angpow.0",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.angpow.1",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.angpow.2",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.angpow.3",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     }
+    ],
+    [
+     {
+      "id": "person.adult.salam.0",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.salam.1",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.salam.2",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.salam.3",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     }
+    ],
+    [
+     {
+      "id": "person.adult.feast.0",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.feast.1",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.feast.2",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.feast.3",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     }
+    ],
+    [
+     {
+      "id": "person.adult.dish.0",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.dish.1",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.dish.2",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.dish.3",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     }
+    ],
+    [
+     {
+      "id": "person.adult.lamp.0",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.lamp.1",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.lamp.2",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.lamp.3",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     }
+    ],
+    [
+     {
+      "id": "person.adult.wave.0",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.wave.1",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.wave.2",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.wave.3",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     }
+    ]
+   ],
+   "boxes": [
+    [
+     0,
+     0,
+     48,
+     72
+    ],
+    [
+     72,
+     0,
+     48,
+     72
+    ],
+    [
+     144,
+     0,
+     48,
+     72
+    ],
+    [
+     216,
+     0,
+     48,
+     72
+    ],
+    [
+     0,
+     96,
+     48,
+     72
+    ],
+    [
+     72,
+     96,
+     48,
+     72
+    ],
+    [
+     144,
+     96,
+     48,
+     72
+    ],
+    [
+     216,
+     96,
+     48,
+     72
+    ],
+    [
+     0,
+     192,
+     48,
+     72
+    ],
+    [
+     72,
+     192,
+     48,
+     72
+    ],
+    [
+     144,
+     192,
+     48,
+     72
+    ],
+    [
+     216,
+     192,
+     48,
+     72
+    ],
+    [
+     0,
+     288,
+     48,
+     72
+    ],
+    [
+     72,
+     288,
+     48,
+     72
+    ],
+    [
+     144,
+     288,
+     48,
+     72
+    ],
+    [
+     216,
+     288,
+     48,
+     72
+    ],
+    [
+     0,
+     384,
+     48,
+     72
+    ],
+    [
+     72,
+     384,
+     48,
+     72
+    ],
+    [
+     144,
+     384,
+     48,
+     72
+    ],
+    [
+     216,
+     384,
+     48,
+     72
+    ],
+    [
+     0,
+     480,
+     48,
+     72
+    ],
+    [
+     72,
+     480,
+     48,
+     72
+    ],
+    [
+     144,
+     480,
+     48,
+     72
+    ],
+    [
+     216,
+     480,
+     48,
+     72
+    ]
+   ]
+  },
+  {
+   "file": "p10-poses-weather.png",
+   "rows": [
+    [
+     {
+      "id": "person.adult.umbrella.0",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.umbrella.1",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.umbrella.2",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.umbrella.3",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     }
+    ],
+    [
+     {
+      "id": "person.adult.wade.0",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.wade.1",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.wade.2",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.wade.3",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     }
+    ],
+    [
+     {
+      "id": "person.adult.carrybox.0",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.carrybox.1",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.carrybox.2",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.carrybox.3",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     }
+    ],
+    [
+     {
+      "id": "person.adult.sweep.0",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.sweep.1",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.sweep.2",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.sweep.3",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     }
+    ],
+    [
+     {
+      "id": "person.adult.scrub.0",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.scrub.1",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.scrub.2",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.scrub.3",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     }
+    ],
+    [
+     {
+      "id": "person.adult.handout.0",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.handout.1",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.handout.2",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.handout.3",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     }
+    ],
+    [
+     {
+      "id": "person.adult.coat.0",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.coat.1",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.coat.2",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.coat.3",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     }
+    ]
+   ],
+   "boxes": [
+    [
+     0,
+     0,
+     48,
+     72
+    ],
+    [
+     72,
+     0,
+     48,
+     72
+    ],
+    [
+     144,
+     0,
+     48,
+     72
+    ],
+    [
+     216,
+     0,
+     48,
+     72
+    ],
+    [
+     0,
+     96,
+     48,
+     72
+    ],
+    [
+     72,
+     96,
+     48,
+     72
+    ],
+    [
+     144,
+     96,
+     48,
+     72
+    ],
+    [
+     216,
+     96,
+     48,
+     72
+    ],
+    [
+     0,
+     192,
+     48,
+     72
+    ],
+    [
+     72,
+     192,
+     48,
+     72
+    ],
+    [
+     144,
+     192,
+     48,
+     72
+    ],
+    [
+     216,
+     192,
+     48,
+     72
+    ],
+    [
+     0,
+     288,
+     48,
+     72
+    ],
+    [
+     72,
+     288,
+     48,
+     72
+    ],
+    [
+     144,
+     288,
+     48,
+     72
+    ],
+    [
+     216,
+     288,
+     48,
+     72
+    ],
+    [
+     0,
+     384,
+     48,
+     72
+    ],
+    [
+     72,
+     384,
+     48,
+     72
+    ],
+    [
+     144,
+     384,
+     48,
+     72
+    ],
+    [
+     216,
+     384,
+     48,
+     72
+    ],
+    [
+     0,
+     480,
+     48,
+     72
+    ],
+    [
+     72,
+     480,
+     48,
+     72
+    ],
+    [
+     144,
+     480,
+     48,
+     72
+    ],
+    [
+     216,
+     480,
+     48,
+     72
+    ],
+    [
+     0,
+     576,
+     48,
+     72
+    ],
+    [
+     72,
+     576,
+     48,
+     72
+    ],
+    [
+     144,
+     576,
+     48,
+     72
+    ],
+    [
+     216,
+     576,
+     48,
+     72
+    ]
+   ]
+  },
+  {
+   "file": "p10-poses-kids.png",
+   "rows": [
+    [
+     {
+      "id": "person.child.angpow.0",
+      "w": 16,
+      "h": 20,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.child.angpow.1",
+      "w": 16,
+      "h": 20,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.child.angpow.2",
+      "w": 16,
+      "h": 20,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.child.angpow.3",
+      "w": 16,
+      "h": 20,
+      "type": "mask",
+      "fit": "stretch"
+     }
+    ],
+    [
+     {
+      "id": "person.child.lantern.0",
+      "w": 16,
+      "h": 20,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.child.lantern.1",
+      "w": 16,
+      "h": 20,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.child.lantern.2",
+      "w": 16,
+      "h": 20,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.child.lantern.3",
+      "w": 16,
+      "h": 20,
+      "type": "mask",
+      "fit": "stretch"
+     }
+    ],
+    [
+     {
+      "id": "person.child.puddle.0",
+      "w": 16,
+      "h": 20,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.child.puddle.1",
+      "w": 16,
+      "h": 20,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.child.puddle.2",
+      "w": 16,
+      "h": 20,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.child.puddle.3",
+      "w": 16,
+      "h": 20,
+      "type": "mask",
+      "fit": "stretch"
+     }
+    ],
+    [
+     {
+      "id": "person.child.snowman.0",
+      "w": 16,
+      "h": 20,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.child.snowman.1",
+      "w": 16,
+      "h": 20,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.child.snowman.2",
+      "w": 16,
+      "h": 20,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.child.snowman.3",
+      "w": 16,
+      "h": 20,
+      "type": "mask",
+      "fit": "stretch"
+     }
+    ],
+    [
+     {
+      "id": "person.child.sparkler.0",
+      "w": 16,
+      "h": 20,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.child.sparkler.1",
+      "w": 16,
+      "h": 20,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.child.sparkler.2",
+      "w": 16,
+      "h": 20,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.child.sparkler.3",
+      "w": 16,
+      "h": 20,
+      "type": "mask",
+      "fit": "stretch"
+     }
+    ]
+   ],
+   "boxes": [
+    [
+     0,
+     0,
+     48,
+     60
+    ],
+    [
+     72,
+     0,
+     48,
+     60
+    ],
+    [
+     144,
+     0,
+     48,
+     60
+    ],
+    [
+     216,
+     0,
+     48,
+     60
+    ],
+    [
+     0,
+     84,
+     48,
+     60
+    ],
+    [
+     72,
+     84,
+     48,
+     60
+    ],
+    [
+     144,
+     84,
+     48,
+     60
+    ],
+    [
+     216,
+     84,
+     48,
+     60
+    ],
+    [
+     0,
+     168,
+     48,
+     60
+    ],
+    [
+     72,
+     168,
+     48,
+     60
+    ],
+    [
+     144,
+     168,
+     48,
+     60
+    ],
+    [
+     216,
+     168,
+     48,
+     60
+    ],
+    [
+     0,
+     252,
+     48,
+     60
+    ],
+    [
+     72,
+     252,
+     48,
+     60
+    ],
+    [
+     144,
+     252,
+     48,
+     60
+    ],
+    [
+     216,
+     252,
+     48,
+     60
+    ],
+    [
+     0,
+     336,
+     48,
+     60
+    ],
+    [
+     72,
+     336,
+     48,
+     60
+    ],
+    [
+     144,
+     336,
+     48,
+     60
+    ],
+    [
+     216,
+     336,
+     48,
+     60
+    ]
+   ]
   }
+ ],
+ "keep": [
+  "#E39138",
+  "#B69B79",
+  "#4F4B45",
+  "#60452F",
+  "#D8D3C7",
+  "#84512F",
+  "#C89032",
+  "#7A756E",
+  "#DBAB66",
+  "#A8A39A",
+  "#F3CF88",
+  "#B68143",
+  "#C4B6A0",
+  "#926D4E",
+  "#A4896C",
+  "#F5CD58",
+  "#F9E5AB",
+  "#241E19",
+  "#FFFFFF",
+  "#D9C5A5"
  ]
 }

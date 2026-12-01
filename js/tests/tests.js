@@ -3962,6 +3962,9 @@
     await AP.whenReady();
     const ids = ['town.festmarket', 'town.floodwater', 'town.mud', 'town.relieftent', 'home.fest.ketupat', 'home.fest.lanterns', 'home.fest.kolam', 'home.fest.tree', 'home.fest.mooncakes', 'home.oh.buffet', 'pub.relief.cot', 'pub.relief.foodline', 'home.flood.water', 'home.flood.sofa'];
     check('Phase 10 art: the festival, open-house, relief-centre, flood and town pieces are in the game', ids.every(i => AP.has(i)), ids.filter(i => !AP.has(i)).join(' '));
+    const poses = ['adult.angpow', 'adult.salam', 'adult.feast', 'adult.dish', 'adult.lamp', 'adult.wave', 'adult.umbrella', 'adult.wade', 'adult.carrybox', 'adult.sweep', 'adult.scrub', 'adult.handout', 'adult.coat',
+      'child.angpow', 'child.lantern', 'child.puddle', 'child.snowman', 'child.sparkler'].flatMap(x => [0, 1, 2, 3].map(f => `person.${x}.${f}`));
+    check('Phase 10 poses (the redo): 18 poses of four frames each', poses.every(i => AP.has(i)), poses.filter(i => !AP.has(i)).join(' '));
     LES.Countries.use('my');
     const w = new LES.World(Object.assign({}, D, { seed: 'fart-1', founders: 300 })); w.step();
     for (let n = 0; n < 500; n++) { const f = LES.Calendar.festivalStarts(w.day + 2); if (f && f.id === 'raya') break; w.step(); }

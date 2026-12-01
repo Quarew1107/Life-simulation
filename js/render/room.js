@@ -246,7 +246,7 @@
     if (sea && sea.oh && !sea.flood) for (const id of ['home.oh.buffet', 'home.oh.ricepot', 'home.oh.drinks', 'home.oh.chairs', 'home.oh.shoes']) if (has(id)) anywhere(id);
     if (sea && sea.oh && !sea.flood && has('home.oh.packets')) wallDecor.push({ id: 'home.oh.packets', where: 'shelf' });
     placeKeepsakes(rows, items, Object.assign({}, fam, { keep: wallDecor.concat(fam.keep || [], (L.extras || []).filter(x => x.where === 'wall')) }), L);
-    return { rows, items, spots, W, H, look: L };
+    return { rows, items, spots, W, H, look: L, season: sea || null };
   };
 
   // Where keepsakes go: the back wall between windows (not behind tall furniture), the top of the memory cabinet
@@ -417,6 +417,26 @@
   R.STATION = STATION;
 
   // Place everyone: [{ p, frame, x, y (feet), key, view, kind }].
+  // Phase 10 poses at home: the open house (guests greet with salam, eat at the table, give and get festival packets,
+  // the host carries dishes, people wave goodbye), festival nights (an oil lamp at Deepavali, a lantern at Mid-Autumn,
+  // sparklers otherwise) and the clean-up after a flood (sweeping and scrubbing the mud). null = the usual pose.
+  const seasonPose = (sea, s, g, kind, act) => {
+    if (!sea || s.group === 'baby' || act === 'sleep') return null;
+    const h = hash(s.p.id, 11);
+    if (sea.flood === 'mud') return g === 'adult' && kind === 'stand' ? (h < 0.5 ? 'sweep' : 'scrub') : null;
+    if (sea.flood) return null;
+    if (sea.oh) {
+      if (kind === 'seat' && g === 'adult') return 'feast';
+      if (kind !== 'stand') return null;
+      if (g === 'child') return 'angpow';
+      return h < 0.3 ? 'salam' : h < 0.55 ? 'dish' : h < 0.75 ? 'angpow' : h < 0.85 ? 'wave' : null;
+    }
+    if (sea.fest && kind === 'stand') {
+      if (g === 'child') return sea.fest === 'midautumn' ? 'lantern' : sea.fest === 'christmas' ? null : 'sparkler';
+      if (sea.fest === 'deepavali' && h < 0.5) return 'lamp';
+    }
+    return null;
+  };
   R.place = function (plan, scene, now) {
     const free = {}; for (const k in plan.spots) free[k] = Array.isArray(plan.spots[k]) ? plan.spots[k].slice() : plan.spots[k] ? [plan.spots[k]] : [];
     const beds = { double: free.bed.filter(b => b.kind === 'double'), single: free.bed.filter(b => b.kind === 'single'), floor: free.bed.filter(b => b.kind === 'floor') };
@@ -452,6 +472,8 @@
       else {
         const g = s.group === 'child' ? 'child' : 'adult', name = FRAMES[g][act] || 'stand';
         frame = `person.${g}.${name}${name === 'stand' ? '' : `.${f2}`}`;
+        const sp = seasonPose(plan.season, s, g, kind, act); // (Phase 10 poses: the open house, festival nights, the clean-up)
+        if (sp && A().has(`person.${g}.${sp}.0`)) frame = `person.${g}.${sp}.${(tick + s.p.id) % 4}`;
         if (!A().has(frame)) frame = `person.${g}.${name}.0`;
         if (!A().has(frame)) frame = `person.${g}.stand`;
       }
