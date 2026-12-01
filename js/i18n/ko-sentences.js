@@ -1852,3 +1852,23 @@ LES.I18n.glossary("ko", {"doping": "도핑", "match-fixing": "승부 조작", "r
 LES.I18n.glossary("ko", {"Sports Arena": "스포츠 아레나", "Tennis Courts": "테니스장", "Aquatic Centre": "수영장", "Basketball Court": "농구장"}); // sports careers, step 6: the sports complex
 // Festivals and seasons, step 1 (Dec 2026): the setting and children's days off school.
 LES.I18n.glossary("ko", {"Festivals & seasons": "축제와 계절", "On: school holidays, weather and seasonal life": "켜기: 방학, 날씨, 계절의 삶", "Off: every day is the same": "끄기: 매일이 똑같음", "With it on, schools close for the country's holidays, festival days and snow days (working parents find a grandparent or pay for a holiday programme); rain, haze and snow keep people from the park; homes pay more for heating in winter; and delivery and market gigs pay more in the rush before a big festival.": "켜면 나라의 방학, 명절, 눈 오는 날에 학교가 쉽니다(맞벌이 부모는 조부모에게 맡기거나 유료 방학 프로그램을 이용). 비·연무·눈 때문에 공원에 가는 사람이 줄고, 겨울에는 난방비가 오르며, 큰 명절 전 대목에는 배달과 시장 일거리의 보수가 오릅니다.", "At home (school holidays)": "집(방학)", "At home (festival holiday)": "집(명절 휴일)", "At home (snow day: school is closed)": "집(눈 오는 날: 휴교)", "At a holiday programme": "방학 프로그램 참여 중"});
+// Festivals and seasons, step 2 (Dec 2026): reunions, going home, open houses, fun runs, dragon boats.
+LES.I18n.sentences("ko", [
+  [/^(.+) came home for (.+)$/, "{2}에 {1}이(가) 집에 왔다"],
+  [/^Went home to (.+) for (.+)$/, "{2}에 {1}에게 귀향했다"],
+  [/^Held an open house for (.+) \((\d+) guests?\)$/, "{1} 오픈 하우스를 열었다(손님 {2}명)"],
+  [/^(\d+) famil(?:y|ies) gathered for (.+) reunions$/, "{1}가족이 {2}에 모였다"],
+  [/^(\d+) households? held open houses for (.+); (\d+) visits?, (\d+) across religions$/, "{1}가구가 {2} 오픈 하우스를 열었다. 방문 {3}회, 그중 다른 종교 간 {4}회"],
+  [/^(\d+) (?:person|people) ran the (.+) fun run$/, "{1}명이 {2} 펀런에 참가했다"],
+  [/^The town's dragon boat crew won the (.+) race!$/, "마을 용선팀이 {1} 경주에서 우승했다!"],
+  [/^The town's dragon boat crew finished (\d+)(?:st|nd|rd|th) in the (.+) race$/, "마을 용선팀이 {2} 경주에서 {1}위를 했다"],
+]);
+LES.I18n.glossary("ko", {"Open house": "오픈 하우스"});
+// Festivals and seasons, step 3 (Dec 2026): flood warnings, the relief centre, the clean-up, the climate trend.
+LES.I18n.sentences("ko", [
+  [/^Flood warning: heavy rain is coming; (\d+) of (\d+) households? in low-lying areas moved their things up and laid sandbags$/, "홍수 경보: 큰비가 온다. 저지대 {2}가구 중 {1}가구가 짐을 높은 곳으로 옮기고 모래주머니를 쌓았다"],
+  [/^(\d+) neighbours? joined the clean-up after the floods$/, "이웃 {1}명이 홍수 뒤 정리에 나섰다"],
+  [/^Stayed at the relief centre for (\d+) days$/, "대피소에서 {1}일을 지냈다"],
+  [/^Home insurance paid (.+) for the flood damage$/, "주택 보험이 홍수 피해로 {1}을(를) 지급했다"],
+]);
+LES.I18n.glossary("ko", {"Helped neighbours clean up after the flood": "홍수 뒤 이웃의 정리를 도왔다", "Fell ill with dengue after the flood": "홍수 뒤 뎅기열에 걸렸다", "At the relief centre": "대피소에 있음", "At home (flood: school is closed)": "집(홍수: 휴교)", "Flood clean-up": "홍수 정리", "Climate trend": "기후 추세", "Off: the weather stays as it is today": "끄기: 날씨가 지금과 같음", "On: floods and heatwaves slowly become more common": "켜기: 홍수와 폭염이 서서히 잦아짐", "With it on, floods and heatwaves (haze or smog) become a little likelier every year, up to twice as likely after 50 years. Off by default.": "켜면 홍수와 폭염(연무나 스모그)이 해마다 조금씩 잦아져 50년 뒤에는 최대 두 배가 됩니다. 기본값은 끄기입니다."});

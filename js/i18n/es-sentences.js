@@ -1852,3 +1852,23 @@ LES.I18n.glossary("es", {"doping": "dopaje", "match-fixing": "amaño de partidos
 LES.I18n.glossary("es", {"Sports Arena": "Pabellón deportivo", "Tennis Courts": "Pistas de tenis", "Aquatic Centre": "Centro acuático", "Basketball Court": "Cancha de baloncesto"}); // sports careers, step 6: the sports complex
 // Festivals and seasons, step 1 (Dec 2026): the setting and children's days off school.
 LES.I18n.glossary("es", {"Festivals & seasons": "Fiestas y estaciones", "On: school holidays, weather and seasonal life": "Sí: vacaciones escolares, el tiempo y la vida de cada estación", "Off: every day is the same": "No: todos los días son iguales", "With it on, schools close for the country's holidays, festival days and snow days (working parents find a grandparent or pay for a holiday programme); rain, haze and snow keep people from the park; homes pay more for heating in winter; and delivery and market gigs pay more in the rush before a big festival.": "Si está activado, los colegios cierran en las vacaciones del país, los días de fiesta y los días de nieve (los padres que trabajan recurren a un abuelo o pagan un campamento de vacaciones); la lluvia, la calima y la nieve alejan a la gente del parque; los hogares pagan más calefacción en invierno; y los trabajos de reparto y de mercadillo pagan más en las semanas previas a una gran fiesta.", "At home (school holidays)": "En casa (vacaciones escolares)", "At home (festival holiday)": "En casa (día festivo)", "At home (snow day: school is closed)": "En casa (día de nieve: colegio cerrado)", "At a holiday programme": "En un campamento de vacaciones"});
+// Festivals and seasons, step 2 (Dec 2026): reunions, going home, open houses, fun runs, dragon boats.
+LES.I18n.sentences("es", [
+  [/^(.+) came home for (.+)$/, "{1} volvió a casa por {2}"],
+  [/^Went home to (.+) for (.+)$/, "Volvió a casa con {1} por {2}"],
+  [/^Held an open house for (.+) \((\d+) guests?\)$/, "Celebró una jornada de puertas abiertas por {1} ({2} invitados)"],
+  [/^(\d+) famil(?:y|ies) gathered for (.+) reunions$/, "{1} familias se reunieron por {2}"],
+  [/^(\d+) households? held open houses for (.+); (\d+) visits?, (\d+) across religions$/, "{1} hogares abrieron sus puertas por {2}; {3} visitas, {4} entre religiones distintas"],
+  [/^(\d+) (?:person|people) ran the (.+) fun run$/, "{1} personas corrieron la carrera popular de {2}"],
+  [/^The town's dragon boat crew won the (.+) race!$/, "¡El equipo de barco dragón del pueblo ganó la regata de {1}!"],
+  [/^The town's dragon boat crew finished (\d+)(?:st|nd|rd|th) in the (.+) race$/, "El equipo de barco dragón del pueblo quedó {1}.º en la regata de {2}"],
+]);
+LES.I18n.glossary("es", {"Open house": "Puertas abiertas"});
+// Festivals and seasons, step 3 (Dec 2026): flood warnings, the relief centre, the clean-up, the climate trend.
+LES.I18n.sentences("es", [
+  [/^Flood warning: heavy rain is coming; (\d+) of (\d+) households? in low-lying areas moved their things up and laid sandbags$/, "Alerta de inundación: llegan lluvias fuertes; {1} de {2} hogares de zonas bajas subieron sus cosas y pusieron sacos de arena"],
+  [/^(\d+) neighbours? joined the clean-up after the floods$/, "{1} vecinos ayudaron a limpiar tras las inundaciones"],
+  [/^Stayed at the relief centre for (\d+) days$/, "Pasó {1} días en el centro de acogida"],
+  [/^Home insurance paid (.+) for the flood damage$/, "El seguro de hogar pagó {1} por los daños de la inundación"],
+]);
+LES.I18n.glossary("es", {"Helped neighbours clean up after the flood": "Ayudó a los vecinos a limpiar tras la inundación", "Fell ill with dengue after the flood": "Enfermó de dengue tras la inundación", "At the relief centre": "En el centro de acogida", "At home (flood: school is closed)": "En casa (inundación: colegio cerrado)", "Flood clean-up": "Limpieza tras la inundación", "Climate trend": "Tendencia climática", "Off: the weather stays as it is today": "No: el tiempo sigue como hoy", "On: floods and heatwaves slowly become more common": "Sí: las inundaciones y las olas de calor se vuelven poco a poco más frecuentes", "With it on, floods and heatwaves (haze or smog) become a little likelier every year, up to twice as likely after 50 years. Off by default.": "Si está activado, las inundaciones y las olas de calor (calima o esmog) son un poco más probables cada año, hasta el doble al cabo de 50 años. Desactivado por defecto."});

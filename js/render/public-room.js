@@ -403,10 +403,20 @@
     return { scene: [], people };
   };
 
+  // The relief centre: camp beds and family mats in rows, aid boxes, water, the food line and the registration desk.
+  R.reliefPlan = function (plan) {
+    const items = plan.items.filter(it => it.floor || it.wall || !/table|chair|seat|bench|stool/.test(it.id)), add = (id, x, y) => { if (!A().has(id)) return; const [w, h] = A().size(id); items.push({ id, x: Math.round(x), y: Math.round(y), w, h, key: Math.round(y + h) }); };
+    const W = plan.W, y0 = R._top(2) + 4;
+    for (let i = 0; i < 4; i++) add('pub.relief.cot', W * 0.52 + i * 22, y0);
+    add('pub.relief.mat', W * 0.52, y0 + 40); add('pub.relief.mat', W * 0.52 + 44, y0 + 40);
+    add('pub.relief.boxes', 16, y0); add('pub.relief.water', 52, y0); add('pub.relief.foodline', 16, y0 + 34); add('pub.relief.desk', 16, y0 + 64); add('pub.relief.firstaid', 56, y0 + 64);
+    return Object.assign({}, plan, { items });
+  };
   R.drawPublic = function (r, g, tgt, t, now) {
     if (tgt.watch) return R.drawWatch(r, g, tgt, t, now);
-    const w = r.w, b = tgt.b, country = (w.cfg && w.cfg.country) || 'my', name = R.publicPlanName(b, country), sig = `pub|${b.kind}|${name}|${country}`;
-    if (!r._roomPlan || r._roomPlan.sig !== `${b.id}|${sig}`) r._roomPlan = { sig: `${b.id}|${sig}`, plan: R.planPublic(name, country) };
+    const w = r.w, b = tgt.b, country = (w.cfg && w.cfg.country) || 'my', name = R.publicPlanName(b, country);
+    const relief = b.kind === 'hall' && LES.Floods && LES.Floods.reliefOpen && LES.Floods.reliefOpen(w) && A().has('pub.relief.cot'), sig = `pub|${b.kind}|${name}|${country}${relief ? '|relief' : ''}`; // (Phase 10: the relief centre)
+    if (!r._roomPlan || r._roomPlan.sig !== `${b.id}|${sig}`) { const plan0 = R.planPublic(name, country); r._roomPlan = { sig: `${b.id}|${sig}`, plan: relief ? R.reliefPlan(plan0) : plan0 }; }
     const plan = r._roomPlan.plan, scene = R.publicScene(w, r, b, t), placed = R.placePublic(w, plan, scene, r.selectedId, now);
     return R._render(r, g, b, plan, sig, placed.people, scene, t, now, placed.more);
   };

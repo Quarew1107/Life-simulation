@@ -138,7 +138,10 @@ DEFAULT_TARGET = {'AFFAIR': 'personInCard', 'END_AFFAIR': 'endAffair', 'CONFESS'
                   'OFFER_JOB': 'bizOfferRel', 'RAISE_STAFF': 'bizWorker', 'LET_GO': 'bizWorker', 'ASK_RAISE': 'raise', 'QUIT_JOB': 'quit', 'INJECT': 'inject25',
                   # sport (Nov 2026, js/sim/player-sport.js): most need nothing; a coach to ask; the student the moment names
                   'REST': 'rest', 'FIND_COACH': 'sportFindCoach', 'TAKE_STUDENT': 'sportStudent',
-                  **{k: 'sportNone' for k in ['TRAIN_HARD', 'TRAIN_LIGHT', 'TRY_OUT', 'ENTER_EVENT', 'SIGN_CONTRACT', 'RETIRE_SPORT', 'BECOME_COACH', 'REPORT_BRIBE', 'TAKE_BRIBE', 'USE_SUPPLEMENT']}}
+                  **{k: 'sportNone' for k in ['TRAIN_HARD', 'TRAIN_LIGHT', 'TRY_OUT', 'ENTER_EVENT', 'SIGN_CONTRACT', 'RETIRE_SPORT', 'BECOME_COACH', 'REPORT_BRIBE', 'TAKE_BRIBE', 'USE_SUPPLEMENT']},
+                  # festivals and seasons (Dec 2026, js/sim/player-festival.js)
+                  'VISIT_OPEN_HOUSE': 'fsOpenHouse', 'HOLIDAY_PROGRAMME': 'fsKid',
+                  **{k: 'fsNone' for k in ['GO_HOME', 'HOST_OPEN_HOUSE', 'GIVE_ANGPOW', 'FESTIVAL_STALL', 'SEASONAL_JOB', 'TAKE_LEAVE', 'PREPARE_FLOOD', 'EVACUATE', 'JOIN_CLEANUP']}}
 AFFAIR_WHEN = {'affairChance': ('affairChance', {'other', 'partner'}), 'affairOn': ('affair', {'lover', 'partner'}), 'affairLong': ('affair', {'lover', 'partner'}),
                'affairSuspect': ('affair', {'lover', 'partner'}), 'affairFound': ('affair', {'lover', 'partner'}), 'affairOver': ('affair', {'lover', 'partner'})}
 # Home moments (new-home.txt, IDs HM-xxx): the situations of js/sim/player-home.js and the names each offers.
@@ -152,14 +155,20 @@ HOME_WHEN.update({'sportKid': {'sport', 'coach', 'parent'}, 'sportTeen': {'sport
                   'sportBigEvent': {'sport', 'coach', 'teammate'}, 'sportPro': {'sport', 'coach', 'teammate', 'partner'}, 'sportInjured': {'sport', 'coach', 'partner'},
                   'sportFading': {'sport', 'coach', 'partner'}, 'sportCoach': {'sport', 'student', 'parent'}, 'sportCoachNew': {'sport', 'student', 'parent'},
                   'sportFun': {'sport', 'friend'}, 'sportParent': {'sport', 'child', 'coach'}})
+# Festival moments (new-festival.txt, IDs FE-xxx): the situations of js/sim/player-festival.js; "Only:" limits a moment to festivals.
+HOME_WHEN.update({'festPrep': {'festival', 'parent'}, 'festHome': {'festival', 'parent'}, 'festReunion': {'festival', 'relative'}, 'festOpenHouse': {'festival', 'neighbour', 'friend'},
+                  'festHosting': {'festival', 'guest'}, 'festGiving': {'festival', 'child'}, 'festChild': {'festival', 'elder'}, 'schoolHoliday': {'parent', 'friend'}, 'holidayParent': {'child'},
+                  'seasonalWork': {'festival', 'boss'}, 'floodWarning': {'neighbour'}, 'floodShelter': {'neighbour', 'volunteer'}, 'floodCleanup': {'neighbour', 'friend'}, 'floodHelper': {'neighbour'},
+                  'badAir': {'friend'}, 'snowDay': {'friend'}, 'rainySeason': {'friend'}})
+FEST_IDS = {'raya', 'cny', 'deepavali', 'christmas', 'gawai', 'merdeka', 'easter', 'bonfire', 'july4', 'halloween', 'thanksgiving', 'qingming', 'dragonboat', 'midautumn', 'nationalday', 'newyear'}
 PH = {}  # names each original moment offers: from its texts
 for k, v in texts['en'].items():
     m = re.match(r'ev\.(\w{2}-\d+)\.', k)
     if m and m.group(1) in EV: PH.setdefault(m.group(1), set()).update(re.findall(r'\{(\w+)\}', v))
 STAGE = {'BA': 'baby', 'CH': 'child', 'TE': 'teen', 'AD': 'adult', 'SE': 'senior', 'AF': 'adult'}
 fresh, mems_new_set, mems_new_used = [], set(), set()
-for f in ['new-baby.txt', 'new-child.txt', 'new-teen.txt', 'new-adult.txt', 'new-senior.txt', 'new-affair.txt', 'new-home.txt', 'new-business.txt', 'new-sport.txt']:
-    if not os.path.exists(os.path.join(new, f)) and f in ('new-home.txt', 'new-business.txt', 'new-sport.txt'): continue  # (these come later)
+for f in ['new-baby.txt', 'new-child.txt', 'new-teen.txt', 'new-adult.txt', 'new-senior.txt', 'new-affair.txt', 'new-home.txt', 'new-business.txt', 'new-sport.txt', 'new-festival.txt']:
+    if not os.path.exists(os.path.join(new, f)) and f in ('new-home.txt', 'new-business.txt', 'new-sport.txt', 'new-festival.txt'): continue  # (these come later)
     for b in blocks(os.path.join(new, f)):
         L, ch = parse(b)
         eid = L['ID']; when = L.get('When', '')
@@ -189,7 +198,11 @@ for f in ['new-baby.txt', 'new-child.txt', 'new-teen.txt', 'new-adult.txt', 'new
             if 'mem' in e: mems_new_set.add(e['mem'])
         if needs: mems_new_used.add(needs)
         a0 = float(ages.group(1))
-        stage = STAGE.get(eid[:2]) or (('child' if a0 < 12 else 'teen' if a0 < 18 else 'adult' if a0 < 60 else 'senior') if eid[:2] == 'SP' else 'senior' if a0 >= 65 else 'adult')  # HM, BZ: by age; SP: the game's stages
+        stage = STAGE.get(eid[:2]) or (('child' if a0 < 12 else 'teen' if a0 < 18 else 'adult' if a0 < 60 else 'senior') if eid[:2] in ('SP', 'FE') else 'senior' if a0 >= 65 else 'adult')  # HM, BZ: by age; SP, FE: the game's stages
+        if L.get('Only'):
+            only = [x.strip() for x in L['Only'].split(',') if x.strip()]
+            if not only or set(only) - FEST_IDS: problems.append(f'{eid}: Only has unknown festivals {set(only) - FEST_IDS}')
+            entry['only'] = only
         entry.update({'id': eid, 'stage': stage, 'minAge': float(ages.group(1)), 'maxAge': float(ages.group(2)), 'mature': L.get('Mature', '').lower() == 'yes', 'needs': needs, 'fx': fx, 'targets': targets})
         fresh.append(entry)
         add_texts(eid, L, ch, ['a', 'b', 'c', 'd'][:len(ch)], names, ['ZH', 'JA', 'KO', 'ES'])

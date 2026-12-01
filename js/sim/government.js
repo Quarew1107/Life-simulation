@@ -519,7 +519,8 @@
   function eventsDay(w, R) {
     const g = w.gov, doy = w.date.doy;
     const EV = LES.Countries.pack.events || {}, FL = EV.flood, HZ = EV.haze;
-    if (FL && doy === FL.doy && (w.region ? w.region.monsoon(w.day) : R.next() < FL.chance)) { // one monsoon for the whole region // north-east monsoon floods
+    const FLD = LES.Floods && LES.Floods.on(w) ? LES.Floods : null, cf = LES.Floods ? LES.Floods.climate(w.cfg, w.day) : 1; // rules revision 16: warning, relief centre, recovery; the climate trend
+    if (FL && doy === FL.doy && (w.region ? w.region.monsoon(w.day) : R.next() < FL.chance * cf)) { // one monsoon for the whole region // north-east monsoon floods
       const t = w.town;
       const low = t.blocks.map((b, i) => ({ b, i })).filter(({ b }) => 'KAFTR'.includes(b.code) && (b.code === 'K' || b.code === 'A' || (t.layout && t.layout.river >= 0 && Math.abs(b.c - t.layout.river) <= 1) || R.next() < 0.15));
       const hit = [];
@@ -531,14 +532,19 @@
         const hb = t.buildings[p.homeId], bl = LES.townBlockAt(t, hb.x, hb.y);
         if (!hit.includes(t.blocks.indexOf(bl))) continue;
         homes++;
-        const loss = Math.min(p.cash, Math.round(w.px(R.range(300, 6000)) * (w.boost ? w.boost.flood : 1))); // drains and flood barriers help
+        let loss = Math.min(p.cash, Math.round(w.px(R.range(300, 6000)) * (w.boost ? w.boost.flood : 1))); // drains and flood barriers help
+        const fh = FLD ? FLD.hit(w, p, loss) : null; // (rev 16: getting ready halves it, insurance pays half for owners with a loan, the rest is repaired over weeks)
+        if (fh) loss = fh.now;
         w.ledger.spend(p, 'cash', 'MERCHANT', loss);
         p.stress = Math.min(100, p.stress + 20); p.health = Math.max(1, p.health - 3);
+        if (fh && fh.early) { p.stress = Math.max(0, p.stress - 12); p.health = Math.min(100, p.health + 3); } // (rev 16: left for the relief centre in time)
         const aid = payOut(w, p, 'cash', w.px(FL.relief), 'flood relief'); // Malaysia: Bantuan Wang Ihsan, RM1,000 per household
         p.earned.welfare += aid;
-        P.log(w, p, `Home was flooded (${U.fmtMoney(loss)} of damage, ${U.fmtMoney(aid)} government aid)`, 'luck', 1);
+        P.log(w, p, `Home was flooded (${U.fmtMoney(fh ? fh.total : loss)} of damage, ${U.fmtMoney(aid)} government aid)`, 'luck', 1);
+        if (fh && fh.insured > 0) P.log(w, p, `Home insurance paid ${U.fmtMoney(fh.insured)} for the flood damage`, 'money', 0);
       }
       g.flood = { blocks: hit, until: w.day + 10 }; g.floods++;
+      if (FLD) FLD.after(w, hit);
       w.pushFeed({ day: w.day, pid: -1, text: `${FL.name}: ${homes} household${homes === 1 ? '' : 's'} hit; ${LES.Countries.pack.money.symbol}${FL.relief.toLocaleString('en-US')} relief each from the treasury`, cat: 'economy', imp: 2 });
     }
     const TN = EV.tornado; // US: a tornado tears through a few blocks
@@ -561,7 +567,7 @@
       g.tornadoes = (g.tornadoes || 0) + 1;
       w.pushFeed({ day: w.day, pid: -1, text: `${TN.name}: ${homes} household${homes === 1 ? '' : 's'} hit`, cat: 'economy', imp: 2 });
     }
-    if (HZ && doy === HZ.doy && R.next() < HZ.chance) { g.haze = { until: w.day + HZ.days }; g.hazes++; w.pushFeed({ day: w.day, pid: -1, text: HZ.text, cat: 'economy', imp: 2 }); }
+    if (HZ && doy === HZ.doy && R.next() < HZ.chance * cf) { g.haze = { until: w.day + HZ.days }; g.hazes++; w.pushFeed({ day: w.day, pid: -1, text: HZ.text, cat: 'economy', imp: 2 }); }
     if (g.haze && w.day < g.haze.until) for (const p of w.living) if (p.alive) p.health = Math.max(1, p.health - (P.age(w, p) > 60 || P.age(w, p) < 5 ? 0.12 : 0.05));
   }
 

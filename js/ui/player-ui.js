@@ -47,7 +47,7 @@
       school = `<h4>${esc(T('learn.school'))}</h4><p>${esc(T('learn.schoolNow', { school: T(`school.${cur}`) }))}${asked ? ` <small class="muted">· ${esc(T('school.asked'))}</small>` : ''}</p><button class="ghost small" data-schoolpage="-1">🎒 ${esc(T('love.compare'))}</button>`;
     }
     const plan = P.age(w, p) >= 14 ? `<h4>${esc(T('learn.plan'))}</h4><p class="muted">${s.plan ? esc(T('learn.planNow', { plan: T(`plan.${s.plan}`) })) : esc(T('learn.planNone'))}</p><div class="life-cats">${['degree', 'vocational', 'work'].map(k => `<button class="${s.plan === k ? 'on' : ''}" data-plan="${k}">${esc(T(`plan.${k}`))}</button>`).join('')}</div>` : '';
-    return `${school}<h4>${esc(T('learn.effort'))}</h4><div class="life-cats" role="group">${effBtns}</div><h4>${esc(T('learn.club'))}</h4>${club}<h4>${esc(T('learn.allowance'))}</h4>${allow}${plan}<p class="note">${esc(T('learn.note'))}</p>${sportHtml(w, p)}`;
+    return `${school}<h4>${esc(T('learn.effort'))}</h4><div class="life-cats" role="group">${effBtns}</div><h4>${esc(T('learn.club'))}</h4>${club}<h4>${esc(T('learn.allowance'))}</h4>${allow}${plan}<p class="note">${esc(T('learn.note'))}</p>${sportHtml(w, p)}${festHtml(w, p)}`;
   }
   // Adults: courses (real admission and places), current studies.
   function adultLearnHtml(w, p) {
@@ -283,6 +283,39 @@
     return `<h4>${esc(T('gov.council'))}</h4><ul class="list-plain">${council}</ul><h4>${esc(T('gov.changeLaw'))}</h4>${laws}<p class="note">${esc(T('gov.lawNote'))}</p>`;
   }
 
+  // Festivals and seasons (step 4): the next festival, school holidays, going home, open houses, festival money,
+  // the festival rush, holiday programmes, leave, and floods (getting ready, the relief centre, the clean-up).
+  function festHtml(w, p) {
+    const c = Pl.festCard && Pl.festCard(w, p);
+    if (!c) return '';
+    const s = w.player, busy = k => s.pending.some(x => x.kind === k), btn = (data, k, label) => `<button class="ghost small" data-${data} ${busy(k) ? 'disabled' : ''}>${esc(label)}</button>`;
+    let h = `<h4>${esc(T('fest.title'))}</h4>`;
+    const lines = [];
+    if (c.fest) lines.push(c.fest.now ? T('fest.now', { festival: c.fest.name }) : T('fest.next', { festival: c.fest.name, date: U.fmtDate(c.fest.day), count: c.fest.day - w.day }));
+    if (c.holiday) lines.push(T('fest.holidayNow')); else if (c.nextHoliday !== null && c.nextHoliday !== undefined) lines.push(T('fest.holidayNext', { date: U.fmtDate(c.nextHoliday) }));
+    if (c.rush) lines.push(T('fest.rush', { festival: c.rush }));
+    if (lines.length) h += `<p class="muted">${esc(lines.join(' · '))}</p>`;
+    if (!P.isAdult(w, p)) return h;
+    const b = [];
+    if (c.away && c.fest) b.push(btn('gohome="1"', 'GO_HOME', T('fest.goHome', { name: c.away.name })));
+    if (c.host && !c.hosting) b.push(btn('hostoh="1"', 'HOST_OPEN_HOUSE', T('fest.host')));
+    if (c.visit) b.push(btn(`visitoh="${c.visit.pid}"`, 'VISIT_OPEN_HOUSE', T('fest.visit', { name: c.visit.name })));
+    if (c.gift) b.push(btn('angpow="1"', 'GIVE_ANGPOW', T('fest.angpow')));
+    if (c.rush) { b.push(btn('stall="1"', 'FESTIVAL_STALL', T('fest.stall'))); if (!c.job) b.push(btn('seasonal="1"', 'SEASONAL_JOB', T('fest.seasonal'))); }
+    for (const k of c.kids || []) if (!k.prog) b.push(btn(`holprog="${k.id}"`, 'HOLIDAY_PROGRAMME', T('fest.programme', { name: k.name })));
+    if (c.job && (c.fest || c.holiday)) b.push(btn('leave="1"', 'TAKE_LEAVE', T('fest.leave')));
+    if (c.hosting) h += `<p>🎉 ${esc(T('fest.hosting'))}</p>`;
+    if (c.flood) {
+      h += `<p class="muted">🌊 ${esc(T(c.flood.warn ? 'fest.floodWarn' : 'fest.floodRisk'))}${c.flood.prepared ? ` · ${esc(T('fest.prepared'))}` : ''}</p>`;
+      if (c.flood.season && !c.flood.prepared) b.push(btn('floodprep="1"', 'PREPARE_FLOOD', T('fest.prepare')));
+      if (c.flood.warn && !c.evac) b.push(btn('evacuate="1"', 'EVACUATE', T('fest.evacuate')));
+    }
+    if (c.evac) h += `<p>⛺ ${esc(T('fest.evacuated', { date: U.fmtDate(c.evac) }))}</p>`;
+    if (c.repair) h += `<p class="muted">🔧 ${esc(T('fest.repair', { amt: c.repair }))}</p>`;
+    if (c.cleanup) b.push(btn('cleanup="1"', 'JOIN_CLEANUP', T('fest.cleanup')));
+    if (b.length) h += `<div class="life-cats">${b.join('')}</div>`;
+    return h + `<p class="note">${esc(T('fest.note'))}</p>`;
+  }
   function communityHtml(w, p) {
     const s = w.player, busy = k => s.pending.some(c => c.kind === k), g = w.gov, elect = g && LES.Gov && !LES.Gov.appointed();
     const newcomers = w.living.filter(q => q.alive && !q.away && q.migrant && P.isAdult(w, q) && q.arrivedDay !== null && q.arrivedDay > w.day - 90).slice(0, 4);
@@ -291,7 +324,7 @@
       ${elect ? `<h4>${esc(T('com.election'))}</h4><p>${esc(T('com.next', { date: U.fmtDate(g.electionDay), title: LES.Gov.title(w) }))}</p>${s.stand ? `<p class="muted">${esc(T('com.standing'))}</p>` : `<button class="ghost small" data-stand="1" ${busy('STAND') || P.age(w, p) < 21 ? 'disabled' : ''}>${esc(T('com.stand'))}</button>`}` : ''}
       ${Pl.isPresident && Pl.isPresident(w, p) ? lawHtml(w, p) : ''}
       ${newcomers.length ? `<h4>${esc(T('com.newcomers'))}</h4><ul class="list-plain">${newcomers.map(q => `<li><span>${UI.plink(w, q.id)}</span><button class="ghost small" data-welcome="${q.id}">${esc(T('com.welcome'))}</button></li>`).join('')}</ul>` : ''}
-      <p class="note">${esc(T('com.note'))}</p>`;
+      <p class="note">${esc(T('com.note'))}</p>${festHtml(w, p)}`;
   }
   function workHtml(w, p) {
     if (!p.adult) return `<p class="muted">${esc(T('cat.youngWork'))}</p>`;
@@ -322,7 +355,7 @@
     friends: ['MAKE_FRIEND', 'MEET_ONLINE', 'HANG_OUT', 'HELP_FRIEND', 'ASK_HELP', 'INTRODUCE'],
     health: ['SEE_DOCTOR', 'COUNSELLING', 'REST', 'SET_EXERCISE', 'TRAVEL', 'TAKE_UP_SPORT', 'TRAIN', 'TRAIN_HARD', 'TRAIN_LIGHT', 'FIND_COACH', 'LEAVE_COACH', 'TRY_OUT', 'ENTER_EVENT', 'SIGN_CONTRACT', 'RETIRE_SPORT', 'BECOME_COACH', 'TAKE_STUDENT', 'COACH_CHILD', 'USE_SUPPLEMENT', 'TAKE_BRIBE', 'REPORT_BRIBE'],
     learn: ['ENROLL', 'DROP_OUT', 'SET_EFFORT', 'ASK_CLUB', 'QUIT_CLUB', 'ASK_SCHOOL', 'SET_PLAN', 'ASK_ALLOWANCE', 'STOP_SPENDING', 'SET_GOAL'],
-    community: ['DONATE', 'VOLUNTEER', 'STAND', 'WELCOME', 'PROPOSE_LAW', 'MEET_OFFICIAL'],
+    community: ['DONATE', 'VOLUNTEER', 'STAND', 'WELCOME', 'PROPOSE_LAW', 'MEET_OFFICIAL', 'GO_HOME', 'HOST_OPEN_HOUSE', 'VISIT_OPEN_HOUSE', 'GIVE_ANGPOW', 'PREPARE_FLOOD', 'EVACUATE', 'JOIN_CLEANUP', 'HOLIDAY_PROGRAMME', 'FESTIVAL_STALL', 'SEASONAL_JOB', 'TAKE_LEAVE'],
   };
   const groupOf = k => Object.keys(GROUP).find(g => GROUP[g].includes(k)) || 'work';
   const name1 = p => (p ? p.first.split(' ')[0] : '');
@@ -350,6 +383,9 @@
     takeup: ['TAKE_UP_SPORT', v => ({ sport: v })], train: ['TRAIN', v => ({ load: v })], findcoach: ['FIND_COACH', v => ({ pid: num(v) })], leavecoach: ['LEAVE_COACH', () => ({})],
     tryout: ['TRY_OUT', () => ({})], enter: ['ENTER_EVENT', () => ({})], signc: ['SIGN_CONTRACT', () => ({})], retiresport: ['RETIRE_SPORT', () => ({}), 'sport.retireSure'],
     becomecoach: ['BECOME_COACH', () => ({})], coachkid: ['COACH_CHILD', v => ({ pid: num(v) })],
+    gohome: ['GO_HOME', () => ({})], hostoh: ['HOST_OPEN_HOUSE', () => ({})], visitoh: ['VISIT_OPEN_HOUSE', v => ({ pid: num(v) })], angpow: ['GIVE_ANGPOW', () => ({})],
+    stall: ['FESTIVAL_STALL', () => ({})], seasonal: ['SEASONAL_JOB', () => ({})], holprog: ['HOLIDAY_PROGRAMME', v => ({ pid: num(v) })], leave: ['TAKE_LEAVE', () => ({})],
+    floodprep: ['PREPARE_FLOOD', () => ({})], evacuate: ['EVACUATE', () => ({})], cleanup: ['JOIN_CLEANUP', () => ({})],
     askdep: ['ASK_DEPOSIT', () => ({})], offerjob: ['OFFER_JOB', v => { const [pid, job] = v.split('|'); return { pid: num(pid), job }; }], raisestaff: ['RAISE_STAFF', v => ({ pid: num(v) })], letgo: ['LET_GO', v => ({ pid: num(v) }), 'staff.sure'], buylet: ['BUY_LET', v => ({ tier: num(v) })], selllet: ['SELL_LET', v => ({ i: num(v) }), 'home.sure'], intro: ['INTRODUCE', v => ({ pid: num(v) })], confess: ['CONFESS', () => ({}), 'love.sure'],
   };
   const actionOf = b => { for (const k of Object.keys(ACTIONS)) if (b.dataset[k] !== undefined && b.dataset[k] !== '') return [k, ACTIONS[k]]; return null; };

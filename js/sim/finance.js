@@ -486,7 +486,8 @@
     if (w.bizLoad && t.market) { const M = F.marketSize(w, t), S = w.bizLoad[b.type] || b.scale; if (S > M) mf = M / S; }
     b.marketShare = mf;
     const staffF = !t.staff && LES.BizStaff && LES.BizStaff.on(w) ? LES.BizStaff.revenueF(w, b) : 1; // rev 14: the staff
-    const revenue = Math.max(0, Math.round(b.scale * mf * price * demand * skillF * shock * staffF));
+    const festF = (LES.Festivals ? LES.Festivals.bizMult(w, b) : 1) * (LES.Floods ? LES.Floods.bizF(w, b) : 1); // rev 16: festival markets; a flooded block
+    const revenue = Math.max(0, Math.round(b.scale * mf * price * demand * skillF * shock * staffF * festF));
     const interest = Math.round(b.debt * (w.gov ? LES.Fiscal.loanRate(w) : 0.06) / 12);
     let opCost = Math.round((b.scale * t.costRatio * (mf < 1 ? 0.4 + 0.6 * mf : 1) + U.RM(t.fixed)) * price * (w.shock ? w.shock.cost : 1));
     let townRev = 0;

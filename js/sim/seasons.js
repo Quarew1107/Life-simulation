@@ -25,7 +25,8 @@
   const st = w => (w.seasons = w.seasons || { holidayDays: 0, snowDays: 0, home: 0, grand: 0, programmes: 0, programmeSpend: 0, juggle: 0, heat: 0 });
   S.state = st;
   const today = new WeakMap(); // per world: { day, wx, off, rush } (worked out once a day, not once a person)
-  const cached = (w, k, f) => { let c = today.get(w); if (!c || c.day !== w.day) today.set(w, c = { day: w.day }); return k in c ? c[k] : (c[k] = f()); };
+  let lastW = null, lastC = null; // (a one-slot cache in front of the map: the hot paths ask many times a day)
+  const cached = (w, k, f) => { let c = w === lastW && lastC.day === w.day ? lastC : null; if (!c) { c = today.get(w); if (!c || c.day !== w.day) today.set(w, c = { day: w.day }); lastW = w; lastC = c; } return k in c ? c[k] : (c[k] = f()); };
 
   // ---- Weather (the same numbers the screen always used; presentation and simulation now share them) ----
   const hash = n => { n = Math.imul(n ^ (n >>> 16), 0x45d9f3b); n = Math.imul(n ^ (n >>> 16), 0x45d9f3b); return (n ^ (n >>> 16)) >>> 0; };
@@ -84,8 +85,8 @@
   // Why schools are closed today: 'holiday', 'festival', 'snow' or null.
   S.schoolOff = function (w, day) {
     if (!S.on(w)) return null;
-    if (day === undefined || day === w.day) return cached(w, 'off', () => offOn(w.day));
-    return offOn(day);
+    if (day === undefined || day === w.day) return cached(w, 'off', () => offOn(w.day) || (LES.Floods && LES.Floods.schoolShut(w, w.day) ? 'flood' : null));
+    return offOn(day) || (LES.Floods && LES.Floods.schoolShut(w, day) ? 'flood' : null);
   };
   const offOn = function (day) {
     if (S.holiday(day)) return 'holiday';
@@ -114,9 +115,11 @@
       if (home) { s.home++; continue; }
       const gp = c.parents.map(id => w.people[id]).filter(Boolean).flatMap(q => q.parents).map(id => w.people[id])
         .filter(q => q && here(q) && q.adult && !q.job && q.manages < 0 && P.age(w, q) < 80 && q.health > 40).sort((x, y) => x.id - y.id)[0];
+      if (c.holidayProg > w.day) { s.programmes++; continue; } // (already booked, Play a Life: HOLIDAY_PROGRAMME)
       if (gp) { s.grand++; gp.energy = Math.max(0, gp.energy - 6); gp.happy = Math.min(100, gp.happy + 1.5); continue; }
       const pay = cs.slice().sort((x, y) => y.cash - x.cash || x.id - y.id)[0];
-      if (fee > 0 && pay.cash - pay.mcost >= fee && w.ledger.spend(pay, 'cash', 'MERCHANT', fee)) { s.programmes++; s.programmeSpend += fee; c.holidayProg = w.day + 7; continue; }
+      const me = LES.Player && LES.Player.playedId ? LES.Player.playedId(w) : -1; // (once you have acted, you book the programme yourself)
+      if (fee > 0 && pay.id !== me && pay.cash - pay.mcost >= fee && w.ledger.spend(pay, 'cash', 'MERCHANT', fee)) { s.programmes++; s.programmeSpend += fee; c.holidayProg = w.day + 7; continue; }
       s.juggle++; // nobody home and no money for a programme: the parents juggle work and the child
       for (const q of cs) q.stress = Math.min(100, q.stress + 3);
       c.happy = Math.max(0, c.happy - 1);
@@ -143,16 +146,13 @@
     for (let d = 1; d <= 21; d++) { const f = LES.Calendar.festivalStarts((day === undefined ? w.day : day) + d); if (f && ids.includes(f.id)) return f; }
     return null;
   };
-  S.gigMult = (w, g) => (S.on(w) && RUSH_GIGS.has(g.id) && cached(w, 'rush', () => S.rushFestival(w)) ? 1.3 : 1);
+  S.gigMult = (w, g) => (RUSH_GIGS.has(g.id) && S.on(w) && cached(w, 'rush', () => S.rushFestival(w)) ? 1.3 : 1);
 
   // ---- Weather and outings ----
   const OUT = new Set(['park', 'futsal', 'golf']), IN = new Set(['mall', 'cinema', 'bowling']);
   function venueBias(w, p, k) {
-    const wx = cached(w, 'wx', () => S.weather(w, w.day));
-    if (wx.id === 'clear') return 0;
-    if (OUT.has(k)) return wx.id === 'rain' ? (wx.heavy ? -4 : -2) : wx.id === 'snow' ? -3 : -4; // haze, smog, heat: -4 (a nudge: a ban is -20)
-    if (IN.has(k)) return 1;
-    return 0;
+    const v = cached(w, 'vb', () => { const wx = S.weather(w, w.day); return wx.id === 'clear' ? null : { out: wx.id === 'rain' ? (wx.heavy ? -4 : -2) : wx.id === 'snow' ? -3 : -4, in: 1 }; }); // haze, smog, heat: -4 (a nudge: a ban is -20)
+    return v === null ? 0 : OUT.has(k) ? v.out : IN.has(k) ? v.in : 0;
   }
 
   LES.Systems.register({
@@ -161,9 +161,9 @@
       const off = S.schoolOff(w), s = st(w);
       if (off === 'holiday') { s.holidayDays++; if (w.day % 7 === 0) holidayCare(w); }
       else if (off === 'snow') s.snowDays++;
-      if (cached(w, 'rush', () => S.rushFestival(w))) s.rushDays = (s.rushDays || 0) + 1;
+      if (cached(w, 'rush', () => S.rushFestival(w))) { s.rushDays = (s.rushDays || 0) + 1; s.rushMonth = (s.rushMonth || 0) + 1; } // (rushMonth: festival markets, read by the businesses at the month's close)
     },
-    month: w => heating(w),
+    month(w) { heating(w); st(w).rushMonth = 0; },
     venueBias,
   });
   S.summary = w => Object.assign({}, st(w));

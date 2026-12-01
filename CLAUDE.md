@@ -13,9 +13,10 @@ those first.
 - **Finish each task properly:**
   1. Run the targeted tests, then the full suite.
   2. Add a short entry to `docs/HANDOFF.md`.
-  3. Commit, then push to GitHub (github.com/Quarew1107/Life-simulation, private).
-  - Push after every finished task without asking, but never with failing tests or half-done work. If GitHub
-    answers with a 500 error, just retry.
+  3. Commit (github.com/Quarew1107/Life-simulation, private).
+  - Push without asking after a significant improvement (Claude judges what is significant; not after every minor
+    change), and always when there is no next step left (owner, Dec 1 2026). Never push with failing tests or
+    half-done work. If GitHub answers with a 500 error, just retry.
 - **Never touch these:**
   - `Prompt for later.txt` (project root): never open, read, search, commit or push it. It holds the owner's
     private notes.
@@ -27,7 +28,7 @@ those first.
 
 ## Play a Life (branch `feature/playable-life`)
 - Work one task card (PL-xx) at a time, from `Idea/Life simulation expansion/CLAUDE_OPUS_5_5_MEDIUM_TASK_CARDS.md`.
-- Push the feature branch after each card, never force-push, and never merge into `main` without the owner.
+- Push the feature branch after significant work (see above), never force-push, and never merge into `main` without the owner.
   Stop for review after each card unless the owner says "continue until PL-xx".
 - **Owner decisions (PL-00):**
   - a ~5 days/s "Story" speed;

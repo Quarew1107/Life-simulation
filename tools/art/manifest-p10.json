@@ -1,0 +1,598 @@
+{
+ "batch": "P10",
+ "fit": "box",
+ "colours": "own",
+ "sheets": [
+  {
+   "file": "p10-town.png",
+   "rows": [
+    [
+     {
+      "id": "town.festmarket",
+      "w": 96,
+      "h": 32,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "town.foodstall",
+      "w": 32,
+      "h": 32,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "town.floodwater",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "town.floodedge",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "town.mud",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "town.sandbags",
+      "w": 32,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "town.rubbish",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "town.relieftent",
+      "w": 32,
+      "h": 32,
+      "type": "art",
+      "fit": "stretch"
+     }
+    ]
+   ],
+   "boxes": [
+    [
+     0,
+     0,
+     288,
+     96
+    ],
+    [
+     312,
+     0,
+     96,
+     96
+    ],
+    [
+     0,
+     120,
+     48,
+     48
+    ],
+    [
+     72,
+     120,
+     48,
+     48
+    ],
+    [
+     144,
+     120,
+     48,
+     48
+    ],
+    [
+     216,
+     120,
+     96,
+     48
+    ],
+    [
+     336,
+     120,
+     48,
+     48
+    ],
+    [
+     408,
+     120,
+     96,
+     96
+    ]
+   ]
+  },
+  {
+   "file": "p10-festive-home.png",
+   "rows": [
+    [
+     {
+      "id": "home.fest.ketupat",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "home.fest.pelita",
+      "w": 32,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "home.fest.kuih",
+      "w": 32,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "home.fest.lanterns",
+      "w": 32,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "home.fest.scrolls",
+      "w": 16,
+      "h": 32,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "home.fest.oranges",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "home.fest.kolam",
+      "w": 32,
+      "h": 32,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "home.fest.diyas",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "home.fest.tree",
+      "w": 16,
+      "h": 32,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "home.fest.presents",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "home.fest.moonlanterns",
+      "w": 32,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "home.fest.mooncakes",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "home.fest.lights",
+      "w": 48,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     }
+    ]
+   ],
+   "boxes": [
+    [
+     0,
+     0,
+     48,
+     48
+    ],
+    [
+     72,
+     0,
+     96,
+     48
+    ],
+    [
+     192,
+     0,
+     96,
+     48
+    ],
+    [
+     0,
+     72,
+     96,
+     48
+    ],
+    [
+     120,
+     72,
+     48,
+     96
+    ],
+    [
+     192,
+     72,
+     48,
+     48
+    ],
+    [
+     0,
+     192,
+     96,
+     96
+    ],
+    [
+     120,
+     192,
+     48,
+     48
+    ],
+    [
+     0,
+     312,
+     48,
+     96
+    ],
+    [
+     72,
+     312,
+     48,
+     48
+    ],
+    [
+     0,
+     432,
+     96,
+     48
+    ],
+    [
+     120,
+     432,
+     48,
+     48
+    ],
+    [
+     0,
+     504,
+     144,
+     48
+    ]
+   ]
+  },
+  {
+   "file": "p10-openhouse.png",
+   "rows": [
+    [
+     {
+      "id": "home.oh.buffet",
+      "w": 48,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "home.oh.ricepot",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "home.oh.drinks",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "home.oh.chairstack",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "home.oh.chairs",
+      "w": 48,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "home.oh.shoes",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "home.oh.packets",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     }
+    ]
+   ],
+   "boxes": [
+    [
+     0,
+     0,
+     144,
+     48
+    ],
+    [
+     168,
+     0,
+     48,
+     48
+    ],
+    [
+     240,
+     0,
+     48,
+     48
+    ],
+    [
+     0,
+     72,
+     48,
+     48
+    ],
+    [
+     72,
+     72,
+     144,
+     48
+    ],
+    [
+     0,
+     144,
+     48,
+     48
+    ],
+    [
+     72,
+     144,
+     48,
+     48
+    ]
+   ]
+  },
+  {
+   "file": "p10-relief.png",
+   "rows": [
+    [
+     {
+      "id": "pub.relief.cot",
+      "w": 16,
+      "h": 32,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.relief.mat",
+      "w": 32,
+      "h": 32,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.relief.boxes",
+      "w": 32,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.relief.water",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.relief.foodline",
+      "w": 48,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.relief.desk",
+      "w": 32,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.relief.firstaid",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     }
+    ]
+   ],
+   "boxes": [
+    [
+     0,
+     0,
+     48,
+     96
+    ],
+    [
+     72,
+     0,
+     96,
+     96
+    ],
+    [
+     0,
+     120,
+     96,
+     48
+    ],
+    [
+     120,
+     120,
+     48,
+     48
+    ],
+    [
+     192,
+     120,
+     144,
+     48
+    ],
+    [
+     0,
+     192,
+     96,
+     48
+    ],
+    [
+     120,
+     192,
+     48,
+     48
+    ]
+   ]
+  },
+  {
+   "file": "p10-flood-room.png",
+   "rows": [
+    [
+     {
+      "id": "home.flood.water",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "home.flood.mud",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "home.flood.scrub",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "home.flood.sofa",
+      "w": 32,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "home.flood.fridge",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "home.flood.mop",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "home.flood.raised",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     }
+    ]
+   ],
+   "boxes": [
+    [
+     0,
+     0,
+     48,
+     48
+    ],
+    [
+     72,
+     0,
+     48,
+     48
+    ],
+    [
+     144,
+     0,
+     48,
+     48
+    ],
+    [
+     0,
+     72,
+     96,
+     48
+    ],
+    [
+     120,
+     72,
+     48,
+     48
+    ],
+    [
+     192,
+     72,
+     48,
+     48
+    ],
+    [
+     264,
+     72,
+     48,
+     48
+    ]
+   ]
+  }
+ ]
+}

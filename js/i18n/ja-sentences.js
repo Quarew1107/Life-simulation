@@ -1852,3 +1852,23 @@ LES.I18n.glossary("ja", {"doping": "ドーピング", "match-fixing": "八百長
 LES.I18n.glossary("ja", {"Sports Arena": "スポーツアリーナ", "Tennis Courts": "テニスコート", "Aquatic Centre": "水泳センター", "Basketball Court": "バスケットコート"}); // sports careers, step 6: the sports complex
 // Festivals and seasons, step 1 (Dec 2026): the setting and children's days off school.
 LES.I18n.glossary("ja", {"Festivals & seasons": "祭りと季節", "On: school holidays, weather and seasonal life": "オン：学校の休み、天気、季節の暮らし", "Off: every day is the same": "オフ：毎日が同じ", "With it on, schools close for the country's holidays, festival days and snow days (working parents find a grandparent or pay for a holiday programme); rain, haze and snow keep people from the park; homes pay more for heating in winter; and delivery and market gigs pay more in the rush before a big festival.": "オンにすると、国の学校休暇・祝祭日・雪の日に学校が休みになります（共働きの親は祖父母に頼むか、有料の休暇プログラムを利用）。雨・煙霧・雪で公園に出かける人が減り、冬は暖房費が上がり、大きな祭りの前の繁忙期には配達や市場の単発仕事の報酬が上がります。", "At home (school holidays)": "自宅（学校の休み）", "At home (festival holiday)": "自宅（祝祭日の休み）", "At home (snow day: school is closed)": "自宅（雪の日：休校）", "At a holiday programme": "休暇プログラムに参加中"});
+// Festivals and seasons, step 2 (Dec 2026): reunions, going home, open houses, fun runs, dragon boats.
+LES.I18n.sentences("ja", [
+  [/^(.+) came home for (.+)$/, "{1}が{2}に帰省した"],
+  [/^Went home to (.+) for (.+)$/, "{2}に{1}のもとへ帰省した"],
+  [/^Held an open house for (.+) \((\d+) guests?\)$/, "{1}のオープンハウスを開いた（客{2}人）"],
+  [/^(\d+) famil(?:y|ies) gathered for (.+) reunions$/, "{1}家族が{2}に集まった"],
+  [/^(\d+) households? held open houses for (.+); (\d+) visits?, (\d+) across religions$/, "{1}世帯が{2}のオープンハウスを開いた。訪問{3}回、うち宗教を越えて{4}回"],
+  [/^(\d+) (?:person|people) ran the (.+) fun run$/, "{1}人が{2}のファンランを走った"],
+  [/^The town's dragon boat crew won the (.+) race!$/, "町のドラゴンボートチームが{1}のレースで優勝！"],
+  [/^The town's dragon boat crew finished (\d+)(?:st|nd|rd|th) in the (.+) race$/, "町のドラゴンボートチームは{2}のレースで{1}位"],
+]);
+LES.I18n.glossary("ja", {"Open house": "オープンハウス"});
+// Festivals and seasons, step 3 (Dec 2026): flood warnings, the relief centre, the clean-up, the climate trend.
+LES.I18n.sentences("ja", [
+  [/^Flood warning: heavy rain is coming; (\d+) of (\d+) households? in low-lying areas moved their things up and laid sandbags$/, "洪水警報：大雨が来る。低地の{2}世帯のうち{1}世帯が家財を高い所へ移し、土のうを積んだ"],
+  [/^(\d+) neighbours? joined the clean-up after the floods$/, "{1}人の近所の人が水害後の片付けに参加した"],
+  [/^Stayed at the relief centre for (\d+) days$/, "避難所で{1}日間過ごした"],
+  [/^Home insurance paid (.+) for the flood damage$/, "住宅保険が水害の損害に{1}を支払った"],
+]);
+LES.I18n.glossary("ja", {"Helped neighbours clean up after the flood": "水害の後、近所の片付けを手伝った", "Fell ill with dengue after the flood": "水害の後にデング熱にかかった", "At the relief centre": "避難所にいる", "At home (flood: school is closed)": "自宅（洪水：休校）", "Flood clean-up": "水害の片付け", "Climate trend": "気候の傾向", "Off: the weather stays as it is today": "オフ：天気は今のまま", "On: floods and heatwaves slowly become more common": "オン：洪水や熱波が少しずつ増える", "With it on, floods and heatwaves (haze or smog) become a little likelier every year, up to twice as likely after 50 years. Off by default.": "オンにすると、洪水や熱波（煙霧やスモッグ）が毎年少しずつ起こりやすくなり、50年後には最大2倍になります。初期設定はオフです。"});

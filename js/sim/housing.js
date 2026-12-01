@@ -85,7 +85,7 @@
     const F = LES.Finance, rent = F.tierCost(w, 'housing', tier) / (w.rentMult[tier] || 1);
     return Math.round(rent * 12 * H.rules(w).years[tier] * (w.hous ? w.hous.px[tier] : 1) / 100000) * 100000; // (asking a price never creates housing state)
   };
-  H.value = (w, p) => (p.own ? H.price(w, p.own.tier) : 0);
+  H.value = (w, p) => (p.own ? H.price(w, p.own.tier) * (LES.Floods ? LES.Floods.priceF(w, p.own.home) : 1) : 0); // (rev 16: a block that floods again and again)
   H.equity = (w, p) => (p.own ? H.value(w, p) - (p.debt.mortgage || 0) : 0);
   H.rateNow = w => (w.gov && LES.Fiscal.depositRate ? LES.Fiscal.depositRate(w) : w.macro().depositRate + 0.9 * w.infl) + H.rules(w).spread;
   H.payment = (loan, rate, years) => { const r = rate / 12, n = Math.max(1, Math.round(years * 12)); return loan <= 0 ? 0 : Math.round(r > 0 ? loan * r / (1 - Math.pow(1 + r, -n)) : loan / n); };

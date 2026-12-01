@@ -1110,3 +1110,23 @@ LES.I18n.glossary("zh-Hans", {"doping": "服用禁药", "match-fixing": "操纵�
 LES.I18n.glossary("zh-Hans", {"Sports Arena": "体育馆", "Tennis Courts": "网球场", "Aquatic Centre": "游泳馆", "Basketball Court": "篮球场"}); // sports careers, step 6: the sports complex
 // Festivals and seasons, step 1 (Dec 2026): the setting and children's days off school.
 LES.I18n.glossary("zh-Hans", {"Festivals & seasons": "节日与季节", "On: school holidays, weather and seasonal life": "开：学校假期、天气和季节生活", "Off: every day is the same": "关：每天都一样", "With it on, schools close for the country's holidays, festival days and snow days (working parents find a grandparent or pay for a holiday programme); rain, haze and snow keep people from the park; homes pay more for heating in winter; and delivery and market gigs pay more in the rush before a big festival.": "开启后，学校会在本国的假期、节日和下雪天停课（上班的父母会请祖父母帮忙或付费参加假期班）；下雨、雾霾和下雪让人们少去公园；冬季家庭的取暖费更高；大节日前的忙碌期，外卖和市集零工的报酬更高。", "At home (school holidays)": "在家（学校假期）", "At home (festival holiday)": "在家（节日放假）", "At home (snow day: school is closed)": "在家（下雪天：学校停课）", "At a holiday programme": "参加假期班"});
+// Festivals and seasons, step 2 (Dec 2026): reunions, going home, open houses, fun runs, dragon boats.
+LES.I18n.sentences("zh-Hans", [
+  [/^(.+) came home for (.+)$/, "{1}回家过{2}"],
+  [/^Went home to (.+) for (.+)$/, "回到{1}身边过{2}"],
+  [/^Held an open house for (.+) \((\d+) guests?\)$/, "为{1}举办开放门户（{2}位客人）"],
+  [/^(\d+) famil(?:y|ies) gathered for (.+) reunions$/, "{1}个家庭团聚过{2}"],
+  [/^(\d+) households? held open houses for (.+); (\d+) visits?, (\d+) across religions$/, "{1}户人家为{2}举办开放门户；共{3}次拜访，其中{4}次跨宗教"],
+  [/^(\d+) (?:person|people) ran the (.+) fun run$/, "{1}人参加了{2}趣味跑"],
+  [/^The town's dragon boat crew won the (.+) race!$/, "本镇龙舟队赢得了{1}龙舟赛！"],
+  [/^The town's dragon boat crew finished (\d+)(?:st|nd|rd|th) in the (.+) race$/, "本镇龙舟队在{2}龙舟赛中获得第{1}名"],
+]);
+LES.I18n.glossary("zh-Hans", {"Open house": "开放门户"});
+// Festivals and seasons, step 3 (Dec 2026): flood warnings, the relief centre, the clean-up, the climate trend.
+LES.I18n.sentences("zh-Hans", [
+  [/^Flood warning: heavy rain is coming; (\d+) of (\d+) households? in low-lying areas moved their things up and laid sandbags$/, "洪水预警：大雨将至；低洼地区{2}户人家中有{1}户已把物品搬高并堆好沙包"],
+  [/^(\d+) neighbours? joined the clean-up after the floods$/, "{1}位邻居参加了洪灾后的清理"],
+  [/^Stayed at the relief centre for (\d+) days$/, "在疏散中心住了{1}天"],
+  [/^Home insurance paid (.+) for the flood damage$/, "房屋保险赔付了{1}的水灾损失"],
+]);
+LES.I18n.glossary("zh-Hans", {"Helped neighbours clean up after the flood": "帮邻居清理水灾后的家园", "Fell ill with dengue after the flood": "水灾后染上骨痛热症", "At the relief centre": "在疏散中心", "At home (flood: school is closed)": "在家（水灾：学校停课）", "Flood clean-up": "水灾清理", "Climate trend": "气候趋势", "Off: the weather stays as it is today": "关：天气保持现状", "On: floods and heatwaves slowly become more common": "开：洪水和热浪慢慢变得更常见", "With it on, floods and heatwaves (haze or smog) become a little likelier every year, up to twice as likely after 50 years. Off by default.": "开启后，洪水和热浪（烟霾或雾霾）每年都会更可能发生一点，50年后最多变为两倍。默认关闭。"});

@@ -230,7 +230,22 @@
       if (!t) break;
       spots.bed.push({ x: t.x + t.w / 2 - 6, y: t.y + 2, kind: 'floor', key: t.key + 0.5 }, { x: t.x + t.w / 2 + 6, y: t.y + 2, kind: 'floor', key: t.key + 0.5 });
     }
-    placeKeepsakes(rows, items, Object.assign({}, fam, { keep: (fam.keep || []).concat((L.extras || []).filter(x => x.where === 'wall')) }), L);
+    // Phase 10 (festivals and seasons): the household's festival decorations, the open-house food, flood damage.
+    const sea = fam.season, has = id => A().has(id), wallDecor = [];
+    const anywhere = id => fit(id, W * 0.35, H - 26, null, 0, 'living') || fit(id, W * 0.7, H - 26, null, 0, 'kitchen') || fit(id, W / 4, top(3), null, 0, 'parents') || fit(id, W * 0.7, top(3), null, 0, 'kids'); // (a full living room: any room)
+    if (sea && sea.flood) { // water over every floor tile while the family is at the relief centre, then mud being scrubbed
+      for (let r = 1; r < rows.length; r++) for (let c = 0; c < cols; c++) if ('.k'.includes(rows[r][c])) { const id = sea.flood === 'water' ? 'home.flood.water' : (r + c) % 3 === 0 ? 'home.flood.scrub' : 'home.flood.mud'; if (has(id)) items.push({ id, x: c * TS, y: top(r), w: TS, h: TS, key: -3, floor: true }); }
+      if (sea.flood === 'mud') { for (const id of ['home.flood.sofa', 'home.flood.fridge', 'home.flood.mop']) if (has(id)) anywhere(id); }
+      else if (has('home.flood.raised')) anywhere('home.flood.raised');
+    }
+    if (sea && sea.fest && !sea.flood) {
+      const D = { raya: [['home.fest.ketupat', 'wall'], ['home.fest.pelita', 'rug'], ['home.fest.kuih', 'floor']], cny: [['home.fest.lanterns', 'wall'], ['home.fest.scrolls', 'wall'], ['home.fest.oranges', 'shelf']], deepavali: [['home.fest.kolam', 'floor'], ['home.fest.diyas', 'rug']],
+        christmas: [['home.fest.tree', 'floor'], ['home.fest.presents', 'rug'], ['home.fest.lights', 'wall']], midautumn: [['home.fest.moonlanterns', 'wall'], ['home.fest.mooncakes', 'shelf']], lights: [['home.fest.lights', 'wall']] }[sea.fest] || [];
+      for (const [id, where] of D) { if (!has(id)) continue; if (where === 'floor') anywhere(id); else wallDecor.push({ id, where }); } // (wall, rug and shelf pieces go where keepsakes go, before them)
+    }
+    if (sea && sea.oh && !sea.flood) for (const id of ['home.oh.buffet', 'home.oh.ricepot', 'home.oh.drinks', 'home.oh.chairs', 'home.oh.shoes']) if (has(id)) anywhere(id);
+    if (sea && sea.oh && !sea.flood && has('home.oh.packets')) wallDecor.push({ id: 'home.oh.packets', where: 'shelf' });
+    placeKeepsakes(rows, items, Object.assign({}, fam, { keep: wallDecor.concat(fam.keep || [], (L.extras || []).filter(x => x.where === 'wall')) }), L);
     return { rows, items, spots, W, H, look: L };
   };
 
@@ -249,7 +264,7 @@
     const tops = items.filter(it => it.id === L.S.M || it.id === L.S.s).map(it => ({ it, x: it.x + 2 }));
     const desk = items.find(it => it.id === L.S.d), fridge = items.find(it => it.id === L.S.F), rug = items.find(it => it.id === L.rug), cot = items.find(it => it.id === 'home.cot');
     let rugN = 0, deskX = desk ? desk.x + desk.w - 2 : 0;
-    const sorted = keep.slice().sort((a, b) => (b.ancestor ? 1 : 0) - (a.ancestor ? 1 : 0)); // the ancestors first: they must not be crowded out
+    const sorted = keep.slice().sort((a, b) => (b.ancestor ? 1 : 0) - (a.ancestor ? 1 : 0) || (/^home\.(fest|oh)\./.test(b.id) ? 1 : 0) - (/^home\.(fest|oh)\./.test(a.id) ? 1 : 0)); // the ancestors first: they must not be crowded out; then festival pieces (Phase 10)
     for (const k of sorted) {
       const [w, h] = art.size(k.id);
       let it = null;
@@ -342,7 +357,8 @@
     const all = w.living.filter(p => p.alive && !p.away && !p.inst && p.homeId === b.id), age = p => LES.P.age(w, p);
     const babies = all.filter(p => age(p) < 3).length, head = all.filter(p => age(p) >= 18).sort((a, c) => age(c) - age(a))[0] || all[0];
     const couple = all.some(p => p.partnerId !== null && p.partnerId !== undefined && all.some(q => q.id === p.partnerId && age(q) >= 18 && age(p) >= 18));
-    return { baby: babies > 0, couple, faith: head ? head.rel || 'none' : 'none', sleepers: all.length - babies + Math.max(0, babies - 1), keep: R.keepsakes(w, all) };
+    const season = LES.Festivals && LES.Festivals.homeLook ? LES.Festivals.homeLook(w, b) : null; // (Phase 10: festivals, open houses, floods)
+    return { baby: babies > 0, couple, faith: head ? head.rel || 'none' : 'none', sleepers: all.length - babies + Math.max(0, babies - 1), keep: R.keepsakes(w, all), season };
   };
 
   // Keepsakes (Phase 3.3/3.4), each earned by a real record of someone who lives here: certificates for
@@ -497,7 +513,7 @@
     const scene = R.scene(w, r, b, t, false);
     const fam = R.family(w, b);
     const country = (w.cfg && w.cfg.country) || 'my', layout = R.layoutOf(b);
-    const sig = `${b.kind}|${country}|${layout}|${fam.baby ? 1 : 0}|${fam.faith}|${fam.sleepers}|${R.keepSig(fam)}`;
+    const sig = `${b.kind}|${country}|${layout}|${fam.baby ? 1 : 0}|${fam.faith}|${fam.sleepers}|${R.keepSig(fam)}|${fam.season ? `${fam.season.fest}.${fam.season.oh ? 1 : 0}.${fam.season.flood}` : ''}`;
     if (!r._roomPlan || r._roomPlan.sig !== `${b.id}|${sig}`) {
       const plan = R.plan(R.rowsOf(b), fam, R.look(country, b.kind));
       const photo = plan.items.find(it => it.id === 'home.photo_large'); // the family photo shows this family

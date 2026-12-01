@@ -564,7 +564,7 @@
     // fights and robberies four times as deadly.
     crimeTuning: { opportunity: 1.75, clear: 0.5, community: 0.15, drugRepeat: 1, sentence: 1.2, lethal: 4, drugUse: 1.6 }, // (Phase 6: 805 prisoners and 426 users at sentence 2, drugUse 1)
     crimeTuningRev8: { opportunity: 0.6 }, // Rules revision 8 (Nov 2026): with police case capacity measured against this country's own crime level, index crime lands near 590 per 100k (was ~2,600).
-    seasons: { school: [[0, 2], [72, 79], [160, 238], [327, 330], [354, 364]], programme: 180, rush: ['thanksgiving', 'christmas'], heating: { months: [10, 11, 0, 1, 2], amt: 70 } }, // rules revision 16: winter break, spring break, summer, Thanksgiving; day camp a week (USD); winter heating a month
+    seasons: { school: [[0, 2], [72, 79], [160, 238], [327, 330], [354, 364]], programme: 180, rush: ['thanksgiving', 'christmas'], gifts: ['christmas', 'raya', 'deepavali', 'cny'], fare: 150, funRun: 'july4', heating: { months: [10, 11, 0, 1, 2], amt: 70 } }, // rules revision 16: winter break, spring break, summer, Thanksgiving; day camp a week (USD); winter heating a month
     events: {
       flood: { doy: 95, chance: 0.2, relief: 750, name: 'Spring floods' },
       haze: { doy: 200, chance: 0.3, days: 10, name: 'Heat wave', text: 'Heat wave: the hot weeks are hard on the old and the very young' },

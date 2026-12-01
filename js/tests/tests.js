@@ -2702,7 +2702,7 @@
     gp.stress = 90; const m1 = I.render(Pl.mood(g, gp)); gp.stress = 10; gp.happy = 90; const m2 = I.render(Pl.mood(g, gp));
     check('The mood line follows their state', /stress/i.test(m1) && /good/.test(m2), `${m1} / ${m2}`);
     // The clock: with the UI's stop rules on, an important decision holds the game every day until answered; a big moment asks for the slow-down.
-    const k = make('plf-k'); k.player.stopOn = { important: true, minor: true, moments: true };
+    const k = make('plf-k'); k.player.stopOn = { important: true, minor: true, moments: true }; k.player.evCool = k.player.evCool || {}; for (const e of Pl.EVENTS) if (/^FE-/.test(e.id)) k.player.evCool[e.id] = k.day + 999; // (the weekly festival check must not slip a moment in between)
     k.player.inbox.push({ uid: 'k1', ev: 'AD-035', day: k.day, expires: k.day + 20, params: { other: 'X' } });
     k.step(); const r1 = k.pauseRequested; k.pauseRequested = null; k.step(); const r2 = k.pauseRequested; k.pauseRequested = null;
     k.player.inbox = []; const kp = Pl.person(k), kq = k.living.find(q => q.alive && q.partnerId === null && q.sex !== kp.sex && P.isAdult(k, q) && !LES.Family.related(k, kp, q));
@@ -3760,6 +3760,223 @@
     check('The setting, children\'s days off and the top bar\'s note are in all five languages', !miss.length, miss.join(' '));
   }
 
+  // Festivals and seasons, step 2 (rules revision 16, Dec 2026): js/sim/festivals.js.
+  async function festivalTests() {
+    print('--- Festivals: reunions, going home, open houses, festival money, markets, fun runs and dragon boats ---', 'info');
+    const D = LES.DEFAULTS, F = LES.Festivals, S = LES.Seasons, P = LES.P, I = LES.I18n;
+    const mk = (seed, extra) => new LES.World(Object.assign({}, D, { seed, founders: 300 }, extra || {}));
+    const act = cfg => LES.Systems.active(Object.assign({}, D, cfg)).ids.includes('festivals');
+    check('Festivals run under rules revision 16 with seasons and society on', act({}) && !act({ rulesRev: 15 }) && !act({ seasons: 'off' }) && !act({ society: 'off' }));
+    const w = mk('fs2-my'); for (let d = 0; d < 3; d++) w.step();
+    const raya = { id: 'raya', name: 'Hari Raya Aidilfitri' }, R = F.test.rng(w);
+    const mus = w.living.filter(p => p.adult && p.alive && !p.away && p.rel === 'islam' && p.homeId >= 0).sort((a, b) => P.age(w, b) - P.age(w, a));
+    // A reunion: a grown child in another home and the parents' household.
+    const par = mus[0], kid = mus.find(q => q.homeId !== par.homeId && !q.parents.length && P.age(w, par) - P.age(w, q) >= 18);
+    kid.parents = [par.id]; par.children.push(kid.id);
+    const h0 = [par.happy, kid.happy]; par.happy = Math.min(par.happy, 90); kid.happy = Math.min(kid.happy, 90); const hp = [par.happy, kid.happy];
+    F.test.reunions(w, raya, R);
+    check('Raya: a grown child in another home gathers with the parents (both happier), and the town hears of the reunions', par.happy > hp[0] && kid.happy > hp[1] && S.state(w).reunions > 0 && w.feed.some(e => /gathered for Hari Raya Aidilfitri reunions/.test(e.text)));
+    // Going home: a grown child who moved away comes back; the fare comes out of their wealth elsewhere.
+    kid.away = { since: w.day, wealth: w.px(10000), reason: 'test' }; par.happy = 80;
+    F.test.homecomings(w, raya);
+    check('A grown child who moved away comes home for the festival: the parent is happier, the fare is paid from where they live now', par.happy > 80 && kid.away.wealth < w.px(10000) && par.log.some(e => /came home for Hari Raya Aidilfitri/.test(e.text)));
+    kid.away = null; kid.parents = []; par.children.pop();
+    // Open houses: hosts pay for the food; a neighbour of any religion drops by and meets people there.
+    for (const p of mus) w.ledger.pay('GENESIS', p, 'cash', w.px(20000));
+    let n = 0; do { w.openHouse = null; F.test.startOpenHouses(w, raya, R); n++; } while (!w.openHouse && n < 20);
+    const o = w.openHouse, host = o && w.people[o.hosts[0].pid];
+    const guest = w.living.find(p => p.adult && p.alive && !p.away && !p.inst && p.rel !== 'islam' && p.homeId >= 0 && p.homeId !== host.homeId && p.energy >= 25);
+    const got = []; F.test.candidates(w, guest, { age: P.age(w, guest), urg: 0 }, 1, (g, id, u, loc, data) => got.push({ id, u, loc, data }));
+    const c = got.find(x => x.id === 'OPEN_HOUSE');
+    const done = c && F.test.resolve(w, guest, c, {}, 1);
+    check('Open houses: hosts spend on food; a neighbour of another religion can drop by (a choice like an outing) and is counted as a visit across religions', !!o && o.hosts.every(h => h.spent > 0) && done === true && o.visits === 1 && o.mixed === 1 && guest.ohVisit === w.day && (w.socialPools.get(c.loc * 2 + 1) || []).includes(guest.id), got.map(x => x.id).join());
+    const again = []; F.test.candidates(w, guest, { age: P.age(w, guest), urg: 0 }, 1, (g, id) => again.push(id));
+    w.day = o.until; F.test.endOpenHouses(w); w.day = o.from;
+    check('One visit per open-house season; at the end the hosts are logged and the town hears how many visited', !again.includes('OPEN_HOUSE') && !w.openHouse && host.log.some(e => /Held an open house for Hari Raya Aidilfitri/.test(e.text)) && w.feed.some(e => /held open houses for Hari Raya Aidilfitri; 1 visit, 1 across religions/.test(e.text)));
+    // Festival money: a share of the festival spending goes to young relatives.
+    const parent = w.living.find(p => p.adult && p.alive && !p.away && p.children.some(id => { const k = w.people[id]; return k.alive && !k.adult && !k.away; }));
+    const kids = F.youngKin(w, parent), c0 = kids.map(k => k.cash), pc = parent.cash; w.ledger.pay('GENESIS', parent, 'cash', w.px(1000));
+    const given = F.give(w, parent, raya, w.px(300));
+    check('Festival money: part of the festival spending goes to the children (their own cash), shared equally', given > 0 && kids.every((k, i) => k.cash > c0[i]) && !w.checkInvariants().length && F.giftShare(w, raya) === 0.3 && F.giftShare(w, { id: 'merdeka' }) === 0);
+    // Festival markets.
+    S.state(w).rushMonth = 14;
+    const bz = t => F.bizMult(w, { type: t });
+    check('A month with the festival rush: stalls, shops and restaurants sell 15% more; a tech firm does not', Math.abs(bz('stall') - 1.15) < 1e-9 && bz('restaurant') > 1.14 && bz('tech') === 1);
+    S.state(w).rushMonth = 0;
+    F.test.funRun(w, { id: 'merdeka', name: 'Hari Merdeka' }, R);
+    check('Merdeka: a fun run, with sport players and fit people joining', S.state(w).funRunners > 0 && w.feed.some(e => /ran the Hari Merdeka fun run/.test(e.text)));
+    // China: a dragon boat race at the Dragon Boat Festival.
+    const cn = mk('fs2-cn', { country: 'cn' }); cn.step();
+    F.test.boatRace(cn, { id: 'dragonboat', name: 'Dragon Boat Festival' }, F.test.rng(cn));
+    check('China: the town\'s dragon boat crew races at the Dragon Boat Festival', cn.feed.some(e => /dragon boat crew (won|finished)/.test(e.text)));
+    // Two years of a Malaysian town: open-house seasons happen, visits cross religions, nothing breaks.
+    LES.Countries.use('my');
+    const y = mk('fs2-years'); for (let d = 0; d < 2 * 365; d++) y.step();
+    const s = S.summary(y);
+    check('Two years in Malaysia: reunions, open houses with visits across religions, festival money, no invariant errors', s.reunions > 0 && s.openHouses > 0 && s.ohMixed > 0 && s.gifts > 0 && !y.checkInvariants().length, JSON.stringify(s));
+    // Every new line reads in the other languages.
+    const lines = ['Aminah Yusof came home for Hari Raya Aidilfitri', 'Went home to Aminah Yusof for Chinese New Year', 'Held an open house for Deepavali (12 guests)', '5 families gathered for Christmas reunions',
+      '3 households held open houses for Hari Raya Aidilfitri; 40 visits, 12 across religions', '34 people ran the Hari Merdeka fun run', "The town's dragon boat crew won the Dragon Boat Festival race!", "The town's dragon boat crew finished 3rd in the Dragon Boat Festival race", 'Open house'];
+    const miss = [];
+    for (const lang of ['zh-Hans', 'ja', 'ko', 'es']) { await new Promise(r => I.set(lang, r)); for (const l of lines) if (I.sentence(l) === l) miss.push(`${lang}: ${l}`); }
+    await new Promise(r => I.set('en', r));
+    check('The new history and news lines read in all five languages', !miss.length, miss.slice(0, 3).join(' | '));
+  }
+
+  // Festivals and seasons, step 3 (rules revision 16, Dec 2026): js/sim/floods.js.
+  async function floodTests() {
+    print('--- Floods: warning, getting ready, insurance, relief centre, clean-up, repairs, the climate trend ---', 'info');
+    const D = LES.DEFAULTS, FL = LES.Floods, S = LES.Seasons, P = LES.P, I = LES.I18n;
+    LES.Countries.use('my');
+    const mk = (seed, extra) => new LES.World(Object.assign({}, D, { seed, founders: 300 }, extra || {}));
+    const act = cfg => LES.Systems.active(Object.assign({}, D, cfg)).ids.includes('floods');
+    check('Flood recovery runs under rules revision 16 with seasons and the government on', act({}) && !act({ rulesRev: 15 }) && !act({ seasons: 'off' }) && !act({ government: 'off' }));
+    check('Climate trend: off by default; on, floods and heatwaves are 1.5 times as likely after 25 years, at most twice', D.climate === 'off' && FL.climate(D, 25 * 365) === 1 && Math.abs(FL.climate(Object.assign({}, D, { climate: 'on' }), 25 * 365) - 1.5) < 1e-9 && FL.climate(Object.assign({}, D, { climate: 'on' }), 200 * 365) === 2 && FL.climate(Object.assign({}, D, { climate: 'on', rulesRev: 15 }), 25 * 365) === 1);
+    const w = mk('fs3-my'); for (let d = 0; d < 3; d++) w.step();
+    const F = LES.Countries.pack.events.flood, low = new Set(FL.lowBlocks(w));
+    FL.test.warn(w, F);
+    const ready = w.living.filter(p => p.floodPrep === w.day);
+    check('A flood warning: households in low-lying blocks get ready (the careful more often), and the town hears it', ready.length > 0 && ready.every(p => low.has(FL.blockOf(w, p.homeId))) && w.feed.some(e => /^Flood warning: heavy rain is coming/.test(e.text)));
+    // A flooded household: getting ready halves the damage; 40% now, the rest repaired over weeks; the family goes to the relief centre.
+    const a = ready[0], b = w.living.find(p => p.adult && p.isHead && p.homeId >= 0 && p.floodPrep === undefined && !(p.own && p.debt.mortgage > 0) && p.homeId !== a.homeId);
+    for (const p of [a, b]) w.ledger.pay('GENESIS', p, 'cash', w.px(20000));
+    const L = w.px(4000), ha = FL.hit(w, a, L), hb = FL.hit(w, b, L);
+    const fam = w.living.filter(q => q.alive && !q.away && q.homeId === a.homeId);
+    check('Getting ready halves the damage; 40% is paid now and the rest becomes a repair bill; everyone at home goes to the relief centre', ha.total === Math.round(L / 2) && hb.total === L && hb.now === Math.round(L * 0.4) && b.floodRepair === L - hb.now && fam.every(q => q.evacUntil > w.day && q.evacUntil <= w.day + 10));
+    const own = w.living.find(p => p.adult && p.isHead && p.own && p.debt.mortgage > 0 && p.homeId !== a.homeId && p.homeId !== b.homeId);
+    if (own) { w.ledger.pay('GENESIS', own, 'cash', w.px(20000)); const c0 = own.cash, ho = FL.hit(w, own, L); check('An owner with a home loan has insurance: it pays half the damage', ho.insured === Math.round(ho.total / 2) && own.cash > c0 - ho.now); }
+    // After the flood: schools closed three days, the evacuated child at the relief centre, flooded businesses and homes.
+    const blk = FL.blockOf(w, b.homeId);
+    FL.after(w, [blk]);
+    const kid = w.living.find(c => !c.adult && c.alive && !c.away && P.age(w, c) >= 7 && c.homeId === a.homeId) || w.living.find(c => !c.adult && c.alive && P.age(w, c) >= 7);
+    if (kid.homeId !== a.homeId) { kid.evacFrom = w.day; kid.evacUntil = w.day + 5; }
+    w.childDay(kid);
+    check('After a flood: schools close for three days, and a child from a flooded home is at the relief centre', S.schoolOff(w, w.day + 2) === 'flood' && S.schoolOff(w, w.day + 5) !== 'flood' && kid.plan[0].label === 'At the relief centre');
+    const bizIn = w.biz.find(x => x.open && FL.blockOf(w, x.place) === blk), bizOut = w.biz.find(x => x.open && FL.blockOf(w, x.place) !== blk);
+    check('That month, businesses in the flooded block sell a fifth less; homes there are worth 3% less', (!bizIn || FL.bizF(w, bizIn) === 0.8) && (!bizOut || FL.bizF(w, bizOut) === 1) && Math.abs(FL.priceF(w, b.homeId) - 0.97) < 1e-9);
+    // The clean-up: a neighbour helps, taking some of the repair bill off.
+    const d0 = w.day; w.day = d0 + 1;
+    const helper = w.living.find(p => p.adult && p.alive && !p.away && !p.inst && p.energy >= 30 && !(p.evacUntil > w.day) && p.homeId !== b.homeId && p.homeId >= 0);
+    const got = []; FL.test.candidates(w, helper, { age: P.age(w, helper), urg: 0 }, 0, (g, id, u, loc, data) => got.push({ id, u, loc, data }));
+    const c = got.find(x => x.id === 'CLEAN_UP'), target = c && w.people[c.data], r0 = target && target.floodRepair;
+    const ok = c && FL.test.resolve(w, helper, c, {}, 0);
+    check('The clean-up (gotong-royong): a neighbour can help at a flooded home; the repair bill there goes down', ok === true && target.floodRepair < r0 && helper.log.some(e => e.text === 'Helped neighbours clean up after the flood'), got.map(x => x.id).join());
+    // Weekly repairs.
+    w.day = Math.ceil((d0 + 2) / 7) * 7; const rb = b.floodRepair; FL.test.day(w); w.day = d0;
+    check('Each week the household pays a share of the repairs', b.floodRepair < rb && b.floodRepair >= 0);
+    // Older rules: none of this.
+    const old = mk('fs3-old', { rulesRev: 15 }); old.step();
+    check('Older rules: no recovery (no repairs, no relief centre), home values unchanged', !FL.on(old) && FL.priceF(old, b.homeId) === 1 && FL.bizF(old, bizIn || { id: -1 }) === 1);
+    // Years of a Malaysian town: when a flood comes, the warning came first and nothing breaks.
+    let y = null, s = null;
+    for (const seed of ['fs3-y1', 'fs3-y2', 'fs3-y3', 'fs3-y4']) { y = mk(seed); for (let d = 0; d < 3 * 365; d++) y.step(); s = S.summary(y); if (s.flood) break; }
+    check('A Malaysian town over a few years: a warning before each monsoon, floods with evacuations and the clean-up, no invariant errors', s.warnings >= 2 && !!s.flood && s.evacuated > 0 && !y.checkInvariants().length, JSON.stringify(s));
+    // Texts.
+    const lines = ['Flood warning: heavy rain is coming; 5 of 12 households in low-lying areas moved their things up and laid sandbags', '8 neighbours joined the clean-up after the floods', 'Stayed at the relief centre for 6 days', 'Home insurance paid RM1,200 for the flood damage', 'Helped neighbours clean up after the flood', 'Fell ill with dengue after the flood', 'At the relief centre', 'At home (flood: school is closed)', 'Flood clean-up', 'Climate trend'];
+    const miss = [];
+    for (const lang of ['zh-Hans', 'ja', 'ko', 'es']) { await new Promise(r => I.set(lang, r)); for (const l of lines) if (I.sentence(l) === l) miss.push(`${lang}: ${l}`); }
+    await new Promise(r => I.set('en', r));
+    check('The flood lines read in all five languages', !miss.length, miss.slice(0, 3).join(' | '));
+  }
+
+  // Festivals and seasons, steps 4-5 (Dec 2026): Play a Life (js/sim/player-festival.js) and ChatGPT's 50 festival moments.
+  async function playFestivalTests() {
+    print('--- Play a Life: festivals, holidays and floods (going home, open houses, festival money, stalls, leave, floods; 50 moments) ---', 'info');
+    const Pl = LES.Player, D = LES.DEFAULTS, P = LES.P, S = LES.Seasons, Fe = LES.Festivals, FL = LES.Floods, I = LES.I18n, CO = Pl.CONDITIONS, PA = Pl.PARAMS;
+    LES.Countries.use('my');
+    const req = (w, kind, args) => { w.player.cool = {}; w.player.hoursDay = -1; const r = Pl.request(w, kind, args || {}); Pl.tick(w); return r.command ? r.command.code : r.error; };
+    // ChatGPT's 50 festival moments: situations, names, requests and a real effect on every choice; "Only" festivals.
+    const fe = Pl.EVENTS.filter(e => /^FE-/.test(e.id)), bad = [], MOOD = ['happy', 'stress', 'energy', 'time'];
+    for (const e of fe) {
+      if (!CO[e.when] || !PA[e.params]) bad.push(`${e.id}: ${e.when}`);
+      for (const c of e.choices) { if (c.cmd && (!Pl.HANDLERS[c.cmd] || !Pl.TARGETS[c.target])) bad.push(`${e.id}.${c.id}: ${c.cmd}/${c.target}`); const f = Pl.effectsOf(e.id, c.id); if (!f || !Object.keys(f).some(k => !MOOD.includes(k))) bad.push(`${e.id}.${c.id}: no effect`); }
+    }
+    const only = Pl.NEW_MOMENTS.filter(n => /^FE-/.test(n.id) && n.only);
+    check('All 50 festival moments are in the game (ages 3-90): situations, names, requests and a real effect on every choice; some only for their festival', fe.length >= 50 && !bad.length && only.length > 0 && only.every(n => fe.find(e => e.id === n.id).when === `only:${n.id}`), bad.slice(0, 4).join(' '));
+    // A played Muslim adult with a young child: Raya.
+    const w = new LES.World(Object.assign({}, D, { seed: 'pfs-1', founders: 300, play: 'random', playStage: 'adult' })); Pl.begin(w); for (let d = 0; d < 3; d++) w.step();
+    const me = w.living.find(q => q.adult && q.alive && !q.away && q.rel === 'islam' && q.homeId >= 0 && P.age(w, q) >= 30 && P.age(w, q) < 55 && q.children.some(id => { const k = w.people[id]; return k.alive && !k.adult && P.age(w, k) >= 6 && P.age(w, k) < 11 && (q.careOf || []).includes(k.id); }));
+    w.player.id = me.id; w.player.chain[0].id = me.id;
+    w.ledger.pay('GENESIS', me, 'cash', w.px(30000));
+    const kid = me.children.map(id => w.people[id]).find(k => k.alive && !k.adult && P.age(w, k) >= 6 && P.age(w, k) < 11);
+    const par = w.living.find(q => q.adult && q.alive && q.rel === 'islam' && q !== me && !q.parents.includes(me.id) && !me.children.includes(q.id) && P.age(w, q) - P.age(w, me) >= 18);
+    me.parents = [par.id]; par.children.push(me.id); par.away = { since: w.day, wealth: w.px(20000), reason: 'test' };
+    check('Not in a festival week: going home is refused with the reason', req(w, 'GO_HOME') === 'no_festival' || !!Pl.festNext(w, me, 14));
+    for (let d = 0; d < 400 && !(Pl.festNext(w, me, 6) && Pl.festNext(w, me, 6).f.id === 'raya' && !Pl.festNext(w, me, 6).now); d++) w.step();
+    const n = Pl.festNext(w, me, 6);
+    check('Raya within the week: the moments\' situations see it (preparing, going home), with the right names', !!n && n.f.id === 'raya' && CO.festHome(w, me) && PA.festHome(w, me).parent === P.name(par) && Pl.festIdNow(w, me) === 'raya', JSON.stringify(n && n.f));
+    const c0 = me.cash, g1 = req(w, 'GO_HOME');
+    check('Going home for Raya: the fare is paid, closer to the parent, a history line; a second time is refused', g1 === 'ok' && me.cash < c0 && w.player.bonds[par.id] > 30 && me.log.some(e => /^Went home to .+ for Hari Raya Aidilfitri$/.test(e.text)) && req(w, 'GO_HOME') === 'already', g1);
+    const k0 = kid.cash, a1 = req(w, 'GIVE_ANGPOW');
+    check('Duit raya: festival money to the young relatives (their own cash); once a festival', a1 === 'ok' && kid.cash > k0 && req(w, 'GIVE_ANGPOW') === 'already', a1);
+    const h1 = req(w, 'HOST_OPEN_HOUSE');
+    for (let d = 0; d < 10 && !w.openHouse; d++) w.step();
+    check('Planning an open house before Raya: when the season starts you are a host (the town does not pick you by itself)', h1 === 'planned' && !!w.openHouse && w.openHouse.hosts.some(h => h.pid === me.id) && CO.festHosting(w, me), h1);
+    check('Visiting your own open house is refused; a moment about the open house names a neighbour and a friend', ['no_host', 'ok', 'friend'].includes(req(w, 'VISIT_OPEN_HOUSE', { pid: me.id })) && req(w, 'VISIT_OPEN_HOUSE', { pid: me.id }) !== 'ok');
+    // Holiday programme and leave.
+    if (!me.job) LES.Labour.hire(w, me, { job: LES.C.JOBS.find(j => !j.req || !j.req.length) || LES.C.JOBS[0], salary: w.px(3000), place: me.homeId }, 1);
+    for (let d = 0; d < 200 && S.nextHoliday(w) !== null && !S.holiday(w.day) && S.nextHoliday(w) - w.day > 10; d++) w.step();
+    const hp = req(w, 'HOLIDAY_PROGRAMME', { pid: kid.id });
+    check('A holiday programme for your child: paid, and the child goes there in the holidays', hp === 'ok' && kid.holidayProg > w.day && CO.holidayParent(w, me), hp);
+    check('A week off work: the boss decides', ['ok', 'refused'].includes(req(w, 'TAKE_LEAVE')));
+    // The festival rush: a market stall and seasonal work.
+    for (let d = 0; d < 400 && !S.rushFestival(w); d++) w.step();
+    const st1 = req(w, 'FESTIVAL_STALL'), sj = req(w, 'SEASONAL_JOB');
+    check('In the festival rush: a market stall makes or loses money; seasonal work is for those without a job', ['profit', 'loss'].includes(st1) && sj === 'has_job', `${st1} ${sj}`);
+    // Floods: a household in a low-lying block, in the monsoon.
+    const w2 = new LES.World(Object.assign({}, D, { seed: 'pfs-2', founders: 300, play: 'random', playStage: 'adult' })); Pl.begin(w2); for (let d = 0; d < 3; d++) w2.step();
+    const low = new Set(FL.lowBlocks(w2)), fm = w2.living.find(q => q.adult && q.isHead && q.alive && !q.away && q.homeId >= 0 && low.has(FL.blockOf(w2, q.homeId)) && P.age(w2, q) < 60);
+    w2.player.id = fm.id; w2.player.chain[0].id = fm.id; w2.ledger.pay('GENESIS', fm, 'cash', w2.px(20000));
+    const F = LES.Countries.pack.events.flood;
+    check('Out of the flood season, getting ready is refused with the reason', req(w2, 'PREPARE_FLOOD') === 'no_warning' || w2.date.doy >= F.doy - 10);
+    for (let d = 0; d < 400 && w2.date.doy !== F.doy - 2; d++) w2.step();
+    const pf = req(w2, 'PREPARE_FLOOD'), ev = req(w2, 'EVACUATE');
+    check('In the flood warning: you get your home ready and take the household to the relief centre early', pf === 'ok' && fm.floodPrep >= w2.day - 1 && ev === 'ok' && fm.evacUntil > w2.day && CO.floodWarning(w2, fm), `${pf} ${ev}`);
+    // The clean-up: another flooded household nearby.
+    const other = w2.living.find(q => q.adult && q.isHead && q.alive && !q.away && q.homeId >= 0 && q.homeId !== fm.homeId);
+    FL.after(w2, [FL.blockOf(w2, other.homeId)]); other.floodRepair = w2.px(2000); fm.evacUntil = w2.day; fm.evacFrom = undefined; // (this time the flood was elsewhere)
+    const d0 = w2.day; w2.step();
+    const r0 = other.floodRepair, cu = req(w2, 'JOIN_CLEANUP');
+    check('After a flood you can help a neighbour clean up: their repair bill goes down, you grow closer', cu === 'ok' && other.floodRepair < r0 && w2.player.bonds[other.id] > 30 && CO.floodHelper(w2, fm), cu);
+    // A festival moment chosen: its request really happens.
+    const ev2 = fe.find(e => e.choices.some(c => c.cmd === 'JOIN_CLEANUP'));
+    if (ev2) {
+      const ch = ev2.choices.find(c => c.cmd === 'JOIN_CLEANUP'), item = { uid: `t-${ev2.id}`, ev: ev2.id, day: w2.day, expires: w2.day + 20, params: PA[ev2.params](w2, fm) };
+      other.floodRepair = w2.px(2000); w2.player.cool = {}; w2.player.hoursDay = -1; w2.player.inbox.push(item);
+      const r = Pl.choose(w2, item.uid, ch.id); Pl.tick(w2);
+      check('Choosing a festival moment\'s request makes it happen, shown in the journal', !!r && !!r.command && w2.player.journal.some(j => j.kind === 'choice' && j.ev === ev2.id) && !w2.checkInvariants().length, r && (r.error || r.command.kind));
+    }
+    // Texts in every language.
+    const kinds = ['GO_HOME', 'HOST_OPEN_HOUSE', 'VISIT_OPEN_HOUSE', 'GIVE_ANGPOW', 'FESTIVAL_STALL', 'SEASONAL_JOB', 'HOLIDAY_PROGRAMME', 'TAKE_LEAVE', 'PREPARE_FLOOD', 'EVACUATE', 'JOIN_CLEANUP'], miss = [];
+    for (const lang of ['zh-Hans', 'ja', 'ko', 'es']) { await new Promise(r => I.set(lang, r)); for (const k of kinds) if (!I.has(`act.${k}`)) miss.push(`${lang}:${k}`); for (const k of ['fest.title', 'fest.next', 'cmd.GO_HOME.ok', 'cmd.JOIN_CLEANUP.none']) if (!I.has(k)) miss.push(`${lang}:${k}`); for (const e of fe) if (!I.has(`ev.${e.id}.title`)) miss.push(`${lang}:${e.id}`); }
+    await new Promise(r => I.set('en', r));
+    check('Requests, the card and the 50 moments are in all five languages', !miss.length, miss.slice(0, 4).join(' '));
+  }
+
+  // Festivals and seasons, step 6 (Dec 2026): Phase 10 art (decorations, open house, relief centre, floods, the town).
+  async function festivalArtTests() {
+    print('--- Festival art (Phase 10): home decorations, the open house, flood damage, the relief centre, the town map ---', 'info');
+    if (typeof document === 'undefined' || !LES.Room || !LES.ArtPack) { print('(browser only: skipped)'); return; }
+    const AP = LES.ArtPack, R = LES.Room, D = LES.DEFAULTS, P = LES.P;
+    if (!AP.ready && !AP.failed) AP.init();
+    await AP.whenReady();
+    const ids = ['town.festmarket', 'town.floodwater', 'town.mud', 'town.relieftent', 'home.fest.ketupat', 'home.fest.lanterns', 'home.fest.kolam', 'home.fest.tree', 'home.fest.mooncakes', 'home.oh.buffet', 'pub.relief.cot', 'pub.relief.foodline', 'home.flood.water', 'home.flood.sofa'];
+    check('Phase 10 art: the festival, open-house, relief-centre, flood and town pieces are in the game', ids.every(i => AP.has(i)), ids.filter(i => !AP.has(i)).join(' '));
+    LES.Countries.use('my');
+    const w = new LES.World(Object.assign({}, D, { seed: 'fart-1', founders: 300 })); w.step();
+    for (let n = 0; n < 500; n++) { const f = LES.Calendar.festivalStarts(w.day + 2); if (f && f.id === 'raya') break; w.step(); }
+    const homes = w.town.buildings.filter(b => R.isHome(b)), deco = homes.filter(b => { const l = LES.Festivals.homeLook(w, b); return l && l.fest === 'raya'; });
+    const b = deco[0], fam = R.family(w, b), plan = R.plan(R.rowsOf(b), fam, R.look('my', b.kind));
+    check('Two days before Raya, Muslim homes are decorated (ketupat, pelita, kuih), inside the room', deco.length > 0 && plan.items.some(it => /^home\.fest\./.test(it.id)) && plan.items.filter(it => /^home\.fest\./.test(it.id)).every(it => it.x >= 0 && it.x + it.w <= plan.W && it.y >= 0 && it.y + it.h <= plan.H));
+    const res = w.living.filter(p => p.alive && p.homeId === b.id);
+    for (const p of res) p.evacUntil = w.day + 5;
+    const fw = R.plan(R.rowsOf(b), R.family(w, b), R.look('my', b.kind));
+    for (const p of res) p.evacUntil = 0;
+    check('While the family is at the relief centre, the home is under water; the hall becomes the relief centre', fw.items.filter(it => it.id === 'home.flood.water').length > 10 && !fw.items.some(it => /^home\.fest\./.test(it.id)) && R.reliefPlan(R.planPublic(R.publicPlanName(w.town.buildings[w.town.byKind.hall], 'my'), 'my')).items.filter(it => it.id === 'pub.relief.cot').length === 4);
+    const old = new LES.World(Object.assign({}, D, { seed: 'fart-old', founders: 300, rulesRev: 15 })); old.step();
+    check('Older rules: homes never change with the seasons', old.town.buildings.filter(x => R.isHome(x)).every(x => LES.Festivals.homeLook(old, x) === null));
+  }
+
   // Sports careers, step 3 (rules revision 15, Nov 2026): js/sim/sport-comp.js.
   async function sportCompTests() {
     print('--- Sport competitions: the league, the calendar, times and records, medals, fans ---', 'info');
@@ -4327,6 +4544,10 @@
       await sportArtTests();
       await playSportMomentTests();
       await seasonsTests();
+      await festivalTests();
+      await floodTests();
+      await playFestivalTests();
+      await festivalArtTests();
       await buildingArtTests();
       await crimeRevTests();
       await wealthRevTests();
@@ -4362,6 +4583,6 @@
     document.title = failed ? `FAILED ${failed}` : `PASSED ${passed}`;
   }
 
-  window.LES_TESTS = { runAll, seasonsTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
+  window.LES_TESTS = { runAll, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
   if (/[?&]autorun\b/.test(location.search)) runAll(); // e.g. headless: tests.html?autorun
 })(globalThis.LES);

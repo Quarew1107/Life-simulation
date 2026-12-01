@@ -386,9 +386,10 @@
       const priv = c.school >= 0 && this.biz[c.school] && this.biz[c.school].open ? this.biz[c.school] : null; // private school pupil
       const school = priv ? priv.place : LES.townNear(this.town, 'school', c.homeId);
       const off = age >= 7 && LES.Seasons ? LES.Seasons.schoolOff(this) : null; // (rules revision 16: holidays, festival days, snow days)
-      c.plan = off ? (c.holidayProg > this.day && off === 'holiday'
+      c.plan = c.evacUntil > this.day ? [{ act: 'HOME', label: 'At the relief centre', loc: this.town.byKind.hall !== undefined ? this.town.byKind.hall : c.homeId }, { act: 'HOME', label: 'At the relief centre', loc: this.town.byKind.hall !== undefined ? this.town.byKind.hall : c.homeId }] // (rev 16: after a flood)
+        : off ? (c.holidayProg > this.day && off === 'holiday'
           ? [{ act: 'SCHOOL', label: 'At a holiday programme', loc: school }, { act: 'HOME', label: 'Playing at home', loc: c.homeId }]
-          : [{ act: 'HOME', label: off === 'snow' ? 'At home (snow day: school is closed)' : off === 'festival' ? 'At home (festival holiday)' : 'At home (school holidays)', loc: c.homeId }, { act: 'HOME', label: 'Playing at home', loc: c.homeId }])
+          : [{ act: 'HOME', label: off === 'snow' ? 'At home (snow day: school is closed)' : off === 'flood' ? 'At home (flood: school is closed)' : off === 'festival' ? 'At home (festival holiday)' : 'At home (school holidays)', loc: c.homeId }, { act: 'HOME', label: 'Playing at home', loc: c.homeId }])
         : age >= 7 && this.flags && this.flags.noSchool
         ? [{ act: 'HOME', label: 'At home (schools are closed)', loc: c.homeId }, { act: 'HOME', label: 'Playing at home', loc: c.homeId }]
         : age >= 7
