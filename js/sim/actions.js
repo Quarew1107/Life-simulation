@@ -254,7 +254,7 @@
         for (const g of C.GIGS) {
           if (g.needTransport && p.tiers.transport < g.needTransport) continue;
           const ps = A.successProb(w, p, g.w, g.diff, p.xp[g.cat]);
-          const e = g.pay * (ps + (1 - ps) * 0.25);
+          const e = g.pay * (ps + (1 - ps) * 0.25) * (LES.Seasons ? LES.Seasons.gigMult(w, g) : 1); // (rules revision 16: the festival rush)
           if (e > ctx.gigE) { ctx.gigE = e; ctx.gig = g; }
         }
       }
@@ -420,7 +420,7 @@
       case 'GIG': {
         const g = c.data;
         const r = A.taskRoll(w, p, g.w, g.diff, p.xp[g.cat], g.risk);
-        const pay = w.px(g.pay * (r.ok ? 1 : 0.25) * w.macro().gigMult * (w.shock ? w.shock.gig : 1));
+        const pay = w.px(g.pay * (r.ok ? 1 : 0.25) * w.macro().gigMult * (w.shock ? w.shock.gig : 1) * (LES.Seasons ? LES.Seasons.gigMult(w, g) : 1));
         L.pay('GIGS', p, 'cash', pay);
         p.earned.gigs += pay; p.monthIncome += pay;
         c.ok = r.ok;

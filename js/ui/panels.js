@@ -164,8 +164,9 @@
     badge.textContent = T('pn.economy', { name: G(r.name) });
     badge.style.color = r.color;
     const day0 = Math.max(0, w.lastDay), fest = LES.Ambience.festival(day0), wx = LES.Ambience.weather(day0);
-    $('mood').innerHTML = `${{ rain: '🌧️', haze: '🌫️', clear: '☀️', snow: '❄️', heat: '🥵' }[wx.id] || '☀️'} ${esc(G(wx.name))}${fest ? ` · 🎉 <b>${esc(G(fest.name))}</b>` : ''}`;
-    $('mood').title = `${G(wx.name)}${fest ? ` · ${G(fest.name)}` : ''}`; // full text if the fixed-width box truncates it
+    const so = LES.Seasons ? LES.Seasons.schoolOff(w, day0) : null, sch = so === 'holiday' ? T('pn.schoolHol') : so === 'snow' ? T('pn.snowClosed') : ''; // (rules revision 16)
+    $('mood').innerHTML = `${{ rain: '🌧️', haze: '🌫️', clear: '☀️', snow: '❄️', heat: '🥵' }[wx.id] || '☀️'} ${esc(G(wx.name))}${fest ? ` · 🎉 <b>${esc(G(fest.name))}</b>` : ''}${sch ? ` · 🎒 ${esc(sch)}` : ''}`;
+    $('mood').title = `${G(wx.name)}${fest ? ` · ${G(fest.name)}` : ''}${sch ? ` · ${sch}` : ''}`; // full text if the fixed-width box truncates it
     const h = w.history[w.history.length - 1];
     const adults = w.counts.adults;
     const employed = w.living.filter(p => p.alive && p.job).length;

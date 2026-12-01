@@ -680,6 +680,7 @@
     crimeTuning: { opportunity: 5, clear: 0.45, community: 0.85, drugRepeat: 4, sentence: 0.5 },
     crimeTuningRev8: { opportunity: 1.5 }, // Rules revision 8 (Nov 2026): with police case capacity measured against this country's own crime level, index crime lands near 2,000 per 100k (was ~7,000-8,000 under revision 7).
     crime: { index: 2000, violent: 960, property: 1040, murder: 0.9, users: 550, prison: 142 },
+    seasons: { school: [[0, 3], [45, 51], [90, 104], [146, 152], [202, 246], [297, 303], [354, 364]], programme: 120, rush: ['christmas'], heating: { months: [10, 11, 0, 1, 2], amt: 60 } }, // rules revision 16: Christmas, half-terms, Easter, summer; holiday club a week (GBP); winter heating a month
     events: {
       flood: { doy: 15, chance: 0.3, relief: 500, name: 'Winter floods' },
       haze: { doy: 200, chance: 0.25, days: 10, name: 'Heatwave', text: 'Heatwave: the hot weeks are hard on the old and the very young' },

@@ -385,7 +385,11 @@
       const age = P.age(this, c);
       const priv = c.school >= 0 && this.biz[c.school] && this.biz[c.school].open ? this.biz[c.school] : null; // private school pupil
       const school = priv ? priv.place : LES.townNear(this.town, 'school', c.homeId);
-      c.plan = age >= 7 && this.flags && this.flags.noSchool
+      const off = age >= 7 && LES.Seasons ? LES.Seasons.schoolOff(this) : null; // (rules revision 16: holidays, festival days, snow days)
+      c.plan = off ? (c.holidayProg > this.day && off === 'holiday'
+          ? [{ act: 'SCHOOL', label: 'At a holiday programme', loc: school }, { act: 'HOME', label: 'Playing at home', loc: c.homeId }]
+          : [{ act: 'HOME', label: off === 'snow' ? 'At home (snow day: school is closed)' : off === 'festival' ? 'At home (festival holiday)' : 'At home (school holidays)', loc: c.homeId }, { act: 'HOME', label: 'Playing at home', loc: c.homeId }])
+        : age >= 7 && this.flags && this.flags.noSchool
         ? [{ act: 'HOME', label: 'At home (schools are closed)', loc: c.homeId }, { act: 'HOME', label: 'Playing at home', loc: c.homeId }]
         : age >= 7
         ? [{ act: 'SCHOOL', label: priv ? `At ${priv.name}` : 'At school', loc: school }, { act: 'HOME', label: 'Playing at home', loc: c.homeId }]
