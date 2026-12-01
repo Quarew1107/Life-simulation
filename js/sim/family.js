@@ -76,6 +76,7 @@
       P.log(w, a, `Separated from ${P.name(b)}`, 'family', 1);
       P.log(w, b, `Separated from ${P.name(a)}`, 'family', 0);
       w.stats.breakups++;
+      if (LES.Ties) LES.Ties.onBreakup(w, a, b); // rev 17: a bitter break-up
     }
     a.mcost = F.monthlyCost(w, a); b.mcost = F.monthlyCost(w, b);
   };

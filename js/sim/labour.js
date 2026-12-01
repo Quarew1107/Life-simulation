@@ -143,6 +143,7 @@
       if (w.gov && reason === 'laid off') LES.Council.onJobLoss(w, p, job); // EIS job-loss benefit
       p.stress = Math.min(100, p.stress + 15);
       p.pendingReview = reason === 'fired' ? 'being fired' : 'being laid off';
+      if (reason === 'fired' && LES.Ties) LES.Ties.onFired(w, p, job); // rev 17: a feud with the boss
       w.stats[reason === 'fired' ? 'fired' : 'laidOff']++;
     }
   };

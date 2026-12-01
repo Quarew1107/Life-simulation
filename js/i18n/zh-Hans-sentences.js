@@ -1130,3 +1130,21 @@ LES.I18n.sentences("zh-Hans", [
   [/^Home insurance paid (.+) for the flood damage$/, "房屋保险赔付了{1}的水灾损失"],
 ]);
 LES.I18n.glossary("zh-Hans", {"Helped neighbours clean up after the flood": "帮邻居清理水灾后的家园", "Fell ill with dengue after the flood": "水灾后染上骨痛热症", "At the relief centre": "在疏散中心", "At home (flood: school is closed)": "在家（水灾：学校停课）", "Flood clean-up": "水灾清理", "Climate trend": "气候趋势", "Off: the weather stays as it is today": "关：天气保持现状", "On: floods and heatwaves slowly become more common": "开：洪水和热浪慢慢变得更常见", "With it on, floods and heatwaves (haze or smog) become a little likelier every year, up to twice as likely after 50 years. Off by default.": "开启后，洪水和热浪（烟霾或雾霾）每年都会更可能发生一点，50年后最多变为两倍。默认关闭。"});
+// Feuds and alliances (rules revision 17, Dec 2026).
+LES.I18n.sentences("zh-Hans", [
+  [/^Fell out with (.+) over (.+)$/, "因{2}与{1}闹翻"],
+  [/^Became allies with (.+) \((.+)\)$/, "与{1}结盟（{2}）"],
+  [/^Made peace with (.+) with an elder's help$/, "在长辈调解下与{1}和解"],
+  [/^Made peace with (.+) through the council$/, "经市议会调解与{1}和解"],
+  [/^Made peace with (.+) at (.+)$/, "在{2}与{1}和解"],
+  [/^Made peace with (.+)$/, "与{1}和解"],
+  [/^Let the quarrel with (.+) go$/, "放下了与{1}的争执"],
+  [/^(.+) helped out with (.+)$/, "{1}出手相助，给了{2}"],
+  [/^Helped (.+) out with (.+)$/, "帮了{1}一把，给了{2}"],
+  [/^(.+) won a small-claims case against (.+) \((.+)\)$/, "{1}在小额索偿案中胜诉{2}（{3}）"],
+  [/^Won a small-claims case against (.+) \((.+)\)$/, "在小额索偿案中胜诉{1}（{2}）"],
+  [/^Lost a small-claims case to (.+) \((.+)\)$/, "在小额索偿案中败给{1}（{2}）"],
+  [/^The (.+)–(.+) feud passed to a new generation$/, "{1}家与{2}家的恩怨传给了下一代"],
+  [/^Was fined (.+) after a complaint by (.+)$/, "因{2}投诉被罚款{1}"],
+]);
+LES.I18n.glossary("zh-Hans", {"a neighbours' dispute": "邻里纠纷", "a business rivalry": "生意竞争", "trouble at work": "工作上的摩擦", "being fired": "被解雇", "the inheritance": "遗产", "the break-up": "分手", "the election": "选举", "a sports rivalry": "体育较量", "a friend's quarrel": "朋友的纠纷", "an old family feud": "家族旧怨", "good neighbours": "好邻居", "colleagues": "同事", "the congregation": "同一宗教场所", "business": "生意往来", "the flood clean-up": "水灾清理", "the open house": "开放门户", "old friends": "老朋友", "a marriage in the family": "家中联姻", "the council": "市议会", "a common rival": "共同的对手", "the campaign": "竞选", "Feuds & alliances": "恩怨与联盟", "On: townspeople fall out and team up": "开：镇民会闹翻，也会结盟", "Off: no feuds or alliances": "关：没有恩怨或联盟", "With it on, townspeople fall out (neighbours, business rivals, colleagues, families, elections) and team up (colleagues, the congregation, in-laws, trading partners). Feuds cause stress, price wars and votes against; allies help in hard times, vote together and hire each other's children. Feuds cool down, end at festival time or in court.": "开启后，镇民会闹翻（邻居、生意对手、同事、家人、选举）也会结盟（同事、教友、姻亲、生意伙伴）。恩怨带来压力、价格战和反对票；盟友在困难时相助、一起投票，还会雇用对方的孩子。恩怨会淡化，也会在节日或法庭上了结。"});

@@ -3539,7 +3539,7 @@
     print('--- Play a Life: your home (buy, sell, pay off, ask parents, let) ---', 'info');
     const Pl = LES.Player, D = LES.DEFAULTS, P = LES.P, H = LES.Housing, I = LES.I18n;
     LES.Countries.ensure(D);
-    const make = (seed, test, days) => { for (let k = 0; k < 30; k++) { const w = new LES.World(Object.assign({}, D, { seed: `${seed}-${k}`, founders: 160, play: 'random', playStage: 'adult' })); Pl.begin(w); for (let d = 0; d < (days || 3); d++) w.step(); const q = w.living.find(x => x.alive && !x.away && !x.inst && test(w, x)); if (q) { w.player.id = q.id; w.player.chain[0].id = q.id; return w; } } return null; };
+    const make = (seed, test, days) => { for (let k = 0; k < 30; k++) { const w = new LES.World(Object.assign({}, D, { seed: `${seed}-${k}`, founders: 160, play: 'random', playStage: 'adult' })); Pl.begin(w); for (let d = 0; d < (days || 3); d++) w.step(); const q = w.living.find(x => x.alive && !x.away && !x.inst && test(w, x)); if (q && !w.player.ended && !w.player.waiting) { w.player.id = q.id; w.player.chain[0].id = q.id; return w; } } return null; };
     const req = (w, kind, args) => { w.player.cool = {}; w.player.hoursDay = -1; const r = Pl.request(w, kind, args); Pl.tick(w); return r.command ? r.command.code : r.error; };
     const w = make('ph-buy', (x, q) => q.adult && q.isHead && !q.own && P.age(x, q) >= 25 && P.age(x, q) < 45 && !!q.job && q.partnerId === null);
     if (!w) { check('A played renter to test with', false); return; }
@@ -3563,9 +3563,9 @@
     const c4 = req(w, 'SELL_LET', { i: 0 }), c5 = req(w, 'SELL_HOME', {});
     check('Selling the home you let, then your own: you rent again, the money is yours', c4 === 'ok' && c5 === 'ok' && !p.own && !p.lets && p.debt.mortgage === 0 && !w.checkInvariants().length, `${c4} ${c5}`);
     // Asking a parent for the deposit (your own dice: the town's luck is untouched).
-    const kw = make('ph-dep', (x, q) => q.adult && q.isHead && !q.own && !q.everOwned && P.age(x, q) >= 20 && P.age(x, q) < 50 && !!q.job && q.parents.some(id => x.people[id].alive && !x.people[id].away), 1500); // (grown children who have left home: a few years in)
+    const kw = make('ph-dep', (x, q) => q.adult && q.isHead && !q.own && !q.everOwned && P.age(x, q) >= 20 && P.age(x, q) < 50 && !!q.job && q.parents.some(id => x.people[id].alive && !x.people[id].away && !x.people[id].inst), 1500); // (grown children who have left home: a few years in)
     if (kw) {
-      const k = Pl.person(kw), par = k.parents.map(id => kw.people[id]).find(g => g.alive && !g.away);
+      const k = Pl.person(kw), par = k.parents.map(id => kw.people[id]).find(g => g.alive && !g.away && !g.inst);
       if (k.job) k.job.startDay = Math.min(k.job.startDay, kw.day - 400); k.incomeEMA = Math.max(k.incomeEMA, 4 * H.quote(kw, k, k.tiers.housing).monthly);
       kw.ledger.spend(k, 'cash', 'MERCHANT', k.cash); k.inv = { idx: 0, st: {}, cost: 0 }; k.epfFlex = 0;
       kw.ledger.pay('GENESIS', par, 'cash', 3 * H.price(kw, k.tiers.housing));
@@ -3951,6 +3951,114 @@
     for (const lang of ['zh-Hans', 'ja', 'ko', 'es']) { await new Promise(r => I.set(lang, r)); for (const k of kinds) if (!I.has(`act.${k}`)) miss.push(`${lang}:${k}`); for (const k of ['fest.title', 'fest.next', 'cmd.GO_HOME.ok', 'cmd.JOIN_CLEANUP.none']) if (!I.has(k)) miss.push(`${lang}:${k}`); for (const e of fe) if (!I.has(`ev.${e.id}.title`)) miss.push(`${lang}:${e.id}`); }
     await new Promise(r => I.set('en', r));
     check('Requests, the card and the 50 moments are in all five languages', !miss.length, miss.slice(0, 4).join(' '));
+  }
+
+  // Feuds and alliances (rules revision 17, Dec 2026): js/sim/ties.js and js/sim/player-ties.js.
+  async function tiesTests() {
+    print('--- Feuds and alliances: starting, cooling, peace, court, help, votes, hiring, price wars, the next generation ---', 'info');
+    const D = LES.DEFAULTS, T = LES.Ties, P = LES.P, I = LES.I18n;
+    LES.Countries.use('my');
+    const mk = (seed, extra) => new LES.World(Object.assign({}, D, { seed, founders: 300 }, extra || {}));
+    const act = cfg => LES.Systems.active(Object.assign({}, D, cfg)).ids.includes('ties');
+    check('Feuds and alliances run under rules revision 17 (on by default), not under older rules or with the setting off', D.rulesRev >= 17 && D.ties === 'on' && act({}) && !act({ rulesRev: 16 }) && !act({ ties: 'off' }));
+    const old = mk('ti-old', { rulesRev: 16 }); for (let d = 0; d < 400; d++) old.step();
+    check('Older rules: no feuds or alliances are ever kept', !old.ties && !T.on(old));
+    const w = mk('ti-1'); for (let d = 0; d < 3; d++) w.step();
+    const ad = w.living.filter(p => p.adult && p.alive && !p.away && p.partnerId === null);
+    const [a, b, c, d1, e] = ad;
+    const t = T.feud(w, a, b, 'neighbours', 50);
+    check('A feud: both sides indexed, a history line for each, more stress', !!t && T.isFeud(w, b, a) && T.feuds(w, a).length === 1 && a.log.some(x => x.text === `Fell out with ${P.name(b)} over a neighbours' dispute`) && b.log.some(x => /^Fell out with /.test(x.text)));
+    const al = T.ally(w, a, c, 'work');
+    check('An alliance; the same pair cannot be both (a bad falling-out ends the alliance)', !!al && T.isAlly(w, c, a) && T.feud(w, a, c, 'work', 30) === null && !!T.feud(w, a, c, 'work', 50) && !T.isAlly(w, a, c));
+    T.feud(w, a, d1, 'work', 30); T.feud(w, a, e, 'work', 30);
+    check('At most three feuds a person', T.feuds(w, a).length === 3 && T.feud(w, a, ad[5], 'work', 30) === null);
+    // Votes, hiring and business.
+    check('Votes: an ally leans towards the candidate, an enemy away', T.vote(w, a, b) < -0.5 && T.vote(w, e, e) === 0 && (() => { const x = ad[6], y = ad[7]; T.ally(w, x, y, 'campaign', { heat: 60 }); return T.vote(w, x, y) > 0.5; })());
+    // Help between allies, court, the next generation.
+    const poor = ad[8], rich = ad[9];
+    T.ally(w, poor, rich, 'congregation', { heat: 80 });
+    w.ledger.pay('GENESIS', rich, 'cash', w.px(80000)); w.ledger.spend(poor, 'cash', 'MERCHANT', Math.max(0, poor.cash)); rich.pers.resp = 90;
+    for (let k = 0; k < 4 && !poor.log.some(x => /helped out with/.test(x.text)); k++) T.test.month(w);
+    check('An ally helps in hard times: cash from the richer ally, a history line for both', poor.cash > 0 && poor.log.some(x => x.text.startsWith(`${P.name(rich)} helped out with `)) && rich.log.some(x => x.text.startsWith(`Helped ${P.name(poor)} out with `)));
+    const ca = ad[10], cb = ad[11], ct = T.feud(w, ca, cb, 'neighbours', 80);
+    w.ledger.pay('GENESIS', ca, 'cash', w.px(20000)); w.ledger.pay('GENESIS', cb, 'cash', w.px(20000));
+    const tot0 = ca.cash + cb.cash; T.test.court(w, ct, ca, cb, T.test.rng(w));
+    check('The small-claims court: both pay the fees, the loser pays the winner, the town hears of it', ca.cash + cb.cash < tot0 && w.feed.some(x => /won a small-claims case against/.test(x.text)) && T.state(w).court === 1);
+    // Cooling and fading.
+    const fa = ad[12], fb = ad[13]; fa.pers.pat = 95; fb.pers.pat = 95;
+    const ft = T.feud(w, fa, fb, 'work', 15);
+    for (let k = 0; k < 6 && T.isFeud(w, fa, fb); k++) T.test.month(w);
+    check('A mild feud between patient people fades within months ("Let the quarrel go")', !T.isFeud(w, fa, fb) && fa.log.some(x => x.text === `Let the quarrel with ${P.name(fb)} go`), ft && ft.heat);
+    // Making peace at a festival.
+    for (let k = 0; k < 400; k++) { const f = LES.Calendar.festivalStarts(w.day + 2); if (f && f.id === 'raya') break; w.step(); }
+    const mus = w.living.filter(q => q.adult && q.alive && !q.away && q.rel === 'islam' && T.feuds(w, q).length === 0 && T.allies(w, q).length < 5);
+    for (let k = 0; k + 1 < Math.min(mus.length, 60); k += 2) T.feud(w, mus[k], mus[k + 1], 'neighbours', 30, { noSides: true });
+    const p0 = T.state(w).peace;
+    for (let k = 0; k < 3; k++) w.step();
+    check('At Hari Raya some feuding Muslims make peace ("Made peace with ... at Hari Raya Aidilfitri")', T.state(w).peace > p0 && w.living.some(q => q.log.some(x => /^Made peace with .+ at /.test(x.text))));
+    // A town over 12 years.
+    const tw = mk('ti-town'); for (let d = 0; d < 12 * 365; d++) tw.step();
+    const s = T.summary(tw);
+    check('A town over 12 years: feuds and alliances form and end, from several causes; a minority of adults are in a feud', s.feuds > 0 && s.allies > 0 && s.ended > 5 && Object.keys(s.byWhy).length >= 4 && Object.keys(s.allyWhy).length >= 4 && s.inFeud < 0.2, JSON.stringify({ f: s.feuds, a: s.allies, why: s.byWhy, in: s.inFeud }));
+    const tad = tw.living.filter(p => p.adult && p.alive && !p.away);
+    const shop = tw.biz.find(z => z.open && z.managerId >= 0);
+    if (shop) {
+      const m = tw.people[shop.managerId], fr = tad.find(q => q !== m && !T.between(tw, q, m) && T.allies(tw, q).length < 5 && T.feuds(tw, q).length < 3), en = tad.find(q => q !== m && q !== fr && !T.between(tw, q, m) && T.feuds(tw, q).length < 3);
+      T.ally(tw, fr, m, 'trade'); T.feud(tw, en, m, 'customers', 50);
+      check('Hiring: the owner favours an ally (x1.25) and turns down an enemy (x0.3)', T.hireMul(tw, fr, { biz: shop.id }) === 1.25 && T.hireMul(tw, en, { biz: shop.id }) === 0.3);
+    } else check('Hiring: (no business yet: skipped)', true);
+    const two = (() => { const by = {}; for (const z of tw.biz) if (z.open && z.managerId >= 0 && T.feuds(tw, tw.people[z.managerId]).length < 3) (by[z.type] = by[z.type] || []).push(z); return Object.values(by).map(l => l.filter((z, i) => l.findIndex(y => y.managerId === z.managerId) === i)).find(l => l.length >= 2 && !T.between(tw, tw.people[l[0].managerId], tw.people[l[1].managerId])); })();
+    if (two) { const [x, y] = two, mx = tw.people[x.managerId], my = tw.people[y.managerId], bx = T.bizF(tw, x), by = T.bizF(tw, y); T.feud(tw, mx, my, 'customers', 60);
+      check('A price war: feuding owners of the same kind of shop both sell less while it lasts', T.bizF(tw, x) < bx && T.bizF(tw, y) < by, `${bx} ${T.bizF(tw, x)}`); }
+    else check('Price war: (no two shops of one kind: skipped)', true);
+    const gk = q => q.children.map(id => tw.people[id]).filter(c => c.alive && c.adult && !c.away && !c.inst && P.age(tw, c) >= 20);
+    const pa = tad.find(q => T.feuds(tw, q).length < 3 && gk(q).length);
+    const pb = pa && tad.find(q => q !== pa && T.feuds(tw, q).length < 3 && !T.between(tw, q, pa) && !LES.Family.related(tw, q, pa) && gk(q).length && gk(q).every(c => gk(pa).every(x => !LES.Family.related(tw, c, x) && x.partnerId !== c.id)));
+    if (pa && pb) {
+      const old5 = T.feud(tw, pa, pb, 'neighbours', 70) || T.between(tw, pa, pb); old5.since = tw.day - 6 * 365; old5.heat = 70;
+      const ps0 = T.state(tw).passed; for (let k = 0; k < 12 && T.state(tw).passed === ps0; k++) T.test.inherit(tw, old5, pa, pb, T.test.rng(tw));
+      check('A long feud passes to the next generation: the families\' feud, in the news', T.state(tw).passed > ps0 && T.state(tw).list.some(x => x.why === 'family' && x.fam) && tw.feed.some(x => /feud passed to a new generation$/.test(x.text)));
+    } else check('A feud passed down: (no grown children yet: skipped)', true);
+    check('Saved and loaded, the feuds come back', (() => { const w2 = LES.Save.fromJSON(LES.Save.toJSON(tw)); return w2.ties && w2.ties.list.length === tw.ties.list.length && T.of(w2, w2.people[tw.ties.list[0].a]).length > 0 && w2.hash() === tw.hash() && tw.checkInvariants().length === 0; })());
+    // Translations: the new log lines in every language.
+    const langs = ['zh-Hans', 'es', 'ja', 'ko'], lines = [`Fell out with ${P.name(b)} over a neighbours' dispute`, `Became allies with ${P.name(c)} (colleagues)`, `Made peace with ${P.name(b)} at Hari Raya Aidilfitri`, `Let the quarrel with ${P.name(b)} go`, 'The Tan–Lim feud passed to a new generation'];
+    const miss = [];
+    for (const l of langs) { await new Promise(r => I.set(l, r)); for (const x of lines) if (I.render(x) === x) miss.push(`${l}: ${x}`); }
+    await new Promise(r => I.set('en', r));
+    check('The new history lines are translated in all four other languages', !miss.length, miss.slice(0, 3).join(' | '));
+  }
+
+  async function playTiesTests() {
+    print('--- Play a Life: feuds and alliances (make peace, take sides, team up, complain to the council) ---', 'info');
+    const Pl = LES.Player, D = LES.DEFAULTS, P = LES.P, T = LES.Ties;
+    LES.Countries.use('my');
+    const req = (w, kind, args) => { w.player.cool = {}; w.player.hoursDay = -1; const r = Pl.request(w, kind, args || {}); Pl.tick(w); return r.command ? r.command.code : r.error; };
+    const w = new LES.World(Object.assign({}, D, { seed: 'pti-1', founders: 300, play: 'random', playStage: 'adult' })); Pl.begin(w); for (let d = 0; d < 3; d++) w.step();
+    const me = w.people[w.player.id];
+    for (const x of T.of(w, me).slice()) T.end(w, x, 'drift');
+    const others = w.living.filter(q => q.adult && q.alive && !q.away && q !== me && q.id !== me.partnerId && !LES.Family.related(w, q, me) && T.of(w, q).length === 0);
+    const [foe, pal, foe2, cand] = others;
+    check('Making peace with someone you are not feuding with is refused with the reason', req(w, 'MAKE_PEACE', { pid: foe.id }) === 'no_feud');
+    T.feud(w, me, foe, 'neighbours', 40);
+    let r = 'refused'; for (let k = 0; k < 12 && r === 'refused'; k++) r = req(w, 'MAKE_PEACE', { pid: foe.id });
+    check('Making peace: they decide; sooner or later the quarrel ends ("You talked it through")', r === 'ok' && !T.isFeud(w, me, foe) && me.log.some(x => x.text === `Made peace with ${P.name(foe)}`), r);
+    let a1 = 'declined'; for (let k = 0; k < 15 && a1 === 'declined'; k++) a1 = req(w, 'FORM_ALLIANCE', { pid: pal.id });
+    check('Teaming up: they decide; once allies, asking again is refused', a1 === 'ok' && T.isAlly(w, me, pal) && req(w, 'FORM_ALLIANCE', { pid: pal.id }) === 'already', a1);
+    T.feud(w, pal, foe2, 'customers', 50);
+    const c = Pl.tiesCard(w, me);
+    check('The card shows your allies, your friend\'s quarrel (to take sides) and people to team up with', c.allies.some(x => x.id === pal.id) && c.quarrels.some(x => x.id === pal.id && x.foe === foe2.id));
+    const s1 = req(w, 'TAKE_SIDES', { pid: pal.id, foe: foe2.id });
+    check('Taking sides: closer to your ally, and their enemy becomes yours', s1 === 'ok' && T.isFeud(w, me, foe2) && req(w, 'TAKE_SIDES', { pid: pal.id, foe: foe2.id }) === 'already', s1);
+    const nb = others.find(q => ![foe, pal, foe2, cand].includes(q) && T.feuds(w, q).length < 3); T.feud(w, me, nb, 'neighbours', 40, { noSides: true });
+    const cp = req(w, 'COMPLAIN', { pid: nb.id });
+    check('Complaining about a neighbour: the council mediates, upholds it (a fine) or turns it away; not about taking sides', ['mediated', 'upheld', 'rejected'].includes(cp) && req(w, 'COMPLAIN', { pid: foe2.id }) === 'not_council', cp);
+    T.feud(w, me, cand, 'election', 40);
+    check('...but not about an election rivalry', req(w, 'COMPLAIN', { pid: cand.id }) === 'not_council');
+    check('Moments see your feuds and allies, with the right names', Pl.CONDITIONS.tieFeud(w, me) && Pl.PARAMS.tieElection(w, me).rival === P.name(cand) && Pl.CONDITIONS.tieAlly(w, me) && Pl.PARAMS.tieAlly(w, me).ally === P.name(pal));
+    const I = LES.I18n, keys = ['act.MAKE_PEACE', 'cmd.MAKE_PEACE.ok', 'cmd.FORM_ALLIANCE.declined', 'cmd.COMPLAIN.upheld', 'tie.title', 'ti.town', 'ti.note'], miss = [];
+    for (const l of ['zh-Hans', 'es', 'ja', 'ko']) { await new Promise(r => I.set(l, r)); for (const k of keys) if (!I.has(k, l)) miss.push(`${l}:${k}`); }
+    await new Promise(r => I.set('en', r));
+    check('The requests and cards have texts in all five languages', !miss.length, miss.slice(0, 4).join(' '));
   }
 
   // Festivals and seasons, step 6 (Dec 2026): Phase 10 art (decorations, open house, relief centre, floods, the town).
@@ -4551,6 +4659,8 @@
       await floodTests();
       await playFestivalTests();
       await festivalArtTests();
+      await tiesTests();
+      await playTiesTests();
       await buildingArtTests();
       await crimeRevTests();
       await wealthRevTests();
@@ -4586,6 +4696,6 @@
     document.title = failed ? `FAILED ${failed}` : `PASSED ${passed}`;
   }
 
-  window.LES_TESTS = { runAll, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
+  window.LES_TESTS = { runAll, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
   if (/[?&]autorun\b/.test(location.search)) runAll(); // e.g. headless: tests.html?autorun
 })(globalThis.LES);

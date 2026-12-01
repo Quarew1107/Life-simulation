@@ -1872,3 +1872,21 @@ LES.I18n.sentences("ja", [
   [/^Home insurance paid (.+) for the flood damage$/, "住宅保険が水害の損害に{1}を支払った"],
 ]);
 LES.I18n.glossary("ja", {"Helped neighbours clean up after the flood": "水害の後、近所の片付けを手伝った", "Fell ill with dengue after the flood": "水害の後にデング熱にかかった", "At the relief centre": "避難所にいる", "At home (flood: school is closed)": "自宅（洪水：休校）", "Flood clean-up": "水害の片付け", "Climate trend": "気候の傾向", "Off: the weather stays as it is today": "オフ：天気は今のまま", "On: floods and heatwaves slowly become more common": "オン：洪水や熱波が少しずつ増える", "With it on, floods and heatwaves (haze or smog) become a little likelier every year, up to twice as likely after 50 years. Off by default.": "オンにすると、洪水や熱波（煙霧やスモッグ）が毎年少しずつ起こりやすくなり、50年後には最大2倍になります。初期設定はオフです。"});
+// Feuds and alliances (rules revision 17, Dec 2026).
+LES.I18n.sentences("ja", [
+  [/^Fell out with (.+) over (.+)$/, "{2}が原因で{1}と仲たがいした"],
+  [/^Became allies with (.+) \((.+)\)$/, "{1}と手を組んだ（{2}）"],
+  [/^Made peace with (.+) with an elder's help$/, "年長者の仲裁で{1}と和解した"],
+  [/^Made peace with (.+) through the council$/, "議会の調停で{1}と和解した"],
+  [/^Made peace with (.+) at (.+)$/, "{2}で{1}と和解した"],
+  [/^Made peace with (.+)$/, "{1}と和解した"],
+  [/^Let the quarrel with (.+) go$/, "{1}とのいさかいを水に流した"],
+  [/^(.+) helped out with (.+)$/, "{1}が{2}を援助してくれた"],
+  [/^Helped (.+) out with (.+)$/, "{1}に{2}を援助した"],
+  [/^(.+) won a small-claims case against (.+) \((.+)\)$/, "{1}が{2}との少額訴訟に勝った（{3}）"],
+  [/^Won a small-claims case against (.+) \((.+)\)$/, "{1}との少額訴訟に勝った（{2}）"],
+  [/^Lost a small-claims case to (.+) \((.+)\)$/, "{1}との少額訴訟に負けた（{2}）"],
+  [/^The (.+)–(.+) feud passed to a new generation$/, "{1}家と{2}家の確執が次の世代に受け継がれた"],
+  [/^Was fined (.+) after a complaint by (.+)$/, "{2}の苦情で{1}の罰金を科された"],
+]);
+LES.I18n.glossary("ja", {"a neighbours' dispute": "近所とのもめごと", "a business rivalry": "商売の張り合い", "trouble at work": "職場のもめごと", "being fired": "解雇されたこと", "the inheritance": "遺産", "the break-up": "別れ", "the election": "選挙", "a sports rivalry": "スポーツのライバル関係", "a friend's quarrel": "友人のいさかい", "an old family feud": "家同士の古い確執", "good neighbours": "よき隣人", "colleagues": "同僚", "the congregation": "信徒仲間", "business": "取引", "the flood clean-up": "洪水の後片付け", "the open house": "オープンハウス", "old friends": "旧友", "a marriage in the family": "家族の結婚", "the council": "議会", "a common rival": "共通の敵", "the campaign": "選挙運動", "Feuds & alliances": "確執と同盟", "On: townspeople fall out and team up": "オン：町の人が仲たがいし、手を組む", "Off: no feuds or alliances": "オフ：確執も同盟もなし", "With it on, townspeople fall out (neighbours, business rivals, colleagues, families, elections) and team up (colleagues, the congregation, in-laws, trading partners). Feuds cause stress, price wars and votes against; allies help in hard times, vote together and hire each other's children. Feuds cool down, end at festival time or in court.": "オンにすると、町の人は仲たがいし（隣人、商売敵、同僚、家族、選挙）、手を組みます（同僚、信徒仲間、姻戚、取引相手）。確執はストレス、値下げ合戦、反対票を生み、味方は困ったときに助け合い、一緒に投票し、相手の子どもを雇います。確執は冷めていき、祭りや裁判で終わります。"});

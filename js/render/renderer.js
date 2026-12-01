@@ -718,6 +718,17 @@
       if (this.selectedId >= 0) {
         const sp = this.screenPos.find(q => q.id === this.selectedId);
         if (sp) {
+          if (LES.Ties && LES.Ties.on(w)) { // feuds (red) and allies (green): dashed lines to the ones on screen (rules revision 17)
+            g.save(); g.lineWidth = 1.5; g.setLineDash([5, 4]);
+            for (const x of LES.Ties.of(w, w.people[this.selectedId])) {
+              const q = w.people[LES.Ties.other(x, w.people[this.selectedId])], hb = q && q.homeId >= 0 ? this.town.buildings[q.homeId] : null;
+              const o = this.screenPos.find(z => z.id === q.id) || (hb ? { x: ((hb.x + hb.w / 2) * this.town.T - this.cx) * this.z, y: ((hb.y + hb.h / 2) * this.town.T - this.cy) * this.z } : null); // indoors: their home
+              if (!o) continue;
+              g.strokeStyle = x.k === 'feud' ? '#e76f51' : '#5cc98a'; g.globalAlpha = 0.5 + 0.4 * x.heat / 100;
+              g.beginPath(); g.moveTo(sp.x, sp.y); g.lineTo(o.x, o.y); g.stroke();
+            }
+            g.restore();
+          }
           g.strokeStyle = '#3ec7b5'; g.lineWidth = 2;
           g.beginPath(); g.ellipse(sp.x, sp.y + 7 * this.z, 8 * this.z, 3 * this.z, 0, 0, Math.PI * 2); g.stroke();
           label(this.selectedId, '#3ec7b5', P.name(w.people[this.selectedId]));

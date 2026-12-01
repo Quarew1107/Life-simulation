@@ -502,7 +502,7 @@ ${castSection(w)}
 ${regionSection(w)}
 ${scenarioSection(w, svgChart)}
 ${societySection(w)}
-${crimeSection(w)}
+${crimeSection(w)}${LES.UI.tiesReport ? LES.UI.tiesReport(w) : ''}
 ${govSection(w)}
 <section><h2>${T('rp.top20')}</h2><table><tr><th>#</th><th>${T('rp.t.name')}</th><th>${T('rp.t.peak')}</th><th>${T('rp.t.strat')}</th><th>${T('rp.t.edu')}</th><th>${T('rp.t.inherit')}</th><th>${T('rp.t.status')}</th></tr>${a.top.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(P.name(r.p))}</td><td>${U.fmtMoney(r.peakReal)}</td><td>${G(C.STRATEGY_NAMES[r.strategy])}</td><td>${G(r.qual)}</td><td>${pct(r.inheritShare)}</td><td>${r.p.alive ? (r.p.away ? T('rp.cs.moved') : T('rp.t.alive')) : T('rp.t.died', { n: Math.floor(r.age) })}</td></tr>`).join('')}</table></section>
 <section><h2>${T('rp.next')}</h2><ul>

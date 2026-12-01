@@ -343,6 +343,7 @@
       u += 0.08 * (cand.att[C.CHA] - 5) + 0.22 * Math.log10(1 + c.spend / w.px(5000));
       if (w.player && w.player.id === cand.id && w.player.rep !== undefined) u += 0.3 * (w.player.rep - 50) / 50; // Play a Life: the played candidate's standing in town
       if (c.incumbent) u += 0.4 + (g.approval - 50) / 22; // name recognition, plus the record
+      if (LES.Ties) u += LES.Ties.vote(w, p, cand); // rev 17: allies and enemies of the candidate (0 otherwise)
       u += -Math.log(-Math.log(Math.max(1e-9, R.next()))); // Gumbel noise: a logit choice
       if (u > best) { second = best; best = u; choice = i; } else if (u > second) second = u;
     });

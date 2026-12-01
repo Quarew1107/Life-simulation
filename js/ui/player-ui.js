@@ -316,6 +316,21 @@
     if (b.length) h += `<div class="life-cats">${b.join('')}</div>`;
     return h + `<p class="note">${esc(T('fest.note'))}</p>`;
   }
+  // Feuds and alliances (rules revision 17): your feuds (make peace, complain to the council), your allies, your
+  // friends' quarrels (take sides) and people you could team up with.
+  function tiesHtml(w, p) {
+    const c = Pl.tiesCard && Pl.tiesCard(w, p);
+    if (!c) return '';
+    const s = w.player, busy = k => s.pending.some(x => x.kind === k), btn = (data, k, label) => `<button class="ghost small" data-${data} ${busy(k) ? 'disabled' : ''}>${esc(label)}</button>`;
+    const why = x => G((x.k === 'ally' ? LES.Ties.ALLY_WHY : LES.Ties.WHY)[x.why] || x.why);
+    let h = `<h4>${esc(T('tie.title'))}</h4>`;
+    if (c.feuds.length) h += `<ul class="list-plain">${c.feuds.map(x => `<li><span>⚡ ${UI.plink(w, x.id)} <small class="muted">${esc(why(x))} · ${esc(T('tie.heat', { n: x.heat }))}</small></span><span>${btn(`peace="${x.id}"`, 'MAKE_PEACE', T('tie.peace'))}${x.council ? btn(`complain="${x.id}"`, 'COMPLAIN', T('tie.complain')) : ''}</span></li>`).join('')}</ul>`;
+    if (c.allies.length) h += `<ul class="list-plain">${c.allies.map(x => `<li><span>🤝 ${UI.plink(w, x.id)} <small class="muted">${esc(why(x))}</small></span></li>`).join('')}</ul>`;
+    if (!c.feuds.length && !c.allies.length) h += `<p class="muted">${esc(T('tie.none'))}</p>`;
+    if (c.quarrels.length) h += `<p class="muted">${esc(T('tie.quarrels'))}</p><ul class="list-plain">${c.quarrels.map(x => `<li><span>${esc(T('tie.quarrel', { friend: x.name, foe: x.foeName }))}</span>${btn(`sides="${x.id}|${x.foe}"`, 'TAKE_SIDES', T('tie.sides'))}</li>`).join('')}</ul>`;
+    if (c.suggest.length) h += `<p class="muted">${esc(T('tie.teamUp'))}</p><ul class="list-plain">${c.suggest.map(x => `<li><span>${UI.plink(w, x.id)} <small class="muted">${esc(G(LES.Ties.ALLY_WHY[x.how] || x.how))}</small></span>${btn(`allyask="${x.id}"`, 'FORM_ALLIANCE', T('tie.ally'))}</li>`).join('')}</ul>`;
+    return h + `<p class="note">${esc(T('tie.note'))}</p>`;
+  }
   function communityHtml(w, p) {
     const s = w.player, busy = k => s.pending.some(c => c.kind === k), g = w.gov, elect = g && LES.Gov && !LES.Gov.appointed();
     const newcomers = w.living.filter(q => q.alive && !q.away && q.migrant && P.isAdult(w, q) && q.arrivedDay !== null && q.arrivedDay > w.day - 90).slice(0, 4);
@@ -324,7 +339,7 @@
       ${elect ? `<h4>${esc(T('com.election'))}</h4><p>${esc(T('com.next', { date: U.fmtDate(g.electionDay), title: LES.Gov.title(w) }))}</p>${s.stand ? `<p class="muted">${esc(T('com.standing'))}</p>` : `<button class="ghost small" data-stand="1" ${busy('STAND') || P.age(w, p) < 21 ? 'disabled' : ''}>${esc(T('com.stand'))}</button>`}` : ''}
       ${Pl.isPresident && Pl.isPresident(w, p) ? lawHtml(w, p) : ''}
       ${newcomers.length ? `<h4>${esc(T('com.newcomers'))}</h4><ul class="list-plain">${newcomers.map(q => `<li><span>${UI.plink(w, q.id)}</span><button class="ghost small" data-welcome="${q.id}">${esc(T('com.welcome'))}</button></li>`).join('')}</ul>` : ''}
-      <p class="note">${esc(T('com.note'))}</p>${festHtml(w, p)}`;
+      <p class="note">${esc(T('com.note'))}</p>${festHtml(w, p)}${tiesHtml(w, p)}`;
   }
   function workHtml(w, p) {
     if (!p.adult) return `<p class="muted">${esc(T('cat.youngWork'))}</p>`;
@@ -355,7 +370,7 @@
     friends: ['MAKE_FRIEND', 'MEET_ONLINE', 'HANG_OUT', 'HELP_FRIEND', 'ASK_HELP', 'INTRODUCE'],
     health: ['SEE_DOCTOR', 'COUNSELLING', 'REST', 'SET_EXERCISE', 'TRAVEL', 'TAKE_UP_SPORT', 'TRAIN', 'TRAIN_HARD', 'TRAIN_LIGHT', 'FIND_COACH', 'LEAVE_COACH', 'TRY_OUT', 'ENTER_EVENT', 'SIGN_CONTRACT', 'RETIRE_SPORT', 'BECOME_COACH', 'TAKE_STUDENT', 'COACH_CHILD', 'USE_SUPPLEMENT', 'TAKE_BRIBE', 'REPORT_BRIBE'],
     learn: ['ENROLL', 'DROP_OUT', 'SET_EFFORT', 'ASK_CLUB', 'QUIT_CLUB', 'ASK_SCHOOL', 'SET_PLAN', 'ASK_ALLOWANCE', 'STOP_SPENDING', 'SET_GOAL'],
-    community: ['DONATE', 'VOLUNTEER', 'STAND', 'WELCOME', 'PROPOSE_LAW', 'MEET_OFFICIAL', 'GO_HOME', 'HOST_OPEN_HOUSE', 'VISIT_OPEN_HOUSE', 'GIVE_ANGPOW', 'PREPARE_FLOOD', 'EVACUATE', 'JOIN_CLEANUP', 'HOLIDAY_PROGRAMME', 'FESTIVAL_STALL', 'SEASONAL_JOB', 'TAKE_LEAVE'],
+    community: ['DONATE', 'VOLUNTEER', 'STAND', 'WELCOME', 'PROPOSE_LAW', 'MEET_OFFICIAL', 'GO_HOME', 'HOST_OPEN_HOUSE', 'VISIT_OPEN_HOUSE', 'GIVE_ANGPOW', 'PREPARE_FLOOD', 'EVACUATE', 'JOIN_CLEANUP', 'MAKE_PEACE', 'TAKE_SIDES', 'FORM_ALLIANCE', 'COMPLAIN', 'HOLIDAY_PROGRAMME', 'FESTIVAL_STALL', 'SEASONAL_JOB', 'TAKE_LEAVE'],
   };
   const groupOf = k => Object.keys(GROUP).find(g => GROUP[g].includes(k)) || 'work';
   const name1 = p => (p ? p.first.split(' ')[0] : '');
@@ -386,6 +401,8 @@
     gohome: ['GO_HOME', () => ({})], hostoh: ['HOST_OPEN_HOUSE', () => ({})], visitoh: ['VISIT_OPEN_HOUSE', v => ({ pid: num(v) })], angpow: ['GIVE_ANGPOW', () => ({})],
     stall: ['FESTIVAL_STALL', () => ({})], seasonal: ['SEASONAL_JOB', () => ({})], holprog: ['HOLIDAY_PROGRAMME', v => ({ pid: num(v) })], leave: ['TAKE_LEAVE', () => ({})],
     floodprep: ['PREPARE_FLOOD', () => ({})], evacuate: ['EVACUATE', () => ({})], cleanup: ['JOIN_CLEANUP', () => ({})],
+    peace: ['MAKE_PEACE', v => ({ pid: num(v) })], complain: ['COMPLAIN', v => ({ pid: num(v) })], allyask: ['FORM_ALLIANCE', v => ({ pid: num(v) })],
+    sides: ['TAKE_SIDES', v => { const [pid, foe] = v.split('|'); return { pid: num(pid), foe: num(foe) }; }],
     askdep: ['ASK_DEPOSIT', () => ({})], offerjob: ['OFFER_JOB', v => { const [pid, job] = v.split('|'); return { pid: num(pid), job }; }], raisestaff: ['RAISE_STAFF', v => ({ pid: num(v) })], letgo: ['LET_GO', v => ({ pid: num(v) }), 'staff.sure'], buylet: ['BUY_LET', v => ({ tier: num(v) })], selllet: ['SELL_LET', v => ({ i: num(v) }), 'home.sure'], intro: ['INTRODUCE', v => ({ pid: num(v) })], confess: ['CONFESS', () => ({}), 'love.sure'],
   };
   const actionOf = b => { for (const k of Object.keys(ACTIONS)) if (b.dataset[k] !== undefined && b.dataset[k] !== '') return [k, ACTIONS[k]]; return null; };

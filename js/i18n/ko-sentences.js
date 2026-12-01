@@ -1872,3 +1872,21 @@ LES.I18n.sentences("ko", [
   [/^Home insurance paid (.+) for the flood damage$/, "주택 보험이 홍수 피해로 {1}을(를) 지급했다"],
 ]);
 LES.I18n.glossary("ko", {"Helped neighbours clean up after the flood": "홍수 뒤 이웃의 정리를 도왔다", "Fell ill with dengue after the flood": "홍수 뒤 뎅기열에 걸렸다", "At the relief centre": "대피소에 있음", "At home (flood: school is closed)": "집(홍수: 휴교)", "Flood clean-up": "홍수 정리", "Climate trend": "기후 추세", "Off: the weather stays as it is today": "끄기: 날씨가 지금과 같음", "On: floods and heatwaves slowly become more common": "켜기: 홍수와 폭염이 서서히 잦아짐", "With it on, floods and heatwaves (haze or smog) become a little likelier every year, up to twice as likely after 50 years. Off by default.": "켜면 홍수와 폭염(연무나 스모그)이 해마다 조금씩 잦아져 50년 뒤에는 최대 두 배가 됩니다. 기본값은 끄기입니다."});
+// Feuds and alliances (rules revision 17, Dec 2026).
+LES.I18n.sentences("ko", [
+  [/^Fell out with (.+) over (.+)$/, "{2} 때문에 {1}와 사이가 틀어짐"],
+  [/^Became allies with (.+) \((.+)\)$/, "{1}와 동맹을 맺음({2})"],
+  [/^Made peace with (.+) with an elder's help$/, "어른의 중재로 {1}와 화해함"],
+  [/^Made peace with (.+) through the council$/, "의회의 중재로 {1}와 화해함"],
+  [/^Made peace with (.+) at (.+)$/, "{2}에 {1}와 화해함"],
+  [/^Made peace with (.+)$/, "{1}와 화해함"],
+  [/^Let the quarrel with (.+) go$/, "{1}와의 다툼을 잊어버림"],
+  [/^(.+) helped out with (.+)$/, "{1}가 {2}을 도와줌"],
+  [/^Helped (.+) out with (.+)$/, "{1}에게 {2}을 도와줌"],
+  [/^(.+) won a small-claims case against (.+) \((.+)\)$/, "{1}가 {2}를 상대로 소액 소송에서 이김({3})"],
+  [/^Won a small-claims case against (.+) \((.+)\)$/, "{1}를 상대로 소액 소송에서 이김({2})"],
+  [/^Lost a small-claims case to (.+) \((.+)\)$/, "{1}에게 소액 소송에서 짐({2})"],
+  [/^The (.+)–(.+) feud passed to a new generation$/, "{1} 집안과 {2} 집안의 원한이 다음 세대로 이어짐"],
+  [/^Was fined (.+) after a complaint by (.+)$/, "{2}의 민원으로 {1}의 벌금을 냄"],
+]);
+LES.I18n.glossary("ko", {"a neighbours' dispute": "이웃 간 다툼", "a business rivalry": "사업 경쟁", "trouble at work": "직장 내 마찰", "being fired": "해고", "the inheritance": "유산", "the break-up": "이별", "the election": "선거", "a sports rivalry": "스포츠 라이벌", "a friend's quarrel": "친구의 다툼", "an old family feud": "집안의 오랜 원한", "good neighbours": "좋은 이웃", "colleagues": "직장 동료", "the congregation": "같은 신도", "business": "거래", "the flood clean-up": "홍수 뒤 청소", "the open house": "오픈 하우스", "old friends": "오랜 친구", "a marriage in the family": "집안의 혼인", "the council": "의회", "a common rival": "공동의 적", "the campaign": "선거 운동", "Feuds & alliances": "갈등과 동맹", "On: townspeople fall out and team up": "켜기: 주민들이 다투고 손을 잡음", "Off: no feuds or alliances": "끄기: 갈등이나 동맹 없음", "With it on, townspeople fall out (neighbours, business rivals, colleagues, families, elections) and team up (colleagues, the congregation, in-laws, trading partners). Feuds cause stress, price wars and votes against; allies help in hard times, vote together and hire each other's children. Feuds cool down, end at festival time or in court.": "켜면 주민들이 서로 등을 돌리고(이웃, 사업 경쟁자, 동료, 가족, 선거) 손을 잡습니다(동료, 같은 신도, 사돈, 거래 상대). 갈등은 스트레스, 가격 전쟁, 반대표를 낳고, 동맹은 어려울 때 돕고 함께 투표하며 서로의 자녀를 고용합니다. 갈등은 식어 가다가 명절이나 법정에서 끝납니다."});

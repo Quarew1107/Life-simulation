@@ -382,6 +382,8 @@
     if (dyn.total) fam.push([T('pn.f.dynasty'), esc(T('pn.dynasty', { total: dyn.total, living: dyn.living, amt: U.fmtMoney(dyn.wealth) }))]);
     if (fam.length) html += `<div class="card"><h3>${esc(T('pn.family'))}</h3>${p.parents.length || p.children.length || p.partnerId !== null || p.exPartners.length ? LES.Extras.familyTreeSvg(w, p) : ''}<ul class="list-plain">${fam.map(([k, v]) => `<li><span class="muted">${esc(k)}</span><span style="text-align:right">${v}</span></li>`).join('')}</ul></div>`;
 
+    if (UI.tiesCard) html += UI.tiesCard(w, p); // feuds and allies (rules revision 17)
+
     // Life story
     const entries = p.log.slice().reverse().slice(0, 150);
     html += `<div class="card"><h3>${esc(T('pn.lifeStory'))} <small class="muted">${esc(T('pn.events', { count: p.log.length }))}</small></h3><ul class="list-plain story">

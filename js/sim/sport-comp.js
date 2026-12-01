@@ -31,6 +31,7 @@
     const sp = p.sport, m = MEDAL[place];
     sp.medals = sp.medals || { gold: 0, silver: 0, bronze: 0, list: [] };
     sp.medals[m]++; sp.medals.list.push({ e: ev, m, y: w.date.year, s: sid });
+    if (LES.Ties) LES.Ties.podium(w, p, place, ev, sid); // rev 17: rivals who keep meeting on the podium
     if (sp.medals.list.length > 12) sp.medals.list.shift();
     P.log(w, p, `Won ${m} in ${SP.name(sid)} at the ${ev}`, 'sport', place === 0 ? imp : Math.max(0, imp - 1));
   }

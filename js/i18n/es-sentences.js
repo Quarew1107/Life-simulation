@@ -1872,3 +1872,21 @@ LES.I18n.sentences("es", [
   [/^Home insurance paid (.+) for the flood damage$/, "El seguro de hogar pagó {1} por los daños de la inundación"],
 ]);
 LES.I18n.glossary("es", {"Helped neighbours clean up after the flood": "Ayudó a los vecinos a limpiar tras la inundación", "Fell ill with dengue after the flood": "Enfermó de dengue tras la inundación", "At the relief centre": "En el centro de acogida", "At home (flood: school is closed)": "En casa (inundación: colegio cerrado)", "Flood clean-up": "Limpieza tras la inundación", "Climate trend": "Tendencia climática", "Off: the weather stays as it is today": "No: el tiempo sigue como hoy", "On: floods and heatwaves slowly become more common": "Sí: las inundaciones y las olas de calor se vuelven poco a poco más frecuentes", "With it on, floods and heatwaves (haze or smog) become a little likelier every year, up to twice as likely after 50 years. Off by default.": "Si está activado, las inundaciones y las olas de calor (calima o esmog) son un poco más probables cada año, hasta el doble al cabo de 50 años. Desactivado por defecto."});
+// Feuds and alliances (rules revision 17, Dec 2026).
+LES.I18n.sentences("es", [
+  [/^Fell out with (.+) over (.+)$/, "Se enemistó con {1} por {2}"],
+  [/^Became allies with (.+) \((.+)\)$/, "Se alió con {1} ({2})"],
+  [/^Made peace with (.+) with an elder's help$/, "Hizo las paces con {1} con ayuda de un mayor"],
+  [/^Made peace with (.+) through the council$/, "Hizo las paces con {1} gracias al ayuntamiento"],
+  [/^Made peace with (.+) at (.+)$/, "Hizo las paces con {1} en {2}"],
+  [/^Made peace with (.+)$/, "Hizo las paces con {1}"],
+  [/^Let the quarrel with (.+) go$/, "Dejó atrás la disputa con {1}"],
+  [/^(.+) helped out with (.+)$/, "{1} le ayudó con {2}"],
+  [/^Helped (.+) out with (.+)$/, "Ayudó a {1} con {2}"],
+  [/^(.+) won a small-claims case against (.+) \((.+)\)$/, "{1} ganó un juicio de menor cuantía contra {2} ({3})"],
+  [/^Won a small-claims case against (.+) \((.+)\)$/, "Ganó un juicio de menor cuantía contra {1} ({2})"],
+  [/^Lost a small-claims case to (.+) \((.+)\)$/, "Perdió un juicio de menor cuantía frente a {1} ({2})"],
+  [/^The (.+)–(.+) feud passed to a new generation$/, "La enemistad entre los {1} y los {2} pasó a una nueva generación"],
+  [/^Was fined (.+) after a complaint by (.+)$/, "Fue multado con {1} tras una queja de {2}"],
+]);
+LES.I18n.glossary("es", {"a neighbours' dispute": "una disputa vecinal", "a business rivalry": "una rivalidad de negocios", "trouble at work": "problemas en el trabajo", "being fired": "un despido", "the inheritance": "la herencia", "the break-up": "la ruptura", "the election": "las elecciones", "a sports rivalry": "una rivalidad deportiva", "a friend's quarrel": "la disputa de un amigo", "an old family feud": "una vieja enemistad familiar", "good neighbours": "buenos vecinos", "colleagues": "compañeros de trabajo", "the congregation": "la congregación", "business": "negocios", "the flood clean-up": "la limpieza tras la inundación", "the open house": "la casa abierta", "old friends": "viejos amigos", "a marriage in the family": "una boda en la familia", "the council": "el ayuntamiento", "a common rival": "un rival común", "the campaign": "la campaña", "Feuds & alliances": "Enemistades y alianzas", "On: townspeople fall out and team up": "Sí: los vecinos se pelean y se alían", "Off: no feuds or alliances": "No: sin enemistades ni alianzas", "With it on, townspeople fall out (neighbours, business rivals, colleagues, families, elections) and team up (colleagues, the congregation, in-laws, trading partners). Feuds cause stress, price wars and votes against; allies help in hard times, vote together and hire each other's children. Feuds cool down, end at festival time or in court.": "Con esto activado, los vecinos se pelean (vecinos, rivales de negocio, compañeros, familias, elecciones) y se alían (compañeros, la congregación, los suegros, los socios). Las enemistades traen estrés, guerras de precios y votos en contra; los aliados se ayudan, votan juntos y contratan a los hijos del otro. Las enemistades se enfrían y terminan en las fiestas o en el juzgado."});

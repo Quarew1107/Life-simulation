@@ -103,6 +103,7 @@
     const q = w.people[c.data], f = st(w).flood;
     p.energy -= 15; p.stress -= 1; p.happy = Math.min(100, p.happy + 1); p.cleanUp = w.day;
     if (q && q.floodRepair > 0) q.floodRepair = Math.max(0, q.floodRepair - w.px(80));
+    if (q && LES.Ties) LES.Ties.met(w, p, q, 'cleanup'); // (rev 17: allies made at the clean-up)
     if (f) f.helpers++;
     st(w).helpers = (st(w).helpers || 0) + 1;
     P.log(w, p, 'Helped neighbours clean up after the flood', 'social', 0);

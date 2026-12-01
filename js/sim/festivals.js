@@ -110,7 +110,7 @@
     if (c.id !== 'OPEN_HOUSE') return false;
     const o = w.openHouse, h = o && o.hosts.find(x => x.pid === c.data);
     p.energy -= 6; p.stress -= 5; p.happy = Math.min(100, p.happy + 1.5); p.ohVisit = w.day;
-    if (h) { h.guests++; o.visits++; if (h.rel !== p.rel) o.mixed++; }
+    if (h) { h.guests++; o.visits++; if (h.rel !== p.rel) o.mixed++; if (LES.Ties) LES.Ties.met(w, p, w.people[h.pid], 'openhouse'); } // (rev 17: peace at the open house)
     const key = c.loc * 2 + slot, pool = w.socialPools.get(key); // guests meet each other (friends, partners), as at any venue
     if (pool) pool.push(p.id); else w.socialPools.set(key, [p.id]);
     return true;

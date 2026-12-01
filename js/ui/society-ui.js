@@ -59,6 +59,7 @@
           <div><span class="muted">${t('so.interfaith')}</span><span>${st.interfaith} / ${st.conversions}</span></div>
         </div>
         <div class="note">${t('so.relNote')}</div></div>
+      ${UI.tiesTownHtml ? UI.tiesTownHtml(w) : ''}
       <p class="note">${t('so.disclaimer', { seed: w.cfg.seed })}</p>`;
     if (h.length) {
       LES.Charts.line($('so-cut'), {

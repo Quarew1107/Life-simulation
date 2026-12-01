@@ -65,7 +65,7 @@
     for (const p of pool(w, role)) {
       const c = competence(w, p, role);
       let loyal = 0;
-      if (pres) loyal = (p.id === pres.partnerId || LES.Family.related(w, p, pres) ? 1 : 0) + (p.eth === pres.eth ? 0.3 : 0) + (p.rel && p.rel === pres.rel ? 0.15 : 0);
+      if (pres) loyal = (p.id === pres.partnerId || LES.Family.related(w, p, pres) ? 1 : 0) + (p.eth === pres.eth ? 0.3 : 0) + (p.rel && p.rel === pres.rel ? 0.15 : 0) + (LES.Ties ? LES.Ties.loyal(w, p, pres) : 0); // rev 17: the leader's allies
       const s = c + crony * loyal + (cur && cur.id === p.id ? 0.08 : 0) + R.normal(0, 0.06);
       if (s > bestS) { bestS = s; best = { p, c, loyal }; }
     }

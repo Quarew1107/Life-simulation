@@ -105,7 +105,8 @@
     const town = (3 * (tc.unemp - 0.03) + 1.5 * Math.max(0, tc.gini - 0.39) - 0.15 * U.clamp(tc.vac - 1, -1, 2)) * (idle ? 1.5 : 1) + (w.regime === 'recession' ? 0.15 : 0);
     const programme = p.trainUntil > w.day ? 0.4 : 0; // funded training and youth programmes
     const x = -4.0 + 1.6 * need - 1.0 * n01(pr.resp) - 0.7 * n01(pr.dis) + 0.7 * n01(pr.risk) - 0.3 * n01(pr.pat)
-      + ageT + 0.9 * peer + (cr.rec ? 0.7 : 0) - devotion - kids - jobV - deter + (p.stress > 75 ? 0.3 : 0) + edu + origin + town - programme;
+      + ageT + 0.9 * peer + (cr.rec ? 0.7 : 0) - devotion - kids - jobV - deter + (p.stress > 75 ? 0.3 : 0) + edu + origin + town - programme
+      + (LES.Ties ? LES.Ties.temptation(w, p) : 0); // rev 17: a bitter feud
     return U.sigmoid(x);
   }
 
@@ -115,7 +116,7 @@
     const wt = {
       theft: 1 + 0.15 * (a[C.AGI] - 5), burglary: 0.6 + 0.1 * (a[C.PER] - 5), vehicle: 0.4 + 0.1 * (a[C.INT] - 5),
       scam: 0.3 + 0.2 * (a[C.INT] + a[C.CHA] - 10) / 2, robbery: 0.35 + 0.12 * (a[C.STR] - 5) + 0.3 * n01(p.pers.risk),
-      assault: 0.35 + (p.stress > 70 ? 0.5 : 0) + (cr.gang >= 0 ? 0.3 : 0),
+      assault: 0.35 + (p.stress > 70 ? 0.5 : 0) + (cr.gang >= 0 ? 0.3 : 0) + (LES.Ties && LES.Ties.on(w) && LES.Ties.hotEnemy(w, p) ? 0.8 : 0), // rev 17: a feud settled by force
     };
     const keys = Object.keys(wt);
     return keys[Math.max(0, R.weighted(keys.map(k => Math.max(0.02, wt[k]))))];
@@ -123,6 +124,7 @@
 
   function pickVictim(w, p, type, R) {
     const pool = w.living, n = pool.length;
+    if (type === 'assault' && LES.Ties && LES.Ties.on(w)) { const e = LES.Ties.hotEnemy(w, p); if (e && free(e)) return e; } // rev 17: the enemy
     let best = null, bestS = -Infinity;
     for (let k = 0; k < 24; k++) {
       const q = pool[Math.floor(R.next() * n)];
@@ -162,7 +164,7 @@
         case 'vehicle': gain = take(w, v, p, w.px(R.range(2500, 25000)) * (v.tiers.transport >= 2 ? 2 : 1), 0.3); text = `${v.tiers.transport >= 2 ? 'Car' : 'Motorbike'} was stolen`; break;
         case 'scam': gain = take(w, v, p, v.cash * R.range(0.1, 0.4)); text = `Lost ${U.fmtMoney(gain)} to a scam by someone in town`; break;
         case 'robbery': gain = take(w, v, p, w.px(R.range(200, 3000))); v.health = Math.max(1, v.health - R.range(8, 30) * CR.harm(w)); text = 'Was robbed and hurt'; break;
-        case 'assault': v.health = Math.max(1, v.health - R.range(10, 35) * CR.harm(w)); text = 'Was assaulted'; break;
+        case 'assault': v.health = Math.max(1, v.health - R.range(10, 35) * CR.harm(w)); text = 'Was assaulted'; if (LES.Ties) LES.Ties.onAssault(w, p, v); break;
         default: break;
       }
       v.stress = Math.min(100, v.stress + 18); v.happy = Math.max(0, v.happy - 6);
