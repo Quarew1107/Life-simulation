@@ -1915,3 +1915,18 @@ LES.I18n.sentences("es", [
   [/^The new Arts Centre opened, with a gaming café next door$/, "Abrió el nuevo Centro de las Artes, con un café de videojuegos al lado"],
 ]);
 LES.I18n.glossary("es", {"art exhibition": "la exposición de arte", "town concert": "el concierto del pueblo", "theatre show": "la función de teatro", "e-sports tournament": "el torneo de e-sports", "national music contest": "el concurso nacional de música", "national art prize": "el premio nacional de arte", "national drama awards": "los premios nacionales de teatro", "national e-sports finals": "la final nacional de e-sports", "Arts Centre": "Centro de las Artes", "Gaming Café": "Café de videojuegos", "Sculpture Garden": "Jardín de esculturas", "copied work": "una obra copiada"});
+LES.I18n.sentences("es", [
+  [/^Won an open music contest$/, "Ganó un concurso abierto de música"],
+  [/^Gave up music$/, "Dejó música"],
+  [/^Won an open art contest$/, "Ganó un concurso abierto de arte"],
+  [/^Gave up art$/, "Dejó arte"],
+  [/^Won an open acting contest$/, "Ganó un concurso abierto de interpretación"],
+  [/^Gave up acting$/, "Dejó interpretación"],
+  [/^Won an open e-sports contest$/, "Ganó un concurso abierto de e-sports"],
+  [/^Gave up e-sports$/, "Dejó e-sports"],
+  [/^Had a hit with a song$/, "Tuvo éxito con una canción"],
+  [/^Had a hit with an exhibition$/, "Tuvo éxito con una exposición"],
+  [/^Had a hit with a showreel$/, "Tuvo éxito con un videobook"],
+  [/^Had a hit with a stream$/, "Tuvo éxito con una retransmisión"],
+]);
+LES.I18n.glossary("es", {"gave up their talent career": "dejó su carrera artística"});

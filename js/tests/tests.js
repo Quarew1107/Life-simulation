@@ -4094,6 +4094,99 @@
     check('The new history lines are translated in all four other languages', !miss.length, miss.slice(0, 3).join(' | '));
   }
 
+  // Talent careers, step 4 (Dec 2026): your talent in Play a Life (js/sim/player-talent.js).
+  async function playTalentTests() {
+    print('--- Play a Life: your talent (take up, practise, teachers, groups, contests, agents, going pro, copying, gaming limits) ---', 'info');
+    const Pl = LES.Player, D = LES.DEFAULTS, P = LES.P, TA = LES.Talent, I = LES.I18n;
+    const req = (w, kind, args) => { w.player.cool = {}; w.player.hoursDay = -1; const r = Pl.request(w, kind, args || {}); Pl.tick(w); return r.command ? r.command.code : r.error; };
+    const played = (seed, test, stage) => { for (let k = 0; k < 30; k++) { const w = new LES.World(Object.assign({}, D, { seed: `${seed}-${k}`, founders: 300, play: 'random', playStage: stage || 'adult' })); Pl.begin(w); for (let d = 0; d < 3; d++) w.step(); const p = Pl.person(w); if (p && (!test || test(w, p))) return w; } return null; };
+    const npc = (w, me, test) => w.living.find(q => q.adult && q.alive && !q.away && !q.inst && q !== me && !me.children.includes(q.id) && !me.parents.includes(q.id) && q.id !== me.partnerId && (!test || test(q)));
+    const rendered = (w, kind) => { const j = w.player.journal.slice().reverse().find(x => x.kind === 'cmd' && x.cmd === kind); const t = j ? I.render(j) : ''; return !!j && /\S/.test(t) && !/cmd\.|ta\./.test(t); };
+    const w = played('pta', (x, p) => P.age(x, p) >= 28 && P.age(x, p) < 45 && p.manages < 0 && !p.enrol && !(p.job && p.job.sport) && p.children.some(id => { const c = x.people[id]; return c.alive && !c.away && P.age(x, c) >= 8 && P.age(x, c) < 16; }));
+    check('A Play a Life town with a parent of a school child was found', !!w);
+    if (!w) return;
+    const me = Pl.person(w), music = TA.BY_ID.music;
+    w.ledger.pay('GENESIS', me, 'cash', w.px(80000));
+    const tk = req(w, 'TAKE_UP_TALENT', { field: 'music' }), again = req(w, 'TAKE_UP_TALENT', { field: 'music' });
+    for (let d = 0; d < 65; d++) w.step();
+    check('Taking up a talent starts it; asking again says so; the town no longer stops it for you', tk === 'ok' && again === 'already' && TA.active(me) && me.talent.id === 'music' && w.player.played, `${tk} ${again}`);
+    // Practice: hard is faster (and stays until changed).
+    me.talent.skill = 30; me.talent.best = Math.max(me.talent.best, 30);
+    const g0 = TA.gain(w, me, -1), pr = req(w, 'PRACTISE', { load: 'hard' }), g1 = TA.gain(w, me, -1);
+    for (let d = 0; d < 31; d++) w.step();
+    check('Practising hard makes practice faster, and the setting stays', pr === 'hard' && g1 > g0 * 1.3 && me.talent.load === 'hard', `${pr} ${g0.toFixed(3)} ${g1.toFixed(3)}`);
+    req(w, 'PRACTISE', { load: 'normal' });
+    // A teacher decides; their fee is paid each month.
+    const tc = npc(w, me, q => P.age(w, q) >= 30 && P.age(w, q) < 60 && !(q.talent && q.talent.teacher >= 0) && TA.studentsOf(w, q).length === 0);
+    TA.start(w, tc, music, 85); tc.talent.best = 85;
+    w.ledger.pay('GENESIS', me, 'cash', w.px(60000));
+    let code = '', n = 0;
+    for (; n < 20 && code !== 'ok'; n++) code = req(w, 'FIND_TEACHER', { pid: tc.id });
+    const c0 = tc.cash; for (let d = 0; d < 31; d++) w.step();
+    check('Asking a teacher: they decide; a yes makes them your teacher, paid each month', code === 'ok' && me.talent.teacher === tc.id && tc.cash > c0, `${code} after ${n}`);
+    check('Leaving your teacher ends the lessons', req(w, 'LEAVE_TEACHER') === 'ok' && me.talent.teacher === -1);
+    // A band with townspeople of your field.
+    for (const q of w.living.filter(q => q.adult && q.alive && !q.away && !q.inst && q !== me && q !== tc && Math.abs(P.age(w, q) - P.age(w, me)) <= 5).slice(0, 3)) if (!(q.talent && TA.active(q) && q.talent.id === 'music')) TA.start(w, q, music, 20);
+    const jg = req(w, 'JOIN_GROUP'), grp = !!me.talent.group, gg = TA.gain(w, me, -1) > TA.gain(w, Object.assign({}, me, { talent: Object.assign({}, me.talent, { group: undefined }) }), -1);
+    check('Joining a band: you play with townspeople of your field (a little faster); leaving ends it', jg === 'ok' && grp && gg && req(w, 'LEAVE_GROUP') === 'ok' && !me.talent.group, jg);
+    // A contest and a showcase: results in the journal, in words.
+    const ec = req(w, 'ENTER_CONTEST'), sc = req(w, 'SHOWCASE');
+    check('An open contest gives a place (and a prize for the top three adults), told in words', /^place[0-3]p?$/.test(ec) && rendered(w, 'ENTER_CONTEST'), ec);
+    check('Releasing a song: a hit, a little notice or a flop, told in words', /^(hit|some)\.music(\.amt)?$|^flop\.music$/.test(sc) && rendered(w, 'SHOWCASE'), sc);
+    // Agents: fake ones ask for a fee; a good, paid performer may be signed by a real agency.
+    const seen = new Set(); let k = 0;
+    me.talent.skill = 30;
+    for (; k < 60 && !(seen.has('scam') || seen.has('spotted')); k++) seen.add(req(w, 'SIGN_AGENT'));
+    me.talent.skill = 100; me.talent.best = 100; me.talent.semi = w.day;
+    for (k = 0; k < 40 && !seen.has('ok'); k++) seen.add(req(w, 'SIGN_AGENT'));
+    check('Looking for an agent: fake agents ask for money (spotted or paid); a real agency signs a good performer', (seen.has('scam') || seen.has('spotted')) && seen.has('ok') && !!me.talent.agent && !w.checkInvariants().length, [...seen].join(' '));
+    // Going professional, and giving it up.
+    const sk = me.talent.skill; me.talent.skill = 10; const np = req(w, 'GO_PRO'); me.talent.skill = sk;
+    let gp = ''; for (k = 0; k < 30 && gp !== 'ok'; k++) gp = req(w, 'GO_PRO');
+    const pro = TA.isPro(me) && me.job.talent && me.job.jobId === 'musician';
+    const qt = req(w, 'QUIT_TALENT');
+    check('Going pro needs a top rating; the best get a talent job; giving it up ends it (back to the job market)', np === 'not_good_enough' && gp === 'ok' && pro && qt === 'ok_pro' && !TA.active(me) && !(me.job && me.job.talent), `${np} ${gp} ${qt}`);
+    // Teaching.
+    req(w, 'TAKE_UP_TALENT', { field: 'music' }); me.talent.best = 40;
+    const bt0 = req(w, 'BECOME_TEACHER'); me.talent.best = 80; me.talent.skill = 80;
+    const bt = req(w, 'BECOME_TEACHER');
+    check('Teaching needs a best skill of 55; then the town can find you as a teacher', bt0 === 'not_good_enough' && bt === 'ok' && TA.teachers(w, 'music').includes(me), `${bt0} ${bt}`);
+    // Copying a better rival's work: sooner or later caught (fame lost).
+    const v = npc(w, me, q => q !== tc && !(q.talent && TA.active(q)) && P.age(w, q) < 60);
+    TA.start(w, v, music, 100); v.talent.best = 100; v.talent.semi = w.day;
+    me.talent.skill = 20; me.talent.fame = 30;
+    let cw = ''; for (k = 0; k < 40 && cw !== 'caught'; k++) cw = req(w, 'COPY_WORK');
+    check('Copying a better rival: sometimes caught, then fame falls; the books balance', cw === 'caught' && me.talent.fame < 30 && !w.checkInvariants().length, `${cw} after ${k}`);
+    // A parent limits a child's gaming.
+    const kid = me.children.map(id => w.people[id]).find(c => c.alive && !c.away && P.age(w, c) >= 8 && P.age(w, c) < 16);
+    if (kid.talent) TA.stop(w, kid);
+    const lg0 = req(w, 'LIMIT_GAMING', { pid: kid.id });
+    TA.start(w, kid, TA.BY_ID.esports, 30); kid.talent.load = 'hard';
+    const lg = req(w, 'LIMIT_GAMING', { pid: kid.id });
+    check('A parent can limit a child\'s gaming (only an e-sports child): six months of light practice', lg0 === 'not_found' && lg === 'ok' && kid.talent.limit > w.day && kid.talent.load === 'light' && Pl.talentCard(w, me).kids.some(x => x.id === kid.id && x.limited), `${lg0} ${lg}`);
+    // The card and the moment situations.
+    const card = Pl.talentCard(w, me);
+    check('The Talent card shows your field, level, rating and next event', card && card.on && card.field === 'music' && card.rating > 0 && typeof card.level === 'string' && (!card.next || card.next.day >= w.day));
+    let thrown = '';
+    for (const c of Object.keys(Pl.CONDITIONS).filter(x => /^talent/.test(x))) { try { const ok = Pl.CONDITIONS[c](w, me); if (ok) Pl.PARAMS[c](w, me); } catch (e) { thrown += `${c}: ${e.message} `; } }
+    check('The talent moment situations and their names work', !thrown && !!Pl.CONDITIONS.talentRival && !!Pl.CONDITIONS.talentGaming && !!Pl.TARGETS.talentFindTeacher, thrown);
+    // A teen who games hard: school slips, parents notice and may set a limit.
+    const t = played('pta-teen', (x, p) => P.age(x, p) >= 12 && P.age(x, p) < 16 && p.parents.some(id => { const q = x.people[id]; return q && q.alive && !q.away && !q.inst; }), 'teen'), tp = t && Pl.person(t);
+    if (t) {
+      req(t, 'TAKE_UP_TALENT', { field: 'esports' }); req(t, 'PRACTISE', { load: 'hard' });
+      const i0 = tp.pot[LES.C.INT];
+      for (let d = 0; d < 400 && !t.player.journal.some(j => j.key === 'ta.limit'); d++) t.step();
+      const worry = t.player.journal.some(j => j.key === 'ta.worry'), lim = (t.player.gameLimit || 0) > t.day;
+      check('A teen gaming hard: schoolwork slips, the parents worry and may limit it (then hard practice is refused)', worry && tp.pot[LES.C.INT] < i0 && (!lim || (req(t, 'PRACTISE', { load: 'hard' }) === 'limit' && tp.talent.load === 'light')), `worry ${worry} limit ${lim}`);
+    }
+    const miss = [];
+    const keys = ['ta.title', 'ta.statsP', 'ta.worry', 'ta.limit', 'act.SIGN_AGENT', 'cmd.SIGN_AGENT.scam', 'cmd.SHOWCASE.hit.music.amt', 'cmd.ENTER_CONTEST.place0p', 'cmd.GO_PRO.past_peak', 'ta.group.band', 'ta.lc.esports'];
+    for (const kind of ['TAKE_UP_TALENT', 'PRACTISE', 'FIND_TEACHER', 'SIGN_AGENT', 'GO_PRO', 'QUIT_TALENT', 'COPY_WORK', 'LIMIT_GAMING']) keys.push(`act.${kind}`);
+    for (const lc of ['en', 'zh-Hans', 'ja', 'ko', 'es']) { await new Promise(r => I.set(lc, r)); for (const k2 of keys) if (!I.has(k2, lc)) miss.push(`${lc}:${k2}`); }
+    await new Promise(r => I.set('en', r));
+    check('Every talent text is in all five languages', !miss.length, miss.join(' '));
+  }
+
   async function playTiesTests() {
     print('--- Play a Life: feuds and alliances (make peace, take sides, team up, complain to the council) ---', 'info');
     const Pl = LES.Player, D = LES.DEFAULTS, P = LES.P, T = LES.Ties;
@@ -4755,6 +4848,7 @@
       await tiesTests();
       await playTiesTests();
       await talentTests();
+      await playTalentTests();
       await buildingArtTests();
       await crimeRevTests();
       await wealthRevTests();
@@ -4790,6 +4884,6 @@
     document.title = failed ? `FAILED ${failed}` : `PASSED ${passed}`;
   }
 
-  window.LES_TESTS = { runAll, talentTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
+  window.LES_TESTS = { runAll, talentTests, playTalentTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
   if (/[?&]autorun\b/.test(location.search)) runAll(); // e.g. headless: tests.html?autorun
 })(globalThis.LES);

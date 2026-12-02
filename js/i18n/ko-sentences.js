@@ -1915,3 +1915,18 @@ LES.I18n.sentences("ko", [
   [/^The new Arts Centre opened, with a gaming café next door$/, "새 아트센터가 문을 열었고, 옆에는 게임 카페도 생겼다"],
 ]);
 LES.I18n.glossary("ko", {"art exhibition": "미술 전시회", "town concert": "마을 음악회", "theatre show": "연극 공연", "e-sports tournament": "e스포츠 대회", "national music contest": "전국 음악 경연", "national art prize": "전국 미술상", "national drama awards": "전국 연극상", "national e-sports finals": "전국 e스포츠 결승", "Arts Centre": "아트센터", "Gaming Café": "게임 카페", "Sculpture Garden": "조각 정원", "copied work": "작품 표절"});
+LES.I18n.sentences("ko", [
+  [/^Won an open music contest$/, "음악 공개 대회에서 우승했다"],
+  [/^Gave up music$/, "음악을(를) 그만두었다"],
+  [/^Won an open art contest$/, "미술 공개 대회에서 우승했다"],
+  [/^Gave up art$/, "미술을(를) 그만두었다"],
+  [/^Won an open acting contest$/, "연기 공개 대회에서 우승했다"],
+  [/^Gave up acting$/, "연기을(를) 그만두었다"],
+  [/^Won an open e-sports contest$/, "e스포츠 공개 대회에서 우승했다"],
+  [/^Gave up e-sports$/, "e스포츠을(를) 그만두었다"],
+  [/^Had a hit with a song$/, "노래(으)로 큰 호응을 얻었다"],
+  [/^Had a hit with an exhibition$/, "전시(으)로 큰 호응을 얻었다"],
+  [/^Had a hit with a showreel$/, "연기 영상(으)로 큰 호응을 얻었다"],
+  [/^Had a hit with a stream$/, "방송(으)로 큰 호응을 얻었다"],
+]);
+LES.I18n.glossary("ko", {"gave up their talent career": "재능의 길을 포기함"});

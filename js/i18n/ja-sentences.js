@@ -1915,3 +1915,18 @@ LES.I18n.sentences("ja", [
   [/^The new Arts Centre opened, with a gaming café next door$/, "新しいアートセンターが開館し、隣にゲームカフェもできた"],
 ]);
 LES.I18n.glossary("ja", {"art exhibition": "美術展", "town concert": "町のコンサート", "theatre show": "演劇公演", "e-sports tournament": "eスポーツ大会", "national music contest": "全国音楽コンクール", "national art prize": "全国美術賞", "national drama awards": "全国演劇賞", "national e-sports finals": "全国eスポーツ決勝", "Arts Centre": "アートセンター", "Gaming Café": "ゲームカフェ", "Sculpture Garden": "彫刻の庭", "copied work": "作品の盗用"});
+LES.I18n.sentences("ja", [
+  [/^Won an open music contest$/, "音楽の公開コンテストで優勝した"],
+  [/^Gave up music$/, "音楽をやめた"],
+  [/^Won an open art contest$/, "美術の公開コンテストで優勝した"],
+  [/^Gave up art$/, "美術をやめた"],
+  [/^Won an open acting contest$/, "演技の公開コンテストで優勝した"],
+  [/^Gave up acting$/, "演技をやめた"],
+  [/^Won an open e-sports contest$/, "eスポーツの公開コンテストで優勝した"],
+  [/^Gave up e-sports$/, "eスポーツをやめた"],
+  [/^Had a hit with a song$/, "曲が大好評だった"],
+  [/^Had a hit with an exhibition$/, "展示が大好評だった"],
+  [/^Had a hit with a showreel$/, "演技リールが大好評だった"],
+  [/^Had a hit with a stream$/, "配信が大好評だった"],
+]);
+LES.I18n.glossary("ja", {"gave up their talent career": "才能の道をあきらめた"});

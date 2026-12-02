@@ -190,12 +190,44 @@
     }
     return h + `<p><button class="link" data-retiresport="1">${esc(T('sport.retire'))}</button></p><p class="note">${esc(T('sport.note'))}</p>`;
   }
+  // Your talent (talent careers step 4): field, level, practice, teacher, group, contests, agent, going pro.
+  function talentHtml(w, p) {
+    const c = Pl.talentCard && Pl.talentCard(w, p);
+    if (!c) return '';
+    const s = w.player, busy = k => s.pending.some(x => x.kind === k), adult = P.isAdult(w, p), age = P.age(w, p), TI = (LES.UI.TALENT_ICON || {});
+    let h = `<h4>${esc(T('ta.title'))}</h4>`;
+    const kids = c.kids.length ? `<div class="life-cats">${c.kids.map(k => k.limited ? `<span class="muted small">${esc(T('ta.kidLimited', { name: k.name }))}</span>` : `<button class="ghost small" data-limitgame="${k.id}" ${busy('LIMIT_GAMING') ? 'disabled' : ''}>${esc(T('ta.limitKid', { name: k.name }))}</button>`).join('')}</div>` : '';
+    if (!c.on) {
+      h += `<p class="muted">${esc(T(c.field ? 'ta.stoppedP' : 'ta.noneP'))}</p><div class="life-cats">${LES.Talent.FIELDS.map(f => `<button class="ghost small" data-takeuptalent="${f.id}" ${busy('TAKE_UP_TALENT') ? 'disabled' : ''}>${TI[f.id] || ''} ${esc(T(`ta.f.${f.id}`))}</button>`).join('')}</div>`;
+      return h + kids;
+    }
+    h += `<p><b>${TI[c.field] || ''} ${esc(T(`ta.f.${c.field}`))}</b> · ${esc(T(`ta.lv.${c.level}`))}${c.pro ? ` · ${esc(T('ta.payP', { pay: c.pay }))}` : ''}</p><p class="muted">${esc(T('ta.statsP', { rating: c.rating, skill: c.skill, best: c.best }))}</p>`;
+    if (c.limit) h += `<p>⏳ ${esc(T('ta.limitP', { date: U.fmtDate(c.limit) }))}</p>`;
+    h += `<div class="life-cats" role="group"><span class="muted small">${esc(T('ta.loadP'))}</span>${['light', 'normal', 'hard'].map(k => `<button class="${c.load === k ? 'on' : ''}" data-practise="${k}" aria-pressed="${c.load === k}">${esc(T(`ta.load.${k}`))}</button>`).join('')}</div>`;
+    h += `<div class="life-cats"><button data-contest="1" ${busy('ENTER_CONTEST') ? 'disabled' : ''}>${esc(T('ta.contest'))}</button>${age >= 12 ? `<button data-showcase="1" ${busy('SHOWCASE') ? 'disabled' : ''}>${esc(T(`ta.show.${c.field}`))}</button>` : ''}${age >= 16 && !c.agent ? `<button data-signagent="1" ${busy('SIGN_AGENT') ? 'disabled' : ''}>${esc(T('ta.findAgent'))}</button>` : ''}${adult && !c.pro ? `<button data-gopro="1" ${busy('GO_PRO') ? 'disabled' : ''}>${esc(T('ta.goPro'))}</button>` : ''}</div>`;
+    if (c.teacher) h += `<p>${esc(T('ta.teacherNow', { name: c.teacher.name, q: c.teacher.q, fee: c.teacher.fee }))} <button class="link" data-leaveteacher="1">${esc(T('ta.leave'))}</button></p>`;
+    else if (!c.pro) h += c.teachers.length ? `<div class="life-cats">${c.teachers.map(x => `<button class="ghost small" data-findteacher="${x.id}" ${busy('FIND_TEACHER') ? 'disabled' : ''}>${esc(T('ta.ask', { name: x.name, q: x.q, fee: x.fee }))}</button>`).join('')}</div>` : `<p class="muted">${esc(T('ta.noTeacher'))}</p>`;
+    if (c.group) h += `<p>${esc(T('ta.inGroup', { group: T(`ta.group.${c.group}`) }))} <button class="link" data-leavegroup="1">${esc(T('ta.leave'))}</button></p>`;
+    else if (age >= 8 && c.mates >= 2) h += `<button class="ghost small" data-joingroup="1" ${busy('JOIN_GROUP') ? 'disabled' : ''}>${esc(T('ta.join', { group: T(`ta.group.${c.groupKind}`) }))}</button> `;
+    const bits = [];
+    if (c.agent) bits.push(T('ta.agent'));
+    if (c.fame) bits.push(`${T('ta.fame')} ${c.fame}`);
+    if (c.awards) bits.push(`🏆 ${c.awards}`);
+    if (c.gigs) bits.push(T('ta.gigsP', { count: c.gigs }));
+    if (bits.length) h += `<p class="muted">${esc(bits.join(' · '))}</p>`;
+    if (c.next) h += `<p class="muted">${esc(T('ta.nextP', { ev: G(c.next.ev), date: U.fmtDate(c.next.day) }))}</p>`;
+    if (adult) {
+      if (c.teaching) h += `<p class="muted">${esc(c.students.length ? T('ta.teaching', { names: c.students.map(x => x.name).join(', ') }) : T('ta.noStudents'))}</p>`;
+      else if (c.best >= LES.Talent.TEACH_MIN && age >= 22) h += `<button class="ghost small" data-becometeacher="1" ${busy('BECOME_TEACHER') ? 'disabled' : ''}>${esc(T('ta.becomeTeacher'))}</button> `;
+    }
+    return h + kids + `<p><button class="link" data-quittalent="1">${esc(T('ta.quit'))}</button></p><p class="note">${esc(T('ta.noteP'))}</p>`;
+  }
   function healthHtml(w, p) {
     const s = w.player, busy = k => s.pending.some(c => c.kind === k), ex = s.exercise || 'none', away = s.trip && s.trip.until > w.day;
     return `${away ? `<p><b>${esc(T('trip.on', { trip: T(`trip.${s.trip.kind}`), date: U.fmtDate(s.trip.until) }))}</b></p>` : ''}<div class="life-cats"><button data-doctor="1" ${busy('SEE_DOCTOR') ? 'disabled' : ''}>${esc(T('health.doctor'))}</button><button data-counselling="1" ${busy('COUNSELLING') ? 'disabled' : ''}>${esc(T('health.counselling', { cost: U.fmtMoney(Math.round(0.05 * Pl.typicalPay(w))) }))}</button><button data-rest="1" ${busy('REST') ? 'disabled' : ''}>${esc(T('health.rest'))}</button></div>
       <h4>${esc(T('health.exercise'))}</h4><div class="life-cats" role="group">${['none', 'light', 'regular'].map(k => `<button class="${ex === k ? 'on' : ''}" data-exercise="${k}" aria-pressed="${ex === k}">${esc(T(`exercise.${k}`))}</button>`).join('')}</div>
       <h4>${esc(T('health.trips'))}</h4><div class="life-cats">${Object.keys(Pl.TRIPS).map(k => `<button data-travel="${k}" ${busy('TRAVEL') || away ? 'disabled' : ''}>${esc(T(`trip.${k}`))} · ${U.fmtMoney(Pl.tripCost(w, k))} · ${esc(T('health.days', { count: Pl.TRIPS[k].days }))}</button>`).join('')}</div>
-      <p class="note">${esc(T('health.note'))}</p>${sportHtml(w, p)}`;
+      <p class="note">${esc(T('health.note'))}</p>${sportHtml(w, p)}${talentHtml(w, p)}`;
   }
   // The life has ended: who comes next (a child or grandchild, someone random, someone you pick) or just watch.
   // "A life remembered": the life that just ended, in a few lines (from the engine's own records).
@@ -368,7 +400,7 @@
     money: ['INVEST', 'SELL', 'BUY_STOCK', 'SELL_STOCK', 'MOVE_HOME', 'BUY_TICKET', 'BUY_HOME', 'BUY_SMALLER', 'SELL_HOME', 'PAY_EXTRA', 'ASK_DEPOSIT', 'BUY_LET', 'SELL_LET'],
     love: ['DATE_NIGHT', 'ASK_DATE', 'ASK_PARTNER', 'PROPOSE', 'SEPARATE', 'COUNSEL', 'BABY_WISH', 'CARE_CHILD', 'CHOOSE_SCHOOL', 'VISIT', 'GIFT', 'AFFAIR', 'END_AFFAIR', 'CONFESS', 'ASK_CARE'],
     friends: ['MAKE_FRIEND', 'MEET_ONLINE', 'HANG_OUT', 'HELP_FRIEND', 'ASK_HELP', 'INTRODUCE'],
-    health: ['SEE_DOCTOR', 'COUNSELLING', 'REST', 'SET_EXERCISE', 'TRAVEL', 'TAKE_UP_SPORT', 'TRAIN', 'TRAIN_HARD', 'TRAIN_LIGHT', 'FIND_COACH', 'LEAVE_COACH', 'TRY_OUT', 'ENTER_EVENT', 'SIGN_CONTRACT', 'RETIRE_SPORT', 'BECOME_COACH', 'TAKE_STUDENT', 'COACH_CHILD', 'USE_SUPPLEMENT', 'TAKE_BRIBE', 'REPORT_BRIBE'],
+    health: ['SEE_DOCTOR', 'COUNSELLING', 'REST', 'SET_EXERCISE', 'TRAVEL', 'TAKE_UP_SPORT', 'TRAIN', 'TRAIN_HARD', 'TRAIN_LIGHT', 'FIND_COACH', 'LEAVE_COACH', 'TRY_OUT', 'ENTER_EVENT', 'SIGN_CONTRACT', 'RETIRE_SPORT', 'BECOME_COACH', 'TAKE_STUDENT', 'COACH_CHILD', 'USE_SUPPLEMENT', 'TAKE_BRIBE', 'REPORT_BRIBE', 'TAKE_UP_TALENT', 'PRACTISE', 'PRACTISE_HARD', 'PRACTISE_LIGHT', 'FIND_TEACHER', 'LEAVE_TEACHER', 'JOIN_GROUP', 'LEAVE_GROUP', 'ENTER_CONTEST', 'SHOWCASE', 'SIGN_AGENT', 'GO_PRO', 'BECOME_TEACHER', 'QUIT_TALENT', 'COPY_WORK', 'LIMIT_GAMING'],
     learn: ['ENROLL', 'DROP_OUT', 'SET_EFFORT', 'ASK_CLUB', 'QUIT_CLUB', 'ASK_SCHOOL', 'SET_PLAN', 'ASK_ALLOWANCE', 'STOP_SPENDING', 'SET_GOAL'],
     community: ['DONATE', 'VOLUNTEER', 'STAND', 'WELCOME', 'PROPOSE_LAW', 'MEET_OFFICIAL', 'GO_HOME', 'HOST_OPEN_HOUSE', 'VISIT_OPEN_HOUSE', 'GIVE_ANGPOW', 'PREPARE_FLOOD', 'EVACUATE', 'JOIN_CLEANUP', 'MAKE_PEACE', 'TAKE_SIDES', 'FORM_ALLIANCE', 'COMPLAIN', 'HOLIDAY_PROGRAMME', 'FESTIVAL_STALL', 'SEASONAL_JOB', 'TAKE_LEAVE'],
   };
@@ -398,6 +430,9 @@
     takeup: ['TAKE_UP_SPORT', v => ({ sport: v })], train: ['TRAIN', v => ({ load: v })], findcoach: ['FIND_COACH', v => ({ pid: num(v) })], leavecoach: ['LEAVE_COACH', () => ({})],
     tryout: ['TRY_OUT', () => ({})], enter: ['ENTER_EVENT', () => ({})], signc: ['SIGN_CONTRACT', () => ({})], retiresport: ['RETIRE_SPORT', () => ({}), 'sport.retireSure'],
     becomecoach: ['BECOME_COACH', () => ({})], coachkid: ['COACH_CHILD', v => ({ pid: num(v) })],
+    takeuptalent: ['TAKE_UP_TALENT', v => ({ field: v })], practise: ['PRACTISE', v => ({ load: v })], findteacher: ['FIND_TEACHER', v => ({ pid: num(v) })], leaveteacher: ['LEAVE_TEACHER', () => ({})],
+    joingroup: ['JOIN_GROUP', () => ({})], leavegroup: ['LEAVE_GROUP', () => ({})], contest: ['ENTER_CONTEST', () => ({})], showcase: ['SHOWCASE', () => ({})], signagent: ['SIGN_AGENT', () => ({})],
+    gopro: ['GO_PRO', () => ({})], becometeacher: ['BECOME_TEACHER', () => ({})], quittalent: ['QUIT_TALENT', () => ({}), 'ta.quitSure'], limitgame: ['LIMIT_GAMING', v => ({ pid: num(v) })],
     gohome: ['GO_HOME', () => ({})], hostoh: ['HOST_OPEN_HOUSE', () => ({})], visitoh: ['VISIT_OPEN_HOUSE', v => ({ pid: num(v) })], angpow: ['GIVE_ANGPOW', () => ({})],
     stall: ['FESTIVAL_STALL', () => ({})], seasonal: ['SEASONAL_JOB', () => ({})], holprog: ['HOLIDAY_PROGRAMME', v => ({ pid: num(v) })], leave: ['TAKE_LEAVE', () => ({})],
     floodprep: ['PREPARE_FLOOD', () => ({})], evacuate: ['EVACUATE', () => ({})], cleanup: ['JOIN_CLEANUP', () => ({})],

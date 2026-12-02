@@ -75,7 +75,8 @@
   // Skill gained in a month of practice.
   TA.gain = function (w, p, teachQ) {
     const f = TA.fieldOf(p), a = P.age(w, p);
-    return 0.8 * TA.ageGain(a) * (0.5 + TA.gift(p, f) / 10) * (0.7 + 0.6 * p.pers.dis / 100) * (teachQ >= 0 ? TA.teachF(teachQ) : 1) * Math.max(0, 1 - p.talent.skill / 105);
+    return 0.8 * TA.ageGain(a) * (0.5 + TA.gift(p, f) / 10) * (0.7 + 0.6 * p.pers.dis / 100) * (teachQ >= 0 ? TA.teachF(teachQ) : 1) * Math.max(0, 1 - p.talent.skill / 105)
+      * (p.talent.load === 'hard' ? 1.4 : p.talent.load === 'light' ? 0.6 : 1) * (p.talent.group ? 1.15 : 1); // (Play a Life: how hard you practise, and your band or group)
   };
   // How likely a field is for this person at this age (the country's taste, their gift; e-sports for the young).
   const ageTaste = (f, a) => (f.id !== 'esports' ? 1 : a < 10 ? 0.2 : a < 30 ? 1.3 : a < 40 ? 0.4 : 0.05);

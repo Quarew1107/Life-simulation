@@ -1173,3 +1173,18 @@ LES.I18n.sentences("zh-Hans", [
   [/^The new Arts Centre opened, with a gaming café next door$/, "新的艺术中心开幕了，旁边还有一家电竞网咖"],
 ]);
 LES.I18n.glossary("zh-Hans", {"art exhibition": "美术展", "town concert": "小镇音乐会", "theatre show": "戏剧演出", "e-sports tournament": "电竞比赛", "national music contest": "全国音乐大赛", "national art prize": "全国美术奖", "national drama awards": "全国戏剧奖", "national e-sports finals": "全国电竞总决赛", "Arts Centre": "艺术中心", "Gaming Café": "电竞网咖", "Sculpture Garden": "雕塑花园", "copied work": "抄袭作品"});
+LES.I18n.sentences("zh-Hans", [
+  [/^Won an open music contest$/, "赢得了音乐公开赛"],
+  [/^Gave up music$/, "放弃了音乐"],
+  [/^Won an open art contest$/, "赢得了美术公开赛"],
+  [/^Gave up art$/, "放弃了美术"],
+  [/^Won an open acting contest$/, "赢得了表演公开赛"],
+  [/^Gave up acting$/, "放弃了表演"],
+  [/^Won an open e-sports contest$/, "赢得了电竞公开赛"],
+  [/^Gave up e-sports$/, "放弃了电竞"],
+  [/^Had a hit with a song$/, "凭一首歌大受欢迎"],
+  [/^Had a hit with an exhibition$/, "凭一场展览大受欢迎"],
+  [/^Had a hit with a showreel$/, "凭一段表演短片大受欢迎"],
+  [/^Had a hit with a stream$/, "凭一场直播大受欢迎"],
+]);
+LES.I18n.glossary("zh-Hans", {"gave up their talent career": "放弃了才艺生涯"});
