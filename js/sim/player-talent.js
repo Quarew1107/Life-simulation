@@ -304,14 +304,13 @@
   };
 
   // ---- Talent moments (TA-xxx, step 5): the situations and the people they name ----
-  // talentKid (6-11) / talentTeen (12-17): you practise ({parent}; a {friend} of your field for teens, or a classmate);
+  // Each offers {field} and only names that are always there. talentKid (6-11) / talentTeen (12-17): you practise ({parent}; a {friend} of your field for teens, or a classmate);
   // talentGaming: a child in e-sports whose parent is here (worry, limits); talentEvent: your field's town event or
   // the nationals in the next 14 days; talentSemi: paid now and then; talentPro: a professional; talentStruggling:
   // 22-45, practising, good (45+) but not a pro, short of money or without a job; talentTeacher: you teach a child
   // whose parent is here ({student}, {parent}); talentParent: your child practises ({child}); talentRival: a better
   // rival in music or art ({rival}) for the copying stories.
   const ageOf = (w, q) => P.age(w, q);
-  const teacherOf = (w, p) => { const c = active(p) && p.talent.teacher >= 0 ? w.people[p.talent.teacher] : null; return here(c) ? c : null; };
   const friendOf = (w, p) => {
     const f = (st(w).friends || []).map(x => w.people[x.id]).filter(here);
     return f.find(q => active(q) && active(p) && q.talent.id === p.talent.id) || Pl.talentMates(w, p)[0] || f[0] || null;
@@ -320,7 +319,6 @@
   const struggling = (w, p) => { const a = ageOf(w, p); return active(p) && a >= 22 && a <= 45 && !TA.isPro(p) && TA.rating(p) >= 45 && (!p.job || p.cash < 3 * p.mcost); };
   const studentOf = (w, p) => (active(p) && p.talent.teaching ? TA.studentsOf(w, p).filter(q => minor(w, q) && !!parentOf(w, q)).sort((a, b) => a.id - b.id)[0] || null : null);
   const kidOf = (w, p) => p.children.map(id => w.people[id]).filter(q => here(q) && minor(w, q) && ageOf(w, q) >= 6 && active(q)).sort((a, b) => a.id - b.id)[0] || null;
-  const partnerName = (w, p) => { const q = p.partnerId !== null ? w.people[p.partnerId] : null; return here(q) ? name(q) : ''; };
   Object.assign(Pl.CONDITIONS, {
     talentKid: (w, p) => on(w) && active(p) && ageOf(w, p) >= 6 && ageOf(w, p) < 12 && !!parentOf(w, p),
     talentTeen: (w, p) => on(w) && active(p) && ageOf(w, p) >= 12 && ageOf(w, p) < 18 && !!parentOf(w, p) && !!friendOf(w, p),
@@ -337,13 +335,13 @@
   const fieldName = q => ({ field: { key: `ta.lc.${q && q.talent ? q.talent.id : ''}` } });
   const pidOf = q => ({ pid: q ? q.id : -1 });
   Object.assign(Pl.PARAMS, {
-    talentKid: (w, p) => Object.assign(fieldName(p), who('parent', parentOf(w, p)), who('teacher', teacherOf(w, p))),
+    talentKid: (w, p) => Object.assign(fieldName(p), who('parent', parentOf(w, p))),
     talentTeen: (w, p) => { const f = friendOf(w, p); return Object.assign(fieldName(p), who('parent', parentOf(w, p)), who('friend', f), pidOf(f)); },
     talentGaming: (w, p) => Object.assign(fieldName(p), who('parent', parentOf(w, p))),
-    talentEvent: (w, p) => { const n = Pl.talentNext(w, p); return Object.assign(fieldName(p), { event: n ? n.ev : '' }, who('teacher', teacherOf(w, p))); },
-    talentSemi: (w, p) => Object.assign(fieldName(p), { partner: partnerName(w, p) }),
-    talentPro: (w, p) => Object.assign(fieldName(p), { partner: partnerName(w, p) }),
-    talentStruggling: (w, p) => Object.assign(fieldName(p), { partner: partnerName(w, p) }, who('parent', parentOf(w, p))),
+    talentEvent: (w, p) => fieldName(p),
+    talentSemi: (w, p) => fieldName(p),
+    talentPro: (w, p) => fieldName(p),
+    talentStruggling: (w, p) => fieldName(p),
     talentTeacher: (w, p) => { const q = studentOf(w, p); return Object.assign(fieldName(p), who('student', q), who('parent', q && parentOf(w, q)), pidOf(q)); },
     talentParent: (w, p) => { const k = kidOf(w, p); return Object.assign(fieldName(k), who('child', k), pidOf(k)); },
     talentRival: (w, p) => { const v = rivalOf(w, p); return Object.assign(fieldName(p), who('rival', v), pidOf(v)); },

@@ -5045,6 +5045,8 @@ LES.I18n.add('zh-Hans', {
   "cmd.CONFESS.no_affair": "没有需要坦白的事。",
   "cmd.CONFESS.no_partner": "你没有伴侣。",
   "cmd.CONFESS.mature_off": "成人内容已关闭。",
+  "fx.tskill": "{field}技能 {n}",
+  "fx.tfame": "名气 {n}",
   "fx.feud": "与{name}的积怨 {n}",
   "fx.ally": "与{name}的同盟 {n}",
   "fx.end.feud": "与{name}的争执结束了",

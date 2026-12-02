@@ -5045,6 +5045,8 @@ LES.I18n.add('en', {
   "cmd.CONFESS.no_affair": "There is nothing to confess.",
   "cmd.CONFESS.no_partner": "You have no partner.",
   "cmd.CONFESS.mature_off": "Mature stories are switched off.",
+  "fx.tskill": "{field} skill {n}",
+  "fx.tfame": "fame {n}",
   "fx.feud": "feud with {name} {n}",
   "fx.ally": "alliance with {name} {n}",
   "fx.end.feud": "the quarrel with {name} is over",

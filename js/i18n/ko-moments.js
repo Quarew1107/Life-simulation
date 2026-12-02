@@ -5045,6 +5045,8 @@ LES.I18n.add('ko', {
   "cmd.CONFESS.no_affair": "털어놓을 일이 없습니다.",
   "cmd.CONFESS.no_partner": "파트너가 없습니다.",
   "cmd.CONFESS.mature_off": "성인용 이야기가 꺼져 있습니다.",
+  "fx.tskill": "{field} 실력 {n}",
+  "fx.tfame": "인지도 {n}",
   "fx.feud": "{name}와의 앙금 {n}",
   "fx.ally": "{name}와의 동맹 {n}",
   "fx.end.feud": "{name}와의 다툼이 끝났다",

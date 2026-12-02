@@ -5045,6 +5045,8 @@ LES.I18n.add('ja', {
   "cmd.CONFESS.no_affair": "打ち明けることはありません。",
   "cmd.CONFESS.no_partner": "パートナーがいません。",
   "cmd.CONFESS.mature_off": "大人向けのストーリーは無効になっています。",
+  "fx.tskill": "{field}の技術 {n}",
+  "fx.tfame": "知名度 {n}",
   "fx.feud": "{name}との確執 {n}",
   "fx.ally": "{name}との同盟 {n}",
   "fx.end.feud": "{name}との争いが終わった",

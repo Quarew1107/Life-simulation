@@ -72,6 +72,12 @@ def effects(text, names, where):
             if abs(v) > lim or (m.group(1) == 'SKILL' and v < 0): problems.append(f'{where}: {tok} out of range')
             e[m.group(1).lower()] = e.get(m.group(1).lower(), 0) + v; continue
         if tok == 'INJURY minor': e['inj'] = 1; continue
+        # talent moments (TA-xxx, Dec 2026): skill in your talent (music, art, acting, e-sports) and how known you are
+        m = re.fullmatch(r'TALENT (SKILL|FAME) ([+-]\d+)', tok)
+        if m:
+            v = int(m.group(2)); lim = {'SKILL': 4, 'FAME': 3}[m.group(1)]
+            if abs(v) > lim or (m.group(1) == 'SKILL' and v < 0): problems.append(f'{where}: {tok} out of range')
+            k = 't' + m.group(1).lower(); e[k] = e.get(k, 0) + v; continue
         # feud moments (FA-xxx, Dec 2026): a feud more or less bitter, an alliance stronger or weaker
         m = re.fullmatch(r'(FEUD|ALLY) \{(\w+)\} ([+-]\d+)', tok)
         if m:
@@ -149,7 +155,10 @@ DEFAULT_TARGET = {'AFFAIR': 'personInCard', 'END_AFFAIR': 'endAffair', 'CONFESS'
                   'VISIT_OPEN_HOUSE': 'fsOpenHouse', 'HOLIDAY_PROGRAMME': 'fsKid',
                   **{k: 'fsNone' for k in ['GO_HOME', 'HOST_OPEN_HOUSE', 'GIVE_ANGPOW', 'FESTIVAL_STALL', 'SEASONAL_JOB', 'TAKE_LEAVE', 'PREPARE_FLOOD', 'EVACUATE', 'JOIN_CLEANUP']},
                   # feuds and alliances (Dec 2026, js/sim/player-ties.js): the person the moment names (params.pid)
-                  'MAKE_PEACE': 'tiPid', 'FORM_ALLIANCE': 'tiPid', 'COMPLAIN': 'tiPid', 'TAKE_SIDES': 'tiSides'}
+                  'MAKE_PEACE': 'tiPid', 'FORM_ALLIANCE': 'tiPid', 'COMPLAIN': 'tiPid', 'TAKE_SIDES': 'tiSides',
+                  # talent careers (Dec 2026, js/sim/player-talent.js): a teacher to ask; the rest need nothing
+                  'FIND_TEACHER': 'talentFindTeacher',
+                  **{k: 'talentNone' for k in ['PRACTISE_HARD', 'PRACTISE_LIGHT', 'ENTER_CONTEST', 'SHOWCASE', 'JOIN_GROUP', 'SIGN_AGENT', 'GO_PRO', 'BECOME_TEACHER', 'QUIT_TALENT', 'COPY_WORK']}}
 AFFAIR_WHEN = {'affairChance': ('affairChance', {'other', 'partner'}), 'affairOn': ('affair', {'lover', 'partner'}), 'affairLong': ('affair', {'lover', 'partner'}),
                'affairSuspect': ('affair', {'lover', 'partner'}), 'affairFound': ('affair', {'lover', 'partner'}), 'affairOver': ('affair', {'lover', 'partner'})}
 # Home moments (new-home.txt, IDs HM-xxx): the situations of js/sim/player-home.js and the names each offers.
@@ -174,6 +183,21 @@ TIE_WHEN = {'tieFeud': {'rival'}, 'tieNeighbour': {'neighbour'}, 'tieRival': {'r
             'tieElection': {'rival'}, 'tieBitter': {'rival'}, 'tiePeace': {'festival', 'rival'}, 'tieAlly': {'ally'}, 'tieAllyNeed': {'ally'},
             'tieFriendFeud': {'friend', 'rival'}, 'tieChild': {'parent', 'rival'}}
 HOME_WHEN.update(TIE_WHEN)
+# Talent moments (new-talent.txt, IDs TA-xxx): the situations of js/sim/player-talent.js; each also offers {field}.
+# "Field:" limits a moment to one talent. Each situation allows only the requests that can happen there.
+TA_WHEN = {'talentKid': {'field', 'parent'}, 'talentTeen': {'field', 'parent', 'friend'}, 'talentGaming': {'field', 'parent'}, 'talentEvent': {'field'},
+           'talentSemi': {'field'}, 'talentPro': {'field'}, 'talentStruggling': {'field'}, 'talentTeacher': {'field', 'student', 'parent'},
+           'talentParent': {'field', 'child'}, 'talentRival': {'field', 'rival'}}
+HOME_WHEN.update(TA_WHEN)
+TA_REQ_OK = {'talentKid': {'PRACTISE_HARD', 'PRACTISE_LIGHT', 'FIND_TEACHER', 'ENTER_CONTEST', 'QUIT_TALENT'},
+             'talentTeen': {'PRACTISE_HARD', 'PRACTISE_LIGHT', 'FIND_TEACHER', 'ENTER_CONTEST', 'SHOWCASE', 'JOIN_GROUP', 'QUIT_TALENT'},
+             'talentGaming': {'PRACTISE_HARD', 'PRACTISE_LIGHT', 'ENTER_CONTEST', 'QUIT_TALENT'},
+             'talentEvent': {'PRACTISE_HARD', 'ENTER_CONTEST', 'REST'},
+             'talentSemi': {'PRACTISE_HARD', 'FIND_TEACHER', 'ENTER_CONTEST', 'SHOWCASE', 'JOIN_GROUP', 'SIGN_AGENT', 'GO_PRO', 'BECOME_TEACHER'},
+             'talentPro': {'PRACTISE_HARD', 'PRACTISE_LIGHT', 'SHOWCASE', 'SIGN_AGENT', 'BECOME_TEACHER', 'QUIT_TALENT', 'REST', 'COUNSELLING'},
+             'talentStruggling': {'PRACTISE_LIGHT', 'ENTER_CONTEST', 'SHOWCASE', 'SIGN_AGENT', 'BECOME_TEACHER', 'QUIT_TALENT', 'APPLY_JOB', 'COUNSELLING'},
+             'talentTeacher': set(), 'talentParent': set(), 'talentRival': {'PRACTISE_HARD', 'ENTER_CONTEST', 'COPY_WORK'}}
+TA_FIELDS = {'music', 'art', 'acting', 'esports'}
 TIE_REQ_OK = {'tieFriendFeud': {'TAKE_SIDES', 'FORM_ALLIANCE'}, 'tieChild': set()}
 FEST_IDS = {'raya', 'cny', 'deepavali', 'christmas', 'gawai', 'merdeka', 'easter', 'bonfire', 'july4', 'halloween', 'thanksgiving', 'qingming', 'dragonboat', 'midautumn', 'nationalday', 'newyear'}
 PH = {}  # names each original moment offers: from its texts
@@ -182,8 +206,8 @@ for k, v in texts['en'].items():
     if m and m.group(1) in EV: PH.setdefault(m.group(1), set()).update(re.findall(r'\{(\w+)\}', v))
 STAGE = {'BA': 'baby', 'CH': 'child', 'TE': 'teen', 'AD': 'adult', 'SE': 'senior', 'AF': 'adult'}
 fresh, mems_new_set, mems_new_used = [], set(), set()
-for f in ['new-baby.txt', 'new-child.txt', 'new-teen.txt', 'new-adult.txt', 'new-senior.txt', 'new-affair.txt', 'new-home.txt', 'new-business.txt', 'new-sport.txt', 'new-festival.txt', 'new-feud.txt']:
-    if not os.path.exists(os.path.join(new, f)) and f in ('new-home.txt', 'new-business.txt', 'new-sport.txt', 'new-festival.txt', 'new-feud.txt'): continue  # (these come later)
+for f in ['new-baby.txt', 'new-child.txt', 'new-teen.txt', 'new-adult.txt', 'new-senior.txt', 'new-affair.txt', 'new-home.txt', 'new-business.txt', 'new-sport.txt', 'new-festival.txt', 'new-feud.txt', 'new-talent.txt']:
+    if not os.path.exists(os.path.join(new, f)) and f in ('new-home.txt', 'new-business.txt', 'new-sport.txt', 'new-festival.txt', 'new-feud.txt', 'new-talent.txt'): continue  # (these come later)
     for b in blocks(os.path.join(new, f)):
         L, ch = parse(b)
         eid = L['ID']; when = L.get('When', '')
@@ -210,17 +234,24 @@ for f in ['new-baby.txt', 'new-child.txt', 'new-teen.txt', 'new-adult.txt', 'new
             if r and r not in src_cmds and r not in DEFAULT_TARGET: problems.append(f'{eid}: no target for request {r}')
             w1 = entry.get('when')
             if r and w1 in TIE_WHEN and r not in TIE_REQ_OK.get(w1, {'MAKE_PEACE', 'FORM_ALLIANCE', 'COMPLAIN'} if w1 in ('tieNeighbour', 'tieRival', 'tieWork') else {'MAKE_PEACE', 'FORM_ALLIANCE'}): problems.append(f'{eid}: request {r} does not fit {w1}')
+            if r and w1 in TA_REQ_OK and r not in TA_REQ_OK[w1]: problems.append(f'{eid}: request {r} does not fit {w1}')
+            if any(k in e for k in ('feud', 'ally')) and w1 in TA_WHEN and (w1 != 'talentRival' or 'ally' in e): problems.append(f'{eid}: FEUD only in talentRival')
             targets.append(src_cmds.get(r) or DEFAULT_TARGET.get(r) if r else None)
         for e in fx:
             if 'mem' in e: mems_new_set.add(e['mem'])
         if needs: mems_new_used.add(needs)
         a0 = float(ages.group(1))
-        stage = STAGE.get(eid[:2]) or (('child' if a0 < 12 else 'teen' if a0 < 18 else 'adult' if a0 < 60 else 'senior') if eid[:2] in ('SP', 'FE', 'FA') else 'senior' if a0 >= 65 else 'adult')  # HM, BZ: by age; SP, FE: the game's stages
+        stage = STAGE.get(eid[:2]) or (('child' if a0 < 12 else 'teen' if a0 < 18 else 'adult' if a0 < 60 else 'senior') if eid[:2] in ('SP', 'FE', 'FA', 'TA') else 'senior' if a0 >= 65 else 'adult')  # HM, BZ: by age; SP, FE: the game's stages
         if L.get('Only'):
             only = [x.strip() for x in L['Only'].split(',') if x.strip()]
             if not only or set(only) - FEST_IDS: problems.append(f'{eid}: Only has unknown festivals {set(only) - FEST_IDS}')
             entry['only'] = only
-        if eid[:2] == 'FA' and stage == 'adult' and float(ages.group(2)) >= 60: entry['stages'] = ['adult', 'senior']  # feud moments reach seniors too
+        if eid[:2] in ('FA', 'TA') and stage == 'adult' and float(ages.group(2)) >= 60: entry['stages'] = ['adult', 'senior']  # feud and talent moments reach seniors too
+        if eid[:2] == 'TA': entry['stages'] = [k for k, lo, hi in (('child', 3, 12), ('teen', 12, 18), ('adult', 18, 60), ('senior', 60, 999)) if a0 < hi and float(ages.group(2)) >= lo]  # every stage its ages touch
+        if L.get('Field'):
+            if L['Field'].strip() not in TA_FIELDS or eid[:2] != 'TA': problems.append(f'{eid}: Field "{L["Field"]}" unknown')
+            elif entry.get('when') == 'talentRival' and L['Field'].strip() not in ('music', 'art'): problems.append(f'{eid}: talentRival is only music or art')
+            else: entry['field'] = L['Field'].strip()
         entry.update({'id': eid, 'stage': stage, 'minAge': float(ages.group(1)), 'maxAge': float(ages.group(2)), 'mature': L.get('Mature', '').lower() == 'yes', 'needs': needs, 'fx': fx, 'targets': targets})
         fresh.append(entry)
         add_texts(eid, L, ch, ['a', 'b', 'c', 'd'][:len(ch)], names, ['ZH', 'JA', 'KO', 'ES'])
@@ -283,6 +314,12 @@ FXW = {
         'act.CONFESS': 'Contarle a {other} la aventura', 'cmd.CONFESS.stayed': 'Le contaste a {other} la aventura. Se quedó, pero recuperar la confianza llevará tiempo.', 'cmd.CONFESS.left': 'Le contaste a {other} la aventura y te dejó.',
         'cmd.CONFESS.no_affair': 'No hay nada que confesar.', 'cmd.CONFESS.no_partner': 'No tienes pareja.', 'cmd.CONFESS.mature_off': 'Las historias para adultos están desactivadas.'},
 }
+# Talent moments (TA-xxx): skill in your talent and how known you are.
+FXW["en"].update({'fx.tskill': "{field} skill {n}", 'fx.tfame': "fame {n}"})
+FXW["zh-Hans"].update({'fx.tskill': "{field}技能 {n}", 'fx.tfame': "名气 {n}"})
+FXW["ja"].update({'fx.tskill': "{field}の技術 {n}", 'fx.tfame': "知名度 {n}"})
+FXW["ko"].update({'fx.tskill': "{field} 실력 {n}", 'fx.tfame': "인지도 {n}"})
+FXW["es"].update({'fx.tskill': "habilidad en {field} {n}", 'fx.tfame': "fama {n}"})
 # Feud moments (FA-xxx): the words for a feud or an alliance that changed or ended.
 FXW["en"].update({'fx.feud': "feud with {name} {n}", 'fx.ally': "alliance with {name} {n}", 'fx.end.feud': "the quarrel with {name} is over", 'fx.end.ally': "the alliance with {name} faded"})
 FXW["zh-Hans"].update({'fx.feud': "与{name}的积怨 {n}", 'fx.ally': "与{name}的同盟 {n}", 'fx.end.feud': "与{name}的争执结束了", 'fx.end.ally': "与{name}的同盟淡了"})

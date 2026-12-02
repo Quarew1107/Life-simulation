@@ -62,6 +62,7 @@
     let cond = n.needs ? `new:${n.id}` : base;
     if (n.needs) Pl.CONDITIONS[cond] = (w, p) => !!(st(w).memories && st(w).memories[n.needs]) && (!Pl.CONDITIONS[base] || Pl.CONDITIONS[base](w, p));
     if (n.only) { const inner = cond; cond = `only:${n.id}`; Pl.CONDITIONS[cond] = (w, p) => (!Pl.CONDITIONS[inner] || Pl.CONDITIONS[inner](w, p)) && !!Pl.festIdNow && n.only.includes(Pl.festIdNow(w, p)); } // (festival moments: only for these festivals)
+    if (n.field) { const inner2 = cond; cond = `field:${n.id}`; Pl.CONDITIONS[cond] = (w, p) => (!Pl.CONDITIONS[inner2] || Pl.CONDITIONS[inner2](w, p)) && !!p.talent && p.talent.id === n.field; } // (talent moments: only for this talent)
     Pl.EVENTS.push({ id: n.id, stages: n.stages || [n.stage], minAge: n.minAge, maxAge: n.maxAge, when: cond, chance: t ? Math.min(0.3, t.chance) : 0.3, cooldown: 99999, expires: t ? t.expires : 20,
       imp: n.when === 'affairFound' ? 2 : 1, params: t ? t.params : n.params, mature: n.mature || (t && t.mature), fresh: true, callback: n.needs || undefined,
       choices: n.fx.map((f, i) => (f.req ? { id: 'abcd'[i], cmd: f.req, target: n.targets[i] } : { id: 'abcd'[i], story: true })) });
@@ -132,6 +133,10 @@
     if (sp && e.form) { const was = sp.form || 0; sp.form = U.clamp(was + e.form, -10, 10); const d = Math.round(sp.form - was); if (d) out.push(['form', d]); }
     if (sp && e.fame) { const was = sp.fame || 0; sp.fame = U.clamp(was + e.fame, 0, 100); if (sp.fame !== was) out.push(['fame', sp.fame - was]); }
     if (sp && e.inj && !(p.injuredUntil > w.day)) { const days = Pl.rng(w).int(7, 21); p.injuredUntil = w.day + days; sp.inj = (sp.inj || 0) + 1; out.push(['injury', Math.ceil(days / 7)]); }
+    // Talent moments (TA-xxx): skill in your talent (0-100) and fame (0-100), only while you practise (js/sim/talent.js).
+    const ta = p.talent && LES.Talent && LES.Talent.active(p) ? p.talent : null;
+    if (ta && e.tskill) { const was = ta.skill; ta.skill = U.clamp(Math.round((ta.skill + e.tskill) * 10) / 10, 0, 100); ta.best = Math.max(ta.best || 0, ta.skill); const d = Math.round(ta.skill - was); if (d) out.push(['tskill', d, ta.id]); }
+    if (ta && e.tfame) { const was = ta.fame || 0; ta.fame = U.clamp(was + e.tfame, 0, 100); if (!ta.fame) delete ta.fame; const d = (ta.fame || 0) - was; if (d) out.push(['tfame', d]); }
     // Feud moments (FA-xxx): a feud gets more or less bitter, an alliance stronger or weaker (heat 0-100,
     // js/sim/ties.js). A feud that cools below 8 is let go; an alliance below 10 drifts apart. Only an existing tie
     // changes, except that a positive FEUD with someone you are not tied to starts a small quarrel (taking sides).
@@ -195,6 +200,8 @@
       if (c === 'time') return { key: 'fx.time', params: { count: v } };
       if (c === 'skill' || c === 'form' || c === 'fame') return { key: `fx.${c}`, params: { n: sign(v) } };
       if (c === 'injury') return { key: 'fx.injury', params: { count: v } };
+      if (c === 'tskill') return { key: 'fx.tskill', params: { n: sign(v), field: { key: `ta.lc.${x}` } } };
+      if (c === 'tfame') return { key: 'fx.tfame', params: { n: sign(v) } };
       if (c === 'feud' || c === 'ally') return { key: `fx.${c}`, params: { name: v, n: sign(x) } };
       if (c === 'tieEnd') return { key: `fx.end.${x}`, params: { name: v } };
       return { key: 'fx.cost', params: { amt: v } };
