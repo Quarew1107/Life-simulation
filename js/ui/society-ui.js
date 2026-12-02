@@ -60,6 +60,7 @@
         </div>
         <div class="note">${t('so.relNote')}</div></div>
       ${UI.tiesTownHtml ? UI.tiesTownHtml(w) : ''}
+      ${UI.talentTownHtml ? UI.talentTownHtml(w) : ''}
       <p class="note">${t('so.disclaimer', { seed: w.cfg.seed })}</p>`;
     if (h.length) {
       LES.Charts.line($('so-cut'), {

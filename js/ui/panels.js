@@ -383,6 +383,7 @@
     if (fam.length) html += `<div class="card"><h3>${esc(T('pn.family'))}</h3>${p.parents.length || p.children.length || p.partnerId !== null || p.exPartners.length ? LES.Extras.familyTreeSvg(w, p) : ''}<ul class="list-plain">${fam.map(([k, v]) => `<li><span class="muted">${esc(k)}</span><span style="text-align:right">${v}</span></li>`).join('')}</ul></div>`;
 
     if (UI.tiesCard) html += UI.tiesCard(w, p); // feuds and allies (rules revision 17)
+    if (UI.talentCard) html += UI.talentCard(w, p); // talent careers (rules revision 18)
 
     // Life story
     const entries = p.log.slice().reverse().slice(0, 150);

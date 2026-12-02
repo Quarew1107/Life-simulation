@@ -4007,6 +4007,14 @@
     for (const lang of ['zh-Hans', 'ja', 'ko', 'es']) { await new Promise(r => I.set(lang, r)); for (const l of lines) { const x = I.sentence(l); if (x === l || /prize at|talent agent|copying|town concert|theatre show/.test(x)) tmiss.push(`${lang}: ${x}`); } }
     await new Promise(r => I.set('en', r));
     check('The new talent lines read in Chinese, Japanese, Korean and Spanish', !tmiss.length, tmiss.slice(0, 4).join(' / '));
+    // Step 3: the screens.
+    const UI = LES.UI, card = UI.talentCard(tw, sg), town = UI.talentTownHtml(tw), rep = UI.talentReport(tw), fm = UI.famous(tw, 50);
+    check('The person panel shows the talent card (field, level, skill, rating, agency, prizes)', /🎵 Music/.test(card) && /skill \d+\/100/.test(card) && /Signed with an agency/.test(card) && UI.talentCard(tw, tw.living.find(p => !p.talent)) === '');
+    check('The Society tab shows the town\'s arts card: levels, the arts centre, recent events, fake agents, copying', /Arts &amp; talent|Arts & talent/.test(town) && /Arts Centre opened/.test(town) && /took part\)/.test(town) && /Fake agents/.test(town) && /Famous people/.test(town));
+    check('Famous people: one list for talent and sport, most famous first (fame 20 and up)', fm.every((x, i) => x.fame >= 20 && (i === 0 || fm[i - 1].fame >= x.fame)) && fm.some(x => x.p.talent && x.fame === x.p.talent.fame) && (!tw.living.some(p => p.sport && p.sport.fame >= 20 && !(p.talent && p.talent.fame >= p.sport.fame)) || fm.some(x => /🏅/.test(x.what))));
+    check('The report has an arts section; older rules show none', /<section><h2>Arts &amp; talent|<section><h2>Arts & talent/.test(rep) && UI.talentReport(old) === '' && UI.talentTownHtml(old) === '');
+    await new Promise(r => I.set('zh-Hans', r)); const zt = UI.talentTownHtml(tw) + UI.talentCard(tw, sg); await new Promise(r => I.set('en', r));
+    check('...and in Chinese, with no English left on the cards', /艺术与才艺/.test(zt) && /音乐/.test(zt) && !/practising|Famous|took part|Signed with|skill \d/.test(zt), zt.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 200));
     check('Saved and loaded, talents come back', (() => { const w2 = LES.Save.fromJSON(LES.Save.toJSON(tw)); return w2.talent && w2.people[star.id].talent.id === 'acting' && w2.hash() === tw.hash() && !w2.checkInvariants().length; })());
   }
 
@@ -4060,7 +4068,8 @@
     const tad = tw.living.filter(p => p.adult && p.alive && !p.away);
     const shop = tw.biz.find(z => z.open && z.managerId >= 0);
     if (shop) {
-      const m = tw.people[shop.managerId], fr = tad.find(q => q !== m && !T.between(tw, q, m) && T.allies(tw, q).length < 5 && T.feuds(tw, q).length < 3), en = tad.find(q => q !== m && q !== fr && !T.between(tw, q, m) && T.feuds(tw, q).length < 3);
+      for (const x of T.of(tw, tw.people[shop.managerId]).slice()) T.end(tw, x, 'drift'); // (a clean slate: the owner's own ties depend on the town's history)
+      const m = tw.people[shop.managerId], fr = tad.find(q => q !== m && q.id !== m.partnerId && !q.inst && !T.between(tw, q, m) && T.allies(tw, q).length < 5 && T.feuds(tw, q).length < 3), en = tad.find(q => q !== m && q !== fr && q.id !== m.partnerId && !q.inst && !T.between(tw, q, m) && T.feuds(tw, q).length < 3);
       T.ally(tw, fr, m, 'trade'); T.feud(tw, en, m, 'customers', 50);
       check('Hiring: the owner favours an ally (x1.25) and turns down an enemy (x0.3)', T.hireMul(tw, fr, { biz: shop.id }) === 1.25 && T.hireMul(tw, en, { biz: shop.id }) === 0.3);
     } else check('Hiring: (no business yet: skipped)', true);

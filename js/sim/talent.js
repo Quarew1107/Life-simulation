@@ -122,7 +122,7 @@
   TA.findTeacher = function (w, p, counts) {
     const pay = TA.payer(w, p);
     if (!pay) return null;
-    return TA.teachers(w, p.talent.id).filter(c => c !== p && c !== pay && (counts.get(c.id) || 0) < TA.STUDENTS_MAX)
+    return TA.teachers(w, p.talent.id).filter(c => c !== p && c !== pay && c.talent.teacher !== p.id && c.talent.best >= p.talent.skill + 10 && (counts.get(c.id) || 0) < TA.STUDENTS_MAX) // (a teacher is clearly better, and never one of your own students)
       .map(c => ({ c, q: TA.teachQ(w, c) })).filter(x => pay.cash - 2 * pay.mcost >= 3 * TA.fee(w, x.q)).sort((a, b) => b.q - a.q || a.c.id - b.c.id)[0] || null;
   };
   TA.wage = (w, job, r) => Math.round(w.px(C.TALENT_JOBS[job].salary * w.macro().wageMult * U.clamp(0.5 + (r - 70) / 30, 0.5, 2)) / 1000) * 1000;
@@ -221,6 +221,7 @@
       if (t.teacher >= 0) {
         const c = w.people[t.teacher];
         if (!c || !c.talent || c.talent.id !== t.id || c === p) errs.push(`talent: ${p.id} has a teacher ${t.teacher} who does not teach ${t.id}`);
+        else if (c.talent.teacher === p.id) errs.push(`talent: ${p.id} and ${c.id} teach each other`);
         if (!TA.active(p)) errs.push(`talent: ${p.id} stopped but keeps a teacher`);
         counts.set(t.teacher, (counts.get(t.teacher) || 0) + 1);
       }
