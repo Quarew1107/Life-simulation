@@ -3256,7 +3256,7 @@
     }
     check('All 320 moments and 40 callbacks have effects and English texts (title, situation, choices, results)', orig.length === 320 && cbs.length === 40 && !noFx.length && !noText.length, `${noFx.slice(0, 5)} ${noText.slice(0, 5)}`);
     const per = {}; for (const e of fresh) { const k = e.id.slice(0, 2); per[k] = (per[k] || 0) + 1; }
-    const weak = fresh.filter(e => e.choices.some(c => { const f = Pl.effectsOf(e.id, c.id) || {}; return !(c.cmd || f.trait || f.bond || f.rep || f.grow || f.their || f.susp || f.cost || f.mem || f.skill || f.form || f.fame || f.inj); })).map(e => e.id); // (skill, form, fame, injury: the sport moments)
+    const weak = fresh.filter(e => e.choices.some(c => { const f = Pl.effectsOf(e.id, c.id) || {}; return !(c.cmd || f.trait || f.bond || f.rep || f.grow || f.their || f.susp || f.cost || f.mem || f.skill || f.form || f.fame || f.inj || f.feud || f.ally); })).map(e => e.id); // (skill, form, fame, injury: the sport moments; feud, ally: the feud moments)
     check('The new moments: at least 10 for each stage, 20 for adults and 10 about affairs (mature stories only), each choice with a real effect besides mood', per.BA >= 10 && per.CH >= 10 && per.TE >= 10 && per.AD >= 20 && per.SE >= 10 && per.AF >= 10 && fresh.filter(e => e.id.startsWith('AF')).every(e => e.mature) && fresh.every(e => Pl.CONDITIONS[e.when] || !e.when) && !weak.length, JSON.stringify(per) + weak.join(','));
     check('Every callback borrows a real situation and needs its memory', cbs.every(e => Pl.CONDITIONS[e.when] && (Pl.CALLBACKS.find(c => c.id === e.id) || {}).mem === e.callback));
     // Balance: the mood the reactions add stays close to the old reactions, stage by stage (per choice, on average).
@@ -4055,7 +4055,34 @@
     T.feud(w, me, cand, 'election', 40);
     check('...but not about an election rivalry', req(w, 'COMPLAIN', { pid: cand.id }) === 'not_council');
     check('Moments see your feuds and allies, with the right names', Pl.CONDITIONS.tieFeud(w, me) && Pl.PARAMS.tieElection(w, me).rival === P.name(cand) && Pl.CONDITIONS.tieAlly(w, me) && Pl.PARAMS.tieAlly(w, me).ally === P.name(pal));
-    const I = LES.I18n, keys = ['act.MAKE_PEACE', 'cmd.MAKE_PEACE.ok', 'cmd.FORM_ALLIANCE.declined', 'cmd.COMPLAIN.upheld', 'tie.title', 'ti.town', 'ti.note'], miss = [];
+    // ChatGPT's 50 feud moments (FA-001..050): situations, names, requests and a real effect on every choice.
+    const fa = Pl.EVENTS.filter(e => /^FA-/.test(e.id)), badF = [];
+    for (const e of fa) {
+      if (!Pl.CONDITIONS[e.when] || !Pl.PARAMS[e.params]) badF.push(`${e.id}: ${e.when}`);
+      for (const ch of e.choices) { if (ch.cmd && (!Pl.HANDLERS[ch.cmd] || !Pl.TARGETS[ch.target])) badF.push(`${e.id}.${ch.id}: ${ch.cmd}/${ch.target}`); const f = Pl.effectsOf(e.id, ch.id); if (!f || !Object.keys(f).some(k => !['happy', 'stress', 'energy', 'time'].includes(k))) badF.push(`${e.id}.${ch.id}: no effect`); }
+    }
+    check('All 50 feud moments are in the game: situations, names, requests and a real effect on every choice; adult ones reach seniors, the child ones children and teens', fa.length === 50 && !badF.length && fa.filter(e => e.when === 'tieFeud').every(e => e.stages.includes('senior')) && fa.filter(e => e.when === 'tieChild').every(e => ['child', 'teen'].includes(e.stages[0])), badF.slice(0, 4).join(' '));
+    // The two new effects: FEUD and ALLY +-n, in the journal's words.
+    for (const x of T.feuds(w, me).slice()) T.end(w, x, 'drift');
+    const [r1, r2, r3] = others.filter(q => ![foe, pal, foe2, cand, nb].includes(q) && T.of(w, q).length === 0), R = LES.I18n.render;
+    const t1 = T.feud(w, me, r1, 'neighbours', 40, { noSides: true }), ft = R(Pl.fxText(Pl.applyEffects(w, me, { feud: [['rival', -10]] }, { rival: P.name(r1) })));
+    check('FEUD -10 in a moment: the feud cools by 10, in the journal\'s words', t1.heat === 30 && /feud with .* -10/.test(ft), ft);
+    t1.heat = 15;
+    const et = R(Pl.fxText(Pl.applyEffects(w, me, { feud: [['rival', -10]], ally: [['ally', -5]] }, { rival: P.name(r1), ally: P.name(pal) })));
+    check('...a feud cooled below 8 is let go; ALLY -5 weakens an alliance', !T.isFeud(w, me, r1) && /quarrel with .* is over/.test(et) && /alliance with .* -5/.test(et), et);
+    Pl.applyEffects(w, me, { feud: [['rival', 5]] }, { rival: P.name(r2) });
+    check('A positive FEUD with someone you are not tied to starts a small quarrel', T.isFeud(w, me, r2) && T.between(w, me, r2).heat === 20);
+    const t3 = T.feud(w, me, r3, 'work', 50, { noSides: true }), e1 = req(w, 'FORM_ALLIANCE', { pid: r3.id }); t3.heat = 25;
+    let a2 = 'declined'; for (let k = 0; k < 30 && a2 === 'declined'; k++) a2 = req(w, 'FORM_ALLIANCE', { pid: r3.id });
+    check('Teaming up with a rival: refused while the feud is bitter; once it cools below 40 they may agree, and the feud becomes an alliance', e1 === 'enemy' && a2 === 'ok_rival' && T.isAlly(w, me, r3) && !T.isFeud(w, me, r3), `${e1} ${a2}`);
+    // A real choice: FA-001 names your feud's rival; sharing the table cools it.
+    const t4 = T.between(w, me, r2); t4.heat = 40;
+    const fev = Pl.EVENTS.find(e => e.id === 'FA-001'), item = { uid: 't-FA-001', ev: fev.id, day: w.day, expires: w.day + 20, params: Pl.PARAMS[fev.params](w, me) };
+    w.player.cool = {}; w.player.hoursDay = -1; w.player.inbox.push(item);
+    const rc = Pl.choose(w, item.uid, 'b'); Pl.tick(w);
+    const jj = w.player.journal.filter(x => x.kind === 'choice').pop();
+    check('Choosing "Share the table quietly" in FA-001: the feud with the named rival cools by 10, and the journal says so', item.params.pid === r2.id && !!rc && !rc.error && t4.heat === 30 && !!jj && jj.ev === 'FA-001' && /feud with/.test(R(jj)) && !w.checkInvariants().length, `${rc && rc.error} ${t4.heat} ${jj && R(jj)}`);
+    const I = LES.I18n, keys = ['act.MAKE_PEACE', 'cmd.MAKE_PEACE.ok', 'cmd.FORM_ALLIANCE.declined', 'cmd.COMPLAIN.upheld', 'tie.title', 'ti.town', 'ti.note', 'fx.feud', 'fx.end.feud', 'cmd.FORM_ALLIANCE.ok_rival', 'ev.FA-001.title', 'ev.FA-050.c.res'], miss = [];
     for (const l of ['zh-Hans', 'es', 'ja', 'ko']) { await new Promise(r => I.set(l, r)); for (const k of keys) if (!I.has(k, l)) miss.push(`${l}:${k}`); }
     await new Promise(r => I.set('en', r));
     check('The requests and cards have texts in all five languages', !miss.length, miss.slice(0, 4).join(' '));

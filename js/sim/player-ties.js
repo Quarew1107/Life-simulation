@@ -78,18 +78,20 @@
         if (!q || !here(q) || q === p) return 'gone';
         if (!q.adult) return 'too_young';
         const t = tie(w, p, q);
-        if (t) return t.k === 'ally' ? 'already' : 'enemy';
+        if (t) return t.k === 'ally' ? 'already' : t.heat >= 40 ? 'enemy' : null; // a cooled feud can turn into an alliance
         if (p.partnerId === q.id) return 'partner';
         return TI().allies(w, p).length >= TI().MAX_ALLIES || TI().allies(w, q).length >= TI().MAX_ALLIES ? 'too_many' : null;
       },
       params(w, p, a) { return { other: name(w.people[a.pid]) }; },
       run(w, p, a) {
-        const q = w.people[a.pid], params = { other: name(q) };
+        const q = w.people[a.pid], params = { other: name(q) }, f = tie(w, p, q);
         st(w).played = true;
-        const chance = U.clamp(0.2 + bond(w, q.id) / 200 + 0.04 * (p.att[C.CHA] - 5) + 0.2 * resp(q) + (sameWork(p, q) || sameBlock(w, p, q) ? 0.1 : 0) + 0.03 * (P.prestige(p) - P.prestige(q)), 0.05, 0.9);
+        let chance = U.clamp(0.2 + bond(w, q.id) / 200 + 0.04 * (p.att[C.CHA] - 5) + 0.2 * resp(q) + (sameWork(p, q) || sameBlock(w, p, q) ? 0.1 : 0) + 0.03 * (P.prestige(p) - P.prestige(q)), 0.05, 0.9);
+        if (f) chance *= 0.5; // a rival (the feud has cooled below 40): half as likely
         if (Pl.rng(w).next() >= chance) return { code: 'declined', params };
-        TI().ally(w, p, q, allyWhy(w, p, q), { heat: 45 }); setBond(w, q.id, bond(w, q.id) + 5);
-        return { code: 'ok', params };
+        if (f) TI().end(w, f, 'talk');
+        TI().ally(w, p, q, allyWhy(w, p, q), { heat: f ? 30 : 45 }); setBond(w, q.id, bond(w, q.id) + 5);
+        return { code: f ? 'ok_rival' : 'ok', params };
       },
     },
     COMPLAIN: {

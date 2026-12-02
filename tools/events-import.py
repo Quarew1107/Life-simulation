@@ -72,6 +72,12 @@ def effects(text, names, where):
             if abs(v) > lim or (m.group(1) == 'SKILL' and v < 0): problems.append(f'{where}: {tok} out of range')
             e[m.group(1).lower()] = e.get(m.group(1).lower(), 0) + v; continue
         if tok == 'INJURY minor': e['inj'] = 1; continue
+        # feud moments (FA-xxx, Dec 2026): a feud more or less bitter, an alliance stronger or weaker
+        m = re.fullmatch(r'(FEUD|ALLY) \{(\w+)\} ([+-]\d+)', tok)
+        if m:
+            if m.group(2) not in names: problems.append(f'{where}: {m.group(1)} {{{m.group(2)}}} not an available name')
+            if not 5 <= abs(int(m.group(3))) <= 20: problems.append(f'{where}: {tok} out of range')
+            e.setdefault(m.group(1).lower(), []).append([m.group(2), int(m.group(3))]); continue
         problems.append(f'{where}: unknown effect "{tok}"')
     return e
 
@@ -141,7 +147,9 @@ DEFAULT_TARGET = {'AFFAIR': 'personInCard', 'END_AFFAIR': 'endAffair', 'CONFESS'
                   **{k: 'sportNone' for k in ['TRAIN_HARD', 'TRAIN_LIGHT', 'TRY_OUT', 'ENTER_EVENT', 'SIGN_CONTRACT', 'RETIRE_SPORT', 'BECOME_COACH', 'REPORT_BRIBE', 'TAKE_BRIBE', 'USE_SUPPLEMENT']},
                   # festivals and seasons (Dec 2026, js/sim/player-festival.js)
                   'VISIT_OPEN_HOUSE': 'fsOpenHouse', 'HOLIDAY_PROGRAMME': 'fsKid',
-                  **{k: 'fsNone' for k in ['GO_HOME', 'HOST_OPEN_HOUSE', 'GIVE_ANGPOW', 'FESTIVAL_STALL', 'SEASONAL_JOB', 'TAKE_LEAVE', 'PREPARE_FLOOD', 'EVACUATE', 'JOIN_CLEANUP']}}
+                  **{k: 'fsNone' for k in ['GO_HOME', 'HOST_OPEN_HOUSE', 'GIVE_ANGPOW', 'FESTIVAL_STALL', 'SEASONAL_JOB', 'TAKE_LEAVE', 'PREPARE_FLOOD', 'EVACUATE', 'JOIN_CLEANUP']},
+                  # feuds and alliances (Dec 2026, js/sim/player-ties.js): the person the moment names (params.pid)
+                  'MAKE_PEACE': 'tiPid', 'FORM_ALLIANCE': 'tiPid', 'COMPLAIN': 'tiPid', 'TAKE_SIDES': 'tiSides'}
 AFFAIR_WHEN = {'affairChance': ('affairChance', {'other', 'partner'}), 'affairOn': ('affair', {'lover', 'partner'}), 'affairLong': ('affair', {'lover', 'partner'}),
                'affairSuspect': ('affair', {'lover', 'partner'}), 'affairFound': ('affair', {'lover', 'partner'}), 'affairOver': ('affair', {'lover', 'partner'})}
 # Home moments (new-home.txt, IDs HM-xxx): the situations of js/sim/player-home.js and the names each offers.
@@ -160,6 +168,13 @@ HOME_WHEN.update({'festPrep': {'festival', 'parent'}, 'festHome': {'festival', '
                   'festHosting': {'festival', 'guest'}, 'festGiving': {'festival', 'child'}, 'festChild': {'festival', 'elder'}, 'schoolHoliday': {'parent', 'friend'}, 'holidayParent': {'child'},
                   'seasonalWork': {'festival', 'boss'}, 'floodWarning': {'neighbour'}, 'floodShelter': {'neighbour', 'volunteer'}, 'floodCleanup': {'neighbour', 'friend'}, 'floodHelper': {'neighbour'},
                   'badAir': {'friend'}, 'snowDay': {'friend'}, 'rainySeason': {'friend'}})
+# Feud moments (new-feud.txt, IDs FA-xxx): the situations of js/sim/player-ties.js. Requests act on params.pid: the
+# rival in most, the friend in tieFriendFeud, so MAKE_PEACE and COMPLAIN are not allowed there or for a child.
+TIE_WHEN = {'tieFeud': {'rival'}, 'tieNeighbour': {'neighbour'}, 'tieRival': {'rival'}, 'tieWork': {'colleague'}, 'tieFamily': {'relative'},
+            'tieElection': {'rival'}, 'tieBitter': {'rival'}, 'tiePeace': {'festival', 'rival'}, 'tieAlly': {'ally'}, 'tieAllyNeed': {'ally'},
+            'tieFriendFeud': {'friend', 'rival'}, 'tieChild': {'parent', 'rival'}}
+HOME_WHEN.update(TIE_WHEN)
+TIE_REQ_OK = {'tieFriendFeud': {'TAKE_SIDES', 'FORM_ALLIANCE'}, 'tieChild': set()}
 FEST_IDS = {'raya', 'cny', 'deepavali', 'christmas', 'gawai', 'merdeka', 'easter', 'bonfire', 'july4', 'halloween', 'thanksgiving', 'qingming', 'dragonboat', 'midautumn', 'nationalday', 'newyear'}
 PH = {}  # names each original moment offers: from its texts
 for k, v in texts['en'].items():
@@ -167,8 +182,8 @@ for k, v in texts['en'].items():
     if m and m.group(1) in EV: PH.setdefault(m.group(1), set()).update(re.findall(r'\{(\w+)\}', v))
 STAGE = {'BA': 'baby', 'CH': 'child', 'TE': 'teen', 'AD': 'adult', 'SE': 'senior', 'AF': 'adult'}
 fresh, mems_new_set, mems_new_used = [], set(), set()
-for f in ['new-baby.txt', 'new-child.txt', 'new-teen.txt', 'new-adult.txt', 'new-senior.txt', 'new-affair.txt', 'new-home.txt', 'new-business.txt', 'new-sport.txt', 'new-festival.txt']:
-    if not os.path.exists(os.path.join(new, f)) and f in ('new-home.txt', 'new-business.txt', 'new-sport.txt', 'new-festival.txt'): continue  # (these come later)
+for f in ['new-baby.txt', 'new-child.txt', 'new-teen.txt', 'new-adult.txt', 'new-senior.txt', 'new-affair.txt', 'new-home.txt', 'new-business.txt', 'new-sport.txt', 'new-festival.txt', 'new-feud.txt']:
+    if not os.path.exists(os.path.join(new, f)) and f in ('new-home.txt', 'new-business.txt', 'new-sport.txt', 'new-festival.txt', 'new-feud.txt'): continue  # (these come later)
     for b in blocks(os.path.join(new, f)):
         L, ch = parse(b)
         eid = L['ID']; when = L.get('When', '')
@@ -193,16 +208,19 @@ for f in ['new-baby.txt', 'new-child.txt', 'new-teen.txt', 'new-adult.txt', 'new
         for e in fx:
             r = e.get('req')
             if r and r not in src_cmds and r not in DEFAULT_TARGET: problems.append(f'{eid}: no target for request {r}')
+            w1 = entry.get('when')
+            if r and w1 in TIE_WHEN and r not in TIE_REQ_OK.get(w1, {'MAKE_PEACE', 'FORM_ALLIANCE', 'COMPLAIN'} if w1 in ('tieNeighbour', 'tieRival', 'tieWork') else {'MAKE_PEACE', 'FORM_ALLIANCE'}): problems.append(f'{eid}: request {r} does not fit {w1}')
             targets.append(src_cmds.get(r) or DEFAULT_TARGET.get(r) if r else None)
         for e in fx:
             if 'mem' in e: mems_new_set.add(e['mem'])
         if needs: mems_new_used.add(needs)
         a0 = float(ages.group(1))
-        stage = STAGE.get(eid[:2]) or (('child' if a0 < 12 else 'teen' if a0 < 18 else 'adult' if a0 < 60 else 'senior') if eid[:2] in ('SP', 'FE') else 'senior' if a0 >= 65 else 'adult')  # HM, BZ: by age; SP, FE: the game's stages
+        stage = STAGE.get(eid[:2]) or (('child' if a0 < 12 else 'teen' if a0 < 18 else 'adult' if a0 < 60 else 'senior') if eid[:2] in ('SP', 'FE', 'FA') else 'senior' if a0 >= 65 else 'adult')  # HM, BZ: by age; SP, FE: the game's stages
         if L.get('Only'):
             only = [x.strip() for x in L['Only'].split(',') if x.strip()]
             if not only or set(only) - FEST_IDS: problems.append(f'{eid}: Only has unknown festivals {set(only) - FEST_IDS}')
             entry['only'] = only
+        if eid[:2] == 'FA' and stage == 'adult' and float(ages.group(2)) >= 60: entry['stages'] = ['adult', 'senior']  # feud moments reach seniors too
         entry.update({'id': eid, 'stage': stage, 'minAge': float(ages.group(1)), 'maxAge': float(ages.group(2)), 'mature': L.get('Mature', '').lower() == 'yes', 'needs': needs, 'fx': fx, 'targets': targets})
         fresh.append(entry)
         add_texts(eid, L, ch, ['a', 'b', 'c', 'd'][:len(ch)], names, ['ZH', 'JA', 'KO', 'ES'])
@@ -265,6 +283,12 @@ FXW = {
         'act.CONFESS': 'Contarle a {other} la aventura', 'cmd.CONFESS.stayed': 'Le contaste a {other} la aventura. Se quedó, pero recuperar la confianza llevará tiempo.', 'cmd.CONFESS.left': 'Le contaste a {other} la aventura y te dejó.',
         'cmd.CONFESS.no_affair': 'No hay nada que confesar.', 'cmd.CONFESS.no_partner': 'No tienes pareja.', 'cmd.CONFESS.mature_off': 'Las historias para adultos están desactivadas.'},
 }
+# Feud moments (FA-xxx): the words for a feud or an alliance that changed or ended.
+FXW["en"].update({'fx.feud': "feud with {name} {n}", 'fx.ally': "alliance with {name} {n}", 'fx.end.feud': "the quarrel with {name} is over", 'fx.end.ally': "the alliance with {name} faded"})
+FXW["zh-Hans"].update({'fx.feud': "与{name}的积怨 {n}", 'fx.ally': "与{name}的同盟 {n}", 'fx.end.feud': "与{name}的争执结束了", 'fx.end.ally': "与{name}的同盟淡了"})
+FXW["ja"].update({'fx.feud': "{name}との確執 {n}", 'fx.ally': "{name}との同盟 {n}", 'fx.end.feud': "{name}との争いが終わった", 'fx.end.ally': "{name}との同盟が自然に消えた"})
+FXW["ko"].update({'fx.feud': "{name}와의 앙금 {n}", 'fx.ally': "{name}와의 동맹 {n}", 'fx.end.feud': "{name}와의 다툼이 끝났다", 'fx.end.ally': "{name}와의 동맹이 멀어졌다"})
+FXW["es"].update({'fx.feud': "enemistad con {name} {n}", 'fx.ally': "alianza con {name} {n}", 'fx.end.feud': "se acabó la disputa con {name}", 'fx.end.ally': "la alianza con {name} se enfrió"})
 # {sport} in a sport moment: the sport's own name in each language (in lowercase where a language writes it so).
 for l in LANGS:
     src = open(f'js/i18n/{l}.js', encoding='utf-8').read()

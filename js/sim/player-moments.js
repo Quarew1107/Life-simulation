@@ -62,7 +62,7 @@
     let cond = n.needs ? `new:${n.id}` : base;
     if (n.needs) Pl.CONDITIONS[cond] = (w, p) => !!(st(w).memories && st(w).memories[n.needs]) && (!Pl.CONDITIONS[base] || Pl.CONDITIONS[base](w, p));
     if (n.only) { const inner = cond; cond = `only:${n.id}`; Pl.CONDITIONS[cond] = (w, p) => (!Pl.CONDITIONS[inner] || Pl.CONDITIONS[inner](w, p)) && !!Pl.festIdNow && n.only.includes(Pl.festIdNow(w, p)); } // (festival moments: only for these festivals)
-    Pl.EVENTS.push({ id: n.id, stages: [n.stage], minAge: n.minAge, maxAge: n.maxAge, when: cond, chance: t ? Math.min(0.3, t.chance) : 0.3, cooldown: 99999, expires: t ? t.expires : 20,
+    Pl.EVENTS.push({ id: n.id, stages: n.stages || [n.stage], minAge: n.minAge, maxAge: n.maxAge, when: cond, chance: t ? Math.min(0.3, t.chance) : 0.3, cooldown: 99999, expires: t ? t.expires : 20,
       imp: n.when === 'affairFound' ? 2 : 1, params: t ? t.params : n.params, mature: n.mature || (t && t.mature), fresh: true, callback: n.needs || undefined,
       choices: n.fx.map((f, i) => (f.req ? { id: 'abcd'[i], cmd: f.req, target: n.targets[i] } : { id: 'abcd'[i], story: true })) });
   }
@@ -132,6 +132,21 @@
     if (sp && e.form) { const was = sp.form || 0; sp.form = U.clamp(was + e.form, -10, 10); const d = Math.round(sp.form - was); if (d) out.push(['form', d]); }
     if (sp && e.fame) { const was = sp.fame || 0; sp.fame = U.clamp(was + e.fame, 0, 100); if (sp.fame !== was) out.push(['fame', sp.fame - was]); }
     if (sp && e.inj && !(p.injuredUntil > w.day)) { const days = Pl.rng(w).int(7, 21); p.injuredUntil = w.day + days; sp.inj = (sp.inj || 0) + 1; out.push(['injury', Math.ceil(days / 7)]); }
+    // Feud moments (FA-xxx): a feud gets more or less bitter, an alliance stronger or weaker (heat 0-100,
+    // js/sim/ties.js). A feud that cools below 8 is let go; an alliance below 10 drifts apart. Only an existing tie
+    // changes, except that a positive FEUD with someone you are not tied to starts a small quarrel (taking sides).
+    const TI = LES.Ties && LES.Ties.on(w) ? LES.Ties : null;
+    for (const [k, list] of TI ? [['feud', e.feud], ['ally', e.ally]] : []) for (const [name, v] of list || []) {
+      const q = named(w, p, name, params);
+      if (!q || !q.alive || q === p || q.away) continue;
+      let t = TI.between(w, p, q);
+      if (!t && k === 'feud' && v > 0 && P.isAdult(w, p) && q.adult) { t = TI.feud(w, p, q, 'sides', 15 + v, { noSides: true, quiet: true }); if (t) out.push(['feud', P.name(q), t.heat]); continue; }
+      if (!t || t.k !== k) continue;
+      const was = t.heat; t.heat = U.clamp(t.heat + v, 0, 100); const d = Math.round(t.heat - was);
+      if (d) out.push([k, P.name(q), d]);
+      if (k === 'feud' && t.heat < 8) { TI.end(w, t, 'faded'); out.push(['tieEnd', P.name(q), 'feud']); }
+      else if (k === 'ally' && t.heat < 10) { TI.end(w, t, 'drift'); out.push(['tieEnd', P.name(q), 'ally']); }
+    }
     if (e.mem) (s.memories = s.memories || {})[e.mem] = w.day;
     return out;
   };
@@ -180,6 +195,8 @@
       if (c === 'time') return { key: 'fx.time', params: { count: v } };
       if (c === 'skill' || c === 'form' || c === 'fame') return { key: `fx.${c}`, params: { n: sign(v) } };
       if (c === 'injury') return { key: 'fx.injury', params: { count: v } };
+      if (c === 'feud' || c === 'ally') return { key: `fx.${c}`, params: { name: v, n: sign(x) } };
+      if (c === 'tieEnd') return { key: `fx.end.${x}`, params: { name: v } };
       return { key: 'fx.cost', params: { amt: v } };
     });
     if (!items.length) return { key: 'fx.list0' };
