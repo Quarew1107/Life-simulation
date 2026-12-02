@@ -250,6 +250,9 @@
       case 'p': // sports careers (rules revision 15): the sports complex, built on an empty lot once the town has a club (SportCareer.month)
         at('arena', BN.arena || 'Sports Arena', 0, 0, 8, 6); at('tennis', BN.tennis || 'Tennis Courts', 8, 0, 6, 5);
         at('aquatic', BN.aquatic || 'Aquatic Centre', 0, 6, 8, 5); at('bballcourt', BN.bballcourt || 'Basketball Court', 9, 6, 4, 4, { decor: true }); break;
+      case 'a': // talent careers (rules revision 18): the arts centre, a gaming café and a sculpture garden, built on an empty lot (TalentScene)
+        at('artscentre', BN.artscentre || 'Arts Centre', 0, 0, 9, 7); at('gamingcafe', BN.gamingcafe || 'Gaming Café', 10, 1, 4, 4);
+        at('park', BN.sculpture || 'Sculpture Garden', 0, 8, 14, 3, { decor: true }); break;
       case 'r': at('researchcentre', BN.researchcentre, 1, 1, 12, 8); break; // Expansion 1: built on an empty lot at the start (World.placeResearchCentre)
       case 'h': at('privhosp', block.hqName || BN.privhosp, 4, 0, 10, 9); at('park', BN.garden, 0, 0, 3, 11, { decor: true }); break;
       case 'V':

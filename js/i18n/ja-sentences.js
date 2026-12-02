@@ -1897,3 +1897,21 @@ LES.I18n.sentences("ja", [
   [/^Was paid for streaming\ games for the first time$/, "初めてゲーム配信で収入を得た"],
 ]);
 LES.I18n.glossary("ja", {"Musician": "ミュージシャン", "Artist": "画家", "Actor": "俳優", "Pro Gamer": "プロゲーマー", "Talent careers": "才能のキャリア", "On: music, art, acting and e-sports": "オン：音楽・美術・演技・eスポーツ", "Off: no talent careers": "オフ：才能のキャリアなし", "With it on, townspeople practise music, art, acting or e-sports (faster with a teacher, a real townsperson paid a monthly fee). Most stay amateurs; the good earn from gigs in some months, and a very few turn professional, renewed only while they stay good and known.": "オンにすると、町の人は音楽・美術・演技・eスポーツを練習します（先生につくと上達が早く、先生は月謝を受け取る町の住人です）。ほとんどはアマチュアのままで、上手な人は月によってライブなどで収入を得ます。プロになるのはごく一部で、実力と知名度を保つ間だけ契約が更新されます。"});
+LES.I18n.sentences("ja", [
+  [/^Won first prize at the (.+)$/, "{1}で1位を獲得"],
+  [/^Won second prize at the (.+)$/, "{1}で2位を獲得"],
+  [/^Won third prize at the (.+)$/, "{1}で3位を獲得"],
+  [/^(\d+) took part in the (.+); (.+) won$/, "{2}に{1}人が参加し、{3}が優勝"],
+  [/^(\d+) children were in the school play; (.+) played the lead$/, "学校劇に{1}人の子どもが出演し、{2}が主役を演じた"],
+  [/^Played the lead in the school play$/, "学校劇で主役を演じた"],
+  [/^Signed with a talent agency$/, "芸能事務所と契約した"],
+  [/^Was dropped by their talent agency$/, "事務所との契約を切られた"],
+  [/^Paid (.+) to a fake talent agent, who disappeared$/, "偽のエージェントに{1}を払ったが、相手は姿を消した"],
+  [/^Paid (.+) to a fake talent agent for (.+)$/, "{2}のために偽のエージェントに{1}を払った"],
+  [/^Police warned of a fake talent agent who took fees from young hopefuls and vanished$/, "警察が、夢を持つ若者から金を取って消えた偽エージェントに注意を呼びかけた"],
+  [/^Was caught copying (.+)'s work$/, "{1}の作品を盗用したことがばれた"],
+  [/^Found that (.+) had copied their work$/, "{1}が自分の作品を盗用していたと知った"],
+  [/^(.+) was caught copying (.+)'s work$/, "{1}が{2}の作品を盗用したことがばれた"],
+  [/^The new Arts Centre opened, with a gaming café next door$/, "新しいアートセンターが開館し、隣にゲームカフェもできた"],
+]);
+LES.I18n.glossary("ja", {"art exhibition": "美術展", "town concert": "町のコンサート", "theatre show": "演劇公演", "e-sports tournament": "eスポーツ大会", "national music contest": "全国音楽コンクール", "national art prize": "全国美術賞", "national drama awards": "全国演劇賞", "national e-sports finals": "全国eスポーツ決勝", "Arts Centre": "アートセンター", "Gaming Café": "ゲームカフェ", "Sculpture Garden": "彫刻の庭", "copied work": "作品の盗用"});

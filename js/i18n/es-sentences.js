@@ -1897,3 +1897,21 @@ LES.I18n.sentences("es", [
   [/^Was paid for streaming\ games for the first time$/, "Ganó dinero con retransmisiones de videojuegos por primera vez"],
 ]);
 LES.I18n.glossary("es", {"Musician": "Músico", "Artist": "Artista", "Actor": "Actor", "Pro Gamer": "Jugador profesional de e-sports", "Talent careers": "Carreras artísticas", "On: music, art, acting and e-sports": "Activado: música, arte, interpretación y e-sports", "Off: no talent careers": "Desactivado: sin carreras artísticas", "With it on, townspeople practise music, art, acting or e-sports (faster with a teacher, a real townsperson paid a monthly fee). Most stay amateurs; the good earn from gigs in some months, and a very few turn professional, renewed only while they stay good and known.": "Activado, los vecinos practican música, arte, interpretación o e-sports (más rápido con un profesor, un vecino real que cobra una cuota mensual). La mayoría siguen siendo aficionados; los buenos ganan algo con actuaciones algunos meses, y muy pocos se hacen profesionales, con un contrato que solo se renueva mientras sigan siendo buenos y conocidos."});
+LES.I18n.sentences("es", [
+  [/^Won first prize at the (.+)$/, "Ganó el primer premio en {1}"],
+  [/^Won second prize at the (.+)$/, "Ganó el segundo premio en {1}"],
+  [/^Won third prize at the (.+)$/, "Ganó el tercer premio en {1}"],
+  [/^(\d+) took part in the (.+); (.+) won$/, "{1} participaron en {2}; ganó {3}"],
+  [/^(\d+) children were in the school play; (.+) played the lead$/, "{1} niños actuaron en la obra del colegio; {2} hizo el papel principal"],
+  [/^Played the lead in the school play$/, "Hizo el papel principal en la obra del colegio"],
+  [/^Signed with a talent agency$/, "Firmó con una agencia de talentos"],
+  [/^Was dropped by their talent agency$/, "Su agencia de talentos prescindió de él"],
+  [/^Paid (.+) to a fake talent agent, who disappeared$/, "Pagó {1} a un falso agente de talentos, que desapareció"],
+  [/^Paid (.+) to a fake talent agent for (.+)$/, "Pagó {1} a un falso agente de talentos por {2}"],
+  [/^Police warned of a fake talent agent who took fees from young hopefuls and vanished$/, "La policía alertó de un falso agente que cobró a jóvenes con ilusión y desapareció"],
+  [/^Was caught copying (.+)'s work$/, "Le pillaron copiando la obra de {1}"],
+  [/^Found that (.+) had copied their work$/, "Descubrió que {1} había copiado su obra"],
+  [/^(.+) was caught copying (.+)'s work$/, "{1} fue pillado copiando la obra de {2}"],
+  [/^The new Arts Centre opened, with a gaming café next door$/, "Abrió el nuevo Centro de las Artes, con un café de videojuegos al lado"],
+]);
+LES.I18n.glossary("es", {"art exhibition": "la exposición de arte", "town concert": "el concierto del pueblo", "theatre show": "la función de teatro", "e-sports tournament": "el torneo de e-sports", "national music contest": "el concurso nacional de música", "national art prize": "el premio nacional de arte", "national drama awards": "los premios nacionales de teatro", "national e-sports finals": "la final nacional de e-sports", "Arts Centre": "Centro de las Artes", "Gaming Café": "Café de videojuegos", "Sculpture Garden": "Jardín de esculturas", "copied work": "una obra copiada"});

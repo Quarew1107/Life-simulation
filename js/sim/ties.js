@@ -41,7 +41,7 @@
   // What a feud or an alliance is about (the log says "Fell out with X over <why>").
   T.WHY = {
     neighbours: 'a neighbours\' dispute', customers: 'a business rivalry', work: 'trouble at work', fired: 'being fired', inheritance: 'the inheritance',
-    breakup: 'the break-up', election: 'the election', sport: 'a sports rivalry', sides: 'a friend\'s quarrel', family: 'an old family feud',
+    breakup: 'the break-up', election: 'the election', sport: 'a sports rivalry', sides: 'a friend\'s quarrel', family: 'an old family feud', copying: 'copied work',
   };
   T.ALLY_WHY = {
     neighbours: 'good neighbours', work: 'colleagues', congregation: 'the congregation', trade: 'business', cleanup: 'the flood clean-up',

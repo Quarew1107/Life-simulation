@@ -3980,11 +3980,33 @@
     // Turning professional: the very best; a contract renewed only while still good.
     const star = tw.living.find(p => p.adult && p.alive && !p.away && !p.inst && !p.retired && p.manages < 0 && !p.enrol && !(p.job && (p.job.sport || p.job.talent)) && P.age(tw, p) >= 20 && P.age(tw, p) <= 30);
     TA.start(tw, star, TA.BY_ID.acting, 100); star.att = star.att.map(x => Math.max(x, 9)); star.pers.risk = 90;
-    for (let k = 0; k < 60 && !TA.isPro(star); k++) TA.month(tw);
+    for (let k = 0; k < 60 && !TA.isPro(star); k++) { if (!TA.active(star)) TA.start(tw, star, TA.BY_ID.acting, 100); TA.month(tw); }
     check('The very best turn professional: a talent job outside the job market, on a one-year contract', TA.isPro(star) && star.job.jobId === 'actor' && star.job.contractEnd > tw.day && C.JOB_BY_ID.actor === C.TALENT_JOBS.actor && star.log.some(e => /^(Hired as|Switched from .* to) Actor/.test(e.text)));
     star.talent.skill = 0; star.att = star.att.map(() => 3); star.job.contractEnd = tw.day;
     TA.month(tw);
     check('...and the contract ends when they are no longer good enough', !TA.isPro(star) && !star.job);
+    // Step 2: the arts scene.
+    const TS = LES.TalentScene, ss = TS.summary(tw), ac = tw.town.byKind.artscentre;
+    check('The arts centre: built on a free lot once the town has 250 people, with a gaming café, keeping a lot free', ss.centre && tw.town.byKind.gamingcafe !== undefined && tw.talent.centreDay > 0 && tw.town.lots.some(id => !tw.town.buildings[id].built));
+    check('The yearly events run: art exhibition, town concert, theatre show, e-sports tournament, school play; prizes and awards', ['exhibition', 'concert', 'theatre', 'tournament', 'play'].filter(k => ss.events[k]).length >= 4 && ss.awards > 0 && ss.prizes > 0 && tw.people.some(p => p.log.some(e => /^Won (first|second|third) prize at the /.test(e.text))), JSON.stringify(ss.events));
+    const cands = tw.living.filter(p => p.adult && p.alive && !p.away && !p.inst && !p.talent && P.age(tw, p) >= 20 && P.age(tw, p) <= 30 && p.id !== star.id);
+    const [sg, hope, cp, vic] = cands;
+    TA.start(tw, sg, TA.BY_ID.music, 95); sg.att = sg.att.map(x => Math.max(x, 8)); sg.talent.semi = tw.day;
+    for (let k = 0; k < 200 && !sg.talent.agent; k++) TS.test.monthly(tw);
+    check('A real agency signs a good semi-professional (more paid months, a better chance to turn pro)', !!sg.talent.agent && sg.log.some(e => e.text === 'Signed with a talent agency'));
+    const sc = TS.scamChance; TS.scamChance = (w, p) => (p === hope ? 1 : 0);
+    TA.start(tw, hope, TA.BY_ID.acting, 40); tw.ledger.pay('GENESIS', hope, 'cash', tw.px(20000)); const c0 = hope.cash, n0 = TS.summary(tw).scams;
+    TS.test.monthly(tw); TS.scamChance = sc;
+    check('A fake agent: a young hopeful pays a fee, the agent vanishes, the money leaves town; no invariant errors', hope.cash < c0 && TS.summary(tw).scams === n0 + 1 && hope.log.some(e => /^Paid .* to a fake talent agent, who disappeared$/.test(e.text)) && !tw.checkInvariants().length, tw.checkInvariants().slice(0, 2).join(' '));
+    TA.start(tw, cp, TA.BY_ID.art, 40); cp.talent.semi = tw.day; TA.start(tw, vic, TA.BY_ID.art, 100); vic.att = vic.att.map(x => Math.max(x, 8)); vic.talent.semi = tw.day;
+    const cc = TS.copyChance, k0 = TS.summary(tw).copied; TS.copyChance = (w, p) => (p === cp ? 1 : 0);
+    for (let k = 0; k < 12 && !cp.log.some(e => /^Was caught copying /.test(e.text)); k++) TS.test.monthly(tw);
+    TS.copyChance = cc;
+    check('Copying a better rival\'s work: caught about half the time (fame lost, both told; maybe a feud over copied work)', TS.summary(tw).copied > k0 && cp.log.some(e => e.text === `Was caught copying ${P.name(vic)}'s work`) && vic.log.some(e => e.text === `Found that ${P.name(cp)} had copied their work`) && (!LES.Ties.isFeud(tw, vic, cp) || LES.Ties.between(tw, vic, cp).why === 'copying'));
+    const I = LES.I18n, lines = ['Won first prize at the town concert', 'Won third prize at the national drama awards', '12 took part in the theatre show; Ali Abu won', 'Played the lead in the school play', 'Signed with a talent agency', 'Paid RM1,000 to a fake talent agent, who disappeared', `Was caught copying ${P.name(vic)}'s work`, `Found that ${P.name(cp)} had copied their work`, 'The new Arts Centre opened, with a gaming café next door', 'Was paid for a gig for the first time'], tmiss = [];
+    for (const lang of ['zh-Hans', 'ja', 'ko', 'es']) { await new Promise(r => I.set(lang, r)); for (const l of lines) { const x = I.sentence(l); if (x === l || /prize at|talent agent|copying|town concert|theatre show/.test(x)) tmiss.push(`${lang}: ${x}`); } }
+    await new Promise(r => I.set('en', r));
+    check('The new talent lines read in Chinese, Japanese, Korean and Spanish', !tmiss.length, tmiss.slice(0, 4).join(' / '));
     check('Saved and loaded, talents come back', (() => { const w2 = LES.Save.fromJSON(LES.Save.toJSON(tw)); return w2.talent && w2.people[star.id].talent.id === 'acting' && w2.hash() === tw.hash() && !w2.checkInvariants().length; })());
   }
 

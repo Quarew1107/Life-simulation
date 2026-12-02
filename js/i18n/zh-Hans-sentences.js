@@ -1155,3 +1155,21 @@ LES.I18n.sentences("zh-Hans", [
   [/^Was paid for streaming\ games for the first time$/, "第一次靠游戏直播赚钱"],
 ]);
 LES.I18n.glossary("zh-Hans", {"Musician": "音乐人", "Artist": "画家", "Actor": "演员", "Pro Gamer": "职业电竞选手", "Talent careers": "才艺事业", "On: music, art, acting and e-sports": "开：音乐、美术、表演和电竞", "Off: no talent careers": "关：没有才艺事业", "With it on, townspeople practise music, art, acting or e-sports (faster with a teacher, a real townsperson paid a monthly fee). Most stay amateurs; the good earn from gigs in some months, and a very few turn professional, renewed only while they stay good and known.": "开启后，镇民会练习音乐、美术、表演或电竞（有老师会进步更快；老师是镇上的真实居民，按月收费）。大多数人只是业余爱好者；水平好的人有些月份能靠演出赚点钱，极少数人成为职业者，只有保持水准和名气才能续约。"});
+LES.I18n.sentences("zh-Hans", [
+  [/^Won first prize at the (.+)$/, "在{1}获得一等奖"],
+  [/^Won second prize at the (.+)$/, "在{1}获得二等奖"],
+  [/^Won third prize at the (.+)$/, "在{1}获得三等奖"],
+  [/^(\d+) took part in the (.+); (.+) won$/, "{1}人参加了{2}，{3}夺冠"],
+  [/^(\d+) children were in the school play; (.+) played the lead$/, "{1}个孩子参演了学校话剧，{2}担任主角"],
+  [/^Played the lead in the school play$/, "在学校话剧中担任主角"],
+  [/^Signed with a talent agency$/, "与一家经纪公司签约"],
+  [/^Was dropped by their talent agency$/, "被经纪公司解约"],
+  [/^Paid (.+) to a fake talent agent, who disappeared$/, "付了{1}给一个假经纪人，对方随后消失了"],
+  [/^Paid (.+) to a fake talent agent for (.+)$/, "为{2}付了{1}给一个假经纪人"],
+  [/^Police warned of a fake talent agent who took fees from young hopefuls and vanished$/, "警方提醒：一名假经纪人向怀抱梦想的年轻人收钱后消失了"],
+  [/^Was caught copying (.+)'s work$/, "抄袭{1}的作品被发现"],
+  [/^Found that (.+) had copied their work$/, "发现{1}抄袭了自己的作品"],
+  [/^(.+) was caught copying (.+)'s work$/, "{1}抄袭{2}的作品被发现"],
+  [/^The new Arts Centre opened, with a gaming café next door$/, "新的艺术中心开幕了，旁边还有一家电竞网咖"],
+]);
+LES.I18n.glossary("zh-Hans", {"art exhibition": "美术展", "town concert": "小镇音乐会", "theatre show": "戏剧演出", "e-sports tournament": "电竞比赛", "national music contest": "全国音乐大赛", "national art prize": "全国美术奖", "national drama awards": "全国戏剧奖", "national e-sports finals": "全国电竞总决赛", "Arts Centre": "艺术中心", "Gaming Café": "电竞网咖", "Sculpture Garden": "雕塑花园", "copied work": "抄袭作品"});

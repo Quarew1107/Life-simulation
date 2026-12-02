@@ -1897,3 +1897,21 @@ LES.I18n.sentences("ko", [
   [/^Was paid for streaming\ games for the first time$/, "처음으로 게임 방송으로 돈을 벌었다"],
 ]);
 LES.I18n.glossary("ko", {"Musician": "뮤지션", "Artist": "화가", "Actor": "배우", "Pro Gamer": "프로게이머", "Talent careers": "재능 경력", "On: music, art, acting and e-sports": "켜기: 음악, 미술, 연기, e스포츠", "Off: no talent careers": "끄기: 재능 경력 없음", "With it on, townspeople practise music, art, acting or e-sports (faster with a teacher, a real townsperson paid a monthly fee). Most stay amateurs; the good earn from gigs in some months, and a very few turn professional, renewed only while they stay good and known.": "켜면 주민들이 음악, 미술, 연기, e스포츠를 연습합니다(선생님이 있으면 더 빨리 늘고, 선생님은 월 수업료를 받는 실제 주민입니다). 대부분은 아마추어로 남고, 실력이 좋은 사람은 어떤 달에는 공연 등으로 돈을 벌며, 아주 소수만 프로가 되어 실력과 인지도를 유지하는 동안만 계약이 갱신됩니다."});
+LES.I18n.sentences("ko", [
+  [/^Won first prize at the (.+)$/, "{1}에서 1등상을 받았다"],
+  [/^Won second prize at the (.+)$/, "{1}에서 2등상을 받았다"],
+  [/^Won third prize at the (.+)$/, "{1}에서 3등상을 받았다"],
+  [/^(\d+) took part in the (.+); (.+) won$/, "{2}에 {1}명이 참가했고 {3}이(가) 우승했다"],
+  [/^(\d+) children were in the school play; (.+) played the lead$/, "학교 연극에 아이 {1}명이 출연했고 {2}이(가) 주연을 맡았다"],
+  [/^Played the lead in the school play$/, "학교 연극에서 주연을 맡았다"],
+  [/^Signed with a talent agency$/, "기획사와 계약했다"],
+  [/^Was dropped by their talent agency$/, "기획사에서 계약이 해지되었다"],
+  [/^Paid (.+) to a fake talent agent, who disappeared$/, "가짜 기획자에게 {1}을(를) 냈는데, 그는 사라졌다"],
+  [/^Paid (.+) to a fake talent agent for (.+)$/, "{2}을(를) 위해 가짜 기획자에게 {1}을(를) 냈다"],
+  [/^Police warned of a fake talent agent who took fees from young hopefuls and vanished$/, "경찰이 꿈 많은 젊은이들에게서 돈을 받고 사라진 가짜 기획자를 조심하라고 경고했다"],
+  [/^Was caught copying (.+)'s work$/, "{1}의 작품을 베낀 것이 들통났다"],
+  [/^Found that (.+) had copied their work$/, "{1}이(가) 자기 작품을 베꼈다는 것을 알게 되었다"],
+  [/^(.+) was caught copying (.+)'s work$/, "{1}이(가) {2}의 작품을 베낀 것이 들통났다"],
+  [/^The new Arts Centre opened, with a gaming café next door$/, "새 아트센터가 문을 열었고, 옆에는 게임 카페도 생겼다"],
+]);
+LES.I18n.glossary("ko", {"art exhibition": "미술 전시회", "town concert": "마을 음악회", "theatre show": "연극 공연", "e-sports tournament": "e스포츠 대회", "national music contest": "전국 음악 경연", "national art prize": "전국 미술상", "national drama awards": "전국 연극상", "national e-sports finals": "전국 e스포츠 결승", "Arts Centre": "아트센터", "Gaming Café": "게임 카페", "Sculpture Garden": "조각 정원", "copied work": "작품 표절"});

@@ -1838,6 +1838,22 @@
         break;
       }
       // ---- Leisure venues ----
+      case 'artscentre': { // talent careers (rev 18): a white arts centre with a curved copper roof, tall glass and banners (Phase 11 art replaces it)
+        const s = building(g, X + 2, Y + 2, W - 4, H - 4, { wall: '#f1f0ea', roof: '#b5651d', wallH: H - 22 });
+        windows(g, X + 8, s.wallY + 6, W - 16, 20, 6, 1, { col: '#7fb7d9', wide: 0.8, lit: 1, night: 'rgba(255,214,150,1)' });
+        for (let i = 0; i < 3; i++) rect(g, X + 10 + i * ((W - 30) / 2), s.wallY + 30, 6, 16, ['#c1121f', '#3a86ff', '#ffbe0b'][i]);
+        door(g, X + W / 2, Y + H - 2, 16, 12, '#2b2d42');
+        sign(g, SG('PUSAT SENI'), X + W / 2, Y + 1, '#6a040f', '#fff3e0');
+        break;
+      }
+      case 'gamingcafe': { // talent careers (rev 18): a dark shopfront with neon screens (Phase 11 art replaces it)
+        const s = building(g, X + 2, Y + 2, W - 4, H - 4, { wall: '#1f1b2e', roof: '#11101a', wallH: H - 14 });
+        for (let i = 0; i < 3; i++) rect(g, X + 7 + i * 14, s.wallY + 6, 10, 7, ['#00f5d4', '#9b5de5', '#f15bb5'][i]);
+        addLight(X + 6, s.wallY + 4, W - 12, 2, 1, 'rgba(0,245,212,1)');
+        door(g, X + W / 2, Y + H - 2, 10, 9, '#000000');
+        sign(g, SG('CYBER CAFE'), X + W / 2, Y + 1, '#3c096c', '#e0fbfc');
+        break;
+      }
       case 'cinema': {
         const s = building(g, X + 2, Y + 2, W - 4, H - 4, { wall: '#2b2d42', roof: '#14213d', wallH: H - 20 });
         rect(g, X + 8, s.wallY + 4, W - 16, 22, '#f2c14e'); rect(g, X + 10, s.wallY + 6, W - 20, 18, '#1b1b1b'); addLight(X + 8, s.wallY + 4, W - 16, 2, 1, 'rgba(255,220,120,1)');

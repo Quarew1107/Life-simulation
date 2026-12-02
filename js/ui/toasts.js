@@ -9,7 +9,7 @@
   const UI = LES.UI, U = LES.U, P = LES.P;
   const esc = U.esc, $ = id => document.getElementById(id);
   const MAX_SHOWN = 3, LIFE_MS = 6000, BIG_LIFE_MS = 12000, FADE_MS = 300;
-  const CAT_ICON = { wealth: '💰', biz: '🏪', career: '💼', edu: '🎓', family: '👪', luck: '🎲', death: '🕯️', economy: '📊', money: '💵', life: '🧭', goal: '🎯', migration: '🚆', crime: '🚨', politics: '🏛️', sport: '🏅' };
+  const CAT_ICON = { wealth: '💰', biz: '🏪', career: '💼', edu: '🎓', family: '👪', luck: '🎲', death: '🕯️', economy: '📊', money: '💵', life: '🧭', goal: '🎯', migration: '🚆', crime: '🚨', politics: '🏛️', sport: '🏅', arts: '🎭' };
 
   let wired = false;
   function box() {

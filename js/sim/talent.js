@@ -96,7 +96,7 @@
     p.talent.teacher = -1; p.talent.semi = undefined; p.talent.stopped = w.day; st(w).stopped++;
   };
   const startP = (w, p, a) => (a < 6 ? 0 : a < 18 ? 0.01 : a < 41 ? 0.0018 : a <= 70 ? 0.0008 : 0) * (0.6 + (p.att[C.PER] + p.att[C.CHA]) / 25);
-  const stopP = (w, p, a) => (a < 18 ? 0.007 : a < 30 ? 0.008 : a < 50 ? 0.01 : 0.015) * (p.job && a >= 18 && !TA.isPro(p) ? 1.2 : 1) * (1.3 - 0.6 * p.pers.dis / 100) * (p.talent.semi ? 0.5 : 1);
+  const stopP = (w, p, a) => (a < 18 ? 0.007 : a < 30 ? 0.008 : a < 50 ? 0.01 : 0.015) * (p.job && a >= 18 && !TA.isPro(p) ? 1.2 : 1) * (1.3 - 0.6 * p.pers.dis / 100) * (p.talent.semi ? 0.5 : 1) * (TA.rating(p) >= 65 ? 0.4 : 1); // (the good rarely give it up)
   // A starting town: people of every age already practise, with the skill of their years.
   function seed(w) {
     const R = rng(w);
@@ -126,7 +126,8 @@
       .map(c => ({ c, q: TA.teachQ(w, c) })).filter(x => pay.cash - 2 * pay.mcost >= 3 * TA.fee(w, x.q)).sort((a, b) => b.q - a.q || a.c.id - b.c.id)[0] || null;
   };
   TA.wage = (w, job, r) => Math.round(w.px(C.TALENT_JOBS[job].salary * w.macro().wageMult * U.clamp(0.5 + (r - 70) / 30, 0.5, 2)) / 1000) * 1000;
-  const place = (w, job) => { const B = w.town.byKind, k = C.TALENT_JOBS[job].place; return B[k] !== undefined ? B[k] : B.hall !== undefined ? B.hall : 0; };
+  const WORK = { musician: 'artscentre', artist: 'artscentre', actor: 'artscentre', gamer: 'gamingcafe' }; // once the town has its arts centre (js/sim/talent-scene.js)
+  const place = (w, job) => { const B = w.town.byKind, k = C.TALENT_JOBS[job].place, a = WORK[job]; return B[a] !== undefined ? B[a] : B[k] !== undefined ? B[k] : B.hall !== undefined ? B.hall : 0; };
   TA.place = place;
   const free = (w, p) => here(p) && P.isAdult(w, p) && !p.retired && p.manages < 0 && !(p.job && (p.job.sport || p.job.talent)) && p.id !== playedId(w) && !p.enrol;
   const income = (w, p, amt) => { w.ledger.pay('EMPLOYER', p, 'cash', amt); p.earned.gigs += amt; p.monthIncome += amt; };
@@ -149,10 +150,11 @@
       if (!TA.isPro(p)) {
         if (!t.semi && r >= TA.SEMI && R.next() < 0.04) { t.semi = w.day; P.log(w, p, `Was paid for ${f.id === 'music' ? 'a gig' : f.id === 'art' ? 'a painting' : f.id === 'acting' ? 'a part in a play' : 'streaming games'} for the first time`, 'career', 0); }
         else if (t.semi && r < TA.SEMI - 5) t.semi = undefined;
-        if (t.semi && R.next() < 0.45) { const amt = Math.round(w.px((80 + 14 * (r - TA.SEMI)) * (0.5 + R.next())) / 10) * 10; if (amt > 0) { income(w, p, amt); t.gigs = (t.gigs || 0) + 1; s.gigs++; s.gigPay += amt; } }
+        // (an agency finds more work and takes 15% of the pay)
+        if (t.semi && R.next() < (t.agent ? 0.65 : 0.45)) { const amt = Math.round(w.px((80 + 14 * (r - TA.SEMI)) * (0.5 + R.next()) * (t.agent ? 0.85 : 1)) / 10) * 10; if (amt > 0) { income(w, p, amt); t.gigs = (t.gigs || 0) + 1; s.gigs++; s.gigPay += amt; } }
       }
       // Turning professional: the very best, in their working years, a few each year.
-      if (free(w, p) && r >= TA.PRO && a <= f.peak[1] + 10 && R.next() < 0.12) {
+      if (free(w, p) && r >= TA.PRO - (t.agent ? 2 : 0) && a <= f.peak[1] + 10 && R.next() < (t.agent ? 0.25 : 0.12)) {
         const pay = TA.wage(w, f.job, r);
         if (!p.job || p.job.salary < pay * 1.3 || p.pers.risk > 65) { // the daring give up a better-paid job for it
           LES.Labour.hire(w, p, { job: C.TALENT_JOBS[f.job], salary: pay, place: place(w, f.job) }, 1);
@@ -160,7 +162,7 @@
         }
       }
       // Fame: grows with paid work, fades without; the famous earn uneven royalties (records, prints, roles, sponsors).
-      const gain = TA.isPro(p) ? Math.max(0, (r - 62) / 12) : t.semi ? Math.max(0, (r - 60) / 40) : 0;
+      const gain = (TA.isPro(p) ? Math.max(0, (r - 62) / 12) : t.semi ? Math.max(0, (r - 60) / 60) : 0) * (t.agent ? 1.3 : 1);
       t.fame = U.clamp(Math.round(((t.fame || 0) * 0.985 + gain) * 10) / 10, 0, 100);
       if (!t.fame) delete t.fame;
       if (t.fame >= 30) { const amt = Math.round(w.px(60 * (t.fame - 30) * (0.6 + p.att[C.CHA] / 25) * (0.3 + 1.4 * R.next())) / 100) * 100; if (amt > 0) { income(w, p, amt); s.royalties += amt; } }
