@@ -319,6 +319,8 @@
   const struggling = (w, p) => { const a = ageOf(w, p); return active(p) && a >= 22 && a <= 45 && !TA.isPro(p) && TA.rating(p) >= 45 && (!p.job || p.cash < 3 * p.mcost); };
   const studentOf = (w, p) => (active(p) && p.talent.teaching ? TA.studentsOf(w, p).filter(q => minor(w, q) && !!parentOf(w, q)).sort((a, b) => a.id - b.id)[0] || null : null);
   const kidOf = (w, p) => p.children.map(id => w.people[id]).filter(q => here(q) && minor(w, q) && ageOf(w, q) >= 6 && active(q)).sort((a, b) => a.id - b.id)[0] || null;
+  // The talent a moment's "Field:" is about: the child's in a parent's moment, else your own.
+  Pl.talentFieldOf = (w, p, when) => { const q = when === 'talentParent' ? kidOf(w, p) : p; return q && active(q) ? q.talent.id : null; };
   Object.assign(Pl.CONDITIONS, {
     talentKid: (w, p) => on(w) && active(p) && ageOf(w, p) >= 6 && ageOf(w, p) < 12 && !!parentOf(w, p),
     talentTeen: (w, p) => on(w) && active(p) && ageOf(w, p) >= 12 && ageOf(w, p) < 18 && !!parentOf(w, p) && !!friendOf(w, p),

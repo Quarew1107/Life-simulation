@@ -62,7 +62,7 @@
     let cond = n.needs ? `new:${n.id}` : base;
     if (n.needs) Pl.CONDITIONS[cond] = (w, p) => !!(st(w).memories && st(w).memories[n.needs]) && (!Pl.CONDITIONS[base] || Pl.CONDITIONS[base](w, p));
     if (n.only) { const inner = cond; cond = `only:${n.id}`; Pl.CONDITIONS[cond] = (w, p) => (!Pl.CONDITIONS[inner] || Pl.CONDITIONS[inner](w, p)) && !!Pl.festIdNow && n.only.includes(Pl.festIdNow(w, p)); } // (festival moments: only for these festivals)
-    if (n.field) { const inner2 = cond; cond = `field:${n.id}`; Pl.CONDITIONS[cond] = (w, p) => (!Pl.CONDITIONS[inner2] || Pl.CONDITIONS[inner2](w, p)) && !!p.talent && p.talent.id === n.field; } // (talent moments: only for this talent)
+    if (n.field) { const inner2 = cond; cond = `field:${n.id}`; Pl.CONDITIONS[cond] = (w, p) => (!Pl.CONDITIONS[inner2] || Pl.CONDITIONS[inner2](w, p)) && (Pl.talentFieldOf ? Pl.talentFieldOf(w, p, n.when) : p.talent && p.talent.id) === n.field; } // (talent moments: only for this talent; a parent's moment: the child's)
     Pl.EVENTS.push({ id: n.id, stages: n.stages || [n.stage], minAge: n.minAge, maxAge: n.maxAge, when: cond, chance: t ? Math.min(0.3, t.chance) : 0.3, cooldown: 99999, expires: t ? t.expires : 20,
       imp: n.when === 'affairFound' ? 2 : 1, params: t ? t.params : n.params, mature: n.mature || (t && t.mature), fresh: true, callback: n.needs || undefined,
       choices: n.fx.map((f, i) => (f.req ? { id: 'abcd'[i], cmd: f.req, target: n.targets[i] } : { id: 'abcd'[i], story: true })) });

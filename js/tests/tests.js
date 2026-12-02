@@ -4187,6 +4187,65 @@
     check('Every talent text is in all five languages', !miss.length, miss.join(' '));
   }
 
+  // Talent careers, step 6 (Dec 2026): ChatGPT's 50 talent moments (TA-001..050), js/sim/player-talent.js and player-moments.js.
+  async function playTalentMomentTests() {
+    print('--- Play a Life: talent moments (50 from ChatGPT: situations, names, fields, skill and fame) ---', 'info');
+    const Pl = LES.Player, D = LES.DEFAULTS, P = LES.P, TA = LES.Talent, I = LES.I18n, CO = Pl.CONDITIONS, PA = Pl.PARAMS;
+    const ta = Pl.EVENTS.filter(e => /^TA-/.test(e.id)), bad = [], MOOD = ['happy', 'stress', 'energy', 'time'];
+    for (const e of ta) {
+      const base = (Pl.NEW_MOMENTS.find(n => n.id === e.id) || {}).when;
+      if (!CO[e.when] || !PA[e.params] || !/^talent/.test(base || '')) bad.push(`${e.id}: situation ${e.when}`);
+      if (e.minAge < 6 || e.maxAge > 75) bad.push(`${e.id}: ages`);
+      for (const c of e.choices) {
+        if (c.cmd && (!Pl.HANDLERS[c.cmd] || !Pl.TARGETS[c.target])) bad.push(`${e.id}.${c.id}: ${c.cmd}/${c.target}`);
+        const f = Pl.effectsOf(e.id, c.id);
+        if (!f || !Object.keys(f).some(k => !MOOD.includes(k))) bad.push(`${e.id}.${c.id}: no real effect`);
+      }
+    }
+    const fields = new Set(Pl.NEW_MOMENTS.filter(n => /^TA-/.test(n.id) && n.field).map(n => n.field));
+    check('All 50 talent moments are in the game (ages 6-75): situations, names, requests and a real effect on every choice; every talent has its own', ta.length >= 50 && !bad.length && fields.size === 4, bad.slice(0, 4).join(' '));
+    const miss = [];
+    for (const c of ['zh-Hans', 'ja', 'ko', 'es', 'en']) {
+      await new Promise(r => I.set(c, r));
+      for (const e of ta) if (!I.has(`ev.${e.id}.title`) || !I.has(`ev.${e.id}.c.res`)) miss.push(`${c}:${e.id}`);
+      for (const k of ['fx.tskill', 'fx.tfame', 'ta.lc.esports']) if (!I.has(k)) miss.push(`${c}:${k}`);
+    }
+    check('Talent moments and the words for what changed are in all five languages', !miss.length, miss.slice(0, 4).join(' '));
+    // A played parent with a school child: you play music, the child plays e-sports.
+    let w = null, me = null, kid = null;
+    for (let k = 0; k < 30 && !kid; k++) {
+      w = new LES.World(Object.assign({}, D, { seed: `ptam-${k}`, founders: 300, play: 'random', playStage: 'adult' })); Pl.begin(w); for (let d = 0; d < 3; d++) w.step();
+      me = Pl.person(w);
+      kid = me && P.age(w, me) >= 28 && P.age(w, me) < 55 ? me.children.map(id => w.people[id]).find(c => c.alive && !c.away && !c.inst && P.age(w, c) >= 8 && P.age(w, c) < 16) : null;
+    }
+    check('A Play a Life parent of a school child was found', !!kid);
+    if (!kid) return;
+    TA.start(w, me, TA.BY_ID.music, 60); TA.start(w, kid, TA.BY_ID.esports, 30); w.player.played = true;
+    const kp = CO.talentGaming(w, kid) && PA.talentGaming(w, kid), pp = CO.talentParent(w, me) && PA.talentParent(w, me);
+    check('An e-sports child: the gaming moment names their parent; the parent moment names your child', !!kp && !!kp.parent && kp.field.key === 'ta.lc.esports' && !!pp && pp.child === P.name(kid) && pp.field.key === 'ta.lc.esports', `${JSON.stringify(kp)} ${JSON.stringify(pp)}`);
+    const e43 = Pl.eventById('TA-043'), e47 = Pl.eventById('TA-047');
+    check('A parent\'s e-sports moment follows the child\'s talent (you play music)', Pl.talentFieldOf(w, me, 'talentParent') === 'esports' && CO[e43.when](w, me) === true);
+    // A rival: a better, paid musician in town.
+    const v = w.living.find(q => q.adult && q.alive && !q.away && !q.inst && q !== me && !me.children.includes(q.id) && q.id !== me.partnerId && P.age(w, q) < 60);
+    TA.start(w, v, TA.BY_ID.music, 100); v.talent.best = 100; v.talent.semi = w.day;
+    const rp = CO[e47.when](w, me) && PA.talentRival(w, me);
+    check('A better paid rival in your field: the copying moment names them', !!rp && rp.rival === P.name(v) && rp.pid === v.id, JSON.stringify(rp));
+    TA.start(w, me, TA.BY_ID.acting, 60);
+    check('Moments for another talent are not offered (an actor gets no music moments)', !CO[e47.when](w, me) && !CO.talentRival(w, me));
+    TA.start(w, me, TA.BY_ID.music, 60);
+    check('Not practising, the talent situations are off', (() => { TA.stop(w, me); const r = !CO.talentSemi(w, me) && !CO.talentStruggling(w, me) && !CO.talentRival(w, me); TA.start(w, me, TA.BY_ID.music, 60); return r; })());
+    // The two effects, in the journal's words.
+    const s0 = me.talent.skill, out = Pl.applyEffects(w, me, { tskill: 2, tfame: 1 }, {}), txt = I.render(Pl.fxText(out));
+    check('Talent effects: skill +2 and fame +1, in the journal\'s words', Math.round(me.talent.skill - s0) === 2 && me.talent.fame >= 1 && /music skill \+2/.test(txt) && /fame \+1/.test(txt), txt);
+    // A real choice: a paid musician's moment; better strings cost money and add skill.
+    me.talent.semi = w.day;
+    const ev = Pl.eventById('TA-024'), item = { uid: 't-TA-024', ev: ev.id, day: w.day, expires: w.day + 20, params: PA[ev.params](w, me) };
+    w.player.cool = {}; w.player.hoursDay = -1; w.player.inbox.push(item);
+    const s1 = me.talent.skill, c1 = me.cash, r = Pl.choose(w, item.uid, 'a'); Pl.tick(w);
+    const j = w.player.journal.filter(x => x.kind === 'choice').pop();
+    check('Choosing in a talent moment changes your talent and the journal says so', CO[ev.when](w, me) && !!r && !r.error && me.talent.skill > s1 && me.cash < c1 && !!j && j.ev === 'TA-024' && /music skill/.test(I.render(j)) && !w.checkInvariants().length, `${r && r.error} ${j && I.render(j)}`);
+  }
+
   async function playTiesTests() {
     print('--- Play a Life: feuds and alliances (make peace, take sides, team up, complain to the council) ---', 'info');
     const Pl = LES.Player, D = LES.DEFAULTS, P = LES.P, T = LES.Ties;
@@ -4849,6 +4908,7 @@
       await playTiesTests();
       await talentTests();
       await playTalentTests();
+      await playTalentMomentTests();
       await buildingArtTests();
       await crimeRevTests();
       await wealthRevTests();
@@ -4884,6 +4944,6 @@
     document.title = failed ? `FAILED ${failed}` : `PASSED ${passed}`;
   }
 
-  window.LES_TESTS = { runAll, talentTests, playTalentTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
+  window.LES_TESTS = { runAll, talentTests, playTalentTests, playTalentMomentTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
   if (/[?&]autorun\b/.test(location.search)) runAll(); // e.g. headless: tests.html?autorun
 })(globalThis.LES);
