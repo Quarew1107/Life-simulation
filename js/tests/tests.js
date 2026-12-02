@@ -3979,12 +3979,19 @@
     check('Realistic: some adults earn from gigs in some months, but most practise for fun', s.stats.gigs > 20 && s.levels.semi > 0 && s.levels.semi < s.levels.hobby + s.levels.school && tw.people.some(p => p.log.some(e => /for the first time$/.test(e.text) && /^Was paid for /.test(e.text))), JSON.stringify(s.levels));
     // Turning professional: the very best; a contract renewed only while still good.
     const star = tw.living.find(p => p.adult && p.alive && !p.away && !p.inst && !p.retired && p.manages < 0 && !p.enrol && !(p.job && (p.job.sport || p.job.talent)) && P.age(tw, p) >= 20 && P.age(tw, p) <= 30);
+    const capOk = s.pros <= Math.max(1, Math.round(tw.living.filter(p => p.alive && !p.away && !p.inst && p.job).length * TA.PRO_SHARE)) + 1;
+    check('Step 7 (balance): a town supports only a few professionals (about 2.5% of workers, at least one)', capOk, `${s.pros} pros`);
+    const share0 = TA.PRO_SHARE; TA.PRO_SHARE = 1; // (room for the star below)
     TA.start(tw, star, TA.BY_ID.acting, 100); star.att = star.att.map(x => Math.max(x, 9)); star.pers.risk = 90;
     for (let k = 0; k < 60 && !TA.isPro(star); k++) { if (!TA.active(star)) TA.start(tw, star, TA.BY_ID.acting, 100); TA.month(tw); }
     check('The very best turn professional: a talent job outside the job market, on a one-year contract', TA.isPro(star) && star.job.jobId === 'actor' && star.job.contractEnd > tw.day && C.JOB_BY_ID.actor === C.TALENT_JOBS.actor && star.log.some(e => /^(Hired as|Switched from .* to) Actor/.test(e.text)));
     star.talent.skill = 0; star.att = star.att.map(() => 3); star.job.contractEnd = tw.day;
     TA.month(tw);
     check('...and the contract ends when they are no longer good enough', !TA.isPro(star) && !star.job);
+    TA.PRO_SHARE = share0;
+    // Step 7 (balance): a professional does not browse the job board; before, most left for ordinary jobs within a year.
+    const sw = tw.people.flatMap(p => p.log).filter(e => /^Switched from (Musician|Artist|Actor|Pro Gamer) to /.test(e.text));
+    check('Professionals keep their talent career: they do not leave it for ordinary jobs from the job board', TA.state(tw).pros > 0 && sw.length <= 1, `${TA.state(tw).pros} pros ever; ${sw.map(e => e.text).join(' | ')}`);
     // Step 2: the arts scene.
     const TS = LES.TalentScene, ss = TS.summary(tw), ac = tw.town.byKind.artscentre;
     check('The arts centre: built on a free lot once the town has 250 people, with a gaming café, keeping a lot free', ss.centre && tw.town.byKind.gamingcafe !== undefined && tw.talent.centreDay > 0 && tw.town.lots.some(id => !tw.town.buildings[id].built));

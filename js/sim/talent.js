@@ -14,6 +14,8 @@
 //   a talent job outside the job market (musician, artist, actor, pro gamer), on a one-year contract that is renewed
 //   only while they stay good and known; the base pay is modest and uneven royalties come with fame.
 // - Fame (0-100) grows with paid work and fades without; the shared famous-people list (with athletes) is in the UI.
+// - Balance (step 7): a town supports about 2.5% of its workers as professionals (at least one), and a professional does
+//   not browse the job board (actions.js); fame grows more slowly, so only the very best near 100.
 // Older rules revisions never call any of this, so their histories and the stored fingerprints are unchanged.
 (function (LES) {
   'use strict';
@@ -48,6 +50,7 @@
   TA.STUDENTS_MAX = 6;
   TA.TEACH_MIN = 55; // the best skill a teacher needs
   TA.SEMI = 60; TA.PRO = 72; TA.KEEP = 66;
+  TA.PRO_SHARE = 0.025; // (step 7, balance: a town supports about 2.5% of its workers as talent professionals, at least one)
   const st = w => w.talent || (w.talent = { started: 0, stopped: 0, taught: 0, fees: 0, gigs: 0, gigPay: 0, pros: 0, ended: 0, royalties: 0, seeded: false });
   TA.state = st;
   const rng = w => w.rng.talent || (w.rng.talent = new LES.RNG(`${w.cfg.seed}|talent`));
@@ -136,6 +139,7 @@
   // Earnings: paid gigs for the good (some months), professional contracts for the best, royalties with fame.
   function earn(w, R) {
     const s = st(w);
+    let room = Math.max(1, Math.round(w.living.filter(p => here(p) && p.job).length * TA.PRO_SHARE)) - w.living.filter(p => here(p) && TA.isPro(p)).length; // places for new professionals
     for (const p of w.living) {
       const t = p.talent;
       if (!t) continue;
@@ -155,15 +159,15 @@
         if (t.semi && R.next() < (t.agent ? 0.65 : 0.45)) { const amt = Math.round(w.px((80 + 14 * (r - TA.SEMI)) * (0.5 + R.next()) * (t.agent ? 0.85 : 1)) / 10) * 10; if (amt > 0) { income(w, p, amt); t.gigs = (t.gigs || 0) + 1; s.gigs++; s.gigPay += amt; } }
       }
       // Turning professional: the very best, in their working years, a few each year.
-      if (free(w, p) && r >= TA.PRO - (t.agent ? 2 : 0) && a <= f.peak[1] + 10 && R.next() < (t.agent ? 0.25 : 0.12)) {
+      if (room > 0 && free(w, p) && r >= TA.PRO - (t.agent ? 2 : 0) && a <= f.peak[1] + 10 && R.next() < (t.agent ? 0.25 : 0.12)) {
         const pay = TA.wage(w, f.job, r);
         if (!p.job || p.job.salary < pay * 1.3 || p.pers.risk > 65) { // the daring give up a better-paid job for it
           LES.Labour.hire(w, p, { job: C.TALENT_JOBS[f.job], salary: pay, place: place(w, f.job) }, 1);
-          Object.assign(p.job, { talent: true, contractEnd: w.day + 365 }); t.semi = undefined; s.pros++;
+          Object.assign(p.job, { talent: true, contractEnd: w.day + 365 }); t.semi = undefined; s.pros++; room--;
         }
       }
       // Fame: grows with paid work, fades without; the famous earn uneven royalties (records, prints, roles, sponsors).
-      const gain = (TA.isPro(p) ? Math.max(0, (r - 62) / 12) : t.semi ? Math.max(0, (r - 60) / 60) : 0) * (t.agent ? 1.3 : 1);
+      const gain = (TA.isPro(p) ? Math.max(0, (r - 62) / 20) : t.semi ? Math.max(0, (r - 60) / 60) : 0) * (t.agent ? 1.3 : 1);
       t.fame = U.clamp(Math.round(((t.fame || 0) * 0.985 + gain) * 10) / 10, 0, 100);
       if (!t.fame) delete t.fame;
       if (t.fame >= 30) { const amt = Math.round(w.px(60 * (t.fame - 30) * (0.6 + p.att[C.CHA] / 25) * (0.3 + 1.4 * R.next())) / 100) * 100; if (amt > 0) { income(w, p, amt); s.royalties += amt; } }

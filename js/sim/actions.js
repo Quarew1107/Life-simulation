@@ -284,7 +284,7 @@
     }
 
     // Job hunting: the unemployed look every day, people with a job browse once a week.
-    if (!p.retired && ctx.age < 64 && canExert && w.vacancies.length && (!p.job || (w.day + p.id) % 7 === 0)) {
+    if (!p.retired && ctx.age < 64 && canExert && w.vacancies.length && (!p.job || ((w.day + p.id) % 7 === 0 && !p.job.talent))) { // (talent careers: a professional musician, artist, actor or gamer does not browse the job board)
       const cur = p.job ? p.job.salary : 0;
       const base = Math.max(cur, w.px(1500));
       if (ctx.vac === undefined) {
