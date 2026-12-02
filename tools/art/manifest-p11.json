@@ -1,0 +1,1448 @@
+{
+ "batch": "P11",
+ "fit": "box",
+ "colours": "own",
+ "sheets": [
+  {
+   "file": "p11-buildings.png",
+   "rows": [
+    [
+     {
+      "id": "town.artscentre",
+      "w": 144,
+      "h": 112,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "town.gamingcafe",
+      "w": 64,
+      "h": 64,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "town.sculpture_metal",
+      "w": 16,
+      "h": 32,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "town.sculpture_stone",
+      "w": 16,
+      "h": 32,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "town.busker",
+      "w": 32,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     }
+    ]
+   ],
+   "boxes": [
+    [
+     0,
+     0,
+     432,
+     336
+    ],
+    [
+     456,
+     0,
+     192,
+     192
+    ],
+    [
+     672,
+     0,
+     48,
+     96
+    ],
+    [
+     744,
+     0,
+     48,
+     96
+    ],
+    [
+     816,
+     0,
+     96,
+     48
+    ]
+   ]
+  },
+  {
+   "file": "p11-stage.png",
+   "rows": [
+    [
+     {
+      "id": "pub.floor.stage",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.floor.stageedge",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.curtain_l",
+      "w": 16,
+      "h": 48,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.curtain_r",
+      "w": 16,
+      "h": 48,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.spotlights",
+      "w": 48,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.theatre_seats",
+      "w": 48,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.grand_piano",
+      "w": 32,
+      "h": 32,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.drum_kit",
+      "w": 32,
+      "h": 32,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.mic_stand",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.tall_speaker",
+      "w": 16,
+      "h": 32,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.music_stand",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.music_stand2",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.prize_table",
+      "w": 32,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     }
+    ]
+   ],
+   "boxes": [
+    [
+     0,
+     0,
+     48,
+     48
+    ],
+    [
+     72,
+     0,
+     48,
+     48
+    ],
+    [
+     144,
+     0,
+     48,
+     144
+    ],
+    [
+     216,
+     0,
+     48,
+     144
+    ],
+    [
+     288,
+     0,
+     144,
+     48
+    ],
+    [
+     0,
+     168,
+     144,
+     48
+    ],
+    [
+     168,
+     168,
+     96,
+     96
+    ],
+    [
+     288,
+     168,
+     96,
+     96
+    ],
+    [
+     0,
+     288,
+     48,
+     48
+    ],
+    [
+     72,
+     288,
+     48,
+     96
+    ],
+    [
+     144,
+     288,
+     48,
+     48
+    ],
+    [
+     216,
+     288,
+     48,
+     48
+    ],
+    [
+     288,
+     288,
+     96,
+     48
+    ]
+   ]
+  },
+  {
+   "file": "p11-gallery.png",
+   "rows": [
+    [
+     {
+      "id": "pub.floor.gallery",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.paint_landscape",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.paint_portrait",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.paint_abstract",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.paint_large",
+      "w": 32,
+      "h": 32,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.sculpture",
+      "w": 16,
+      "h": 32,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.easel",
+      "w": 16,
+      "h": 32,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.paint_table",
+      "w": 32,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.potter_wheel",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.drawing_desk",
+      "w": 32,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.gallery_bench",
+      "w": 32,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.rope_barrier",
+      "w": 32,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     }
+    ]
+   ],
+   "boxes": [
+    [
+     0,
+     0,
+     48,
+     48
+    ],
+    [
+     72,
+     0,
+     48,
+     48
+    ],
+    [
+     144,
+     0,
+     48,
+     48
+    ],
+    [
+     216,
+     0,
+     48,
+     48
+    ],
+    [
+     288,
+     0,
+     96,
+     96
+    ],
+    [
+     0,
+     120,
+     48,
+     96
+    ],
+    [
+     72,
+     120,
+     48,
+     96
+    ],
+    [
+     144,
+     120,
+     96,
+     48
+    ],
+    [
+     264,
+     120,
+     48,
+     48
+    ],
+    [
+     0,
+     240,
+     96,
+     48
+    ],
+    [
+     120,
+     240,
+     96,
+     48
+    ],
+    [
+     240,
+     240,
+     96,
+     48
+    ]
+   ]
+  },
+  {
+   "file": "p11-gaming.png",
+   "rows": [
+    [
+     {
+      "id": "pub.floor.carpetdark",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.gaming_desk",
+      "w": 32,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.gaming_desk_back",
+      "w": 32,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.tourney_screen",
+      "w": 48,
+      "h": 32,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.light_strip",
+      "w": 48,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.console_sofa",
+      "w": 32,
+      "h": 32,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.snack_counter",
+      "w": 32,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.headset_rack",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "pub.trophy_shelf",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     }
+    ]
+   ],
+   "boxes": [
+    [
+     0,
+     0,
+     48,
+     48
+    ],
+    [
+     72,
+     0,
+     96,
+     48
+    ],
+    [
+     192,
+     0,
+     96,
+     48
+    ],
+    [
+     312,
+     0,
+     144,
+     96
+    ],
+    [
+     0,
+     120,
+     144,
+     48
+    ],
+    [
+     168,
+     120,
+     96,
+     96
+    ],
+    [
+     0,
+     240,
+     96,
+     48
+    ],
+    [
+     120,
+     240,
+     48,
+     48
+    ],
+    [
+     192,
+     240,
+     48,
+     48
+    ]
+   ]
+  },
+  {
+   "file": "p11-home.png",
+   "rows": [
+    [
+     {
+      "id": "home.talent.keyboard",
+      "w": 32,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "home.talent.piano",
+      "w": 32,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "home.talent.guitar",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "home.talent.violin",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "home.talent.easel",
+      "w": 16,
+      "h": 32,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "home.talent.paints",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "home.talent.gamedesk",
+      "w": 32,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "home.talent.trophies",
+      "w": 16,
+      "h": 16,
+      "type": "art",
+      "fit": "stretch"
+     }
+    ]
+   ],
+   "boxes": [
+    [
+     0,
+     0,
+     96,
+     48
+    ],
+    [
+     120,
+     0,
+     96,
+     48
+    ],
+    [
+     240,
+     0,
+     48,
+     48
+    ],
+    [
+     312,
+     0,
+     48,
+     48
+    ],
+    [
+     0,
+     72,
+     48,
+     96
+    ],
+    [
+     72,
+     72,
+     48,
+     48
+    ],
+    [
+     144,
+     72,
+     96,
+     48
+    ],
+    [
+     264,
+     72,
+     48,
+     48
+    ]
+   ]
+  },
+  {
+   "file": "p11-poses-adult.png",
+   "rows": [
+    [
+     {
+      "id": "person.adult.guitar.0",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.guitar.1",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.guitar.2",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.guitar.3",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     }
+    ],
+    [
+     {
+      "id": "person.adult.sing.0",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.sing.1",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.sing.2",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.sing.3",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     }
+    ],
+    [
+     {
+      "id": "person.adult.violin.0",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.violin.1",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.violin.2",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.violin.3",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     }
+    ],
+    [
+     {
+      "id": "person.adult.keys.0",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.keys.1",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.keys.2",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.keys.3",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     }
+    ],
+    [
+     {
+      "id": "person.adult.paint.0",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.paint.1",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.paint.2",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.paint.3",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     }
+    ],
+    [
+     {
+      "id": "person.adult.act.0",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.act.1",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.act.2",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.act.3",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     }
+    ],
+    [
+     {
+      "id": "person.adult.bow.0",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.bow.1",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.bow.2",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.bow.3",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     }
+    ],
+    [
+     {
+      "id": "person.adult.game.0",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.game.1",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.game.2",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.game.3",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     }
+    ],
+    [
+     {
+      "id": "person.adult.clap.0",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.clap.1",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.clap.2",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.adult.clap.3",
+      "w": 16,
+      "h": 24,
+      "type": "mask",
+      "fit": "stretch"
+     }
+    ]
+   ],
+   "boxes": [
+    [
+     0,
+     0,
+     48,
+     72
+    ],
+    [
+     72,
+     0,
+     48,
+     72
+    ],
+    [
+     144,
+     0,
+     48,
+     72
+    ],
+    [
+     216,
+     0,
+     48,
+     72
+    ],
+    [
+     0,
+     96,
+     48,
+     72
+    ],
+    [
+     72,
+     96,
+     48,
+     72
+    ],
+    [
+     144,
+     96,
+     48,
+     72
+    ],
+    [
+     216,
+     96,
+     48,
+     72
+    ],
+    [
+     0,
+     192,
+     48,
+     72
+    ],
+    [
+     72,
+     192,
+     48,
+     72
+    ],
+    [
+     144,
+     192,
+     48,
+     72
+    ],
+    [
+     216,
+     192,
+     48,
+     72
+    ],
+    [
+     0,
+     288,
+     48,
+     72
+    ],
+    [
+     72,
+     288,
+     48,
+     72
+    ],
+    [
+     144,
+     288,
+     48,
+     72
+    ],
+    [
+     216,
+     288,
+     48,
+     72
+    ],
+    [
+     0,
+     384,
+     48,
+     72
+    ],
+    [
+     72,
+     384,
+     48,
+     72
+    ],
+    [
+     144,
+     384,
+     48,
+     72
+    ],
+    [
+     216,
+     384,
+     48,
+     72
+    ],
+    [
+     0,
+     480,
+     48,
+     72
+    ],
+    [
+     72,
+     480,
+     48,
+     72
+    ],
+    [
+     144,
+     480,
+     48,
+     72
+    ],
+    [
+     216,
+     480,
+     48,
+     72
+    ],
+    [
+     0,
+     576,
+     48,
+     72
+    ],
+    [
+     72,
+     576,
+     48,
+     72
+    ],
+    [
+     144,
+     576,
+     48,
+     72
+    ],
+    [
+     216,
+     576,
+     48,
+     72
+    ],
+    [
+     0,
+     672,
+     48,
+     72
+    ],
+    [
+     72,
+     672,
+     48,
+     72
+    ],
+    [
+     144,
+     672,
+     48,
+     72
+    ],
+    [
+     216,
+     672,
+     48,
+     72
+    ],
+    [
+     0,
+     768,
+     48,
+     72
+    ],
+    [
+     72,
+     768,
+     48,
+     72
+    ],
+    [
+     144,
+     768,
+     48,
+     72
+    ],
+    [
+     216,
+     768,
+     48,
+     72
+    ]
+   ]
+  },
+  {
+   "file": "p11-poses-kids.png",
+   "rows": [
+    [
+     {
+      "id": "person.child.recorder.0",
+      "w": 16,
+      "h": 20,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.child.recorder.1",
+      "w": 16,
+      "h": 20,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.child.recorder.2",
+      "w": 16,
+      "h": 20,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.child.recorder.3",
+      "w": 16,
+      "h": 20,
+      "type": "mask",
+      "fit": "stretch"
+     }
+    ],
+    [
+     {
+      "id": "person.child.draw.0",
+      "w": 16,
+      "h": 20,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.child.draw.1",
+      "w": 16,
+      "h": 20,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.child.draw.2",
+      "w": 16,
+      "h": 20,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.child.draw.3",
+      "w": 16,
+      "h": 20,
+      "type": "mask",
+      "fit": "stretch"
+     }
+    ],
+    [
+     {
+      "id": "person.child.crown.0",
+      "w": 16,
+      "h": 20,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.child.crown.1",
+      "w": 16,
+      "h": 20,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.child.crown.2",
+      "w": 16,
+      "h": 20,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.child.crown.3",
+      "w": 16,
+      "h": 20,
+      "type": "mask",
+      "fit": "stretch"
+     }
+    ],
+    [
+     {
+      "id": "person.child.controller.0",
+      "w": 16,
+      "h": 20,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.child.controller.1",
+      "w": 16,
+      "h": 20,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.child.controller.2",
+      "w": 16,
+      "h": 20,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.child.controller.3",
+      "w": 16,
+      "h": 20,
+      "type": "mask",
+      "fit": "stretch"
+     }
+    ],
+    [
+     {
+      "id": "person.child.bow.0",
+      "w": 16,
+      "h": 20,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.child.bow.1",
+      "w": 16,
+      "h": 20,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.child.bow.2",
+      "w": 16,
+      "h": 20,
+      "type": "mask",
+      "fit": "stretch"
+     },
+     {
+      "id": "person.child.bow.3",
+      "w": 16,
+      "h": 20,
+      "type": "mask",
+      "fit": "stretch"
+     }
+    ]
+   ],
+   "boxes": [
+    [
+     0,
+     0,
+     48,
+     60
+    ],
+    [
+     72,
+     0,
+     48,
+     60
+    ],
+    [
+     144,
+     0,
+     48,
+     60
+    ],
+    [
+     216,
+     0,
+     48,
+     60
+    ],
+    [
+     0,
+     84,
+     48,
+     60
+    ],
+    [
+     72,
+     84,
+     48,
+     60
+    ],
+    [
+     144,
+     84,
+     48,
+     60
+    ],
+    [
+     216,
+     84,
+     48,
+     60
+    ],
+    [
+     0,
+     168,
+     48,
+     60
+    ],
+    [
+     72,
+     168,
+     48,
+     60
+    ],
+    [
+     144,
+     168,
+     48,
+     60
+    ],
+    [
+     216,
+     168,
+     48,
+     60
+    ],
+    [
+     0,
+     252,
+     48,
+     60
+    ],
+    [
+     72,
+     252,
+     48,
+     60
+    ],
+    [
+     144,
+     252,
+     48,
+     60
+    ],
+    [
+     216,
+     252,
+     48,
+     60
+    ],
+    [
+     0,
+     336,
+     48,
+     60
+    ],
+    [
+     72,
+     336,
+     48,
+     60
+    ],
+    [
+     144,
+     336,
+     48,
+     60
+    ],
+    [
+     216,
+     336,
+     48,
+     60
+    ]
+   ]
+  }
+ ],
+ "keep": [
+  "#4F4C46",
+  "#53311B",
+  "#7E7970",
+  "#7F4923",
+  "#9D6F38",
+  "#AC672E",
+  "#B6B1A1",
+  "#CF8B3E",
+  "#DED8C7",
+  "#E5C284",
+  "#EDB153",
+  "#FFD378",
+  "#FFE4AE"
+ ]
+}

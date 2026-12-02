@@ -245,6 +245,16 @@
     }
     if (sea && sea.oh && !sea.flood) for (const id of ['home.oh.buffet', 'home.oh.ricepot', 'home.oh.drinks', 'home.oh.chairs', 'home.oh.shoes']) if (has(id)) anywhere(id);
     if (sea && sea.oh && !sea.flood && has('home.oh.packets')) wallDecor.push({ id: 'home.oh.packets', where: 'shelf' });
+    // Phase 11 (talent careers): an instrument, an easel or a gaming desk for each one who practises; a trophy shelf for the good.
+    if (!(sea && sea.flood) && has('home.talent.piano')) {
+      const done = new Set();
+      for (const [field, pid, good] of fam.talent || []) {
+        const id = field === 'music' ? ['home.talent.keyboard', 'home.talent.guitar', 'home.talent.violin', 'home.talent.piano'][Math.floor(hash(pid, 23) * 4)] : field === 'art' ? 'home.talent.easel' : field === 'esports' ? 'home.talent.gamedesk' : null;
+        if (id && !done.has(id)) { done.add(id); anywhere(id); }
+        if (field === 'art' && !done.has('paints')) { done.add('paints'); wallDecor.push({ id: 'home.talent.paints', where: 'rug' }); }
+        if (good && !done.has('trophies')) { done.add('trophies'); wallDecor.push({ id: 'home.talent.trophies', where: 'wall' }); }
+      }
+    }
     placeKeepsakes(rows, items, Object.assign({}, fam, { keep: wallDecor.concat(fam.keep || [], (L.extras || []).filter(x => x.where === 'wall')) }), L);
     return { rows, items, spots, W, H, look: L, season: sea || null };
   };
@@ -358,7 +368,8 @@
     const babies = all.filter(p => age(p) < 3).length, head = all.filter(p => age(p) >= 18).sort((a, c) => age(c) - age(a))[0] || all[0];
     const couple = all.some(p => p.partnerId !== null && p.partnerId !== undefined && all.some(q => q.id === p.partnerId && age(q) >= 18 && age(p) >= 18));
     const season = LES.Festivals && LES.Festivals.homeLook ? LES.Festivals.homeLook(w, b) : null; // (Phase 10: festivals, open houses, floods)
-    return { baby: babies > 0, couple, faith: head ? head.rel || 'none' : 'none', sleepers: all.length - babies + Math.max(0, babies - 1), keep: R.keepsakes(w, all), season };
+    const TA = LES.Talent, talent = TA && TA.on && TA.on(w) ? all.filter(p => TA.active(p)).map(p => [p.talent.id, p.id, (p.talent.best || 0) >= 60 || (p.talent.fame || 0) >= 5 ? 1 : 0]).sort((x, y) => x[1] - y[1]) : []; // (Phase 11: who practises at home)
+    return { baby: babies > 0, couple, faith: head ? head.rel || 'none' : 'none', sleepers: all.length - babies + Math.max(0, babies - 1), keep: R.keepsakes(w, all), season, talent };
   };
 
   // Keepsakes (Phase 3.3/3.4), each earned by a real record of someone who lives here: certificates for
@@ -437,6 +448,16 @@
     }
     return null;
   };
+  // Phase 11: someone who practises a talent sometimes practises at home (standing: an instrument, a painting, a
+  // scene; on the sofa: a game). The pose changes every 13 seconds or so; drawing only.
+  const talentPose = (s, g, kind, tick) => {
+    const t = s.p.talent;
+    if (!t || t.stopped !== undefined || s.group === 'baby' || hash(s.p.id, Math.floor(tick / 20)) >= 0.4) return null;
+    if (kind === 'sofa') return t.id === 'esports' ? (g === 'child' ? 'controller' : 'game') : null;
+    if (kind !== 'stand') return null;
+    if (g === 'child') return { music: 'recorder', art: 'draw', acting: 'crown' }[t.id] || null;
+    return t.id === 'music' ? ['guitar', 'sing', 'violin', 'guitar', 'sing'][Math.floor(hash(s.p.id, 17) * 5)] : t.id === 'art' ? 'paint' : t.id === 'acting' ? 'act' : null;
+  };
   R.place = function (plan, scene, now) {
     const free = {}; for (const k in plan.spots) free[k] = Array.isArray(plan.spots[k]) ? plan.spots[k].slice() : plan.spots[k] ? [plan.spots[k]] : [];
     const beds = { double: free.bed.filter(b => b.kind === 'double'), single: free.bed.filter(b => b.kind === 'single'), floor: free.bed.filter(b => b.kind === 'floor') };
@@ -473,7 +494,8 @@
         const g = s.group === 'child' ? 'child' : 'adult', name = FRAMES[g][act] || 'stand';
         frame = `person.${g}.${name}${name === 'stand' ? '' : `.${f2}`}`;
         const sp = seasonPose(plan.season, s, g, kind, act); // (Phase 10 poses: the open house, festival nights, the clean-up)
-        if (sp && A().has(`person.${g}.${sp}.0`)) frame = `person.${g}.${sp}.${(tick + s.p.id) % 4}`;
+        const tp = sp ? null : talentPose(s, g, kind, tick); // (Phase 11: practising at home now and then)
+        if ((sp || tp) && A().has(`person.${g}.${sp || tp}.0`)) frame = `person.${g}.${sp || tp}.${(tick + s.p.id) % 4}`;
         if (!A().has(frame)) frame = `person.${g}.${name}.0`;
         if (!A().has(frame)) frame = `person.${g}.stand`;
       }
@@ -535,7 +557,7 @@
     const scene = R.scene(w, r, b, t, false);
     const fam = R.family(w, b);
     const country = (w.cfg && w.cfg.country) || 'my', layout = R.layoutOf(b);
-    const sig = `${b.kind}|${country}|${layout}|${fam.baby ? 1 : 0}|${fam.faith}|${fam.sleepers}|${R.keepSig(fam)}|${fam.season ? `${fam.season.fest}.${fam.season.oh ? 1 : 0}.${fam.season.flood}` : ''}`;
+    const sig = `${b.kind}|${country}|${layout}|${fam.baby ? 1 : 0}|${fam.faith}|${fam.sleepers}|${R.keepSig(fam)}|${fam.season ? `${fam.season.fest}.${fam.season.oh ? 1 : 0}.${fam.season.flood}` : ''}|${(fam.talent || []).join(';')}`;
     if (!r._roomPlan || r._roomPlan.sig !== `${b.id}|${sig}`) {
       const plan = R.plan(R.rowsOf(b), fam, R.look(country, b.kind));
       const photo = plan.items.find(it => it.id === 'home.photo_large'); // the family photo shows this family

@@ -53,6 +53,10 @@
     tennis: ['##W##########W', 'ee..eee..ee...', '..............', '..............', '..............', '..............', '..............', '.u....m....ee.', '------E-------'],
     gym: ['##W########W##', '.RR.RR.RR.RR..', '..............', '.WW..WW..WW...', '..............', '.dd.....dd....', '..............', '..............', '------E-------'],
     spa: ['##W########W##', '..............', '.MM...MM...MM.', '..............', '..............', '.MM...MM......', '..............', '..........KKK.', '------E-------'],
+    // Phase 11 (Dec 2026): the arts centre (the stage hall; the gallery and art studio) and the gaming cafe.
+    stage: ['####Z####Z####', '(k.DD....GG.k)', '(k.DD.n..GG.k)', '(....m..m....)', '..............', '.SSS.SSS.SSS..', '..............', '.SSS.SSS..TT..', '------E-------'],
+    gallery: ['##x##y#X##z###', '.s....rr....s.', '.s..........s.', '...BB....BB...', '..............', '..e...e...e...', '..e...e...e.o.', '.TT......DD...', '-------E------'],
+    gaming: ['##j###V###j###', 'h............t', '.GG.GG..GG.GG.', '..............', '.gg.gg..gg.gg.', '..............', '.VV.......CC..', '.VV...........', '------E-------'],
   };
   const mirror = rows => rows.map(r => [...r].reverse().join(''));
   // Which plans each kind of building uses (three, fixed per building); ':m' = mirrored, ':black' = blackboard.
@@ -69,12 +73,14 @@
     hall: ['hall', 'hall:m', 'hall'], memorial: ['memorial', 'memorial:m', 'memorial'],
     cinema: ['cinema', 'cinema:m', 'cinema'], bowling: ['bowling', 'bowling:m', 'bowling'], karaoke: ['karaoke', 'karaoke:m', 'karaoke'], lounge: ['pub', 'pub:m', 'pub'],
     gym: ['stadium', 'gym', 'stadium:m'], futsal: ['futsal', 'futsal', 'futsal:m'], arena: ['arena', 'badminton', 'arena:m'], aquatic: ['pool', 'pool:m', 'pool'], tennis: ['tennis', 'tennis:m', 'tennis'], spa: ['spa', 'spa:m', 'spa'], // (the Stadium & Gym: mostly the stadium)
+    artscentre: ['stage', 'gallery', 'gallery:m'], gamingcafe: ['gaming', 'gaming:m', 'gaming'], // (Phase 11: only with its art, ARTS below)
   };
   const GROUP = {
     class: 'learn', lab: 'learn', lecture: 'learn', library: 'learn', open: 'office', bank: 'office', trade: 'office', shop: 'shop', food: 'food', cafe: 'food', ward: 'health', clinic: 'health', welfare: 'health',
     factory: 'industry', workshop: 'industry', warehouse: 'industry', depot: 'industry', police: 'justice', court: 'justice', cells: 'justice', rehab: 'justice',
     mosque: 'worship', temple_cn: 'worship', temple_hindu: 'worship', church: 'worship', hall: 'worship', memorial: 'worship',
     cinema: 'leisure', bowling: 'leisure', karaoke: 'leisure', pub: 'leisure', gym: 'leisure', spa: 'leisure', stadium: 'leisure', futsal: 'leisure', arena: 'leisure', badminton: 'leisure', pool: 'leisure', tennis: 'leisure',
+    stage: 'arts', gallery: 'arts', gaming: 'arts',
   };
   // Floors and walls by plan (or by group).
   const LOOK = {
@@ -87,6 +93,7 @@
     cinema: ['pub.floor.cinema', 'pub.wall.woodpanel'], bowling: ['pub.floor.wood', 'pub.wall.woodpanel'], karaoke: ['pub.floor.cinema', 'pub.wall.woodpanel'], pub: ['pub.floor.wood', 'pub.wall.woodpanel'],
     gym: ['pub.floor.gym', 'pub.wall.grey'], spa: ['pub.floor.wood', 'pub.wall.cream'], stadium: ['pub.floor.stand', 'pub.wall.concrete'], futsal: ['pub.floor.courtside', 'pub.netwall'],
     arena: ['pub.floor.arenaside', 'pub.wall.grey'], badminton: ['pub.floor.arenaside', 'pub.wall.grey'], pool: ['pub.floor.deck', 'pub.wall.cream'], tennis: ['pub.floor.hardgreen', 'pub.netwall'],
+    stage: ['pub.floor.cinema', 'pub.wall.woodpanel'], gallery: ['pub.floor.gallery', 'pub.wall.cream'], gaming: ['pub.floor.carpetdark', 'pub.wall.grey'],
   };
   // What each letter of a plan is: [sprite, role, pose]. Roles: teach (staff by the board or altar), counter (staff
   // behind, customers in front), desk (staff seat), work (staff in front of a machine), line (staff behind a belt),
@@ -126,6 +133,11 @@
     pool: { s: ['pub.pool_seats', 'audience'], l: ['pub.pool_ladder', 'decor'], y: ['pub.lifeguard_chair', 'decor'], b: ['pub.towel_bench', 'decor'], k: ['pub.kickboards', 'decor'] },
     tennis: { e: ['pub.tennis_bench', 'audience'], u: ['pub.umpire_chair', 'decor'], m: ['pub.ball_machine', 'decor'] },
     futsal: { e: ['pub.spectator_bench', 'audience'], r: ['pub.shoe_rack', 'decor'], q: ['pub.water_cooler', 'decor'], k: ['pub.ball_basket', 'decor'] }, spa: { M: ['pub.massage_bed', 'massage'], K: ['pub.reception', 'counter'] },
+    // Phase 11: the stage hall, the gallery and studio, the gaming room (roles: drums, piano, easel, seat, gamef, gameb).
+    stage: { '(': ['pub.curtain_l', 'decor'], ')': ['pub.curtain_r', 'decor'], k: ['pub.tall_speaker', 'decor'], D: ['pub.drum_kit', 'drums'], G: ['pub.grand_piano', 'piano'], n: ['pub.music_stand', 'decor'],
+      m: ['pub.mic_stand', 'decor'], S: ['pub.theatre_seats', 'audience'], T: ['pub.prize_table', 'decor'] },
+    gallery: { s: ['pub.sculpture', 'decor'], r: ['pub.rope_barrier', 'decor'], B: ['pub.gallery_bench', 'seat'], e: ['pub.easel', 'easel'], o: ['pub.potter_wheel', 'decor'], T: ['pub.paint_table', 'decor'], D: ['pub.drawing_desk', 'desk', 'write'] },
+    gaming: { h: ['pub.headset_rack', 'decor'], t: ['pub.trophy_shelf', 'decor'], G: ['pub.gaming_desk', 'gamef'], g: ['pub.gaming_desk_back', 'gameb'], V: ['pub.console_sofa', 'decor'], C: ['pub.snack_counter', 'counter'] },
   };
   // Country pieces: the mamak is a cafe, a diner or a noodle shop; the karaoke place a pub (UK) or a bar (US).
   const COUNTRY = {
@@ -134,9 +146,10 @@
   };
   const KARAOKE = { uk: 'pub', us: 'pub' }; // the karaoke kind is a pub in the UK and a bar in the USA
   const WALL = { class: 'pub.whiteboard', 'class:black': 'pub.blackboard', lecture: 'pub.screen', trade: 'pub.trading', food: 'pub.menu', cafe: 'pub.menu', clinic: 'pub.number', welfare: 'pub.number' };
-  const WALL_LETTER = { Q: { stadium: 'pub.scoreboard', futsal: 'pub.scoreboard_small', arena: 'pub.arena_scoreboard', badminton: 'pub.arena_scoreboard' }, Z: { pool: 'pub.lap_clock' }, F: { stadium: 'pub.floodlight' }, N: { police: 'pub.notice', workshop: 'pub.toolboard', rehab: 'pub.notice', futsal: 'pub.netwall' }, M: 'pub.mihrab', l: 'pub.lanterns', c: 'pub.candles', V: { cinema: 'pub.cinema_screen' }, o: 'pub.bottles' };
+  const WALL_LETTER = { Q: { stadium: 'pub.scoreboard', futsal: 'pub.scoreboard_small', arena: 'pub.arena_scoreboard', badminton: 'pub.arena_scoreboard' }, Z: { pool: 'pub.lap_clock', stage: 'pub.spotlights' }, x: 'pub.paint_landscape', y: 'pub.paint_portrait', X: 'pub.paint_large', z: 'pub.paint_abstract', j: 'pub.light_strip', F: { stadium: 'pub.floodlight' }, N: { police: 'pub.notice', workshop: 'pub.toolboard', rehab: 'pub.notice', futsal: 'pub.netwall' }, M: 'pub.mihrab', l: 'pub.lanterns', c: 'pub.candles', V: { cinema: 'pub.cinema_screen', gaming: 'pub.tourney_screen' }, o: 'pub.bottles' };
 
-  R.publicGroup = b => (b && KIND_PLANS[b.kind] && R.available() && A().has('pub.floor.class') ? GROUP[KIND_PLANS[b.kind][0].split(':')[0]] : null);
+  const ARTS = { artscentre: 1, gamingcafe: 1 }; // (Phase 11: these two have rooms only once their art is loaded)
+  R.publicGroup = b => (b && KIND_PLANS[b.kind] && R.available() && A().has('pub.floor.class') && (!ARTS[b.kind] || A().has('pub.floor.stage')) ? GROUP[KIND_PLANS[b.kind][0].split(':')[0]] : null);
   R.publicPlanName = (b, country) => {
     let name = KIND_PLANS[b.kind][Math.floor(hash(b.id, 11) * 3)];
     if (b.kind === 'karaoke' && KARAOKE[country]) name = 'pub' + (name.endsWith(':m') ? ':m' : '');
@@ -147,7 +160,7 @@
   R.planPublic = function (name, country) {
     const [base, opt] = name.split(':'), raw = R.PUBLIC_PLANS[base], rows = opt === 'm' ? mirror(raw) : raw, group = GROUP[base];
     const cols = rows[0].length, W = cols * TS, H = 16 + rows.length * TS, items = [], art = A();
-    const spots = { teach: [], counter: [], desk: [], nurse: [], work: [], line: [], student: [], bench: [], table: [], wait: [], audience: [], bed: [], browse: [], front: [], cell: [], bunk: [], circle: [], altar: [], pray: [], lane: [], sing: [], run: [], lift: [], massage: [], stand: [], lamp: [], flame: null };
+    const spots = { teach: [], counter: [], desk: [], nurse: [], work: [], line: [], student: [], bench: [], table: [], wait: [], audience: [], bed: [], browse: [], front: [], cell: [], bunk: [], circle: [], altar: [], pray: [], lane: [], sing: [], run: [], lift: [], massage: [], stand: [], lamp: [], drums: [], piano: [], perform: [], easel: [], seat: [], gamef: [], gameb: [], flame: null };
     const add = (id, cx, bottom, extra) => { const [w, h] = art.size(id); const it = Object.assign({ id, x: Math.round(cx - w / 2), y: bottom - h, w, h, key: bottom }, extra || {}); items.push(it); return it; };
     const legend = Object.assign({}, LEGEND, BY_PLAN[base] || {}, (COUNTRY[base] || {})[country] || {});
     for (let c = 0; c < cols; c++) { // the board, screen, menu, mihrab or notice board on the back wall
@@ -183,6 +196,14 @@
       else if (role === 'sing') { spots.sing.push({ x: cx, y: bottom + 12, key: bottom + 12, pose: 'sing' }); for (const dx of [-12, 12]) spots.sing.push({ x: cx + dx, y: it.key - 4, key: it.key + 0.5, pose: 'sofa' }); }
       else if (role === 'run') spots.run.push({ x: cx, y: it.key - 3, key: it.key + 0.5, pose: 'run' });
       else if (role === 'lift') spots.lift.push({ x: cx, y: it.key - 2, key: it.key + 0.5, pose: 'lift' });
+      // Phase 11: a drummer behind the kit, a pianist on the piano's bench, a painter left of the easel (facing it),
+      // two on a gallery bench, gamers in the chairs facing us or with their backs to us.
+      else if (role === 'drums') spots.drums.push({ x: cx, y: it.y + 16, key: it.key - 1, pose: 'keys' });
+      else if (role === 'piano') spots.piano.push({ x: it.x + Math.round(it.w * 0.36), y: it.key - 1, key: it.key + 0.5, pose: 'keys' });
+      else if (role === 'easel') spots.easel.push({ x: it.x - 5, y: it.key - 1, key: it.key + 0.5, pose: 'paint' });
+      else if (role === 'seat') for (const dx of [9, it.w - 9]) spots.seat.push({ x: it.x + dx, y: it.key - 3, key: it.key + 0.5, pose: 'sofa' });
+      else if (role === 'gamef') spots.gamef.push({ x: cx, y: it.key - 2, key: it.key + 0.5, pose: 'game' });
+      else if (role === 'gameb') spots.gameb.push({ x: cx, y: it.y + 12, key: it.key - 1, pose: 'game', view: 'back' });
     }
     const used = (x, y) => items.some(it => !it.wall && x >= it.x - 3 && x <= it.x + it.w + 3 && y >= it.y && y <= it.key + 6);
     for (let r = 2; r < rows.length - 1; r++) for (let c = 1; c < cols - 1; c++) {
@@ -192,6 +213,12 @@
     const [floor, wall] = LOOK[base] || LOOK[group];
     const look = { floor: [floor], floorKitchen: [floor], wall: [wall], wallKitchen: wall, window: [`${country || 'my'}.window`, `${country || 'my'}.window_curtain`], extras: [] };
     if (SPORT[base] && art.has(SPORT[base].floor)) SPORT[base].build(look, items, spots, cols, rows.length);
+    if (base === 'stage') { // the stage (rows 1-3, its front edge on row 4) and the places to perform on it; nobody stands about on the stage
+      look.floorAt = r => (r >= 1 && r <= 3 ? 'pub.floor.stage' : r === 4 ? 'pub.floor.stageedge' : null);
+      spots.perform = [[6, 3], [9, 3], [3, 3], [11, 3], [7, 2]].map(([c, r]) => ({ x: c * TS + 8 + (c === 6 || c === 9 ? 2 : 0), y: top(r) + 13, key: top(r) + 13, pose: 'act' }));
+      spots.stand = spots.stand.filter(s => s.y > top(5));
+    }
+    if (base === 'gallery') for (const it of items) if (it.wall) spots.browse.push({ x: it.x + Math.round(it.w / 2), y: top(2) + 12, key: top(2) + 12, pose: 'stand', view: 'back' }); // looking at the paintings
     return { rows, items, spots, W, H, look, group, name, base };
   };
 
@@ -275,12 +302,12 @@
   const VISIT = {
     learn: ['student', 'bench', 'table', 'wait', 'stand'], office: ['front', 'wait', 'table', 'stand'], shop: ['browse', 'front', 'stand'],
     food: ['table', 'front', 'stand'], health: ['wait', 'front', 'stand'], industry: ['stand'],
-    justice: ['audience', 'wait', 'front', 'circle', 'table', 'stand'], worship: ['pray', 'altar', 'audience', 'table', 'stand'],
+    justice: ['audience', 'wait', 'front', 'circle', 'table', 'stand'], worship: ['pray', 'altar', 'audience', 'table', 'stand'], arts: ['audience', 'browse', 'seat', 'gamef', 'gameb', 'front', 'stand'],
     leisure: ['audience', 'lane', 'sing', 'run', 'lift', 'massage', 'table', 'front', 'wait', 'stand'],
   };
   const STAFF = {
     learn: ['teach', 'desk', 'counter', 'stand'], office: ['desk', 'counter', 'table', 'stand'], shop: ['counter', 'stand'], food: ['counter', 'stand'], health: ['nurse', 'desk', 'counter', 'stand'],
-    industry: ['work', 'line', 'stand'], justice: ['counter', 'desk', 'teach', 'stand'], worship: ['teach', 'stand'], leisure: ['counter', 'nurse', 'stand'],
+    industry: ['work', 'line', 'stand'], justice: ['counter', 'desk', 'teach', 'stand'], worship: ['teach', 'stand'], leisure: ['counter', 'nurse', 'stand'], arts: ['counter', 'stand'],
   };
 
   // Put people in their places, the followed person and their circle first; returns { people, more }.
@@ -299,6 +326,10 @@
       if (!s.staff && plan.base === 'mosque' && s.p.rel !== 'islam') order = ['stand'];
       if (!s.staff && SPORT[plan.base]) order = ['TRAIN', 'SOCIAL'].includes(s.act) ? ['play', 'audience', 'stand'] : ['audience', 'stand'];
       if (s.staff && SPORT[plan.base]) order = s.p.job && s.p.job.jobId === 'athlete' ? ['play', 'stand'] : ['stand']; // (Phase 9: athletes train on the court, coaches and physios by it)
+      const job = s.p.job && s.p.job.jobId, inst = Math.floor(hash(s.p.id, 17) * 5); // (Phase 11: a musician's instrument: guitar, voice, violin, piano or drums)
+      if (plan.group === 'arts' && s.staff) order = plan.base === 'stage' ? (job === 'musician' ? (inst === 3 ? ['piano', 'perform'] : inst === 4 ? ['drums', 'perform'] : ['perform']) : job === 'actor' ? ['perform'] : ['stand'])
+        : plan.base === 'gallery' ? (job === 'artist' ? ['easel', 'desk', 'stand'] : ['stand']) : job === 'gamer' ? ['gamef', 'gameb', 'stand'] : ['counter', 'stand'];
+      else if (plan.group === 'arts') order = plan.base === 'stage' ? ['audience', 'stand'] : plan.base === 'gallery' ? ['browse', 'seat', 'stand'] : ['gamef', 'gameb', 'stand'];
       let got = null;
       for (const k of order) { const l = free[k]; if (k === 'stand' && standing >= 4) continue; if (l && l.length) { if (k === 'stand') standing++; got = { spot: k === 'stand' ? l.splice(Math.floor(hash(s.p.id, 5) * l.length), 1)[0] : l.shift(), kind: k }; break; } }
       if (!got) { more++; continue; }
@@ -306,6 +337,12 @@
       let pose = got.spot.pose;
       if (got.kind === 'play' && s.p.sport && R.SPORT_POSE[s.p.sport.id] && A().has(`person.${g === 'child' ? 'child' : 'adult'}.${CHILD_POSE[R.SPORT_POSE[s.p.sport.id]] && g === 'child' ? CHILD_POSE[R.SPORT_POSE[s.p.sport.id]] : R.SPORT_POSE[s.p.sport.id]}.0`) && (plan.base !== 'stadium' || ['football', 'sprint', 'marathon'].includes(s.p.sport.id))) pose = R.SPORT_POSE[s.p.sport.id]; // (their own sport)
       if (s.staff && SPORT[plan.base] && s.p.job && s.p.job.jobId === 'sportscoach' && A().has('person.adult.coach.0')) pose = 'coach';
+      if (plan.group === 'arts') { // Phase 11 poses: the performers, the painters, the gamers and the clapping audience
+        if (got.kind === 'perform') pose = job === 'actor' ? ((Math.floor(tick / 8) + s.p.id) % 5 === 0 ? 'bow' : 'act') : ['guitar', 'sing', 'violin', 'guitar', 'sing'][inst];
+        if (got.kind === 'audience') pose = g === 'child' ? 'watch' : 'clap';
+        if (got.kind === 'easel' && g === 'child') pose = 'draw';
+        if (got.kind.startsWith('game') && g === 'child') pose = 'controller';
+      }
       if (g === 'child' && CHILD_POSE[pose]) pose = CHILD_POSE[pose];
       if (g === 'child' && pose === 'sitback' && hash(s.p.id, w.lastDay, Math.floor(tick / 6)) < 0.25) pose = 'hand'; // a hand up in class
       if (g === 'child' && pose === 'watch' && SPORT[plan.base]) pose = 'fan'; // a child cheers from the stands
@@ -315,11 +352,12 @@
       if (g === 'child' && ['serve', 'talk', 'repair', 'carry', 'sing', 'bowl', 'run', 'lift'].includes(pose)) pose = pose === 'bowl' || pose === 'sing' ? 'cheer' : 'stand';
       let frame = g === 'baby' ? 'person.baby.sit' : `person.${g}.${pose}${pose === 'stand' || pose === 'bed' ? '' : `.${f}`}`;
       if (plan.relief && g === 'adult') { const rp = s.staff ? 'handout' : got.kind === 'stand' && hash(s.p.id, 13) < 0.4 ? 'carrybox' : null; if (rp && A().has(`person.adult.${rp}.0`)) frame = `person.adult.${rp}.${(tick + s.p.id) % 4}`; } // (Phase 10: the relief centre)
+      if (plan.group === 'arts' && A().has(`person.${g}.${pose}.3`)) frame = `person.${g}.${pose}.${(tick + s.p.id) % 4}`; // (Phase 11 poses have four frames)
       if (!A().has(frame)) frame = `person.${g}.${pose}.0`;
       if (!A().has(frame)) frame = `person.${g}.stand`;
       const name = s.slot && LES.Ambience && LES.Ambience.outfitFor ? LES.Ambience.outfitFor(s.p, s.slot) : null, def = name && LES.OUTFITS ? LES.OUTFITS[name] : null;
       const of = typeof def === 'function' ? def(s.p.look) : def;
-      out.push({ p: s.p, s: { elder: s.age >= 65 }, act: pose, kind: got.kind, frame, x: got.spot.x, y: got.spot.y, key: got.spot.key, flip: !!got.spot.flip, view: got.spot.view === 'top' ? 'top' : 'front', uniform: of && of.shirt ? { shirt: of.shirt, pants: of.pants || s.p.look.pants } : null, staff: s.staff });
+      out.push({ p: s.p, s: { elder: s.age >= 65 }, act: pose, kind: got.kind, frame, x: got.spot.x, y: got.spot.y, key: got.spot.key, flip: !!got.spot.flip, view: got.spot.view === 'top' ? 'top' : got.spot.view === 'back' && plan.group === 'arts' ? 'back' : 'front', uniform: of && of.shirt ? { shirt: of.shirt, pants: of.pants || s.p.look.pants } : null, staff: s.staff });
     }
     return { people: out, more };
   };

@@ -767,7 +767,18 @@
       else if (f && w.day < f.until) for (const i of f.blocks) { const bl = t.blocks[i]; if (bl) tiles(bl, 'town.mud'); }
       const hall = t.byKind.hall !== undefined ? t.buildings[t.byKind.hall] : null;
       if (hall && LES.Floods && LES.Floods.reliefOpen(w)) A.draw(g, 'town.relieftent', (hall.x + hall.w) * T + 2, (hall.y + hall.h) * T - 32);
+      this.drawSculptures(g, A, T);
       if (LES.Seasons.rushFestival(w)) { const lot = (t.lots || []).map(id => t.buildings[id]).find(b => b && !b.built && b.w * T >= 96); if (lot) A.draw(g, 'town.festmarket', lot.x * T + 4, lot.y * T + 4); }
+    }
+
+    // Phase 11: two sculptures and the busker's spot in the sculpture garden below the arts centre.
+    drawSculptures(g, A, T) {
+      const t = this.town, ac = t.byKind.artscentre !== undefined ? t.buildings[t.byKind.artscentre] : null;
+      if (!ac || !A.has('town.sculpture_metal')) return;
+      const gd = t.buildings.find(b => b && b.kind === 'park' && b.block === ac.block && b.y > ac.y);
+      if (!gd) return;
+      const y = (gd.y + gd.h) * T - 6;
+      A.draw(g, 'town.sculpture_metal', (gd.x + 2) * T, y - 32); A.draw(g, 'town.sculpture_stone', (gd.x + 5) * T, y - 32); A.draw(g, 'town.busker', (gd.x + 9) * T, y - 16);
     }
 
     drawCivic(g, w, now) {

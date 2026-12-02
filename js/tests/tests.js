@@ -4306,6 +4306,49 @@
     check('The requests and cards have texts in all five languages', !miss.length, miss.slice(0, 4).join(' '));
   }
 
+  // Talent careers, step 6 part 2 (Dec 2026): Phase 11 art (the arts centre and gaming cafe, their rooms, poses).
+  async function talentArtTests() {
+    print('--- Talent art (Phase 11): the arts centre and gaming cafe, the stage, gallery and gaming rooms, the poses ---', 'info');
+    if (typeof document === 'undefined' || !LES.Room || !LES.ArtPack) { print('(browser only: skipped)'); return; }
+    const AP = LES.ArtPack, R = LES.Room, P = LES.P;
+    if (!AP.ready && !AP.failed) AP.init();
+    await AP.whenReady();
+    const ids = ['town.artscentre', 'town.gamingcafe', 'town.sculpture_metal', 'town.sculpture_stone', 'town.busker', 'pub.floor.stage', 'pub.floor.stageedge', 'pub.curtain_l', 'pub.curtain_r', 'pub.spotlights',
+      'pub.theatre_seats', 'pub.grand_piano', 'pub.drum_kit', 'pub.mic_stand', 'pub.tall_speaker', 'pub.music_stand', 'pub.prize_table', 'pub.floor.gallery', 'pub.paint_landscape', 'pub.paint_portrait',
+      'pub.paint_abstract', 'pub.paint_large', 'pub.sculpture', 'pub.easel', 'pub.paint_table', 'pub.potter_wheel', 'pub.drawing_desk', 'pub.gallery_bench', 'pub.rope_barrier', 'pub.floor.carpetdark',
+      'pub.gaming_desk', 'pub.gaming_desk_back', 'pub.tourney_screen', 'pub.light_strip', 'pub.console_sofa', 'pub.snack_counter', 'pub.headset_rack', 'pub.trophy_shelf'];
+    for (const k of ['keyboard', 'piano', 'guitar', 'violin', 'easel', 'paints', 'gamedesk', 'trophies']) ids.push(`home.talent.${k}`);
+    for (const pose of ['adult.guitar', 'adult.sing', 'adult.violin', 'adult.keys', 'adult.paint', 'adult.act', 'adult.bow', 'adult.game', 'adult.clap', 'child.recorder', 'child.draw', 'child.crown', 'child.controller', 'child.bow']) for (let f = 0; f < 4; f++) ids.push(`person.${pose}.${f}`);
+    const miss = ids.filter(i => !AP.has(i));
+    check('Phase 11 art: the buildings, room pieces, home pieces and 14 poses of four frames are in the game (adults 24 high, children 20)', !miss.length && AP.size('person.adult.guitar.0')[1] === 24 && AP.size('person.child.draw.0')[1] === 20, miss.slice(0, 5).join(' '));
+    // A town with its arts centre.
+    let w = null;
+    for (let k = 0; k < 4 && !(w && w.town.byKind.artscentre !== undefined); k++) { w = new LES.World(Object.assign({}, LES.DEFAULTS, { seed: `p11-art-${k}`, founders: 300 })); for (let d = 0; d < 3; d++) w.step(); if (w.town.byKind.artscentre === undefined && LES.growTown(w.town, 'a')) w.townVersion++; }
+    const B = w.town.byKind, ac = w.town.buildings[B.artscentre], gc = w.town.buildings[B.gamingcafe];
+    check('The arts centre and gaming cafe pictures fit their plots (used instead of the drawn stand-ins); both have rooms', !!ac && !!gc && [ac, gc].every(b => { const [fw, fh] = AP.size(`town.${b.kind}`); return fw <= b.w * 16 && fh <= b.h * 16 && R.publicGroup(b) === 'arts'; }));
+    const st = R.planPublic('stage', 'my'), ga = R.planPublic('gallery:m', 'uk'), gm = R.planPublic('gaming', 'cn'), S = st.spots;
+    check('The stage hall: performers\' places on the stage, a piano and drums, seats for the audience; nobody stands about on the stage', S.perform.length === 5 && S.piano.length === 1 && S.drums.length === 1 && S.audience.length >= 15 && S.stand.every(s => s.y > R._top(5)) && st.items.some(it => it.id === 'pub.spotlights' && it.wall));
+    check('The gallery and studio: easels, a bench, people looking at the paintings; the gaming room: chairs facing us and away', ga.spots.easel.length === 3 && ga.spots.seat.length === 4 && ga.spots.browse.length >= 4 && ga.spots.browse.every(s => s.view === 'back') && gm.spots.gamef.length === 4 && gm.spots.gameb.length === 4 && [st, ga, gm].every(pl => pl.items.every(it => AP.has(it.id))));
+    // Who does what: a musician, an actor, an artist and a pro gamer at work; an adult in the audience, a child gaming.
+    const adults = w.living.filter(p => p.adult && P.age(w, p) < 60).slice(0, 6), kid = w.living.find(p => P.age(w, p) >= 7 && P.age(w, p) < 12);
+    const as = (p, job, staff) => ({ p: Object.assign({}, p, { job: job ? { jobId: job } : null }), slot: null, act: staff ? 'WORK' : 'SOCIAL', staff, age: P.age(w, p) });
+    const one = (plan, s) => R.placePublic(w, plan, [s], -1, 0).people[0];
+    const mus = one(st, as(adults[0], 'musician', true)), act = one(st, as(adults[1], 'actor', true)), aud = one(st, as(adults[2], null, false));
+    const art = one(ga, as(adults[3], 'artist', true)), gam = one(gm, as(adults[4], 'gamer', true)), kg = one(gm, as(kid, null, false));
+    check('A musician plays on the stage (guitar, voice, violin, piano or drums); an actor acts or bows; the audience claps', !!mus && ['perform', 'piano', 'drums'].includes(mus.kind) && /^person\.adult\.(guitar|sing|violin|keys)\.[0-3]$/.test(mus.frame) && !!act && act.kind === 'perform' && /^person\.adult\.(act|bow)\./.test(act.frame) && !!aud && aud.kind === 'audience' && /^person\.adult\.clap\./.test(aud.frame), [mus, act, aud].map(m => m && `${m.kind}:${m.frame}`).join(' '));
+    check('An artist paints at an easel; a pro gamer and a child game (the child with a controller)', !!art && art.kind === 'easel' && /^person\.adult\.paint\./.test(art.frame) && !!gam && gam.kind.startsWith('game') && /^person\.adult\.game\./.test(gam.frame) && !!kg && /^person\.child\.controller\./.test(kg.frame), [art, gam, kg].map(m => m && `${m.kind}:${m.frame}`).join(' '));
+    // At home: an instrument, a gaming desk and an easel for those who practise, a trophy shelf for the good.
+    const hb = w.town.buildings.filter(b => R.isHome(b) && b.w >= 6).sort((x, y) => y.w * y.h - x.w * x.h)[0], fam = Object.assign(R.family(w, hb), { talent: [['music', 5, 1], ['esports', 6, 0], ['art', 7, 0]], season: null });
+    const hp = R.plan(R.rowsOf(hb), fam, R.look('my', hb.kind)), tids = hp.items.map(it => it.id).filter(i => /^home[.]talent[.]/.test(i));
+    check('A home where people practise has their talent things (an instrument, a gaming desk, an easel, trophies)', tids.length >= 3 && tids.some(i => /keyboard|guitar|violin|piano/.test(i)) && tids.includes('home.talent.gamedesk'), tids.join(' '));
+    // The sculpture garden: the two sculptures and the busker's spot are drawn below the arts centre.
+    const cv = document.createElement('canvas'); cv.style.cssText = 'position:fixed;left:0;top:0;width:400px;height:300px;visibility:hidden'; document.body.appendChild(cv);
+    const r = new LES.Renderer(cv); r.setWorld(w);
+    const drawn = [], d0 = AP.draw; AP.draw = (g, id, x, y) => { drawn.push(id); };
+    try { r.drawSculptures(cv.getContext('2d'), AP, 16); } finally { AP.draw = d0; cv.remove(); }
+    check('The sculpture garden has its two sculptures and the busker\'s spot', ['town.sculpture_metal', 'town.sculpture_stone', 'town.busker'].every(i => drawn.includes(i)), drawn.join(' '));
+  }
+
   // Festivals and seasons, step 6 (Dec 2026): Phase 10 art (decorations, open house, relief centre, floods, the town).
   async function festivalArtTests() {
     print('--- Festival art (Phase 10): home decorations, the open house, flood damage, the relief centre, the town map ---', 'info');
@@ -4682,7 +4725,7 @@
     for (const n of names) {
       const plan = R.planPublic(n, ['my', 'uk', 'us', 'cn'][names.indexOf(n) % 4]), S = plan.spots;
       for (const it of plan.items) if (!AP.has(it.id)) missing.add(it.id);
-      const staff = ['teach', 'counter', 'desk', 'nurse', 'work', 'line'].reduce((n, k) => n + S[k].length, 0), visit = ['student', 'bench', 'table', 'wait', 'bed', 'browse', 'front', 'audience', 'cell', 'bunk', 'circle', 'altar', 'pray', 'lane', 'sing', 'run', 'lift', 'massage'].reduce((n, k) => n + S[k].length, 0);
+      const staff = ['teach', 'counter', 'desk', 'nurse', 'work', 'line'].reduce((n, k) => n + S[k].length, 0), visit = ['student', 'bench', 'table', 'wait', 'bed', 'browse', 'front', 'audience', 'cell', 'bunk', 'circle', 'altar', 'pray', 'lane', 'sing', 'run', 'lift', 'massage', 'seat', 'gamef', 'gameb'].reduce((n, k) => n + S[k].length, 0);
       if (staff + visit < 3 || (plan.group === 'industry' ? staff < 2 : visit < 3) || S.stand.length < 4) bad.push(`${n}: ${staff} staff, ${visit} visitor places`);
     }
     check('All public room plans (5A and 5B, also mirrored, with country pieces) use existing art and have places for staff and visitors', !missing.size && !bad.length, [...missing].concat(bad).join(', '));
@@ -4699,7 +4742,7 @@
       for (const m of placed.people) {
         const pos = r.posOf(m.p, t, false);
         if (!(pos.inside === b.id || pos.at === b.id)) wrong++; // only people really in this building
-        if (m.staff) { staffAll++; if (['teach', 'counter', 'desk', 'nurse', 'work', 'line'].includes(m.kind) || m.kind === 'stand') staffOk++; }
+        if (m.staff) { staffAll++; if (['teach', 'counter', 'desk', 'nurse', 'work', 'line', 'perform', 'piano', 'drums', 'easel', 'gamef', 'gameb'].includes(m.kind) || m.kind === 'stand') staffOk++; } // (Phase 11: performers, painters, pro gamers)
         else if (['counter', 'desk', 'teach', 'nurse', 'work', 'line'].includes(m.kind)) wrong++; // visitors never take a staff place
         if (!m.staff && plan.group === 'learn' && LES.P.age(w, m.p) < 18) { pupils++; if (['student', 'bench', 'table'].includes(m.kind)) pupilsAtDesks++; }
         if (!AP.has(m.frame)) wrong++;
@@ -4909,6 +4952,7 @@
       await talentTests();
       await playTalentTests();
       await playTalentMomentTests();
+      await talentArtTests();
       await buildingArtTests();
       await crimeRevTests();
       await wealthRevTests();
@@ -4944,6 +4988,6 @@
     document.title = failed ? `FAILED ${failed}` : `PASSED ${passed}`;
   }
 
-  window.LES_TESTS = { runAll, talentTests, playTalentTests, playTalentMomentTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
+  window.LES_TESTS = { runAll, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
   if (/[?&]autorun\b/.test(location.search)) runAll(); // e.g. headless: tests.html?autorun
 })(globalThis.LES);
