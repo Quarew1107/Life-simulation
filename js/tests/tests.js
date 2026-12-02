@@ -3953,6 +3953,41 @@
     check('Requests, the card and the 50 moments are in all five languages', !miss.length, miss.slice(0, 4).join(' '));
   }
 
+  // Talent careers, step 1 (rules revision 18, Dec 2026): js/sim/talent.js.
+  async function talentTests() {
+    print('--- Talent careers: music, art, acting, e-sports (practice, teachers, gigs, professionals, fame) ---', 'info');
+    const D = LES.DEFAULTS, TA = LES.Talent, P = LES.P, C = LES.C;
+    LES.Countries.use('my');
+    const mk = (seed, extra) => new LES.World(Object.assign({}, D, { seed, founders: 300 }, extra || {}));
+    check('Talent careers run only with rules revision 18 and the setting on', TA.enabled(Object.assign({}, D)) && !TA.enabled(Object.assign({}, D, { rulesRev: 17 })) && !TA.enabled(Object.assign({}, D, { talent: 'off' })) && LES.Systems.active(Object.assign({}, D)).ids.includes('talent'));
+    const old = mk('ta-old', { rulesRev: 17 }); for (let d = 0; d < 400; d++) old.step();
+    const off = mk('ta-off', { talent: 'off' }); for (let d = 0; d < 400; d++) off.step();
+    check('Older rules and the setting off: nobody practises a talent', old.people.every(p => !p.talent) && !old.talent && off.people.every(p => !p.talent));
+    // Gift and teachers speed practice; the rating mixes the field's abilities, skill and personality.
+    const w = mk('ta-1'); w.step(); for (let d = 0; d < 40; d++) w.step();
+    const kid = w.living.find(p => !p.adult && P.age(w, p) >= 8 && P.age(w, p) < 12), f = TA.BY_ID.music;
+    TA.start(w, kid, f, 20);
+    const g0 = TA.gain(w, kid, -1), g1 = TA.gain(w, kid, 0.8), pot = kid.pot.slice(); kid.pot = kid.pot.map(x => Math.min(10, x + 3)); const g2 = TA.gain(w, kid, -1); kid.pot = pot;
+    check('Practice: a teacher and a bigger gift both make it faster', g1 > g0 * 1.5 && g2 > g0, `${g0.toFixed(2)} ${g1.toFixed(2)} ${g2.toFixed(2)}`);
+    const r0 = TA.rating(kid); kid.talent.skill = 80; kid.talent.best = 80;
+    check('The rating rises with skill (0-100)', TA.rating(kid) > r0 + 20 && TA.rating(kid) <= 100);
+    // Twelve years of a town.
+    const tw = mk('ta-years'); for (let d = 0; d < 12 * 365; d++) tw.step();
+    const s = TA.summary(tw);
+    check('12 years: a fair share of children and fewer adults practise, in all four fields', s.kidShare > 0.15 && s.kidShare < 0.55 && s.adultShare > 0.04 && s.adultShare < 0.3 && Object.keys(s.by).length === 4, JSON.stringify(s).slice(0, 300));
+    check('Teachers are real townspeople, paid a monthly fee through the books; no invariant errors', s.stats.taught > 0 && s.stats.fees > 0 && tw.living.some(p => p.talent && p.talent.taught > 0 && p.earned.gigs > 0) && !tw.checkInvariants().length, tw.checkInvariants().slice(0, 2).join(' '));
+    check('Realistic: some adults earn from gigs in some months, but most practise for fun', s.stats.gigs > 20 && s.levels.semi > 0 && s.levels.semi < s.levels.hobby + s.levels.school && tw.people.some(p => p.log.some(e => /for the first time$/.test(e.text) && /^Was paid for /.test(e.text))), JSON.stringify(s.levels));
+    // Turning professional: the very best; a contract renewed only while still good.
+    const star = tw.living.find(p => p.adult && p.alive && !p.away && !p.inst && !p.retired && p.manages < 0 && !p.enrol && !(p.job && (p.job.sport || p.job.talent)) && P.age(tw, p) >= 20 && P.age(tw, p) <= 30);
+    TA.start(tw, star, TA.BY_ID.acting, 100); star.att = star.att.map(x => Math.max(x, 9)); star.pers.risk = 90;
+    for (let k = 0; k < 60 && !TA.isPro(star); k++) TA.month(tw);
+    check('The very best turn professional: a talent job outside the job market, on a one-year contract', TA.isPro(star) && star.job.jobId === 'actor' && star.job.contractEnd > tw.day && C.JOB_BY_ID.actor === C.TALENT_JOBS.actor && star.log.some(e => /^(Hired as|Switched from .* to) Actor/.test(e.text)));
+    star.talent.skill = 0; star.att = star.att.map(() => 3); star.job.contractEnd = tw.day;
+    TA.month(tw);
+    check('...and the contract ends when they are no longer good enough', !TA.isPro(star) && !star.job);
+    check('Saved and loaded, talents come back', (() => { const w2 = LES.Save.fromJSON(LES.Save.toJSON(tw)); return w2.talent && w2.people[star.id].talent.id === 'acting' && w2.hash() === tw.hash() && !w2.checkInvariants().length; })());
+  }
+
   // Feuds and alliances (rules revision 17, Dec 2026): js/sim/ties.js and js/sim/player-ties.js.
   async function tiesTests() {
     print('--- Feuds and alliances: starting, cooling, peace, court, help, votes, hiring, price wars, the next generation ---', 'info');
@@ -4688,6 +4723,7 @@
       await festivalArtTests();
       await tiesTests();
       await playTiesTests();
+      await talentTests();
       await buildingArtTests();
       await crimeRevTests();
       await wealthRevTests();
@@ -4723,6 +4759,6 @@
     document.title = failed ? `FAILED ${failed}` : `PASSED ${passed}`;
   }
 
-  window.LES_TESTS = { runAll, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
+  window.LES_TESTS = { runAll, talentTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
   if (/[?&]autorun\b/.test(location.search)) runAll(); // e.g. headless: tests.html?autorun
 })(globalThis.LES);

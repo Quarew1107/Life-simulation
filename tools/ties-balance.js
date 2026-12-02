@@ -6,7 +6,7 @@
   const sum = { on: { t: 0, u: 0, h: 0, n: 0 }, off: { t: 0, u: 0, h: 0, n: 0 } };
   for (const country of ['my', 'uk', 'us', 'cn']) for (const seed of ['bal-1', 'bal-2']) for (const ties of ['on', 'off']) {
     LES.Countries.use(country);
-    const t0 = performance.now(), w = new LES.World(Object.assign({}, LES.DEFAULTS, { seed: `${seed}-${country}`, founders: 300, ties }));
+    const t0 = performance.now(), w = new LES.World(Object.assign({}, LES.DEFAULTS, { seed: `${seed}-${country}`, founders: 300, ties, country }));
     for (let d = 0; d < years * 365; d++) w.step();
     const secs = (performance.now() - t0) / 1000, ad = w.living.filter(p => p.alive && p.adult && !p.away), lab = ad.filter(p => !p.retired && !p.enrol && P.age(w, p) < 65);
     const unemp = lab.length ? lab.filter(p => !p.job && p.manages < 0).length / lab.length : 0, happy = ad.reduce((a, p) => a + p.happy, 0) / (ad.length || 1), stress = ad.reduce((a, p) => a + p.stress, 0) / (ad.length || 1);
