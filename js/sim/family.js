@@ -52,7 +52,8 @@
 
   Fa.formCouple = function (w, a, b) {
     a.partnerId = b.id; b.partnerId = a.id;
-    const head = a.nw >= b.nw ? a : b, other = head === a ? b : a;
+    const head = a.own && !b.own ? a : b.own && !a.own ? b : a.nw >= b.nw ? a : b, other = head === a ? b : a; // (rev 13: a home owner stays the head)
+    if (other.own) LES.Housing.sell(w, other, 'moved in with a partner'); // both owned: one home is sold
     other.isHead = false;
     head.isHead = true;
     other.tiers.housing = head.tiers.housing;
@@ -75,6 +76,7 @@
       P.log(w, a, `Separated from ${P.name(b)}`, 'family', 1);
       P.log(w, b, `Separated from ${P.name(a)}`, 'family', 0);
       w.stats.breakups++;
+      if (LES.Ties) LES.Ties.onBreakup(w, a, b); // rev 17: a bitter break-up
     }
     a.mcost = F.monthlyCost(w, a); b.mcost = F.monthlyCost(w, b);
   };
@@ -266,6 +268,14 @@
 
   // Estate at death (FSD 8.5): liquidate, pay debts, split equally between surviving
   // biological children (minors' shares go to trust), remainder sen by child ID.
+  // Where an heir who moved to a sister town lives now: their record there, followed through any later moves (a
+  // record that moved on again holds nothing). Null when the trail leaves the region or ends in a death.
+  Fa.whereNow = function (w, h) {
+    let t = h.away && h.away.town !== undefined && w.region ? w.region.towns[h.away.town] : null, q = t ? t.people[h.away.id] : null;
+    for (let k = 0; k < 8 && q && q.alive && q.away; k++) { if (q.away.town === undefined) return null; t = w.region.towns[q.away.town]; q = t ? t.people[q.away.id] : null; }
+    return q && q.alive && !q.away ? q : null;
+  };
+  Fa.townOf = (w, q) => (w.region ? w.region.towns.find(t => t.people[q.id] === q) : null) || w;
   Fa.settleEstate = function (w, p) {
     if (w.cfg.rulesRev >= 3) return Fa.settleEstateV3(w, p); // C04b: equal value for every child, stakes in the estate
     const L = w.ledger;
@@ -301,8 +311,8 @@
         if (rem > 0) rem--;
         if (h.away) {
           L.spend(p, 'cash', 'ABROAD', amt); // heir lives abroad: the share follows them
-          const there = h.away.town !== undefined && w.region ? w.region.towns[h.away.town].people[h.away.id] : null;
-          if (there && there.alive) w.region.towns[h.away.town].ledger.pay('ABROAD', there, P.isAdult(w.region.towns[h.away.town], there) ? 'cash' : 'trust', amt); // heir in a sister town
+          const there = Fa.whereNow(w, h); // (followed through later moves: Nov 2026)
+          if (there) { const tt = Fa.townOf(w, there); tt.ledger.pay('ABROAD', there, P.isAdult(tt, there) ? 'cash' : 'trust', amt); } // heir in a sister town
           else h.away.wealth += amt;
         } else {
           L.move(p, 'cash', h, P.isAdult(w, h) ? 'cash' : 'trust', amt);
@@ -405,8 +415,8 @@
       if (amt <= 0) return;
       if (h.away) {
         L.spend(p, 'cash', 'ABROAD', amt); // the share follows a child who lives away
-        const there = h.away.town !== undefined && w.region ? w.region.towns[h.away.town].people[h.away.id] : null;
-        if (there && there.alive) w.region.towns[h.away.town].ledger.pay('ABROAD', there, P.isAdult(w.region.towns[h.away.town], there) ? 'cash' : 'trust', amt);
+        const there = Fa.whereNow(w, h); // (followed through later moves: Nov 2026)
+        if (there) { const tt = Fa.townOf(w, there); tt.ledger.pay('ABROAD', there, P.isAdult(tt, there) ? 'cash' : 'trust', amt); }
         else h.away.wealth += amt;
       } else L.move(p, 'cash', h, P.isAdult(w, h) ? 'cash' : 'trust', amt);
       h.earned.inherit += amt;

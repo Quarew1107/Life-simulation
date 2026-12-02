@@ -9,7 +9,7 @@
   const UI = LES.UI = { tab: 'person', lbMode: 'alive', feedFilter: 'all', last: {}, feedSeqShown: 0 };
 
   const FEED_FILTERS = [['all', 'All'], ['cast', '★ Cast'], ['goal', 'Goals'], ['wealth', 'Wealth'], ['biz', 'Business'], ['career', 'Career'], ['edu', 'Education'], ['family', 'Family'], ['luck', 'Luck'], ['migration', 'Migration'], ['crime', 'Crime'], ['politics', 'Politics'], ['death', 'Deaths'], ['economy', 'Economy']];
-  const CAT_ICON = { wealth: '💰', biz: '🏪', career: '💼', edu: '🎓', family: '👪', luck: '🎲', death: '🕯️', economy: '📊', money: '💵', life: '🧭', goal: '🎯', migration: '🚆', crime: '🚨', politics: '🏛️' };
+  const CAT_ICON = { wealth: '💰', biz: '🏪', career: '💼', edu: '🎓', family: '👪', luck: '🎲', death: '🕯️', economy: '📊', money: '💵', life: '🧭', goal: '🎯', migration: '🚆', crime: '🚨', politics: '🏛️', sport: '🏅', arts: '🎭' };
   const SLOT_NAMES = () => [T('pn.slot.day'), T('pn.slot.evening')];
 
   UI.init = function (app) {
@@ -164,8 +164,9 @@
     badge.textContent = T('pn.economy', { name: G(r.name) });
     badge.style.color = r.color;
     const day0 = Math.max(0, w.lastDay), fest = LES.Ambience.festival(day0), wx = LES.Ambience.weather(day0);
-    $('mood').innerHTML = `${{ rain: '🌧️', haze: '🌫️', clear: '☀️', snow: '❄️', heat: '🥵' }[wx.id] || '☀️'} ${esc(G(wx.name))}${fest ? ` · 🎉 <b>${esc(G(fest.name))}</b>` : ''}`;
-    $('mood').title = `${G(wx.name)}${fest ? ` · ${G(fest.name)}` : ''}`; // full text if the fixed-width box truncates it
+    const so = LES.Seasons ? LES.Seasons.schoolOff(w, day0) : null, sch = so === 'holiday' ? T('pn.schoolHol') : so === 'snow' ? T('pn.snowClosed') : ''; // (rules revision 16)
+    $('mood').innerHTML = `${{ rain: '🌧️', haze: '🌫️', clear: '☀️', snow: '❄️', heat: '🥵' }[wx.id] || '☀️'} ${esc(G(wx.name))}${fest ? ` · 🎉 <b>${esc(G(fest.name))}</b>` : ''}${sch ? ` · 🎒 ${esc(sch)}` : ''}`;
+    $('mood').title = `${G(wx.name)}${fest ? ` · ${G(fest.name)}` : ''}${sch ? ` · ${sch}` : ''}`; // full text if the fixed-width box truncates it
     const h = w.history[w.history.length - 1];
     const adults = w.counts.adults;
     const employed = w.living.filter(p => p.alive && p.job).length;
@@ -380,6 +381,9 @@
     const dyn = LES.Extras.dynasty(w, p);
     if (dyn.total) fam.push([T('pn.f.dynasty'), esc(T('pn.dynasty', { total: dyn.total, living: dyn.living, amt: U.fmtMoney(dyn.wealth) }))]);
     if (fam.length) html += `<div class="card"><h3>${esc(T('pn.family'))}</h3>${p.parents.length || p.children.length || p.partnerId !== null || p.exPartners.length ? LES.Extras.familyTreeSvg(w, p) : ''}<ul class="list-plain">${fam.map(([k, v]) => `<li><span class="muted">${esc(k)}</span><span style="text-align:right">${v}</span></li>`).join('')}</ul></div>`;
+
+    if (UI.tiesCard) html += UI.tiesCard(w, p); // feuds and allies (rules revision 17)
+    if (UI.talentCard) html += UI.talentCard(w, p); // talent careers (rules revision 18)
 
     // Life story
     const entries = p.log.slice().reverse().slice(0, 150);

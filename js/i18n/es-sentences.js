@@ -2,6 +2,26 @@
 // native speaker. Same keys as js/i18n/en.js; see docs/TRANSLATING.md.
 // Added by Claude after the parts were made; first, before the general "Took over ..." (rules revision 11).
 LES.I18n.sentences('es', [
+  [/^Got a raise from (.+) \((.+)\/mo\)$/, "{1} le subió el sueldo ({2} al mes)"],
+  [/^(.+) gave a raise after asking \((.+)\/mo\)$/, "{1} le subió el sueldo tras pedirlo ({2} al mes)"],
+  [/^Gave a job at (.+) to (.+) \(family\)$/, "Dio un trabajo en {1} a {2} (familia)"],
+  [/^(.+) let (.+) go \(three losing months\)$/, "{1} despidió a {2} (tres meses de pérdidas)"],
+  [/^Bought a home to let \((.+)\) for (.+) with a (.+) loan$/, "Compró una vivienda para alquilar ({1}) por {2} con un préstamo de {3}"],
+  [/^Sold a let home \((.+)\) for (.+) \((.+)\)$/, "Vendió una vivienda de alquiler ({1}) por {2} ({3})"],
+  [/^Home purchase: (.+?) (stamp duty|transfer tax|deed tax), a (.+) first-home grant$/, "Compra de vivienda: {1} de {2}, una ayuda de {3} para la primera vivienda"],
+  [/^Home purchase: (.+?) (stamp duty|transfer tax|deed tax)$/, "Compra de vivienda: {1} de {2}"],
+  [/^Paid (.+) tax on selling the home within (\d+) years?$/, "Pagó {1} de impuestos por vender la vivienda antes de {2} años"],
+  [/^The home loan's rate changed to (.+)%: repayments now (.+) a month$/, "El tipo de la hipoteca cambió al {1}%: ahora paga {2} al mes"],
+  [/^Bought a home \((.+)\) for (.+) with a (.+) loan$/, "Compró una vivienda ({1}) por {2} con un préstamo de {3}"],
+  [/^Moved up and bought a home \((.+)\) for (.+) with a (.+) loan$/, "Se mudó a algo mejor y compró una vivienda ({1}) por {2} con un préstamo de {3}"],
+  [/^The bank took the home back and sold it for (.+) \(three months behind on the loan\)$/, "El banco recuperó la vivienda y la vendió por {1} (tres meses de retraso en la hipoteca)"],
+  [/^Sold the home \((.+)\) for (.+) \(a gain of (.+); (.+)\)$/, "Vendió la vivienda ({1}) por {2} (una ganancia de {3}; {4})"],
+  [/^Sold the home \((.+)\) for (.+) \(a loss of (.+); (.+)\)$/, "Vendió la vivienda ({1}) por {2} (una pérdida de {3}; {4})"],
+  [/^Paid off the home loan$/, "Terminó de pagar la hipoteca"],
+  [/^Fell behind on the home loan$/, "Se atrasó con la hipoteca"],
+  [/^Kept the family home after (.+) died$/, "Conservó la casa familiar tras la muerte de {1}"],
+  [/^Took over the home and its loan while (.+) is away$/, "Se hizo cargo de la vivienda y su préstamo mientras {1} no está"],
+  [/^Parents helped with a home deposit \((.+)\)$/, "Sus padres ayudaron con la entrada de una vivienda ({1})"],
   [/^Took over the rent while (.+) is in prison$/, 'Asumió el alquiler mientras {1} está en prisión'],
   [/^Took over the rent while (.+) is in rehab$/, 'Asumió el alquiler mientras {1} está en rehabilitación'],
   [/^Gave up the rented (.+)$/, 'Dejó su vivienda de alquiler ({1})'],
@@ -1800,3 +1820,113 @@ LES.I18n.sentences('es', [
 // Birth rate as a number (Play a Life plan part 1, Nov 2026)
 LES.I18n.glossary("es", {"A number (children per woman)": "Un número (hijos por mujer)", "Children per woman": "Hijos por mujer", "The average number of children a woman has in her life. Today: Malaysia 1.6, UK 1.4, USA 1.6, China 1.0. About 2.1 keeps a population steady.": "El número medio de hijos que una mujer tiene en su vida. Hoy: Malasia 1,6, Reino Unido 1,4, EE. UU. 1,6, China 1,0. Unos 2,1 mantienen la población estable."});
 LES.I18n.sentences("es", [[/^([\d.]+) children per woman is very low: the town will age and shrink, and may empty out over a few generations\.$/, "{1} hijos por mujer es muy bajo: el pueblo envejecerá y se reducirá, y podría quedar vacío en unas generaciones."], [/^([\d.]+) children per woman is very high: the population will grow fast, homes will be crowded and the game will slow down\.$/, "{1} hijos por mujer es muy alto: la población crecerá rápido, las viviendas estarán llenas y el juego irá más lento."], [/^Children per woman must be a number from 0\.3 to 6\.$/, "El número de hijos por mujer debe estar entre 0,3 y 6."]]);
+LES.I18n.glossary("es", {"moving house": "mudanza", "moving up": "mejorar de vivienda", "moved in with a partner": "irse a vivir con su pareja", "moving away": "marcharse del pueblo", "going to prison or rehab": "entrar en prisión o rehabilitación", "could not keep up the loan": "no poder pagar el préstamo", "the home loan": "la hipoteca", "a home deposit": "la entrada de una vivienda", "helping with a home deposit": "ayudar con la entrada de una vivienda", "Home buying": "Compra de vivienda", "On: households buy homes with mortgages": "Activada: los hogares compran vivienda con hipoteca", "Off: everyone rents": "Desactivada: todos alquilan", "With it on, households with a steady job and a deposit can buy their home with a bank loan (with the deposit, term and limits of each country); owners pay the loan instead of rent, and the home counts in their wealth. Starting towns begin with owners at about the national rate.": "Si está activada, los hogares con un trabajo estable y una entrada pueden comprar su vivienda con un préstamo del banco (con la entrada, el plazo y los límites de cada país); los propietarios pagan el préstamo en lugar del alquiler y la vivienda cuenta en su patrimonio. Los pueblos nuevos empiezan con propietarios en torno a la tasa nacional."});
+LES.I18n.glossary("es", {"First-home help": "Ayuda a la primera vivienda", "No stamp duty on a first home up to RM500k": "Sin impuesto de timbre en la primera vivienda hasta RM500k", "No stamp duty and a 5% deposit grant (up to RM25k)": "Sin impuesto de timbre y una ayuda del 5% para la entrada (hasta RM25k)", "First-time buyer stamp duty relief": "Reducción del impuesto de timbre para primeros compradores", "Relief and a 5% deposit grant (up to £25k)": "Reducción y una ayuda del 5% para la entrada (hasta £25k)", "No transfer tax on a first home": "Sin impuesto de transmisión en la primera vivienda", "No transfer tax and a 5% down-payment grant (up to $25k)": "Sin impuesto de transmisión y una ayuda del 5% para la entrada (hasta $25k)", "None (3% deed tax)": "Ninguna (impuesto de escritura del 3%)", "1% deed tax on a first home": "Impuesto de escritura del 1% en la primera vivienda", "1% deed tax and a 5% purchase subsidy (up to ¥100k)": "Impuesto de escritura del 1% y una ayuda del 5% del precio (hasta ¥100k)", "stamp duty": "impuesto de timbre", "transfer tax": "impuesto de transmisión", "deed tax": "impuesto de escritura", "property tax": "impuesto sobre bienes inmuebles", "property gains tax": "impuesto sobre la plusvalía inmobiliaria", "first-home grants": "ayudas a la primera vivienda"});
+LES.I18n.glossary("es", {"could not keep it up": "no podía mantenerla", "a let home": "una vivienda de alquiler", "a home to let": "una vivienda para alquilar"});
+LES.I18n.glossary("es", {"Kampung house": "Casa de kampung", "Small flat": "Piso pequeño", "Mobile home": "Casa móvil", "Village house": "Casa de pueblo"});
+LES.I18n.glossary("es", {"Sport careers": "Carreras deportivas", "On: townspeople play sport, train and coach": "Sí: la gente del pueblo hace deporte, entrena y da clases", "Off: no sport careers": "No: sin carreras deportivas", "With it on, children pick a sport by the country's favourites and their body, train and get better (faster with a coach, who is a real townsperson paid a monthly fee); some keep playing as adults, and people stop with age, work and injuries.": "Activado, los niños eligen un deporte según los favoritos del país y su físico, entrenan y mejoran (más rápido con un entrenador, que es un vecino real que cobra una cuota mensual); algunos siguen de adultos, y la gente lo deja con la edad, el trabajo y las lesiones."}); // sport careers, step 1: the setting
+LES.I18n.glossary("es", {"Professional Athlete": "Deportista profesional", "Sports Coach": "Entrenador deportivo", "Physiotherapist": "Fisioterapeuta", "Sports funding": "Financiación del deporte", "youth sport": "deporte juvenil", "Basic: a quarter of children's coaching fees and academy places": "Básica: una cuarta parte de las cuotas de entrenamiento infantil y plazas de academia", "Strong: half of children's coaching fees and more academy places": "Fuerte: la mitad de las cuotas de entrenamiento infantil y más plazas de academia", "Strong: state sports schools, half of children's coaching fees": "Fuerte: escuelas deportivas estatales, la mitad de las cuotas infantiles", "None (families and clubs pay)": "Ninguna (pagan las familias y los clubes)", "contract ended": "fin de contrato", "club closed": "cierre del club"}); // sport careers, step 2: jobs and the law
+LES.I18n.sentences("es", [
+  [/^Won (gold|silver|bronze) in (.+) at the (.+)$/, "Ganó {1} en {2} en {3}"],
+  [/^Set a town record in (.+): (.+)$/, "Batió el récord del pueblo en {1}: {2}"],
+  [/^Won the league with (.+)$/, "Ganó la liga con {1}"],
+  [/^Called up to the national (.+) team$/, "Convocado por la selección nacional de {1}"],
+  [/^Picked for the international games in (.+)$/, "Seleccionado para los juegos internacionales en {1}"],
+  [/^(.+) beat (.+) (\d+-\d+) at home$/, "{1} venció a {2} {3} en casa"],
+  [/^(.+) beat (.+) (\d+-\d+)$/, "{1} venció a {2} {3} a domicilio"],
+  [/^(.+) lost to (.+) (\d+-\d+) at home$/, "{1} perdió {3} contra {2} en casa"],
+  [/^(.+) lost to (.+) (\d+-\d+)$/, "{1} perdió {3} contra {2} a domicilio"],
+  [/^(.+) drew (\d+-\d+) with (.+) at home$/, "{1} empató {2} con {3} en casa"],
+  [/^(.+) drew (\d+-\d+) with (.+)$/, "{1} empató {2} con {3} a domicilio"],
+  [/^(.+) won the league!$/, "¡{1} ganó la liga!"],
+  [/^(.+) finished (\d+)(?:st|nd|rd|th) in the league$/, "{1} terminó {2}.º en la liga"],
+  [/^(\d+) (?:person|people) ran the town marathon; (.+) won in (.+)$/, "{1} personas corrieron el maratón del pueblo; ganó {2} en {3}"],
+]); // sport careers, step 3: results and records
+LES.I18n.glossary("es", {"gold": "el oro", "silver": "la plata", "bronze": "el bronce", "school sports day": "el día del deporte escolar", "school games": "los juegos escolares", "town marathon": "el maratón del pueblo", "national championships": "el campeonato nacional", "international games": "los juegos internacionales", "football": "fútbol", "basketball": "baloncesto", "badminton": "bádminton", "tennis": "tenis", "ping pong": "tenis de mesa", "swimming": "natación", "sprinting": "velocidad", "marathon": "maratón"}); // sport careers, step 3
+LES.I18n.sentences("es", [
+  [/^Won an open (.+) tournament$/, "Ganó un torneo abierto de {1}"],
+  [/^Retired from (.+)$/, "Se retiró del {1}"],
+  [/^Banned from (.+) for (.+)$/, "Sancionado en {1} por {2}"],
+]); // sports careers, step 4
+LES.I18n.glossary("es", {"doping": "dopaje", "match-fixing": "amaño de partidos", "retired from sport": "retirada deportiva", "banned": "sancionado", "Reported an attempt to fix a match": "Denunció un intento de amañar un partido"}); // sports careers, step 4
+LES.I18n.glossary("es", {"Sports Arena": "Pabellón deportivo", "Tennis Courts": "Pistas de tenis", "Aquatic Centre": "Centro acuático", "Basketball Court": "Cancha de baloncesto"}); // sports careers, step 6: the sports complex
+// Festivals and seasons, step 1 (Dec 2026): the setting and children's days off school.
+LES.I18n.glossary("es", {"Festivals & seasons": "Fiestas y estaciones", "On: school holidays, weather and seasonal life": "Sí: vacaciones escolares, el tiempo y la vida de cada estación", "Off: every day is the same": "No: todos los días son iguales", "With it on, schools close for the country's holidays, festival days and snow days (working parents find a grandparent or pay for a holiday programme); rain, haze and snow keep people from the park; homes pay more for heating in winter; and delivery and market gigs pay more in the rush before a big festival.": "Si está activado, los colegios cierran en las vacaciones del país, los días de fiesta y los días de nieve (los padres que trabajan recurren a un abuelo o pagan un campamento de vacaciones); la lluvia, la calima y la nieve alejan a la gente del parque; los hogares pagan más calefacción en invierno; y los trabajos de reparto y de mercadillo pagan más en las semanas previas a una gran fiesta.", "At home (school holidays)": "En casa (vacaciones escolares)", "At home (festival holiday)": "En casa (día festivo)", "At home (snow day: school is closed)": "En casa (día de nieve: colegio cerrado)", "At a holiday programme": "En un campamento de vacaciones"});
+// Festivals and seasons, step 2 (Dec 2026): reunions, going home, open houses, fun runs, dragon boats.
+LES.I18n.sentences("es", [
+  [/^(.+) came home for (.+)$/, "{1} volvió a casa por {2}"],
+  [/^Went home to (.+) for (.+)$/, "Volvió a casa con {1} por {2}"],
+  [/^Held an open house for (.+) \((\d+) guests?\)$/, "Celebró una jornada de puertas abiertas por {1} ({2} invitados)"],
+  [/^(\d+) famil(?:y|ies) gathered for (.+) reunions$/, "{1} familias se reunieron por {2}"],
+  [/^(\d+) households? held open houses for (.+); (\d+) visits?, (\d+) across religions$/, "{1} hogares abrieron sus puertas por {2}; {3} visitas, {4} entre religiones distintas"],
+  [/^(\d+) (?:person|people) ran the (.+) fun run$/, "{1} personas corrieron la carrera popular de {2}"],
+  [/^The town's dragon boat crew won the (.+) race!$/, "¡El equipo de barco dragón del pueblo ganó la regata de {1}!"],
+  [/^The town's dragon boat crew finished (\d+)(?:st|nd|rd|th) in the (.+) race$/, "El equipo de barco dragón del pueblo quedó {1}.º en la regata de {2}"],
+]);
+LES.I18n.glossary("es", {"Open house": "Puertas abiertas"});
+// Festivals and seasons, step 3 (Dec 2026): flood warnings, the relief centre, the clean-up, the climate trend.
+LES.I18n.sentences("es", [
+  [/^Flood warning: heavy rain is coming; (\d+) of (\d+) households? in low-lying areas moved their things up and laid sandbags$/, "Alerta de inundación: llegan lluvias fuertes; {1} de {2} hogares de zonas bajas subieron sus cosas y pusieron sacos de arena"],
+  [/^(\d+) neighbours? joined the clean-up after the floods$/, "{1} vecinos ayudaron a limpiar tras las inundaciones"],
+  [/^Stayed at the relief centre for (\d+) days$/, "Pasó {1} días en el centro de acogida"],
+  [/^Home insurance paid (.+) for the flood damage$/, "El seguro de hogar pagó {1} por los daños de la inundación"],
+]);
+LES.I18n.glossary("es", {"Helped neighbours clean up after the flood": "Ayudó a los vecinos a limpiar tras la inundación", "Fell ill with dengue after the flood": "Enfermó de dengue tras la inundación", "At the relief centre": "En el centro de acogida", "At home (flood: school is closed)": "En casa (inundación: colegio cerrado)", "Flood clean-up": "Limpieza tras la inundación", "Climate trend": "Tendencia climática", "Off: the weather stays as it is today": "No: el tiempo sigue como hoy", "On: floods and heatwaves slowly become more common": "Sí: las inundaciones y las olas de calor se vuelven poco a poco más frecuentes", "With it on, floods and heatwaves (haze or smog) become a little likelier every year, up to twice as likely after 50 years. Off by default.": "Si está activado, las inundaciones y las olas de calor (calima o esmog) son un poco más probables cada año, hasta el doble al cabo de 50 años. Desactivado por defecto."});
+// Feuds and alliances (rules revision 17, Dec 2026).
+LES.I18n.sentences("es", [
+  [/^Fell out with (.+) over (.+)$/, "Se enemistó con {1} por {2}"],
+  [/^Became allies with (.+) \((.+)\)$/, "Se alió con {1} ({2})"],
+  [/^Made peace with (.+) with an elder's help$/, "Hizo las paces con {1} con ayuda de un mayor"],
+  [/^Made peace with (.+) through the council$/, "Hizo las paces con {1} gracias al ayuntamiento"],
+  [/^Made peace with (.+) at (.+)$/, "Hizo las paces con {1} en {2}"],
+  [/^Made peace with (.+)$/, "Hizo las paces con {1}"],
+  [/^Let the quarrel with (.+) go$/, "Dejó atrás la disputa con {1}"],
+  [/^(.+) helped out with (.+)$/, "{1} le ayudó con {2}"],
+  [/^Helped (.+) out with (.+)$/, "Ayudó a {1} con {2}"],
+  [/^(.+) won a small-claims case against (.+) \((.+)\)$/, "{1} ganó un juicio de menor cuantía contra {2} ({3})"],
+  [/^Won a small-claims case against (.+) \((.+)\)$/, "Ganó un juicio de menor cuantía contra {1} ({2})"],
+  [/^Lost a small-claims case to (.+) \((.+)\)$/, "Perdió un juicio de menor cuantía frente a {1} ({2})"],
+  [/^The (.+)–(.+) feud passed to a new generation$/, "La enemistad entre los {1} y los {2} pasó a una nueva generación"],
+  [/^Was fined (.+) after a complaint by (.+)$/, "Fue multado con {1} tras una queja de {2}"],
+]);
+LES.I18n.glossary("es", {"a neighbours' dispute": "una disputa vecinal", "a business rivalry": "una rivalidad de negocios", "trouble at work": "problemas en el trabajo", "being fired": "un despido", "the inheritance": "la herencia", "the break-up": "la ruptura", "the election": "las elecciones", "a sports rivalry": "una rivalidad deportiva", "a friend's quarrel": "la disputa de un amigo", "an old family feud": "una vieja enemistad familiar", "good neighbours": "buenos vecinos", "colleagues": "compañeros de trabajo", "the congregation": "la congregación", "business": "negocios", "the flood clean-up": "la limpieza tras la inundación", "the open house": "la casa abierta", "old friends": "viejos amigos", "a marriage in the family": "una boda en la familia", "the council": "el ayuntamiento", "a common rival": "un rival común", "the campaign": "la campaña", "Feuds & alliances": "Enemistades y alianzas", "On: townspeople fall out and team up": "Sí: los vecinos se pelean y se alían", "Off: no feuds or alliances": "No: sin enemistades ni alianzas", "With it on, townspeople fall out (neighbours, business rivals, colleagues, families, elections) and team up (colleagues, the congregation, in-laws, trading partners). Feuds cause stress, price wars and votes against; allies help in hard times, vote together and hire each other's children. Feuds cool down, end at festival time or in court.": "Con esto activado, los vecinos se pelean (vecinos, rivales de negocio, compañeros, familias, elecciones) y se alían (compañeros, la congregación, los suegros, los socios). Las enemistades traen estrés, guerras de precios y votos en contra; los aliados se ayudan, votan juntos y contratan a los hijos del otro. Las enemistades se enfrían y terminan en las fiestas o en el juzgado."});
+LES.I18n.sentences("es", [
+  [/^Was paid for a\ gig for the first time$/, "Le pagaron por un concierto por primera vez"],
+  [/^Was paid for a\ painting for the first time$/, "Vendió un cuadro por primera vez"],
+  [/^Was paid for a\ part\ in\ a\ play for the first time$/, "Le pagaron por un papel en una obra por primera vez"],
+  [/^Was paid for streaming\ games for the first time$/, "Ganó dinero con retransmisiones de videojuegos por primera vez"],
+]);
+LES.I18n.glossary("es", {"Musician": "Músico", "Artist": "Artista", "Actor": "Actor", "Pro Gamer": "Jugador profesional de e-sports", "Talent careers": "Carreras artísticas", "On: music, art, acting and e-sports": "Activado: música, arte, interpretación y e-sports", "Off: no talent careers": "Desactivado: sin carreras artísticas", "With it on, townspeople practise music, art, acting or e-sports (faster with a teacher, a real townsperson paid a monthly fee). Most stay amateurs; the good earn from gigs in some months, and a very few turn professional, renewed only while they stay good and known.": "Activado, los vecinos practican música, arte, interpretación o e-sports (más rápido con un profesor, un vecino real que cobra una cuota mensual). La mayoría siguen siendo aficionados; los buenos ganan algo con actuaciones algunos meses, y muy pocos se hacen profesionales, con un contrato que solo se renueva mientras sigan siendo buenos y conocidos."});
+LES.I18n.sentences("es", [
+  [/^Won first prize at the (.+)$/, "Ganó el primer premio en {1}"],
+  [/^Won second prize at the (.+)$/, "Ganó el segundo premio en {1}"],
+  [/^Won third prize at the (.+)$/, "Ganó el tercer premio en {1}"],
+  [/^(\d+) took part in the (.+); (.+) won$/, "{1} participaron en {2}; ganó {3}"],
+  [/^(\d+) children were in the school play; (.+) played the lead$/, "{1} niños actuaron en la obra del colegio; {2} hizo el papel principal"],
+  [/^Played the lead in the school play$/, "Hizo el papel principal en la obra del colegio"],
+  [/^Signed with a talent agency$/, "Firmó con una agencia de talentos"],
+  [/^Was dropped by their talent agency$/, "Su agencia de talentos prescindió de él"],
+  [/^Paid (.+) to a fake talent agent, who disappeared$/, "Pagó {1} a un falso agente de talentos, que desapareció"],
+  [/^Paid (.+) to a fake talent agent for (.+)$/, "Pagó {1} a un falso agente de talentos por {2}"],
+  [/^Police warned of a fake talent agent who took fees from young hopefuls and vanished$/, "La policía alertó de un falso agente que cobró a jóvenes con ilusión y desapareció"],
+  [/^Was caught copying (.+)'s work$/, "Le pillaron copiando la obra de {1}"],
+  [/^Found that (.+) had copied their work$/, "Descubrió que {1} había copiado su obra"],
+  [/^(.+) was caught copying (.+)'s work$/, "{1} fue pillado copiando la obra de {2}"],
+  [/^The new Arts Centre opened, with a gaming café next door$/, "Abrió el nuevo Centro de las Artes, con un café de videojuegos al lado"],
+]);
+LES.I18n.glossary("es", {"art exhibition": "la exposición de arte", "town concert": "el concierto del pueblo", "theatre show": "la función de teatro", "e-sports tournament": "el torneo de e-sports", "national music contest": "el concurso nacional de música", "national art prize": "el premio nacional de arte", "national drama awards": "los premios nacionales de teatro", "national e-sports finals": "la final nacional de e-sports", "Arts Centre": "Centro de las Artes", "Gaming Café": "Café de videojuegos", "Sculpture Garden": "Jardín de esculturas", "copied work": "una obra copiada"});
+LES.I18n.sentences("es", [
+  [/^Won an open music contest$/, "Ganó un concurso abierto de música"],
+  [/^Gave up music$/, "Dejó música"],
+  [/^Won an open art contest$/, "Ganó un concurso abierto de arte"],
+  [/^Gave up art$/, "Dejó arte"],
+  [/^Won an open acting contest$/, "Ganó un concurso abierto de interpretación"],
+  [/^Gave up acting$/, "Dejó interpretación"],
+  [/^Won an open e-sports contest$/, "Ganó un concurso abierto de e-sports"],
+  [/^Gave up e-sports$/, "Dejó e-sports"],
+  [/^Had a hit with a song$/, "Tuvo éxito con una canción"],
+  [/^Had a hit with an exhibition$/, "Tuvo éxito con una exposición"],
+  [/^Had a hit with a showreel$/, "Tuvo éxito con un videobook"],
+  [/^Had a hit with a stream$/, "Tuvo éxito con una retransmisión"],
+]);
+LES.I18n.glossary("es", {"gave up their talent career": "dejó su carrera artística"});

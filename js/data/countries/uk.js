@@ -348,7 +348,7 @@
         BENGKEL: 'GARAGE', GUDANG: 'WAREHOUSE', 'TAPAK BINAAN': 'BUILDING SITE', STADIUM: 'LEISURE CENTRE', 'RUMAH KEBAJIKAN': "CHILDREN'S HOME",
         'SAWAH PADI': 'FARMLAND', 'DEPOT BAS': 'BUS STATION', 'TAMAN KENANGAN': 'REMEMBRANCE', 'TANAH DIJUAL': 'FOR SALE', TOKONG: 'BUDDHIST CENTRE',
         KUIL: 'MANDIR', POLIS: 'POLICE', LOKAP: 'CUSTODY', 'DEWAN BANDARAYA': 'TOWN HALL', PADANG: 'VILLAGE GREEN', MAHKAMAH: 'COURT',
-        PENJARA: 'HMP REXBURY', PEMULIHAN: 'RECOVERY', PAWAGAM: 'CINEMA', 'KARAOKE & BAR': 'THE RED LION', FUTSAL: 'FIVE-A-SIDE',
+        PENJARA: 'HMP REXBURY', PEMULIHAN: 'RECOVERY', PAWAGAM: 'CINEMA', 'KARAOKE & BAR': 'THE RED LION', FUTSAL: 'FIVE-A-SIDE', 'PUSAT SENI': 'ARTS CENTRE', 'CYBER CAFE': 'GAMING CAFE',
         'RESTORAN MEWAH': 'BRASSERIE', 'SKY LOUNGE': 'ROOFTOP BAR', 'KELAB GOLF': 'GOLF CLUB', 'STESEN KERETAPI': 'STATION',
         'LADANG SAWIT': 'FARMLAND', HUTAN: 'WOODLAND', PPR: 'COUNCIL', TAMAN: 'GARDENS', 'TAMAN TASIK': 'PARK', MENARA: 'OFFICES',
       },
@@ -493,6 +493,8 @@
     fund: { payout: 0.04 },
     gov: {
       laws: [
+        { key: 'sportFunding', rev: 15, name: 'Sports funding', def: 'basic', options: [['none', 'None'], ['basic', 'Basic: a quarter of children\'s coaching fees and academy places'], ['strong', 'Strong: half of children\'s coaching fees and more academy places']], econ: { none: 1, basic: 0, strong: -1 } },
+        { key: 'firstHome', rev: 13, name: 'First-home help', def: 'relief', options: [['none', 'None'], ['relief', 'First-time buyer stamp duty relief'], ['grant', 'Relief and a 5% deposit grant (up to £25k)']], econ: { none: 1, relief: 0, grant: -1 } },
         { key: 'incomeTax', name: 'Income tax', def: 'normal',
           options: [['low', 'Low (bands x0.6)'], ['normal', 'UK bands (20%, 40%, 45%)'], ['high', 'High (bands x1.5)']],
           econ: { low: 1, normal: 0, high: -1 } },
@@ -678,6 +680,7 @@
     crimeTuning: { opportunity: 5, clear: 0.45, community: 0.85, drugRepeat: 4, sentence: 0.5 },
     crimeTuningRev8: { opportunity: 1.5 }, // Rules revision 8 (Nov 2026): with police case capacity measured against this country's own crime level, index crime lands near 2,000 per 100k (was ~7,000-8,000 under revision 7).
     crime: { index: 2000, violent: 960, property: 1040, murder: 0.9, users: 550, prison: 142 },
+    seasons: { school: [[0, 3], [45, 51], [90, 104], [146, 152], [202, 246], [297, 303], [354, 364]], programme: 120, rush: ['christmas'], gifts: ['christmas', 'raya', 'deepavali'], fare: 60, heating: { months: [10, 11, 0, 1, 2], amt: 60 } }, // rules revision 16: Christmas, half-terms, Easter, summer; holiday club a week (GBP); winter heating a month
     events: {
       flood: { doy: 15, chance: 0.3, relief: 500, name: 'Winter floods' },
       haze: { doy: 200, chance: 0.25, days: 10, name: 'Heatwave', text: 'Heatwave: the hot weeks are hard on the old and the very young' },

@@ -282,7 +282,7 @@
         BENGKEL: 'AUTO SHOP', GUDANG: 'DISTRIBUTION', 'TAPAK BINAAN': 'CONSTRUCTION', STADIUM: 'REC CENTER', 'RUMAH KEBAJIKAN': "CHILDREN'S SERVICES",
         'SAWAH PADI': 'FARMLAND', 'DEPOT BAS': 'BUS STATION', 'TAMAN KENANGAN': 'MEMORIAL', 'TANAH DIJUAL': 'FOR SALE', TOKONG: 'BUDDHIST TEMPLE',
         KUIL: 'HINDU TEMPLE', POLIS: 'POLICE', LOKAP: 'COUNTY JAIL', 'DEWAN BANDARAYA': 'CITY HALL', PADANG: 'FAIRGROUNDS', MAHKAMAH: 'COURT',
-        PENJARA: 'STATE PRISON', PEMULIHAN: 'RECOVERY', PAWAGAM: 'MOVIES', 'KARAOKE & BAR': 'LUCKY HORSESHOE', FUTSAL: 'REC COURT',
+        PENJARA: 'STATE PRISON', PEMULIHAN: 'RECOVERY', PAWAGAM: 'MOVIES', 'KARAOKE & BAR': 'LUCKY HORSESHOE', FUTSAL: 'REC COURT', 'PUSAT SENI': 'ARTS CENTER', 'CYBER CAFE': 'GAMING LOUNGE',
         'RESTORAN MEWAH': 'CHOPHOUSE', 'SKY LOUNGE': 'ROOFTOP BAR', 'KELAB GOLF': 'COUNTRY CLUB', 'STESEN KERETAPI': 'STATION',
         'LADANG SAWIT': 'FARMLAND', HUTAN: 'WOODS', PPR: 'APARTMENTS', TAMAN: 'GARDENS', 'TAMAN TASIK': 'CITY PARK', MENARA: 'OFFICES',
       },
@@ -405,6 +405,8 @@
     fund: { payout: 0.04 },
     gov: {
       laws: [
+        { key: 'sportFunding', rev: 15, name: 'Sports funding', def: 'none', options: [['none', 'None (families and clubs pay)'], ['basic', 'Basic: a quarter of children\'s coaching fees and academy places'], ['strong', 'Strong: half of children\'s coaching fees and more academy places']], econ: { none: 1, basic: 0, strong: -1 } },
+        { key: 'firstHome', rev: 13, name: 'First-home help', def: 'none', options: [['none', 'None'], ['relief', 'No transfer tax on a first home'], ['grant', 'No transfer tax and a 5% down-payment grant (up to $25k)']], econ: { none: 1, relief: 0, grant: -1 } },
         { key: 'incomeTax', name: 'Income tax', def: 'normal', options: [['low', 'Low (brackets x0.6)'], ['normal', 'Federal brackets (10-37%)'], ['high', 'High (brackets x1.5)']], econ: { low: 1, normal: 0, high: -1 } },
         { key: 'corpTax', name: 'Corporate tax', def: '21', options: [['15', '15%'], ['21', '21% (US)'], ['28', '28%']], econ: { '15': 0.8, '21': 0, '28': -0.8 } },
         { key: 'minWage', name: 'Minimum wage', def: '1906', options: [['1257', '$7.25 an hour (federal)'], ['1906', '$11.00 an hour (Ohio 2026)'], ['2600', '$15 an hour']], econ: { '1257': 0.8, '1906': 0, '2600': -0.9 } },
@@ -562,6 +564,7 @@
     // fights and robberies four times as deadly.
     crimeTuning: { opportunity: 1.75, clear: 0.5, community: 0.15, drugRepeat: 1, sentence: 1.2, lethal: 4, drugUse: 1.6 }, // (Phase 6: 805 prisoners and 426 users at sentence 2, drugUse 1)
     crimeTuningRev8: { opportunity: 0.6 }, // Rules revision 8 (Nov 2026): with police case capacity measured against this country's own crime level, index crime lands near 590 per 100k (was ~2,600).
+    seasons: { school: [[0, 2], [72, 79], [160, 238], [327, 330], [354, 364]], programme: 180, rush: ['thanksgiving', 'christmas'], gifts: ['christmas', 'raya', 'deepavali', 'cny'], fare: 150, funRun: 'july4', heating: { months: [10, 11, 0, 1, 2], amt: 70 } }, // rules revision 16: winter break, spring break, summer, Thanksgiving; day camp a week (USD); winter heating a month
     events: {
       flood: { doy: 95, chance: 0.2, relief: 750, name: 'Spring floods' },
       haze: { doy: 200, chance: 0.3, days: 10, name: 'Heat wave', text: 'Heat wave: the hot weeks are hard on the old and the very young' },

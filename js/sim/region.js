@@ -89,7 +89,7 @@
 
     // The north-east monsoon is one weather system: a bad year floods every town at risk.
     monsoon(day) {
-      if (this._monsoonDay !== day) { this._monsoonDay = day; this._monsoonHit = this.rng.next() < 0.35; }
+      if (this._monsoonDay !== day) { this._monsoonDay = day; this._monsoonHit = this.rng.next() < 0.35 * (LES.Floods ? LES.Floods.climate(this.base, day) : 1); } // (rev 16: the climate trend)
       return this._monsoonHit;
     }
 

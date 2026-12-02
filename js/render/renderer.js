@@ -718,6 +718,17 @@
       if (this.selectedId >= 0) {
         const sp = this.screenPos.find(q => q.id === this.selectedId);
         if (sp) {
+          if (LES.Ties && LES.Ties.on(w)) { // feuds (red) and allies (green): dashed lines to the ones on screen (rules revision 17)
+            g.save(); g.lineWidth = 1.5; g.setLineDash([5, 4]);
+            for (const x of LES.Ties.of(w, w.people[this.selectedId])) {
+              const q = w.people[LES.Ties.other(x, w.people[this.selectedId])], hb = q && q.homeId >= 0 ? this.town.buildings[q.homeId] : null;
+              const o = this.screenPos.find(z => z.id === q.id) || (hb ? { x: ((hb.x + hb.w / 2) * this.town.T - this.cx) * this.z, y: ((hb.y + hb.h / 2) * this.town.T - this.cy) * this.z } : null); // indoors: their home
+              if (!o) continue;
+              g.strokeStyle = x.k === 'feud' ? '#e76f51' : '#5cc98a'; g.globalAlpha = 0.5 + 0.4 * x.heat / 100;
+              g.beginPath(); g.moveTo(sp.x, sp.y); g.lineTo(o.x, o.y); g.stroke();
+            }
+            g.restore();
+          }
           g.strokeStyle = '#3ec7b5'; g.lineWidth = 2;
           g.beginPath(); g.ellipse(sp.x, sp.y + 7 * this.z, 8 * this.z, 3 * this.z, 0, 0, Math.PI * 2); g.stroke();
           label(this.selectedId, '#3ec7b5', P.name(w.people[this.selectedId]));
@@ -747,9 +758,34 @@
       }
     }
 
+    // Phase 10: flood water (and mud in the clean-up week) on the flooded blocks, the relief tent by the hall while
+    // families stay there, and the festival market on a free lot in the festival rush.
+    drawSeason(g, w, A, T) {
+      const s = LES.Seasons.state(w), f = s.flood, gv = w.gov, t = this.town;
+      const tiles = (bl, id) => { const X = (bl.px ?? bl.x) * T, Y = (bl.py ?? bl.y) * T, Wd = (bl.pw || 14) * T, Ht = (bl.ph || 11) * T; g.save(); g.globalAlpha = 0.7; for (let y = Y; y < Y + Ht; y += 16) for (let x = X; x < X + Wd; x += 16) A.draw(g, id, x, y); g.restore(); };
+      if (gv.flood && w.day < gv.flood.until) for (const i of gv.flood.blocks) { const bl = t.blocks[i]; if (bl) tiles(bl, 'town.floodwater'); }
+      else if (f && w.day < f.until) for (const i of f.blocks) { const bl = t.blocks[i]; if (bl) tiles(bl, 'town.mud'); }
+      const hall = t.byKind.hall !== undefined ? t.buildings[t.byKind.hall] : null;
+      if (hall && LES.Floods && LES.Floods.reliefOpen(w)) A.draw(g, 'town.relieftent', (hall.x + hall.w) * T + 2, (hall.y + hall.h) * T - 32);
+      this.drawSculptures(g, A, T);
+      if (LES.Seasons.rushFestival(w)) { const lot = (t.lots || []).map(id => t.buildings[id]).find(b => b && !b.built && b.w * T >= 96); if (lot) A.draw(g, 'town.festmarket', lot.x * T + 4, lot.y * T + 4); }
+    }
+
+    // Phase 11: two sculptures and the busker's spot in the sculpture garden below the arts centre.
+    drawSculptures(g, A, T) {
+      const t = this.town, ac = t.byKind.artscentre !== undefined ? t.buildings[t.byKind.artscentre] : null;
+      if (!ac || !A.has('town.sculpture_metal')) return;
+      const gd = t.buildings.find(b => b && b.kind === 'park' && b.block === ac.block && b.y > ac.y);
+      if (!gd) return;
+      const y = (gd.y + gd.h) * T - 6;
+      A.draw(g, 'town.sculpture_metal', (gd.x + 2) * T, y - 32); A.draw(g, 'town.sculpture_stone', (gd.x + 5) * T, y - 32); A.draw(g, 'town.busker', (gd.x + 9) * T, y - 16);
+    }
+
     drawCivic(g, w, now) {
       const T = this.town.T, gv = w.gov;
-      if (gv.flood && w.day < gv.flood.until) {
+      const A10 = LES.ArtPack && LES.ArtPack.ready && LES.ArtPack.has('town.floodwater') && LES.Seasons && LES.Seasons.on(w) ? LES.ArtPack : null; // (Phase 10 art, rules revision 16)
+      if (A10) this.drawSeason(g, w, A10, T);
+      if (gv.flood && w.day < gv.flood.until && !A10) {
         const a = 0.35 + 0.05 * Math.sin((now || 0) / 600);
         for (const i of gv.flood.blocks) { const bl = this.town.blocks[i]; if (!bl) continue; const X = (bl.px ?? bl.x) * T, Y = (bl.py ?? bl.y) * T; g.fillStyle = `rgba(120,95,60,${a})`; g.fillRect(X - 6, Y - 6, (bl.pw || 14) * T + 12, (bl.ph || 11) * T + 12); g.fillStyle = 'rgba(160,200,220,0.25)'; g.fillRect(X, Y + 4, (bl.pw || 14) * T, 3); }
       }

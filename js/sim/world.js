@@ -78,6 +78,7 @@
       this.firsts = {}; // threshold -> the first person in town to pass it { pid, day, age }
       this.initFounders();
       for (const s of this.sys.init) s.init(this);
+      if (LES.Housing && LES.Housing.on(this)) LES.Housing.initOwners(this); // rev 13: starting home owners
       F.updateRent(this);
       this.refreshLiving();
       LES.Market.monthly(this);
@@ -384,7 +385,12 @@
       const age = P.age(this, c);
       const priv = c.school >= 0 && this.biz[c.school] && this.biz[c.school].open ? this.biz[c.school] : null; // private school pupil
       const school = priv ? priv.place : LES.townNear(this.town, 'school', c.homeId);
-      c.plan = age >= 7 && this.flags && this.flags.noSchool
+      const off = age >= 7 && LES.Seasons ? LES.Seasons.schoolOff(this) : null; // (rules revision 16: holidays, festival days, snow days)
+      c.plan = c.evacUntil > this.day ? [{ act: 'HOME', label: 'At the relief centre', loc: this.town.byKind.hall !== undefined ? this.town.byKind.hall : c.homeId }, { act: 'HOME', label: 'At the relief centre', loc: this.town.byKind.hall !== undefined ? this.town.byKind.hall : c.homeId }] // (rev 16: after a flood)
+        : off ? (c.holidayProg > this.day && off === 'holiday'
+          ? [{ act: 'SCHOOL', label: 'At a holiday programme', loc: school }, { act: 'HOME', label: 'Playing at home', loc: c.homeId }]
+          : [{ act: 'HOME', label: off === 'snow' ? 'At home (snow day: school is closed)' : off === 'flood' ? 'At home (flood: school is closed)' : off === 'festival' ? 'At home (festival holiday)' : 'At home (school holidays)', loc: c.homeId }, { act: 'HOME', label: 'Playing at home', loc: c.homeId }])
+        : age >= 7 && this.flags && this.flags.noSchool
         ? [{ act: 'HOME', label: 'At home (schools are closed)', loc: c.homeId }, { act: 'HOME', label: 'Playing at home', loc: c.homeId }]
         : age >= 7
         ? [{ act: 'SCHOOL', label: priv ? `At ${priv.name}` : 'At school', loc: school }, { act: 'HOME', label: 'Playing at home', loc: c.homeId }]
@@ -467,6 +473,8 @@
         for (const b of this.biz) if (b.open && b.typeDef.market) load[b.type] = (load[b.type] || 0) + b.scale;
       }
       for (const b of this.biz) if (b.open) F.bizMonth(this, b);
+      if (LES.BizStaff && LES.BizStaff.on(this)) LES.BizStaff.month(this); // rev 14: businesses hire and let go
+      if (LES.Sport && LES.Sport.on(this)) LES.Sport.month(this); // rev 15: sport, training and coaching
       Lb.monthClose(this);
       for (const p of this.living) {
         if (!p.alive || !p.adult) continue;
@@ -477,6 +485,7 @@
         p.happyAvg = p.happyAvg * 0.9 + p.happy * 0.1;
         p.netMonth = 0;
       }
+      if (LES.Housing && LES.Housing.on(this)) LES.Housing.month(this); // rev 13: home prices, buying and selling
       if (this.cutbacks) { // rev 9: one line for everyone who could not keep up a bill this month
         const n = this.cutbacks;
         this.pushFeed({ day: this.day, pid: -1, text: `${n} ${n === 1 ? 'person' : 'people'} could not keep up their spending and cut back this month`, cat: 'money', imp: 1 });
@@ -610,6 +619,7 @@
       if (p.job) Lb.endJob(this, p, 'died', true);
       p.enrol = null; p.pregnancy = null; p.plan = null;
       if (p.inst) p.inst = null;
+      if (p.own || p.lets) LES.Housing.onDeath(this, p); // rev 13: the partner keeps the home, or it is sold for the estate
       if (p.partnerId !== null) {
         const q = this.people[p.partnerId];
         q.partnerId = null; p.partnerId = null;
@@ -679,6 +689,9 @@
     // ---------------- Verification ----------------
     checkInvariants() {
       const errs = [];
+      if (LES.Housing && this.hous) errs.push(...LES.Housing.check(this));
+      if (LES.BizStaff && this.bizStaff) errs.push(...LES.BizStaff.check(this));
+      if (LES.Sport && this.sport) errs.push(...LES.Sport.check(this));
       let total = this.ledger.sectorTotal();
       for (const p of this.people) {
         total += p.cash + p.trust + p.epf;

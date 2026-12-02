@@ -24,6 +24,9 @@
   // conservative-liberal (soc: + = liberal) direction of each option, and who gains.
   GV.LAWS = []; // the country pack's law catalogue (gov.laws): key, name, default, options, effects on the economy and society
   GV.LAW_BY_KEY = {};
+  // The laws in this world: a law marked rev (rules revision) exists only from that revision on (older worlds and
+  // saves keep exactly their own list: platforms, polls and fingerprints unchanged).
+  GV.lawsFor = w => (GV.LAWS.some(l => l.rev) ? GV.LAWS.filter(l => !l.rev || (w && w.cfg && w.cfg.rulesRev >= l.rev)) : GV.LAWS);
   GV.optName = (key, v) => { const o = GV.LAW_BY_KEY[key].options.find(x => x[0] === v); return o ? o[1] : v; };
   const EDU_MULT = { free: 0, subsidised: 1, expensive: 2.5 };
   GV.MY_POLICE = 4; // police officers per 1,000 people in the country (gov.policePer1000; Malaysia: PDRM 136,503 for ~34.3m)
@@ -156,6 +159,8 @@
         const need = 25 + (age > 55 ? 60 : 0) + (p.health < 60 ? 50 : 0) + p.careOf.length * 10;
         return d * need - d * (1.3 * 3400 + 0.65 * 11000) / 1000 * ts.pop / ts.adults * costShare(p, ts);
       }
+      case 'firstHome': return LES.Housing ? LES.Housing.helpValue(w, p, val) - LES.Housing.helpValue(w, p, cur) : 0; // rules revision 13
+      case 'sportFunding': return LES.SportCareer ? LES.SportCareer.lawValue(w, p, val) - LES.SportCareer.lawValue(w, p, cur) - (LES.SportCareer.lawCost(w, val) - LES.SportCareer.lawCost(w, cur)) / ts.adults * costShare(p, ts) : 0; // rules revision 15
       default: return 0;
     }
   };
@@ -171,6 +176,8 @@
       schools: v => SV.SCHOOLS[v] * ts.pop / 1000 * SP.teacher, health: v => (hs(v)[0] * SP.nurse + hs(v)[1] * SP.doctor) * ts.pop / 1000,
       salesTax: v => (v === LES.Countries.pack.tax.salesTaxRaise ? -0.03 : 0) * rev * 3, // the broader tax brings in more money
       fuelSubsidy: v => LES.Fiscal.FUEL[v].cost * 600 * ts.adults * 0.6,
+      firstHome: v => (LES.Housing ? LES.Housing.helpCost(w, v, ts.adults) : 0), // rules revision 13
+      sportFunding: v => (LES.SportCareer ? LES.SportCareer.lawCost(w, v) : 0), // rules revision 15
     }[key];
     if (!cost) return 0;
     return Math.max(0, (cost(val) - cost(w.gov.laws[key])) / rev);
@@ -211,7 +218,7 @@
     const g = w.gov, sample = [], out = {};
     for (let k = 0; k < 60 && w.living.length; k++) { const p = w.living[Math.floor(R.next() * w.living.length)]; if (eligible(w, p) && p.pol) sample.push(p); }
     if (!sample.length) return out;
-    for (const law of GV.LAWS) for (const [v] of law.options) {
+    for (const law of GV.lawsFor(w)) for (const [v] of law.options) {
       if (v === g.laws[law.key]) continue;
       let s = 0;
       for (const p of sample) {
@@ -224,7 +231,7 @@
   }
   function platform(w, c, ts, R, poll) {
     const pl = {}, wants = [];
-    for (const law of GV.LAWS) {
+    for (const law of GV.lawsFor(w)) {
       let best = w.gov.laws[law.key], bestS = 0;
       for (const [v] of law.options) {
         if (v === w.gov.laws[law.key]) continue;
@@ -336,6 +343,7 @@
       u += 0.08 * (cand.att[C.CHA] - 5) + 0.22 * Math.log10(1 + c.spend / w.px(5000));
       if (w.player && w.player.id === cand.id && w.player.rep !== undefined) u += 0.3 * (w.player.rep - 50) / 50; // Play a Life: the played candidate's standing in town
       if (c.incumbent) u += 0.4 + (g.approval - 50) / 22; // name recognition, plus the record
+      if (LES.Ties) u += LES.Ties.vote(w, p, cand); // rev 17: allies and enemies of the candidate (0 otherwise)
       u += -Math.log(-Math.log(Math.max(1e-9, R.next()))); // Gumbel noise: a logit choice
       if (u > best) { second = best; best = u; choice = i; } else if (u > second) second = u;
     });
@@ -409,7 +417,7 @@
   // scenario rules are not voted on. Tuned so presidents get about 80% of their changes through.
   GV.COUNCIL_REV = 12; // rules revision 12; older worlds and saves change laws as before (no vote)
   const VOTED = new Set(['platform', 'emergency', 'surplus', 'player']);
-  const POLICE_KEYS = new Set(['police', 'drugPolicy', 'recordCheck', 'barBan']), CARE_KEYS = new Set(['cashAid', 'ubi', 'schools', 'health', 'affirm', 'uniFees', 'fuelSubsidy']);
+  const POLICE_KEYS = new Set(['police', 'drugPolicy', 'recordCheck', 'barBan']), CARE_KEYS = new Set(['cashAid', 'ubi', 'schools', 'health', 'affirm', 'uniFees', 'fuelSubsidy', 'firstHome']);
   // An official's leaning on a change, without the chance part: { score, yes, no } (yes / no: the main reason).
   GV.councilLean = function (w, role, o, key, v, why, ts) {
     const g = w.gov, law = GV.LAW_BY_KEY[key], cur = g.laws[key], p = o.id >= 0 ? w.people[o.id] : null;
@@ -512,7 +520,8 @@
   function eventsDay(w, R) {
     const g = w.gov, doy = w.date.doy;
     const EV = LES.Countries.pack.events || {}, FL = EV.flood, HZ = EV.haze;
-    if (FL && doy === FL.doy && (w.region ? w.region.monsoon(w.day) : R.next() < FL.chance)) { // one monsoon for the whole region // north-east monsoon floods
+    const FLD = LES.Floods && LES.Floods.on(w) ? LES.Floods : null, cf = LES.Floods ? LES.Floods.climate(w.cfg, w.day) : 1; // rules revision 16: warning, relief centre, recovery; the climate trend
+    if (FL && doy === FL.doy && (w.region ? w.region.monsoon(w.day) : R.next() < FL.chance * cf)) { // one monsoon for the whole region // north-east monsoon floods
       const t = w.town;
       const low = t.blocks.map((b, i) => ({ b, i })).filter(({ b }) => 'KAFTR'.includes(b.code) && (b.code === 'K' || b.code === 'A' || (t.layout && t.layout.river >= 0 && Math.abs(b.c - t.layout.river) <= 1) || R.next() < 0.15));
       const hit = [];
@@ -524,14 +533,19 @@
         const hb = t.buildings[p.homeId], bl = LES.townBlockAt(t, hb.x, hb.y);
         if (!hit.includes(t.blocks.indexOf(bl))) continue;
         homes++;
-        const loss = Math.min(p.cash, Math.round(w.px(R.range(300, 6000)) * (w.boost ? w.boost.flood : 1))); // drains and flood barriers help
+        let loss = Math.min(p.cash, Math.round(w.px(R.range(300, 6000)) * (w.boost ? w.boost.flood : 1))); // drains and flood barriers help
+        const fh = FLD ? FLD.hit(w, p, loss) : null; // (rev 16: getting ready halves it, insurance pays half for owners with a loan, the rest is repaired over weeks)
+        if (fh) loss = fh.now;
         w.ledger.spend(p, 'cash', 'MERCHANT', loss);
         p.stress = Math.min(100, p.stress + 20); p.health = Math.max(1, p.health - 3);
+        if (fh && fh.early) { p.stress = Math.max(0, p.stress - 12); p.health = Math.min(100, p.health + 3); } // (rev 16: left for the relief centre in time)
         const aid = payOut(w, p, 'cash', w.px(FL.relief), 'flood relief'); // Malaysia: Bantuan Wang Ihsan, RM1,000 per household
         p.earned.welfare += aid;
-        P.log(w, p, `Home was flooded (${U.fmtMoney(loss)} of damage, ${U.fmtMoney(aid)} government aid)`, 'luck', 1);
+        P.log(w, p, `Home was flooded (${U.fmtMoney(fh ? fh.total : loss)} of damage, ${U.fmtMoney(aid)} government aid)`, 'luck', 1);
+        if (fh && fh.insured > 0) P.log(w, p, `Home insurance paid ${U.fmtMoney(fh.insured)} for the flood damage`, 'money', 0);
       }
       g.flood = { blocks: hit, until: w.day + 10 }; g.floods++;
+      if (FLD) FLD.after(w, hit);
       w.pushFeed({ day: w.day, pid: -1, text: `${FL.name}: ${homes} household${homes === 1 ? '' : 's'} hit; ${LES.Countries.pack.money.symbol}${FL.relief.toLocaleString('en-US')} relief each from the treasury`, cat: 'economy', imp: 2 });
     }
     const TN = EV.tornado; // US: a tornado tears through a few blocks
@@ -554,7 +568,7 @@
       g.tornadoes = (g.tornadoes || 0) + 1;
       w.pushFeed({ day: w.day, pid: -1, text: `${TN.name}: ${homes} household${homes === 1 ? '' : 's'} hit`, cat: 'economy', imp: 2 });
     }
-    if (HZ && doy === HZ.doy && R.next() < HZ.chance) { g.haze = { until: w.day + HZ.days }; g.hazes++; w.pushFeed({ day: w.day, pid: -1, text: HZ.text, cat: 'economy', imp: 2 }); }
+    if (HZ && doy === HZ.doy && R.next() < HZ.chance * cf) { g.haze = { until: w.day + HZ.days }; g.hazes++; w.pushFeed({ day: w.day, pid: -1, text: HZ.text, cat: 'economy', imp: 2 }); }
     if (g.haze && w.day < g.haze.until) for (const p of w.living) if (p.alive) p.health = Math.max(1, p.health - (P.age(w, p) > 60 || P.age(w, p) < 5 ? 0.12 : 0.05));
   }
 
@@ -563,7 +577,7 @@
     enabled: cfg => cfg.government === 'on',
     init(w) {
       const laws = {};
-      for (const l of GV.LAWS) laws[l.key] = l.def;
+      for (const l of GV.lawsFor(w)) laws[l.key] = l.def;
       laws.drugPolicy = w.cfg.drugPolicy || 'national'; laws.uniFees = w.cfg.education;
       w.gov = {
         treasury: { cash: 0 }, debt: 0, laws, lawLog: [], president: -1, terms: {}, termStart: 0, approval: 55, scandal: 0, scandals: 0, skimmed: 0, skimNow: 0,
@@ -682,13 +696,13 @@
       const g = w.gov;
       if (!Number.isInteger(g.treasury.cash) || g.treasury.cash < 0) errs.push(`treasury ${g.treasury.cash}`);
       if (!(g.debt >= 0) || !Number.isFinite(g.debt)) errs.push(`debt ${g.debt}`);
-      for (const l of GV.LAWS) if (!l.options.some(o => o[0] === g.laws[l.key])) errs.push(`law ${l.key}=${g.laws[l.key]}`);
+      for (const l of GV.lawsFor(w)) if (!l.options.some(o => o[0] === g.laws[l.key])) errs.push(`law ${l.key}=${g.laws[l.key]}`);
       for (const e of g.elections) if (e.cands.reduce((s, c) => s + c.votes, 0) !== e.voted || e.voted > e.eligible) errs.push(`election ${e.day} votes do not add up`);
       if (g.president >= 0 && !w.people[g.president].alive) errs.push('dead president in office');
       if (!(g.fund.units >= 0)) errs.push(`fund units ${g.fund.units}`);
       for (const r in g.officials) { const o = g.officials[r]; if (o && o.id >= 0 && !w.people[o.id].alive) errs.push(`dead official ${r}`); }
     },
-    hash(w, parts) { const g = w.gov; parts.push(g.treasury.cash, Math.round(g.debt), g.president, ...GV.LAWS.map(l => g.laws[l.key])); },
+    hash(w, parts) { const g = w.gov; parts.push(g.treasury.cash, Math.round(g.debt), g.president, ...GV.lawsFor(w).map(l => g.laws[l.key])); },
   };
   const p0 = w => !!w.gov;
   LES.Systems.register(sys);
@@ -705,7 +719,7 @@
     for (const a of g.agenda || []) a.v = nat(a.v);
     for (const c of g.campaign || []) natAll(c.platform);
     for (const r of g.elections || []) for (const c of r.cands || []) natAll(c.platform);
-    for (const l of GV.LAWS) if (g.laws[l.key] === undefined) g.laws[l.key] = l.def;
+    for (const l of GV.lawsFor(w)) if (g.laws[l.key] === undefined) g.laws[l.key] = l.def;
     if (!g.month || !g.month.tags) g.month = FS.newMonth();
     const d = { opr: FS.MY_OPR, oprHist: [], fund: { units: 0, glc: {}, invested: 0, drawn: 0 }, devStock: 0, devIdx: 0, afford: 1, budget: { dev: 0.5, train: 0.15, fund: 0.35 },
       officials: { treasurer: null, police: null, community: null }, offLog: [], trainPool: 0, staff: {}, eduQ: 1, healthQ: 1, lastMerchant: w.ledger.sec.MERCHANT.bal };

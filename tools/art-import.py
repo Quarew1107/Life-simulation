@@ -195,6 +195,9 @@ def main():
     os.makedirs(out_dir, exist_ok=True)
     report, items, art_pixels = [], [], []
     mask_cols = [(part, k, hexrgb(c)) for part, cs in MASK.items() for k, c in enumerate(cs)]
+    # "keep" (manifest): colours on people that the game must not repaint (a ball, a racket, a bench they sit on);
+    # they are not mask colours, so each person's look leaves them as drawn (Phase 9).
+    mask_cols += [('keep', k, hexrgb(c)) for k, c in enumerate(man.get('keep', []))]
     mask_pal = np.array([c for _, _, c in mask_cols], dtype=float)
 
     # Pass 1: find and crop every item.

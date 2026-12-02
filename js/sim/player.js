@@ -159,6 +159,7 @@
     for (const f of Pl.DAILY) f(w, Pl.person(w));
     if (s.apps.length) outcomes(w);
     if (w.day % 30 === 0 && w.day > s.since) { for (const f of Pl.MONTHLY) f(w, Pl.person(w)); offerEvents(w); } // stage files add monthly effects (clubs, allowance, effort)
+    else if (w.day % 7 === 3 && w.day > s.since && LES.Seasons && LES.Seasons.on(w)) offerEvents(w, e => e.id.startsWith('FE-')); // (rules revision 16: festival and season moments are checked weekly: festivals, floods and snow days are short)
     for (const f of Pl.AFTER) f(w, Pl.person(w)); // after new decisions arrive (PL flow: the character settles everyday ones at fast speed)
     expireInbox(w);
   };
@@ -268,7 +269,7 @@
 
   const rng = w => (st(w).rng = st(w).rng || new LES.RNG(`${w.cfg.seed}|play|events`)); // never the world's dice
   Pl.rng = rng;
-  function offerEvents(w) {
+  function offerEvents(w, only) {
     const s = st(w), p = Pl.person(w);
     if (!p || !p.alive || p.away) return;
     s.inbox = s.inbox || []; s.evCool = s.evCool || {};
@@ -276,6 +277,7 @@
     const age = Math.floor(P.age(w, p)), stage = Pl.stageOf(age), R = rng(w);
     const cands = [];
     for (const e of Pl.EVENTS) {
+      if (only && !only(e)) continue;
       if (!e.stages.includes(stage) || age < e.minAge || age > e.maxAge || (s.evCool[e.id] || 0) > w.day || s.inbox.some(x => x.ev === e.id)) continue;
       if ((e.mature && !s.mature) || (e.sensitive && s.noSensitive)) continue; // content settings (the player's own dice only)
       const cond = Pl.CONDITIONS[e.when];

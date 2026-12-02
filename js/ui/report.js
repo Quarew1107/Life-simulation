@@ -338,7 +338,7 @@
     const rows = g.elections.map(e => { const win = e.cands.find(c => c.id === e.winner); return e.appointed ? `<tr><td>${T('rp.yr', { n: U.dayToDate(e.day).year })}</td><td>${esc(win ? win.name : '?')}</td><td colspan="2">${T('rp.gv.appointed', { why: esc(G(e.appointed)) })}</td></tr>` : `<tr><td>${T('rp.yr', { n: U.dayToDate(e.day).year })}</td><td>${esc(win ? win.name : '?')}${win && win.incumbent ? ` (${T('gv.reelected')})` : ''}</td><td>${T('rp.gv.of', { won: win ? win.votes : 0, voted: e.voted })}</td><td>${e.eligible ? Math.round(e.voted / e.eligible * 100) : 0}%</td></tr>`; }).join('');
     return `<section><h2>${T('rp.gv.title')}</h2><div class="grid">
 <div class="card"><b>${T('rp.gv.elections')}</b><table><tr><th>${T('rp.gv.year')}</th><th>${T('rp.gv.winner')}</th><th>${T('rp.gv.votes')}</th><th>${T('rp.gv.turnout')}</th></tr>${rows}</table></div>
-<div class="card"><b>${T('rp.gv.laws')}</b><table>${GV.LAWS.map(l => `<tr><td>${esc(G(l.name))}</td><td>${esc(G(GV.optName(l.key, g.laws[l.key])))}</td></tr>`).join('')}</table>
+<div class="card"><b>${T('rp.gv.laws')}</b><table>${GV.lawsFor(w).map(l => `<tr><td>${esc(G(l.name))}</td><td>${esc(G(GV.optName(l.key, g.laws[l.key])))}</td></tr>`).join('')}</table>
 <p class="note">${T('rp.gv.note', { laws: g.lawLog.length, scandals: g.scandals, treasury: U.fmtMoney(g.treasury.cash), debt: U.fmtMoney(g.debt), floods: g.floods, hazes: g.hazes })}</p></div>
 ${g.last ? `<div class="card"><b>${T('rp.gv.money')}</b><table><tr><th>${T('rp.gv.in')}</th><th></th><th>${T('rp.gv.out')}</th><th></th></tr>${(() => { const a = Object.entries(g.last.rev).sort((x, y) => y[1] - x[1]), b = Object.entries(g.last.spend).sort((x, y) => y[1] - x[1]); let t = ''; for (let i = 0; i < Math.max(a.length, b.length); i++) t += `<tr><td>${a[i] ? esc(G(a[i][0])) : ''}</td><td>${a[i] ? U.fmtMoney(a[i][1]) : ''}</td><td>${b[i] ? esc(G(b[i][0])) : ''}</td><td>${b[i] ? U.fmtMoney(b[i][1]) : ''}</td></tr>`; return t; })()}</table>
 <p class="note">${T('rp.gv.fund', { fund: LES.Countries.pack.names.fund, value: U.fmtMoney(LES.Fiscal.fundValue(w)), rate: G(LES.Countries.pack.names.policyRate), opr: (g.opr * 100).toFixed(2), projects: g.projects || 0, trained: g.trained || 0, school: Math.round((g.eduQ || 1) * 100), health: Math.round((g.healthQ || 1) * 100) })}</p></div>` : ''}
@@ -384,6 +384,30 @@ ${cal ? `<tr><td>${T('rp.wk.outside')}</td><td>${st.vacOutside || 0}</td></tr>` 
 <p class="note">${T(cal ? 'rp.wk.cal' : 'rp.wk.orig')}</p></div>
 <div class="card"><b>${T('rp.wk.byKind')}</b><table><tr><th>${T('rp.wk.kind')}</th><th>${T('rp.wk.open')}</th><th>${T('rp.wk.sales')}</th>${cal ? `<th>${T('rp.wk.met')}</th>` : ''}</tr>${rows.map(([k, t]) => `<tr><td>${esc(G((types.find(x => x.id === k) || { name: k }).name))}</td><td>${t.n}</td><td>${U.fmtMoney(t.rev)}</td>${cal ? `<td>${pct(t.share / t.n)}</td>` : ''}</tr>`).join('')}</table></div>
 <div class="card"><b>${T('rp.wk.biggest')}</b><table>${big.map(b => `<tr><td>${esc(G(b.name))}</td><td>${T('pn.perMonth', { amt: U.fmtMoney(b.lastRevenue || 0) })}</td></tr>`).join('') || `<tr><td>${T('rp.wk.none')}</td></tr>`}</table></div></div></section>`;
+  }
+  // Home buying (rules revision 13): who owns, who lets, what homes cost, and the price over the last ten years.
+  function housingSection(w) {
+    const HS = LES.Housing;
+    if (!HS || !w.hous) return '';
+    const sm = HS.summary(w), st = sm.stats, ad = w.living.filter(p => p.alive && !p.away && p.adult && p.isHead).map(p => Math.max(0, p.incomeEMA) + (p.partnerId !== null && w.people[p.partnerId].alive ? Math.max(0, w.people[p.partnerId].incomeEMA) : 0)).filter(x => x > 0).sort((a, b) => a - b); // a household's income (head and partner)
+    const pay = ad.length ? ad[Math.floor(ad.length / 2)] * 12 : 0, lv = [0, 1, 2, 3, 4].filter(t => w.town.homesByTier[t] && w.town.homesByTier[t].length);
+    const hist = w.hous.hist || [], n = hist.length, chart = n > 2 ? svgChart([{ label: T('rp.hs.terrace', { home: G(HS.name(w, 2)) }), color: '#e76f51', data: hist.map((v, i) => [(w.day - (n - 1 - i) * 30) / 365, v]) }], {}) : '';
+    return `<section><h2>${T('rp.hs.title')}</h2><div class="grid"><div class="card"><b>${T('rp.hs.who')}</b><table>
+<tr><td>${T('rp.hs.owners')}</td><td>${T('rp.hs.ownersOf', { pct: pct(sm.rate), n: sm.owners, hh: sm.households })}</td></tr><tr><td>${T('rp.hs.loans')}</td><td>${sm.withLoan}</td></tr>
+<tr><td>${T('rp.hs.landlords')}</td><td>${T('rp.hs.lets', { n: sm.landlords, lets: sm.lets, tenants: sm.tenants })}</td></tr>
+<tr><td>${T('rp.hs.bought')}</td><td>${st.bought} / ${st.sold}</td></tr><tr><td>${T('rp.hs.helped')}</td><td>${st.helped || 0}</td></tr><tr><td>${T('rp.hs.repo')}</td><td>${st.repo}</td></tr></table></div>
+<div class="card"><b>${T('rp.hs.prices')}</b><table><tr><th>${T('rp.hs.level')}</th><th>${T('rp.hs.price')}</th><th>${T('rp.hs.years')}</th></tr>${lv.map(t => `<tr><td>${esc(G(HS.name(w, t)))}</td><td>${U.fmtMoney(sm.prices[t])}</td><td>${pay > 0 ? (sm.prices[t] / pay).toFixed(1) : '–'}</td></tr>`).join('')}</table>
+<p class="note">${T('rp.hs.note', { rate: (HS.rateNow(w) * 100).toFixed(1) })}</p></div>${chart ? `<div class="card"><b>${T('rp.hs.chart')}</b>${chart}</div>` : ''}</div></section>`;
+  }
+  function staffSection(w) {
+    const BS = LES.BizStaff;
+    if (!BS || !w.bizStaff) return '';
+    const sm = BS.summary(w), st = sm.stats;
+    const top = sm.top.length ? `<table>${sm.top.map(t => `<tr><td>${esc(G(t.name))}</td><td>${T('rp.bs.staffN', { n: t.n })}</td></tr>`).join('')}</table>` : `<p>${T('rp.bs.none')}</p>`;
+    return `<section><h2>${T('rp.bs.title')}</h2><div class="grid"><div class="card"><table>
+<tr><td>${T('rp.bs.share')}</td><td>${T('rp.bs.shareOf', { pct: pct(sm.share), n: sm.staff, all: sm.workers })}</td></tr>
+<tr><td>${T('rp.bs.hired')}</td><td>${st.hired || 0}</td></tr><tr><td>${T('rp.bs.family')}</td><td>${st.family || 0}</td></tr><tr><td>${T('rp.bs.laidOff')}</td><td>${st.laidOff || 0}</td></tr></table>
+<p class="note">${T('rp.bs.note')}</p></div><div class="card"><b>${T('rp.bs.top')}</b>${top}</div></div></section>`;
   }
   function countrySection(w) {
     const L = w.living.filter(p => p.alive && p.adult), K = LES.Countries.pack, rows = [];
@@ -463,7 +487,7 @@ button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--li
 ${compare}
 ${compareNormal}
 ${officialSection(w)}
-${workSection(w)}
+${workSection(w)}${housingSection(w)}${staffSection(w)}
 ${countrySection(w)}
 <section><h2>${T('rp.charts')}</h2><div class="grid">${charts.map(([t, s]) => `<div class="card"><b>${t}</b>${s}</div>`).join('')}</div></section>
 ${paperSection(w)}
@@ -478,7 +502,7 @@ ${castSection(w)}
 ${regionSection(w)}
 ${scenarioSection(w, svgChart)}
 ${societySection(w)}
-${crimeSection(w)}
+${crimeSection(w)}${LES.UI.tiesReport ? LES.UI.tiesReport(w) : ''}${LES.UI.talentReport ? LES.UI.talentReport(w) : ''}
 ${govSection(w)}
 <section><h2>${T('rp.top20')}</h2><table><tr><th>#</th><th>${T('rp.t.name')}</th><th>${T('rp.t.peak')}</th><th>${T('rp.t.strat')}</th><th>${T('rp.t.edu')}</th><th>${T('rp.t.inherit')}</th><th>${T('rp.t.status')}</th></tr>${a.top.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(P.name(r.p))}</td><td>${U.fmtMoney(r.peakReal)}</td><td>${G(C.STRATEGY_NAMES[r.strategy])}</td><td>${G(r.qual)}</td><td>${pct(r.inheritShare)}</td><td>${r.p.alive ? (r.p.away ? T('rp.cs.moved') : T('rp.t.alive')) : T('rp.t.died', { n: Math.floor(r.age) })}</td></tr>`).join('')}</table></section>
 <section><h2>${T('rp.next')}</h2><ul>

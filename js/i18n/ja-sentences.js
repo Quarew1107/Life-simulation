@@ -3,6 +3,26 @@
 // translations/ja/ja-s1.js — Japanese sentence patterns 1-150
 // Added by Claude after the parts were made; first, before the general "Took over ..." (rules revision 11: rent while in prison or rehab).
 LES.I18n.sentences('ja', [
+  [/^Got a raise from (.+) \((.+)\/mo\)$/, "{1}から昇給を受けた（月{2}）"],
+  [/^(.+) gave a raise after asking \((.+)\/mo\)$/, "頼んだら{1}が昇給してくれた（月{2}）"],
+  [/^Gave a job at (.+) to (.+) \(family\)$/, "{1}の仕事を{2}に任せた（家族）"],
+  [/^(.+) let (.+) go \(three losing months\)$/, "{1}が{2}を解雇した（3か月連続の赤字）"],
+  [/^Bought a home to let \((.+)\) for (.+) with a (.+) loan$/, "賃貸用の住宅（{1}）を{2}で購入した（ローン{3}）"],
+  [/^Sold a let home \((.+)\) for (.+) \((.+)\)$/, "賃貸用の住宅（{1}）を{2}で売却した（{3}）"],
+  [/^Home purchase: (.+?) (stamp duty|transfer tax|deed tax), a (.+) first-home grant$/, "住宅購入：{2}{1}、初めての住宅の補助金{3}"],
+  [/^Home purchase: (.+?) (stamp duty|transfer tax|deed tax)$/, "住宅購入：{2}{1}"],
+  [/^Paid (.+) tax on selling the home within (\d+) years?$/, "{2}年以内に住宅を売却し、{1}の税金を払った"],
+  [/^The home loan's rate changed to (.+)%: repayments now (.+) a month$/, "住宅ローンの金利が{1}%に変わった：返済は月{2}"],
+  [/^Bought a home \((.+)\) for (.+) with a (.+) loan$/, "住宅（{1}）を{2}で購入した（ローン{3}）"],
+  [/^Moved up and bought a home \((.+)\) for (.+) with a (.+) loan$/, "住み替えて住宅（{1}）を{2}で購入した（ローン{3}）"],
+  [/^The bank took the home back and sold it for (.+) \(three months behind on the loan\)$/, "銀行が住宅を差し押さえ、{1}で売却した（ローン返済が3か月滞った）"],
+  [/^Sold the home \((.+)\) for (.+) \(a gain of (.+); (.+)\)$/, "住宅（{1}）を{2}で売却した（{3}の利益、{4}）"],
+  [/^Sold the home \((.+)\) for (.+) \(a loss of (.+); (.+)\)$/, "住宅（{1}）を{2}で売却した（{3}の損失、{4}）"],
+  [/^Paid off the home loan$/, "住宅ローンを完済した"],
+  [/^Fell behind on the home loan$/, "住宅ローンの返済が滞った"],
+  [/^Kept the family home after (.+) died$/, "{1}の死後、家族の家を引き継いだ"],
+  [/^Took over the home and its loan while (.+) is away$/, "{1}の不在中、住宅とローンを引き継いだ"],
+  [/^Parents helped with a home deposit \((.+)\)$/, "両親が住宅の頭金を援助してくれた（{1}）"],
   [/^Took over the rent while (.+) is in prison$/, '{1}の服役中、家賃の支払いを引き継いだ'],
   [/^Took over the rent while (.+) is in rehab$/, '{1}がリハビリ施設にいる間、家賃の支払いを引き継いだ'],
   [/^Gave up the rented (.+)$/, '借りていた{1}を引き払った'],
@@ -1800,3 +1820,113 @@ LES.I18n.sentences('ja', [
 // Birth rate as a number (Play a Life plan part 1, Nov 2026)
 LES.I18n.glossary("ja", {"A number (children per woman)": "数値で指定（女性1人あたりの子ども数）", "Children per woman": "女性1人あたりの子ども数", "The average number of children a woman has in her life. Today: Malaysia 1.6, UK 1.4, USA 1.6, China 1.0. About 2.1 keeps a population steady.": "女性が生涯に産む子どもの平均数。現在：マレーシア 1.6、イギリス 1.4、アメリカ 1.6、中国 1.0。約 2.1 で人口が安定します。"});
 LES.I18n.sentences("ja", [[/^([\d.]+) children per woman is very low: the town will age and shrink, and may empty out over a few generations\.$/, "女性1人あたり {1} 人はとても少なく、町は高齢化して縮み、数世代で人がいなくなるかもしれません。"], [/^([\d.]+) children per woman is very high: the population will grow fast, homes will be crowded and the game will slow down\.$/, "女性1人あたり {1} 人はとても多く、人口が急増して住宅が混み、ゲームが遅くなります。"], [/^Children per woman must be a number from 0\.3 to 6\.$/, "女性1人あたりの子ども数は 0.3 から 6 の数値にしてください。"]]);
+LES.I18n.glossary("ja", {"moving house": "引っ越し", "moving up": "住み替え", "moved in with a partner": "パートナーと同居するため", "moving away": "町を離れるため", "going to prison or rehab": "刑務所かリハビリ施設に入るため", "could not keep up the loan": "ローンを返せなくなったため", "the home loan": "住宅ローン", "a home deposit": "住宅の頭金", "helping with a home deposit": "住宅の頭金の援助", "Home buying": "住宅購入", "On: households buy homes with mortgages": "有効：世帯が住宅ローンで家を買う", "Off: everyone rents": "無効：全員が賃貸", "With it on, households with a steady job and a deposit can buy their home with a bank loan (with the deposit, term and limits of each country); owners pay the loan instead of rent, and the home counts in their wealth. Starting towns begin with owners at about the national rate.": "有効にすると、安定した仕事と頭金のある世帯は銀行ローンで家を買えます（頭金・期間・上限は国ごとの規則）。持ち家の世帯は家賃の代わりにローンを払い、家は資産に数えられます。新しい町は全国並みの持ち家率で始まります。"});
+LES.I18n.glossary("ja", {"First-home help": "初めての住宅への支援", "No stamp duty on a first home up to RM500k": "初めての住宅は50万リンギットまで印紙税なし", "No stamp duty and a 5% deposit grant (up to RM25k)": "印紙税なしと頭金5%の補助（最大2.5万リンギット）", "First-time buyer stamp duty relief": "初めて家を買う人の印紙税軽減", "Relief and a 5% deposit grant (up to £25k)": "軽減と頭金5%の補助（最大2.5万ポンド）", "No transfer tax on a first home": "初めての住宅は不動産譲渡税なし", "No transfer tax and a 5% down-payment grant (up to $25k)": "譲渡税なしと頭金5%の補助（最大2.5万ドル）", "None (3% deed tax)": "なし（契税3%）", "1% deed tax on a first home": "初めての住宅は契税1%", "1% deed tax and a 5% purchase subsidy (up to ¥100k)": "契税1%と購入額5%の補助（最大10万元）", "stamp duty": "印紙税", "transfer tax": "不動産譲渡税", "deed tax": "契税", "property tax": "固定資産税", "property gains tax": "不動産譲渡益税", "first-home grants": "初めての住宅の補助金"});
+LES.I18n.glossary("ja", {"could not keep it up": "維持できなくなったため", "a let home": "賃貸用の住宅", "a home to let": "賃貸用の住宅の購入"});
+LES.I18n.glossary("ja", {"Kampung house": "カンポンの家", "Small flat": "小さなフラット", "Mobile home": "モバイルホーム", "Village house": "村の家"});
+LES.I18n.glossary("ja", {"Sport careers": "スポーツの道", "On: townspeople play sport, train and coach": "オン：住民がスポーツをし、練習し、指導する", "Off: no sport careers": "オフ：スポーツの道なし", "With it on, children pick a sport by the country's favourites and their body, train and get better (faster with a coach, who is a real townsperson paid a monthly fee); some keep playing as adults, and people stop with age, work and injuries.": "オンにすると、子どもは国で人気のスポーツと体格に合わせて競技を選び、練習して上達します（コーチがいると速く、コーチは月謝を受け取る町の住民です）。大人になっても続ける人もいれば、年齢・仕事・けがでやめる人もいます。"}); // sport careers, step 1: the setting
+LES.I18n.glossary("ja", {"Professional Athlete": "プロアスリート", "Sports Coach": "スポーツコーチ", "Physiotherapist": "理学療法士", "Sports funding": "スポーツ予算", "youth sport": "青少年スポーツ", "Basic: a quarter of children's coaching fees and academy places": "基本：子どもの指導料の4分の1とアカデミー枠", "Strong: half of children's coaching fees and more academy places": "手厚い：子どもの指導料の半分とより多くのアカデミー枠", "Strong: state sports schools, half of children's coaching fees": "手厚い：国立スポーツ学校、子どもの指導料の半分", "None (families and clubs pay)": "なし（家庭とクラブが負担）", "contract ended": "契約満了", "club closed": "クラブ解散"}); // sport careers, step 2: jobs and the law
+LES.I18n.sentences("ja", [
+  [/^Won (gold|silver|bronze) in (.+) at the (.+)$/, "{3}の{2}で{1}を獲得"],
+  [/^Set a town record in (.+): (.+)$/, "{1}で町の記録を更新：{2}"],
+  [/^Won the league with (.+)$/, "{1}でリーグ優勝"],
+  [/^Called up to the national (.+) team$/, "{1}の代表チームに選ばれた"],
+  [/^Picked for the international games in (.+)$/, "国際大会の{1}代表に選ばれた"],
+  [/^(.+) beat (.+) (\d+-\d+) at home$/, "{1}がホームで{2}に{3}で勝利"],
+  [/^(.+) beat (.+) (\d+-\d+)$/, "{1}がアウェーで{2}に{3}で勝利"],
+  [/^(.+) lost to (.+) (\d+-\d+) at home$/, "{1}がホームで{2}に{3}で敗戦"],
+  [/^(.+) lost to (.+) (\d+-\d+)$/, "{1}がアウェーで{2}に{3}で敗戦"],
+  [/^(.+) drew (\d+-\d+) with (.+) at home$/, "{1}がホームで{3}と{2}で引き分け"],
+  [/^(.+) drew (\d+-\d+) with (.+)$/, "{1}がアウェーで{3}と{2}で引き分け"],
+  [/^(.+) won the league!$/, "{1}がリーグ優勝！"],
+  [/^(.+) finished (\d+)(?:st|nd|rd|th) in the league$/, "{1}はリーグ{2}位"],
+  [/^(\d+) (?:person|people) ran the town marathon; (.+) won in (.+)$/, "{1}人が町のマラソンを走り、{2}が{3}で優勝"],
+]); // sport careers, step 3: results and records
+LES.I18n.glossary("ja", {"gold": "金メダル", "silver": "銀メダル", "bronze": "銅メダル", "school sports day": "学校の運動会", "school games": "学校対抗大会", "town marathon": "町のマラソン", "national championships": "全国選手権", "international games": "国際大会", "football": "サッカー", "basketball": "バスケットボール", "badminton": "バドミントン", "tennis": "テニス", "ping pong": "卓球", "swimming": "水泳", "sprinting": "短距離走", "marathon": "マラソン"}); // sport careers, step 3
+LES.I18n.sentences("ja", [
+  [/^Won an open (.+) tournament$/, "{1}のオープン大会で優勝"],
+  [/^Retired from (.+)$/, "{1}の競技を引退"],
+  [/^Banned from (.+) for (.+)$/, "{2}のため{1}で出場停止"],
+]); // sports careers, step 4
+LES.I18n.glossary("ja", {"doping": "ドーピング", "match-fixing": "八百長", "retired from sport": "競技引退", "banned": "出場停止", "Reported an attempt to fix a match": "八百長の誘いを通報した"}); // sports careers, step 4
+LES.I18n.glossary("ja", {"Sports Arena": "スポーツアリーナ", "Tennis Courts": "テニスコート", "Aquatic Centre": "水泳センター", "Basketball Court": "バスケットコート"}); // sports careers, step 6: the sports complex
+// Festivals and seasons, step 1 (Dec 2026): the setting and children's days off school.
+LES.I18n.glossary("ja", {"Festivals & seasons": "祭りと季節", "On: school holidays, weather and seasonal life": "オン：学校の休み、天気、季節の暮らし", "Off: every day is the same": "オフ：毎日が同じ", "With it on, schools close for the country's holidays, festival days and snow days (working parents find a grandparent or pay for a holiday programme); rain, haze and snow keep people from the park; homes pay more for heating in winter; and delivery and market gigs pay more in the rush before a big festival.": "オンにすると、国の学校休暇・祝祭日・雪の日に学校が休みになります（共働きの親は祖父母に頼むか、有料の休暇プログラムを利用）。雨・煙霧・雪で公園に出かける人が減り、冬は暖房費が上がり、大きな祭りの前の繁忙期には配達や市場の単発仕事の報酬が上がります。", "At home (school holidays)": "自宅（学校の休み）", "At home (festival holiday)": "自宅（祝祭日の休み）", "At home (snow day: school is closed)": "自宅（雪の日：休校）", "At a holiday programme": "休暇プログラムに参加中"});
+// Festivals and seasons, step 2 (Dec 2026): reunions, going home, open houses, fun runs, dragon boats.
+LES.I18n.sentences("ja", [
+  [/^(.+) came home for (.+)$/, "{1}が{2}に帰省した"],
+  [/^Went home to (.+) for (.+)$/, "{2}に{1}のもとへ帰省した"],
+  [/^Held an open house for (.+) \((\d+) guests?\)$/, "{1}のオープンハウスを開いた（客{2}人）"],
+  [/^(\d+) famil(?:y|ies) gathered for (.+) reunions$/, "{1}家族が{2}に集まった"],
+  [/^(\d+) households? held open houses for (.+); (\d+) visits?, (\d+) across religions$/, "{1}世帯が{2}のオープンハウスを開いた。訪問{3}回、うち宗教を越えて{4}回"],
+  [/^(\d+) (?:person|people) ran the (.+) fun run$/, "{1}人が{2}のファンランを走った"],
+  [/^The town's dragon boat crew won the (.+) race!$/, "町のドラゴンボートチームが{1}のレースで優勝！"],
+  [/^The town's dragon boat crew finished (\d+)(?:st|nd|rd|th) in the (.+) race$/, "町のドラゴンボートチームは{2}のレースで{1}位"],
+]);
+LES.I18n.glossary("ja", {"Open house": "オープンハウス"});
+// Festivals and seasons, step 3 (Dec 2026): flood warnings, the relief centre, the clean-up, the climate trend.
+LES.I18n.sentences("ja", [
+  [/^Flood warning: heavy rain is coming; (\d+) of (\d+) households? in low-lying areas moved their things up and laid sandbags$/, "洪水警報：大雨が来る。低地の{2}世帯のうち{1}世帯が家財を高い所へ移し、土のうを積んだ"],
+  [/^(\d+) neighbours? joined the clean-up after the floods$/, "{1}人の近所の人が水害後の片付けに参加した"],
+  [/^Stayed at the relief centre for (\d+) days$/, "避難所で{1}日間過ごした"],
+  [/^Home insurance paid (.+) for the flood damage$/, "住宅保険が水害の損害に{1}を支払った"],
+]);
+LES.I18n.glossary("ja", {"Helped neighbours clean up after the flood": "水害の後、近所の片付けを手伝った", "Fell ill with dengue after the flood": "水害の後にデング熱にかかった", "At the relief centre": "避難所にいる", "At home (flood: school is closed)": "自宅（洪水：休校）", "Flood clean-up": "水害の片付け", "Climate trend": "気候の傾向", "Off: the weather stays as it is today": "オフ：天気は今のまま", "On: floods and heatwaves slowly become more common": "オン：洪水や熱波が少しずつ増える", "With it on, floods and heatwaves (haze or smog) become a little likelier every year, up to twice as likely after 50 years. Off by default.": "オンにすると、洪水や熱波（煙霧やスモッグ）が毎年少しずつ起こりやすくなり、50年後には最大2倍になります。初期設定はオフです。"});
+// Feuds and alliances (rules revision 17, Dec 2026).
+LES.I18n.sentences("ja", [
+  [/^Fell out with (.+) over (.+)$/, "{2}が原因で{1}と仲たがいした"],
+  [/^Became allies with (.+) \((.+)\)$/, "{1}と手を組んだ（{2}）"],
+  [/^Made peace with (.+) with an elder's help$/, "年長者の仲裁で{1}と和解した"],
+  [/^Made peace with (.+) through the council$/, "議会の調停で{1}と和解した"],
+  [/^Made peace with (.+) at (.+)$/, "{2}で{1}と和解した"],
+  [/^Made peace with (.+)$/, "{1}と和解した"],
+  [/^Let the quarrel with (.+) go$/, "{1}とのいさかいを水に流した"],
+  [/^(.+) helped out with (.+)$/, "{1}が{2}を援助してくれた"],
+  [/^Helped (.+) out with (.+)$/, "{1}に{2}を援助した"],
+  [/^(.+) won a small-claims case against (.+) \((.+)\)$/, "{1}が{2}との少額訴訟に勝った（{3}）"],
+  [/^Won a small-claims case against (.+) \((.+)\)$/, "{1}との少額訴訟に勝った（{2}）"],
+  [/^Lost a small-claims case to (.+) \((.+)\)$/, "{1}との少額訴訟に負けた（{2}）"],
+  [/^The (.+)–(.+) feud passed to a new generation$/, "{1}家と{2}家の確執が次の世代に受け継がれた"],
+  [/^Was fined (.+) after a complaint by (.+)$/, "{2}の苦情で{1}の罰金を科された"],
+]);
+LES.I18n.glossary("ja", {"a neighbours' dispute": "近所とのもめごと", "a business rivalry": "商売の張り合い", "trouble at work": "職場のもめごと", "being fired": "解雇されたこと", "the inheritance": "遺産", "the break-up": "別れ", "the election": "選挙", "a sports rivalry": "スポーツのライバル関係", "a friend's quarrel": "友人のいさかい", "an old family feud": "家同士の古い確執", "good neighbours": "よき隣人", "colleagues": "同僚", "the congregation": "信徒仲間", "business": "取引", "the flood clean-up": "洪水の後片付け", "the open house": "オープンハウス", "old friends": "旧友", "a marriage in the family": "家族の結婚", "the council": "議会", "a common rival": "共通の敵", "the campaign": "選挙運動", "Feuds & alliances": "確執と同盟", "On: townspeople fall out and team up": "オン：町の人が仲たがいし、手を組む", "Off: no feuds or alliances": "オフ：確執も同盟もなし", "With it on, townspeople fall out (neighbours, business rivals, colleagues, families, elections) and team up (colleagues, the congregation, in-laws, trading partners). Feuds cause stress, price wars and votes against; allies help in hard times, vote together and hire each other's children. Feuds cool down, end at festival time or in court.": "オンにすると、町の人は仲たがいし（隣人、商売敵、同僚、家族、選挙）、手を組みます（同僚、信徒仲間、姻戚、取引相手）。確執はストレス、値下げ合戦、反対票を生み、味方は困ったときに助け合い、一緒に投票し、相手の子どもを雇います。確執は冷めていき、祭りや裁判で終わります。"});
+LES.I18n.sentences("ja", [
+  [/^Was paid for a\ gig for the first time$/, "初めてライブの出演料をもらった"],
+  [/^Was paid for a\ painting for the first time$/, "初めて絵が売れた"],
+  [/^Was paid for a\ part\ in\ a\ play for the first time$/, "初めて舞台の役で報酬をもらった"],
+  [/^Was paid for streaming\ games for the first time$/, "初めてゲーム配信で収入を得た"],
+]);
+LES.I18n.glossary("ja", {"Musician": "ミュージシャン", "Artist": "画家", "Actor": "俳優", "Pro Gamer": "プロゲーマー", "Talent careers": "才能のキャリア", "On: music, art, acting and e-sports": "オン：音楽・美術・演技・eスポーツ", "Off: no talent careers": "オフ：才能のキャリアなし", "With it on, townspeople practise music, art, acting or e-sports (faster with a teacher, a real townsperson paid a monthly fee). Most stay amateurs; the good earn from gigs in some months, and a very few turn professional, renewed only while they stay good and known.": "オンにすると、町の人は音楽・美術・演技・eスポーツを練習します（先生につくと上達が早く、先生は月謝を受け取る町の住人です）。ほとんどはアマチュアのままで、上手な人は月によってライブなどで収入を得ます。プロになるのはごく一部で、実力と知名度を保つ間だけ契約が更新されます。"});
+LES.I18n.sentences("ja", [
+  [/^Won first prize at the (.+)$/, "{1}で1位を獲得"],
+  [/^Won second prize at the (.+)$/, "{1}で2位を獲得"],
+  [/^Won third prize at the (.+)$/, "{1}で3位を獲得"],
+  [/^(\d+) took part in the (.+); (.+) won$/, "{2}に{1}人が参加し、{3}が優勝"],
+  [/^(\d+) children were in the school play; (.+) played the lead$/, "学校劇に{1}人の子どもが出演し、{2}が主役を演じた"],
+  [/^Played the lead in the school play$/, "学校劇で主役を演じた"],
+  [/^Signed with a talent agency$/, "芸能事務所と契約した"],
+  [/^Was dropped by their talent agency$/, "事務所との契約を切られた"],
+  [/^Paid (.+) to a fake talent agent, who disappeared$/, "偽のエージェントに{1}を払ったが、相手は姿を消した"],
+  [/^Paid (.+) to a fake talent agent for (.+)$/, "{2}のために偽のエージェントに{1}を払った"],
+  [/^Police warned of a fake talent agent who took fees from young hopefuls and vanished$/, "警察が、夢を持つ若者から金を取って消えた偽エージェントに注意を呼びかけた"],
+  [/^Was caught copying (.+)'s work$/, "{1}の作品を盗用したことがばれた"],
+  [/^Found that (.+) had copied their work$/, "{1}が自分の作品を盗用していたと知った"],
+  [/^(.+) was caught copying (.+)'s work$/, "{1}が{2}の作品を盗用したことがばれた"],
+  [/^The new Arts Centre opened, with a gaming café next door$/, "新しいアートセンターが開館し、隣にゲームカフェもできた"],
+]);
+LES.I18n.glossary("ja", {"art exhibition": "美術展", "town concert": "町のコンサート", "theatre show": "演劇公演", "e-sports tournament": "eスポーツ大会", "national music contest": "全国音楽コンクール", "national art prize": "全国美術賞", "national drama awards": "全国演劇賞", "national e-sports finals": "全国eスポーツ決勝", "Arts Centre": "アートセンター", "Gaming Café": "ゲームカフェ", "Sculpture Garden": "彫刻の庭", "copied work": "作品の盗用"});
+LES.I18n.sentences("ja", [
+  [/^Won an open music contest$/, "音楽の公開コンテストで優勝した"],
+  [/^Gave up music$/, "音楽をやめた"],
+  [/^Won an open art contest$/, "美術の公開コンテストで優勝した"],
+  [/^Gave up art$/, "美術をやめた"],
+  [/^Won an open acting contest$/, "演技の公開コンテストで優勝した"],
+  [/^Gave up acting$/, "演技をやめた"],
+  [/^Won an open e-sports contest$/, "eスポーツの公開コンテストで優勝した"],
+  [/^Gave up e-sports$/, "eスポーツをやめた"],
+  [/^Had a hit with a song$/, "曲が大好評だった"],
+  [/^Had a hit with an exhibition$/, "展示が大好評だった"],
+  [/^Had a hit with a showreel$/, "演技リールが大好評だった"],
+  [/^Had a hit with a stream$/, "配信が大好評だった"],
+]);
+LES.I18n.glossary("ja", {"gave up their talent career": "才能の道をあきらめた"});

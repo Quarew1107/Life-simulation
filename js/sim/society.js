@@ -40,6 +40,7 @@
   let NON_SHARIAH = new Set(), CEL = {}, LAW_REL = null;
   // Festivals each group celebrates (spending, joy) - by religion or by ethnicity.
   const CELEBRATES = (p, f) => { const c = CEL[f]; return !!c && (c.all || (c.rel ? p.rel === c.rel : p.eth === c.eth)); }; // all: everyone (Christmas in the UK)
+  S.celebrates = CELEBRATES; // (festivals.js, rules revision 16)
 
   const pick = (R, table) => { const ks = Object.keys(table); return ks[Math.max(0, R.weighted(ks.map(k => table[k])))]; };
   const relOf = p => S.RELIGIONS[p.rel] || S.RELIGIONS.none;
@@ -232,7 +233,8 @@
         if (fest && CELEBRATES(p, fest.id) && p.isHead && !LES.World.heldFree(w, p)) { // festival spending: clothes, food, ang pow / duit raya (rev 11: not from prison)
           const want = Math.round(Math.max(0, p.incomeEMA) * 0.3 + w.px(150));
           const amt = Math.min(want, Math.max(0, p.cash - p.mcost));
-          if (amt > 0) { w.ledger.spend(p, 'cash', 'MERCHANT', amt); w.society.festivalSpend += amt; }
+          const gift = amt > 0 && LES.Festivals ? LES.Festivals.give(w, p, fest, Math.round(amt * LES.Festivals.giftShare(w, fest))) : 0; // (rules revision 16: festival money to young relatives)
+          if (amt - gift > 0) { w.ledger.spend(p, 'cash', 'MERCHANT', amt - gift); w.society.festivalSpend += amt - gift; }
           p.stress = Math.max(0, p.stress - 8); p.happy = Math.min(100, p.happy + 4);
           if (amt >= w.px(500)) P.log(w, p, `Spent ${U.fmtMoney(amt)} celebrating ${fest.name}`, 'money', 0);
         }

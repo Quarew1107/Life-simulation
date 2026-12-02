@@ -759,6 +759,8 @@
     // Government: the law catalogue (option values are what the engine uses), leader titles, the leader's pay (share of monthly revenue, min, max), police per 1,000 people (PDRM), monthly cost of public servants, the city council, training cost per trainee a month, the groups outside officials are drawn from.
     gov: {
       laws: [
+        { key: 'sportFunding', rev: 15, name: 'Sports funding', def: 'basic', options: [['none', 'None'], ['basic', 'Basic: a quarter of children\'s coaching fees and academy places'], ['strong', 'Strong: half of children\'s coaching fees and more academy places']], econ: { none: 1, basic: 0, strong: -1 } },
+        { key: 'firstHome', rev: 13, name: 'First-home help', def: 'relief', options: [['none', 'None'], ['relief', 'No stamp duty on a first home up to RM500k'], ['grant', 'No stamp duty and a 5% deposit grant (up to RM25k)']], econ: { none: 1, relief: 0, grant: -1 } },
         {
           key: 'incomeTax',
           name: 'Income tax',
@@ -1008,6 +1010,7 @@
     crime: { index: 170, violent: 32, property: 138, murder: 0.7, users: 586, prison: 256 },
     crimeTuningRev8: { opportunity: 0.8 }, // Rules revision 8 (Nov 2026): a little fewer chances to offend; index crime was ~190-300 per 100k against 170 (small towns highest).
     // Town events: north-east monsoon floods (relief like Bantuan Wang Ihsan) and haze.
+    seasons: { school: [[72, 80], [145, 160], [236, 244], [320, 364]], programme: 100, rush: ['raya', 'cny'], openHouse: ['raya', 'deepavali', 'cny', 'christmas', 'gawai'], ohCost: 600, gifts: ['raya', 'cny', 'deepavali'], fare: 120, funRun: 'merdeka' }, // rules revision 16: school breaks (March, mid-year, August, year end), a week of holiday programme (RM), the festival rush
     events: {
       flood: { doy: 325, chance: 0.35, relief: 1000, name: 'Monsoon floods' },
       haze: { doy: 190, chance: 0.3, days: 25, name: 'Haze', text: 'Haze from regional fires: the air is unhealthy for weeks' },

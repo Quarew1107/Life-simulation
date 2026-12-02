@@ -3,6 +3,26 @@
 // translations/ko/ko-s1.js — Korean sentence patterns 1-150
 // Added by Claude after the parts were made; first, before the general "Took over ..." (rules revision 11: rent while in prison or rehab).
 LES.I18n.sentences('ko', [
+  [/^Got a raise from (.+) \((.+)\/mo\)$/, "{1}에게서 월급이 올랐다 (월 {2})"],
+  [/^(.+) gave a raise after asking \((.+)\/mo\)$/, "요청하자 {1}이(가) 월급을 올려 주었다 (월 {2})"],
+  [/^Gave a job at (.+) to (.+) \(family\)$/, "{1}의 일자리를 {2}에게 주었다 (가족)"],
+  [/^(.+) let (.+) go \(three losing months\)$/, "{1}이(가) {2}을(를) 내보냈다 (석 달 연속 적자)"],
+  [/^Bought a home to let \((.+)\) for (.+) with a (.+) loan$/, "임대용 주택({1})을 {2}에 구입했다 (대출 {3})"],
+  [/^Sold a let home \((.+)\) for (.+) \((.+)\)$/, "임대용 주택({1})을 {2}에 팔았다 ({3})"],
+  [/^Home purchase: (.+?) (stamp duty|transfer tax|deed tax), a (.+) first-home grant$/, "주택 구입: {1} {2}, 첫 주택 보조금 {3}"],
+  [/^Home purchase: (.+?) (stamp duty|transfer tax|deed tax)$/, "주택 구입: {1} {2}"],
+  [/^Paid (.+) tax on selling the home within (\d+) years?$/, "{2}년 안에 집을 팔아 세금 {1}을(를) 냈다"],
+  [/^The home loan's rate changed to (.+)%: repayments now (.+) a month$/, "주택담보대출 금리가 {1}%로 바뀌었다: 월 상환액 {2}"],
+  [/^Bought a home \((.+)\) for (.+) with a (.+) loan$/, "주택({1})을 {2}에 구입했다 (대출 {3})"],
+  [/^Moved up and bought a home \((.+)\) for (.+) with a (.+) loan$/, "더 좋은 집으로 옮겨 주택({1})을 {2}에 구입했다 (대출 {3})"],
+  [/^The bank took the home back and sold it for (.+) \(three months behind on the loan\)$/, "은행이 주택을 압류해 {1}에 팔았다 (대출 3개월 연체)"],
+  [/^Sold the home \((.+)\) for (.+) \(a gain of (.+); (.+)\)$/, "주택({1})을 {2}에 팔았다 ({3} 이익, {4})"],
+  [/^Sold the home \((.+)\) for (.+) \(a loss of (.+); (.+)\)$/, "주택({1})을 {2}에 팔았다 ({3} 손실, {4})"],
+  [/^Paid off the home loan$/, "주택담보대출을 다 갚았다"],
+  [/^Fell behind on the home loan$/, "주택담보대출 상환이 밀렸다"],
+  [/^Kept the family home after (.+) died$/, "{1}이(가) 세상을 떠난 뒤 가족의 집을 지켰다"],
+  [/^Took over the home and its loan while (.+) is away$/, "{1}이(가) 없는 동안 집과 대출을 넘겨받았다"],
+  [/^Parents helped with a home deposit \((.+)\)$/, "부모님이 주택 계약금을 도와주었다 ({1})"],
   [/^Took over the rent while (.+) is in prison$/, '{1}이(가) 수감된 동안 집세를 대신 내게 되었다'],
   [/^Took over the rent while (.+) is in rehab$/, '{1}이(가) 재활 치료를 받는 동안 집세를 대신 내게 되었다'],
   [/^Gave up the rented (.+)$/, '빌려 살던 {1}을(를) 비웠다'],
@@ -1800,3 +1820,113 @@ LES.I18n.sentences('ko', [
 // Birth rate as a number (Play a Life plan part 1, Nov 2026)
 LES.I18n.glossary("ko", {"A number (children per woman)": "숫자로 지정 (여성 1명당 자녀 수)", "Children per woman": "여성 1명당 자녀 수", "The average number of children a woman has in her life. Today: Malaysia 1.6, UK 1.4, USA 1.6, China 1.0. About 2.1 keeps a population steady.": "여성 한 명이 평생 낳는 평균 자녀 수입니다. 현재: 말레이시아 1.6, 영국 1.4, 미국 1.6, 중국 1.0. 약 2.1이면 인구가 유지됩니다."});
 LES.I18n.sentences("ko", [[/^([\d.]+) children per woman is very low: the town will age and shrink, and may empty out over a few generations\.$/, "여성 1명당 {1}명은 매우 낮습니다. 마을이 고령화되고 줄어들어 몇 세대 뒤에는 텅 빌 수 있습니다."], [/^([\d.]+) children per woman is very high: the population will grow fast, homes will be crowded and the game will slow down\.$/, "여성 1명당 {1}명은 매우 높습니다. 인구가 빠르게 늘고 집이 붐비며 게임이 느려집니다."], [/^Children per woman must be a number from 0\.3 to 6\.$/, "여성 1명당 자녀 수는 0.3에서 6 사이의 숫자여야 합니다."]]);
+LES.I18n.glossary("ko", {"moving house": "이사", "moving up": "더 좋은 집으로 이사", "moved in with a partner": "배우자와 함께 살게 되어", "moving away": "마을을 떠나며", "going to prison or rehab": "교도소나 재활센터에 들어가며", "could not keep up the loan": "대출을 감당하지 못해", "the home loan": "주택담보대출", "a home deposit": "주택 계약금", "helping with a home deposit": "주택 계약금 지원", "Home buying": "주택 구입", "On: households buy homes with mortgages": "켜기: 가구가 대출로 집을 산다", "Off: everyone rents": "끄기: 모두 임대로 산다", "With it on, households with a steady job and a deposit can buy their home with a bank loan (with the deposit, term and limits of each country); owners pay the loan instead of rent, and the home counts in their wealth. Starting towns begin with owners at about the national rate.": "켜면 안정된 직장과 계약금이 있는 가구가 은행 대출로 집을 살 수 있습니다(계약금, 기간, 한도는 나라별 규칙). 집주인은 월세 대신 대출을 갚고, 집은 재산에 포함됩니다. 새 마을은 전국 수준의 자가 비율로 시작합니다."});
+LES.I18n.glossary("ko", {"First-home help": "첫 주택 지원", "No stamp duty on a first home up to RM500k": "첫 주택은 50만 링깃까지 인지세 면제", "No stamp duty and a 5% deposit grant (up to RM25k)": "인지세 면제와 계약금 5% 보조 (최대 2.5만 링깃)", "First-time buyer stamp duty relief": "생애 첫 구입자 인지세 감면", "Relief and a 5% deposit grant (up to £25k)": "감면과 계약금 5% 보조 (최대 2.5만 파운드)", "No transfer tax on a first home": "첫 주택은 양도세 면제", "No transfer tax and a 5% down-payment grant (up to $25k)": "양도세 면제와 계약금 5% 보조 (최대 2.5만 달러)", "None (3% deed tax)": "없음 (취득세 3%)", "1% deed tax on a first home": "첫 주택 취득세 1%", "1% deed tax and a 5% purchase subsidy (up to ¥100k)": "취득세 1%와 구입가 5% 보조 (최대 10만 위안)", "stamp duty": "인지세", "transfer tax": "양도세", "deed tax": "취득세", "property tax": "재산세", "property gains tax": "부동산 양도소득세", "first-home grants": "첫 주택 보조금"});
+LES.I18n.glossary("ko", {"could not keep it up": "유지할 수 없어서", "a let home": "임대용 주택", "a home to let": "임대용 주택 구입"});
+LES.I18n.glossary("ko", {"Kampung house": "캄풍 주택", "Small flat": "작은 아파트", "Mobile home": "이동식 주택", "Village house": "마을 주택"});
+LES.I18n.glossary("ko", {"Sport careers": "스포츠 경력", "On: townspeople play sport, train and coach": "켜기: 주민이 운동하고 훈련하고 지도함", "Off: no sport careers": "끄기: 스포츠 경력 없음", "With it on, children pick a sport by the country's favourites and their body, train and get better (faster with a coach, who is a real townsperson paid a monthly fee); some keep playing as adults, and people stop with age, work and injuries.": "켜면 아이들이 나라에서 인기 있는 종목과 체격에 맞춰 운동을 고르고 훈련하며 실력이 늡니다(코치가 있으면 더 빠르며, 코치는 월 수강료를 받는 마을 주민입니다). 어른이 되어도 계속하는 사람도 있고, 나이·일·부상으로 그만두는 사람도 있습니다."}); // sport careers, step 1: the setting
+LES.I18n.glossary("ko", {"Professional Athlete": "프로 선수", "Sports Coach": "스포츠 코치", "Physiotherapist": "물리치료사", "Sports funding": "체육 예산", "youth sport": "청소년 체육", "Basic: a quarter of children's coaching fees and academy places": "기본: 어린이 코칭비의 4분의 1과 아카데미 자리", "Strong: half of children's coaching fees and more academy places": "강화: 어린이 코칭비의 절반과 더 많은 아카데미 자리", "Strong: state sports schools, half of children's coaching fees": "강화: 국립 체육학교, 어린이 코칭비의 절반", "None (families and clubs pay)": "없음(가정과 클럽이 부담)", "contract ended": "계약 만료", "club closed": "클럽 해체"}); // sport careers, step 2: jobs and the law
+LES.I18n.sentences("ko", [
+  [/^Won (gold|silver|bronze) in (.+) at the (.+)$/, "{3} {2} 종목에서 {1} 획득"],
+  [/^Set a town record in (.+): (.+)$/, "{1} 마을 기록 수립: {2}"],
+  [/^Won the league with (.+)$/, "{1}와 함께 리그 우승"],
+  [/^Called up to the national (.+) team$/, "{1} 국가대표로 발탁"],
+  [/^Picked for the international games in (.+)$/, "국제 대회 {1} 대표로 선발"],
+  [/^(.+) beat (.+) (\d+-\d+) at home$/, "{1}, 홈에서 {2}에 {3} 승리"],
+  [/^(.+) beat (.+) (\d+-\d+)$/, "{1}, 원정에서 {2}에 {3} 승리"],
+  [/^(.+) lost to (.+) (\d+-\d+) at home$/, "{1}, 홈에서 {2}에 {3} 패배"],
+  [/^(.+) lost to (.+) (\d+-\d+)$/, "{1}, 원정에서 {2}에 {3} 패배"],
+  [/^(.+) drew (\d+-\d+) with (.+) at home$/, "{1}, 홈에서 {3}와 {2} 무승부"],
+  [/^(.+) drew (\d+-\d+) with (.+)$/, "{1}, 원정에서 {3}와 {2} 무승부"],
+  [/^(.+) won the league!$/, "{1}, 리그 우승!"],
+  [/^(.+) finished (\d+)(?:st|nd|rd|th) in the league$/, "{1}, 리그 {2}위"],
+  [/^(\d+) (?:person|people) ran the town marathon; (.+) won in (.+)$/, "{1}명이 마을 마라톤을 달렸고 {2}이(가) {3}로 우승"],
+]); // sport careers, step 3: results and records
+LES.I18n.glossary("ko", {"gold": "금메달", "silver": "은메달", "bronze": "동메달", "school sports day": "학교 운동회", "school games": "학교 대항전", "town marathon": "마을 마라톤", "national championships": "전국 선수권", "international games": "국제 대회", "football": "축구", "basketball": "농구", "badminton": "배드민턴", "tennis": "테니스", "ping pong": "탁구", "swimming": "수영", "sprinting": "단거리 달리기", "marathon": "마라톤"}); // sport careers, step 3
+LES.I18n.sentences("ko", [
+  [/^Won an open (.+) tournament$/, "{1} 오픈 대회 우승"],
+  [/^Retired from (.+)$/, "{1} 은퇴"],
+  [/^Banned from (.+) for (.+)$/, "{2}(으)로 {1} 출전 정지"],
+]); // sports careers, step 4
+LES.I18n.glossary("ko", {"doping": "도핑", "match-fixing": "승부 조작", "retired from sport": "선수 은퇴", "banned": "출전 정지", "Reported an attempt to fix a match": "승부 조작 시도를 신고했다"}); // sports careers, step 4
+LES.I18n.glossary("ko", {"Sports Arena": "스포츠 아레나", "Tennis Courts": "테니스장", "Aquatic Centre": "수영장", "Basketball Court": "농구장"}); // sports careers, step 6: the sports complex
+// Festivals and seasons, step 1 (Dec 2026): the setting and children's days off school.
+LES.I18n.glossary("ko", {"Festivals & seasons": "축제와 계절", "On: school holidays, weather and seasonal life": "켜기: 방학, 날씨, 계절의 삶", "Off: every day is the same": "끄기: 매일이 똑같음", "With it on, schools close for the country's holidays, festival days and snow days (working parents find a grandparent or pay for a holiday programme); rain, haze and snow keep people from the park; homes pay more for heating in winter; and delivery and market gigs pay more in the rush before a big festival.": "켜면 나라의 방학, 명절, 눈 오는 날에 학교가 쉽니다(맞벌이 부모는 조부모에게 맡기거나 유료 방학 프로그램을 이용). 비·연무·눈 때문에 공원에 가는 사람이 줄고, 겨울에는 난방비가 오르며, 큰 명절 전 대목에는 배달과 시장 일거리의 보수가 오릅니다.", "At home (school holidays)": "집(방학)", "At home (festival holiday)": "집(명절 휴일)", "At home (snow day: school is closed)": "집(눈 오는 날: 휴교)", "At a holiday programme": "방학 프로그램 참여 중"});
+// Festivals and seasons, step 2 (Dec 2026): reunions, going home, open houses, fun runs, dragon boats.
+LES.I18n.sentences("ko", [
+  [/^(.+) came home for (.+)$/, "{2}에 {1}이(가) 집에 왔다"],
+  [/^Went home to (.+) for (.+)$/, "{2}에 {1}에게 귀향했다"],
+  [/^Held an open house for (.+) \((\d+) guests?\)$/, "{1} 오픈 하우스를 열었다(손님 {2}명)"],
+  [/^(\d+) famil(?:y|ies) gathered for (.+) reunions$/, "{1}가족이 {2}에 모였다"],
+  [/^(\d+) households? held open houses for (.+); (\d+) visits?, (\d+) across religions$/, "{1}가구가 {2} 오픈 하우스를 열었다. 방문 {3}회, 그중 다른 종교 간 {4}회"],
+  [/^(\d+) (?:person|people) ran the (.+) fun run$/, "{1}명이 {2} 펀런에 참가했다"],
+  [/^The town's dragon boat crew won the (.+) race!$/, "마을 용선팀이 {1} 경주에서 우승했다!"],
+  [/^The town's dragon boat crew finished (\d+)(?:st|nd|rd|th) in the (.+) race$/, "마을 용선팀이 {2} 경주에서 {1}위를 했다"],
+]);
+LES.I18n.glossary("ko", {"Open house": "오픈 하우스"});
+// Festivals and seasons, step 3 (Dec 2026): flood warnings, the relief centre, the clean-up, the climate trend.
+LES.I18n.sentences("ko", [
+  [/^Flood warning: heavy rain is coming; (\d+) of (\d+) households? in low-lying areas moved their things up and laid sandbags$/, "홍수 경보: 큰비가 온다. 저지대 {2}가구 중 {1}가구가 짐을 높은 곳으로 옮기고 모래주머니를 쌓았다"],
+  [/^(\d+) neighbours? joined the clean-up after the floods$/, "이웃 {1}명이 홍수 뒤 정리에 나섰다"],
+  [/^Stayed at the relief centre for (\d+) days$/, "대피소에서 {1}일을 지냈다"],
+  [/^Home insurance paid (.+) for the flood damage$/, "주택 보험이 홍수 피해로 {1}을(를) 지급했다"],
+]);
+LES.I18n.glossary("ko", {"Helped neighbours clean up after the flood": "홍수 뒤 이웃의 정리를 도왔다", "Fell ill with dengue after the flood": "홍수 뒤 뎅기열에 걸렸다", "At the relief centre": "대피소에 있음", "At home (flood: school is closed)": "집(홍수: 휴교)", "Flood clean-up": "홍수 정리", "Climate trend": "기후 추세", "Off: the weather stays as it is today": "끄기: 날씨가 지금과 같음", "On: floods and heatwaves slowly become more common": "켜기: 홍수와 폭염이 서서히 잦아짐", "With it on, floods and heatwaves (haze or smog) become a little likelier every year, up to twice as likely after 50 years. Off by default.": "켜면 홍수와 폭염(연무나 스모그)이 해마다 조금씩 잦아져 50년 뒤에는 최대 두 배가 됩니다. 기본값은 끄기입니다."});
+// Feuds and alliances (rules revision 17, Dec 2026).
+LES.I18n.sentences("ko", [
+  [/^Fell out with (.+) over (.+)$/, "{2} 때문에 {1}와 사이가 틀어짐"],
+  [/^Became allies with (.+) \((.+)\)$/, "{1}와 동맹을 맺음({2})"],
+  [/^Made peace with (.+) with an elder's help$/, "어른의 중재로 {1}와 화해함"],
+  [/^Made peace with (.+) through the council$/, "의회의 중재로 {1}와 화해함"],
+  [/^Made peace with (.+) at (.+)$/, "{2}에 {1}와 화해함"],
+  [/^Made peace with (.+)$/, "{1}와 화해함"],
+  [/^Let the quarrel with (.+) go$/, "{1}와의 다툼을 잊어버림"],
+  [/^(.+) helped out with (.+)$/, "{1}가 {2}을 도와줌"],
+  [/^Helped (.+) out with (.+)$/, "{1}에게 {2}을 도와줌"],
+  [/^(.+) won a small-claims case against (.+) \((.+)\)$/, "{1}가 {2}를 상대로 소액 소송에서 이김({3})"],
+  [/^Won a small-claims case against (.+) \((.+)\)$/, "{1}를 상대로 소액 소송에서 이김({2})"],
+  [/^Lost a small-claims case to (.+) \((.+)\)$/, "{1}에게 소액 소송에서 짐({2})"],
+  [/^The (.+)–(.+) feud passed to a new generation$/, "{1} 집안과 {2} 집안의 원한이 다음 세대로 이어짐"],
+  [/^Was fined (.+) after a complaint by (.+)$/, "{2}의 민원으로 {1}의 벌금을 냄"],
+]);
+LES.I18n.glossary("ko", {"a neighbours' dispute": "이웃 간 다툼", "a business rivalry": "사업 경쟁", "trouble at work": "직장 내 마찰", "being fired": "해고", "the inheritance": "유산", "the break-up": "이별", "the election": "선거", "a sports rivalry": "스포츠 라이벌", "a friend's quarrel": "친구의 다툼", "an old family feud": "집안의 오랜 원한", "good neighbours": "좋은 이웃", "colleagues": "직장 동료", "the congregation": "같은 신도", "business": "거래", "the flood clean-up": "홍수 뒤 청소", "the open house": "오픈 하우스", "old friends": "오랜 친구", "a marriage in the family": "집안의 혼인", "the council": "의회", "a common rival": "공동의 적", "the campaign": "선거 운동", "Feuds & alliances": "갈등과 동맹", "On: townspeople fall out and team up": "켜기: 주민들이 다투고 손을 잡음", "Off: no feuds or alliances": "끄기: 갈등이나 동맹 없음", "With it on, townspeople fall out (neighbours, business rivals, colleagues, families, elections) and team up (colleagues, the congregation, in-laws, trading partners). Feuds cause stress, price wars and votes against; allies help in hard times, vote together and hire each other's children. Feuds cool down, end at festival time or in court.": "켜면 주민들이 서로 등을 돌리고(이웃, 사업 경쟁자, 동료, 가족, 선거) 손을 잡습니다(동료, 같은 신도, 사돈, 거래 상대). 갈등은 스트레스, 가격 전쟁, 반대표를 낳고, 동맹은 어려울 때 돕고 함께 투표하며 서로의 자녀를 고용합니다. 갈등은 식어 가다가 명절이나 법정에서 끝납니다."});
+LES.I18n.sentences("ko", [
+  [/^Was paid for a\ gig for the first time$/, "처음으로 공연비를 받았다"],
+  [/^Was paid for a\ painting for the first time$/, "처음으로 그림을 팔았다"],
+  [/^Was paid for a\ part\ in\ a\ play for the first time$/, "처음으로 연극 배역으로 보수를 받았다"],
+  [/^Was paid for streaming\ games for the first time$/, "처음으로 게임 방송으로 돈을 벌었다"],
+]);
+LES.I18n.glossary("ko", {"Musician": "뮤지션", "Artist": "화가", "Actor": "배우", "Pro Gamer": "프로게이머", "Talent careers": "재능 경력", "On: music, art, acting and e-sports": "켜기: 음악, 미술, 연기, e스포츠", "Off: no talent careers": "끄기: 재능 경력 없음", "With it on, townspeople practise music, art, acting or e-sports (faster with a teacher, a real townsperson paid a monthly fee). Most stay amateurs; the good earn from gigs in some months, and a very few turn professional, renewed only while they stay good and known.": "켜면 주민들이 음악, 미술, 연기, e스포츠를 연습합니다(선생님이 있으면 더 빨리 늘고, 선생님은 월 수업료를 받는 실제 주민입니다). 대부분은 아마추어로 남고, 실력이 좋은 사람은 어떤 달에는 공연 등으로 돈을 벌며, 아주 소수만 프로가 되어 실력과 인지도를 유지하는 동안만 계약이 갱신됩니다."});
+LES.I18n.sentences("ko", [
+  [/^Won first prize at the (.+)$/, "{1}에서 1등상을 받았다"],
+  [/^Won second prize at the (.+)$/, "{1}에서 2등상을 받았다"],
+  [/^Won third prize at the (.+)$/, "{1}에서 3등상을 받았다"],
+  [/^(\d+) took part in the (.+); (.+) won$/, "{2}에 {1}명이 참가했고 {3}이(가) 우승했다"],
+  [/^(\d+) children were in the school play; (.+) played the lead$/, "학교 연극에 아이 {1}명이 출연했고 {2}이(가) 주연을 맡았다"],
+  [/^Played the lead in the school play$/, "학교 연극에서 주연을 맡았다"],
+  [/^Signed with a talent agency$/, "기획사와 계약했다"],
+  [/^Was dropped by their talent agency$/, "기획사에서 계약이 해지되었다"],
+  [/^Paid (.+) to a fake talent agent, who disappeared$/, "가짜 기획자에게 {1}을(를) 냈는데, 그는 사라졌다"],
+  [/^Paid (.+) to a fake talent agent for (.+)$/, "{2}을(를) 위해 가짜 기획자에게 {1}을(를) 냈다"],
+  [/^Police warned of a fake talent agent who took fees from young hopefuls and vanished$/, "경찰이 꿈 많은 젊은이들에게서 돈을 받고 사라진 가짜 기획자를 조심하라고 경고했다"],
+  [/^Was caught copying (.+)'s work$/, "{1}의 작품을 베낀 것이 들통났다"],
+  [/^Found that (.+) had copied their work$/, "{1}이(가) 자기 작품을 베꼈다는 것을 알게 되었다"],
+  [/^(.+) was caught copying (.+)'s work$/, "{1}이(가) {2}의 작품을 베낀 것이 들통났다"],
+  [/^The new Arts Centre opened, with a gaming café next door$/, "새 아트센터가 문을 열었고, 옆에는 게임 카페도 생겼다"],
+]);
+LES.I18n.glossary("ko", {"art exhibition": "미술 전시회", "town concert": "마을 음악회", "theatre show": "연극 공연", "e-sports tournament": "e스포츠 대회", "national music contest": "전국 음악 경연", "national art prize": "전국 미술상", "national drama awards": "전국 연극상", "national e-sports finals": "전국 e스포츠 결승", "Arts Centre": "아트센터", "Gaming Café": "게임 카페", "Sculpture Garden": "조각 정원", "copied work": "작품 표절"});
+LES.I18n.sentences("ko", [
+  [/^Won an open music contest$/, "음악 공개 대회에서 우승했다"],
+  [/^Gave up music$/, "음악을(를) 그만두었다"],
+  [/^Won an open art contest$/, "미술 공개 대회에서 우승했다"],
+  [/^Gave up art$/, "미술을(를) 그만두었다"],
+  [/^Won an open acting contest$/, "연기 공개 대회에서 우승했다"],
+  [/^Gave up acting$/, "연기을(를) 그만두었다"],
+  [/^Won an open e-sports contest$/, "e스포츠 공개 대회에서 우승했다"],
+  [/^Gave up e-sports$/, "e스포츠을(를) 그만두었다"],
+  [/^Had a hit with a song$/, "노래(으)로 큰 호응을 얻었다"],
+  [/^Had a hit with an exhibition$/, "전시(으)로 큰 호응을 얻었다"],
+  [/^Had a hit with a showreel$/, "연기 영상(으)로 큰 호응을 얻었다"],
+  [/^Had a hit with a stream$/, "방송(으)로 큰 호응을 얻었다"],
+]);
+LES.I18n.glossary("ko", {"gave up their talent career": "재능의 길을 포기함"});

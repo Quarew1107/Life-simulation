@@ -300,7 +300,7 @@
         BENGKEL: 'REPAIRS', GUDANG: 'LOGISTICS', 'TAPAK BINAAN': 'BUILDING SITE', STADIUM: 'SPORTS CENTRE', 'RUMAH KEBAJIKAN': 'WELFARE HOME',
         'SAWAH PADI': 'RICE PADDIES', 'DEPOT BAS': 'BUS STATION', 'TAMAN KENANGAN': 'MEMORIAL', 'TANAH DIJUAL': 'LAND FOR SALE', TOKONG: 'TEMPLE',
         KUIL: 'HINDU TEMPLE', POLIS: 'PUBLIC SECURITY', LOKAP: 'DETENTION', 'DEWAN BANDARAYA': 'MUNICIPAL GOVT', PADANG: "PEOPLE'S SQUARE", MAHKAMAH: 'COURT',
-        PENJARA: 'PRISON', PEMULIHAN: 'REHAB CENTRE', PAWAGAM: 'CINEMA', 'KARAOKE & BAR': 'KTV', FUTSAL: 'COURT',
+        PENJARA: 'PRISON', PEMULIHAN: 'REHAB CENTRE', PAWAGAM: 'CINEMA', 'KARAOKE & BAR': 'KTV', FUTSAL: 'COURT', 'PUSAT SENI': 'ARTS CENTRE', 'CYBER CAFE': 'E-SPORTS CAFE',
         'RESTORAN MEWAH': 'BANQUET HALL', 'SKY LOUNGE': 'ROOFTOP BAR', 'KELAB GOLF': 'GOLF CLUB', 'STESEN KERETAPI': 'HIGH-SPEED RAIL',
         'LADANG SAWIT': 'TEA FIELDS', HUTAN: 'FOREST PARK', PPR: 'ESTATE', TAMAN: 'GARDENS', 'TAMAN TASIK': "PEOPLE'S PARK", MENARA: 'OFFICES',
       },
@@ -414,6 +414,8 @@
     gov: {
       appointed: { reviewYears: 5, maxTerms: 2 },
       laws: [
+        { key: 'sportFunding', rev: 15, name: 'Sports funding', def: 'strong', options: [['none', 'None'], ['basic', 'Basic: a quarter of children\'s coaching fees and academy places'], ['strong', 'Strong: state sports schools, half of children\'s coaching fees']], econ: { none: 1, basic: 0, strong: -1 } },
+        { key: 'firstHome', rev: 13, name: 'First-home help', def: 'relief', options: [['none', 'None (3% deed tax)'], ['relief', '1% deed tax on a first home'], ['grant', '1% deed tax and a 5% purchase subsidy (up to ¥100k)']], econ: { none: 1, relief: 0, grant: -1 } },
         { key: 'incomeTax', name: 'Income tax', def: 'normal', options: [['normal', 'National IIT bands (3-45%), set by Beijing']], econ: { normal: 0 } },
         { key: 'corpTax', name: 'Company tax', def: '25', options: [['25', '25% (national)']], econ: { '25': 0 } },
         { key: 'minWage', name: 'Minimum wage', def: '2210', options: [['1800', '¥1,800 a month (lowest class)'], ['2210', '¥2,210 a month (provincial class 1)'], ['2600', '¥2,600 a month']], econ: { '1800': 0.6, '2210': 0, '2600': -0.7 } },
@@ -606,6 +608,7 @@
     // prison, few guns, and far less drug use.
     crimeTuning: { opportunity: 0.5, clear: 0.7, community: 0.55, drugRepeat: 2, sentence: 0.15, lethal: 0.5, drugUse: 0.1 }, // (Phase 6: index 243, 214 prisoners, 187 users at 1.15 / 0.3 / 0.15)
     crimeTuningRev8: { opportunity: 0.18 }, // Rules revision 8 (Nov 2026): with police case capacity measured against this country's own crime level, index crime lands near 150 per 100k (was ~500-650).
+    seasons: { school: [[15, 45], [182, 243], [273, 279]], programme: 500, rush: ['cny'], gifts: ['cny', 'raya'], fare: 400, funRun: 'nationalday', boatRace: 'dragonboat', heating: { months: [10, 11, 0, 1, 2], amt: 150 } }, // rules revision 16: winter (Spring Festival) and summer breaks, Golden Week; holiday class a week (CNY); winter heating a month
     events: {
       flood: { doy: 180, chance: 0.3, relief: 2000, name: 'Summer floods' },
       haze: { doy: 340, chance: 0.4, days: 14, name: 'Smog', text: 'Winter smog: the air is unhealthy for two weeks' },

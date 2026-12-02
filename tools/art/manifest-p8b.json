@@ -1,0 +1,105 @@
+{
+ "batch": "P8B",
+ "fit": "box",
+ "colours": "own",
+ "sheets": [
+  {
+   "file": "p8-farms.png",
+   "px": 3,
+   "boxes": [
+    [
+     0,
+     0,
+     576,
+     240
+    ],
+    [
+     600,
+     0,
+     576,
+     240
+    ],
+    [
+     0,
+     264,
+     576,
+     240
+    ],
+    [
+     600,
+     264,
+     576,
+     240
+    ]
+   ],
+   "rows": [
+    [
+     {
+      "id": "town.padi.my",
+      "w": 192,
+      "h": 80,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "town.padi.uk",
+      "w": 192,
+      "h": 80,
+      "type": "art",
+      "fit": "stretch"
+     }
+    ],
+    [
+     {
+      "id": "town.padi.us",
+      "w": 192,
+      "h": 80,
+      "type": "art",
+      "fit": "stretch"
+     },
+     {
+      "id": "town.padi.cn",
+      "w": 192,
+      "h": 80,
+      "type": "art",
+      "fit": "stretch"
+     }
+    ]
+   ]
+  },
+  {
+   "file": "p8-cheer.png",
+   "px": 3,
+   "boxes": [
+    [
+     0,
+     0,
+     48,
+     72
+    ],
+    [
+     72,
+     0,
+     48,
+     72
+    ]
+   ],
+   "rows": [
+    [
+     {
+      "id": "person.adult.cheer.0",
+      "w": 16,
+      "h": 24,
+      "type": "mask"
+     },
+     {
+      "id": "person.adult.cheer.1",
+      "w": 16,
+      "h": 24,
+      "type": "mask"
+     }
+    ]
+   ]
+  }
+ ]
+}

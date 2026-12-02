@@ -6,7 +6,7 @@
   const U = LES.U, esc = U.esc;
   const T = (k, p) => LES.I18n.t(k, p), G = s => LES.I18n.g(s), t = (k, p) => esc(T(k, p)); // PL-17
   const NU = LES.NewsUI = {};
-  const KICKER = { economy: 1, biz: 1, politics: 1, crime: 1, life: 1, luck: 'life', family: 1, society: 1, health: 1, edu: 1, career: 1, money: 1, region: 1 };
+  const KICKER = { economy: 1, biz: 1, politics: 1, crime: 1, life: 1, luck: 'life', family: 1, society: 1, health: 1, edu: 1, career: 1, money: 1, region: 1, sport: 1 };
   const kicker = c => t(`nw.k.${KICKER[c] === 1 ? c : KICKER[c] || 'town'}`);
 
   // The month's numbers from the history row closest to the issue.

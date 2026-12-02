@@ -47,7 +47,7 @@
       school = `<h4>${esc(T('learn.school'))}</h4><p>${esc(T('learn.schoolNow', { school: T(`school.${cur}`) }))}${asked ? ` <small class="muted">· ${esc(T('school.asked'))}</small>` : ''}</p><button class="ghost small" data-schoolpage="-1">🎒 ${esc(T('love.compare'))}</button>`;
     }
     const plan = P.age(w, p) >= 14 ? `<h4>${esc(T('learn.plan'))}</h4><p class="muted">${s.plan ? esc(T('learn.planNow', { plan: T(`plan.${s.plan}`) })) : esc(T('learn.planNone'))}</p><div class="life-cats">${['degree', 'vocational', 'work'].map(k => `<button class="${s.plan === k ? 'on' : ''}" data-plan="${k}">${esc(T(`plan.${k}`))}</button>`).join('')}</div>` : '';
-    return `${school}<h4>${esc(T('learn.effort'))}</h4><div class="life-cats" role="group">${effBtns}</div><h4>${esc(T('learn.club'))}</h4>${club}<h4>${esc(T('learn.allowance'))}</h4>${allow}${plan}<p class="note">${esc(T('learn.note'))}</p>`;
+    return `${school}<h4>${esc(T('learn.effort'))}</h4><div class="life-cats" role="group">${effBtns}</div><h4>${esc(T('learn.club'))}</h4>${club}<h4>${esc(T('learn.allowance'))}</h4>${allow}${plan}<p class="note">${esc(T('learn.note'))}</p>${sportHtml(w, p)}${festHtml(w, p)}`;
   }
   // Adults: courses (real admission and places), current studies.
   function adultLearnHtml(w, p) {
@@ -68,12 +68,35 @@
       <p class="note">${esc(T('money.sharesNote'))}</p></details>`;
   }
   // Adults: cash, the index fund, and the home.
+  // Home buying (step 4): what you own or rent, what the bank would lend, the homes you let.
+  function homeHtml(w, p) {
+    const hc = Pl.homeCard && Pl.homeCard(w, p);
+    if (!hc) return '';
+    const s = w.player, C = LES.C, busy = k => s.pending.some(c => c.kind === k), nm = t => G(LES.Housing.name(w, t)), pct = x => `${x >= 0 ? '+' : ''}${Math.round(x * 100)}%`;
+    let h = `<h4>${esc(T('home.title'))}</h4>`;
+    if (hc.own) {
+      const o = hc.own;
+      h += `<p>${esc(T('home.own', { home: nm(o.tier), value: U.fmtMoney(o.value), paid: U.fmtMoney(o.paid) }))}</p>`;
+      h += `<p class="muted">${esc(o.loan > 0 ? T('home.loan', { loan: U.fmtMoney(o.loan), rate: (o.rate * 100).toFixed(1), monthly: U.fmtMoney(o.monthly), years: Math.ceil(o.years) }) : T('home.noLoan'))}</p>`;
+      if (o.missed) h += `<p class="kin-warn">${esc(T('home.behind', { n: o.missed }))}</p>`;
+      h += `<div class="life-cats">${o.loan > 0 ? [0.25, 0.5, 1].map(x => `<button data-payextra="${x}" ${busy('PAY_EXTRA') ? 'disabled' : ''}>${esc(T('home.extra', { pct: x * 100 }))}</button>`).join('') : ''}<button class="ghost" data-sellhome="1" ${busy('SELL_HOME') ? 'disabled' : ''}>${esc(T('home.sell'))}</button></div>`;
+      if (hc.letQuote) h += `<p class="muted">${esc(T('home.letQuote', { home: nm(Math.min(2, Math.max(1, o.tier - 1))), price: U.fmtMoney(hc.letQuote.price), deposit: U.fmtMoney(hc.letQuote.deposit), rent: U.fmtMoney(hc.letQuote.rent) }))}</p><button class="ghost small" data-buylet="${Math.min(2, Math.max(1, o.tier - 1))}" ${busy('BUY_LET') ? 'disabled' : ''}>${esc(T('home.buyLet'))}</button>`;
+    } else if (hc.quote) {
+      const q = hc.quote;
+      h += `<p>${esc(T('home.rent', { home: G(C.TIERS.housing[p.tiers.housing].name), rent: U.fmtMoney(Pl.rentOf(w, p.tiers.housing)) }))}${hc.tenantOf ? ` ${esc(T('home.tenantOf', { name: hc.tenantOf }))}` : ''}</p>`;
+      h += `<p class="muted">${esc(T('home.quote', { home: nm(p.tiers.housing), price: U.fmtMoney(q.price), deposit: U.fmtMoney(q.deposit), tax: U.fmtMoney(q.tax || 0), monthly: U.fmtMoney(q.monthly), years: Math.round(q.years) }))}</p>`;
+      h += `<div class="life-cats"><button data-buyhome="${p.tiers.housing}" ${busy('BUY_HOME') ? 'disabled' : ''}>${esc(T('home.buy'))}</button>${hc.smaller ? `<button class="ghost" data-buysmall="1" ${busy('BUY_SMALLER') ? 'disabled' : ''}>${esc(T('home.buySmaller', { home: nm(p.tiers.housing - 1), price: U.fmtMoney(hc.smaller.price) }))}</button>` : ''}${hc.parents ? `<button class="ghost" data-askdep="1" ${busy('ASK_DEPOSIT') ? 'disabled' : ''}>${esc(T('home.askParents'))}</button>` : ''}</div>`;
+    }
+    if (hc.lets.length) h += `<h4>${esc(T('home.lets'))}</h4><ul class="list-plain life-jobs">${hc.lets.map((l, i) => `<li><span>${esc(nm(l.tier))} <small class="muted">${esc(T('home.let', { value: U.fmtMoney(l.value), loan: U.fmtMoney(l.loan) }))} · ${esc(l.tenant ? T('home.letRent', { name: l.tenant, rent: U.fmtMoney(l.rent) }) : T('home.letEmpty'))}</small></span><button class="ghost small" data-selllet="${i}" ${busy('SELL_LET') ? 'disabled' : ''}>${esc(T('home.sell'))}</button></li>`).join('')}</ul>`;
+    if (hc.trend !== null && hc.trend !== undefined) h += `<p class="note">${esc(T('home.trend', { pct: pct(hc.trend) }))}${hc.own ? ` ${esc(T('home.moveNote'))}` : ''}</p>`;
+    return h;
+  }
   function moneyHtml(w, p) {
     const s = w.player, C = LES.C, busy = k => s.pending.some(c => c.kind === k), cur = p.tiers.housing;
     const homes = [0, 1, 2, 3, 4].filter(t => t !== cur && w.town.homesByTier[t] && w.town.homesByTier[t].length);
     return `<p>${esc(T('money.cash', { cash: U.fmtMoney(p.cash), inv: U.fmtMoney(P.invValue(w, p)), mc: U.fmtMoney(p.mcost) }))}</p>
       <div class="life-cats">${[0.1, 0.25, 0.5].map(x => `<button data-invest="${x}" ${busy('INVEST') ? 'disabled' : ''}>${esc(T('money.invest'))} ${x * 100}%</button>`).join('')}${[0.25, 0.5, 1].map(x => `<button data-sell="${x}" ${busy('SELL') ? 'disabled' : ''}>${esc(T('money.sell'))} ${x * 100}%</button>`).join('')}</div>
-      <p class="note">${esc(T('money.note'))}</p>${sharesHtml(w, p)}${Pl.ticket && !s.noLottery ? `<h4>${esc(T('lotto.title'))}</h4><p class="muted">${esc(T('lotto.odds', { price: U.fmtMoney(Pl.ticket(w)), small: U.fmtMoney(Pl.ticket(w) * 2), medium: U.fmtMoney(Pl.ticket(w) * 10), jackpot: U.fmtMoney(Pl.ticket(w) * 10000) }))}</p>${s.lotto ? `<p class="muted">${esc(T('lotto.record', { tickets: s.lotto.tickets, spent: U.fmtMoney(s.lotto.spent), won: U.fmtMoney(s.lotto.won) }))}</p>` : ''}<button class="ghost small" data-ticket="1" ${busy('BUY_TICKET') ? 'disabled' : ''}>${esc(T('lotto.buy'))}</button>` : ''}<h4>${esc(T('money.home'))}</h4><p>${esc(T('money.homeNow', { home: C.TIERS.housing[cur].name, rent: U.fmtMoney(Pl.rentOf(w, cur)) }))}</p>
+      <p class="note">${esc(T('money.note'))}</p>${homeHtml(w, p)}${sharesHtml(w, p)}${Pl.ticket && !s.noLottery ? `<h4>${esc(T('lotto.title'))}</h4><p class="muted">${esc(T('lotto.odds', { price: U.fmtMoney(Pl.ticket(w)), small: U.fmtMoney(Pl.ticket(w) * 2), medium: U.fmtMoney(Pl.ticket(w) * 10), jackpot: U.fmtMoney(Pl.ticket(w) * 10000) }))}</p>${s.lotto ? `<p class="muted">${esc(T('lotto.record', { tickets: s.lotto.tickets, spent: U.fmtMoney(s.lotto.spent), won: U.fmtMoney(s.lotto.won) }))}</p>` : ''}<button class="ghost small" data-ticket="1" ${busy('BUY_TICKET') ? 'disabled' : ''}>${esc(T('lotto.buy'))}</button>` : ''}<h4>${esc(T('money.home'))}</h4><p>${esc(T('money.homeNow', { home: C.TIERS.housing[cur].name, rent: U.fmtMoney(Pl.rentOf(w, cur)) }))}</p>
       ${p.isHead ? `<ul class="list-plain life-jobs">${homes.map(t => `<li><span>${esc(G(C.TIERS.housing[t].name))} <small class="muted">${U.fmtMoney(Pl.rentOf(w, t))}</small></span><button class="ghost small" data-home="${t}" ${busy('MOVE_HOME') ? 'disabled' : ''}>${esc(T('money.move'))}</button></li>`).join('')}</ul>` : `<p class="muted">${esc(T('money.notHead'))}</p>`}`;
   }
   // PL-14: a relative as a card: face, relation, age, how happy they are, and one or two quick actions.
@@ -132,12 +155,79 @@
     return `${h}<p class="note">${esc(T('love.note'))}</p>`;
   }
   // Adults and seniors: health, rest, exercise and trips.
+  // Your sport (sports careers step 4): rating, training, coach, events, medals, and the last result to watch.
+  function sportHtml(w, p) {
+    const c = Pl.sportCard && Pl.sportCard(w, p);
+    if (!c) return '';
+    const s = w.player, busy = k => s.pending.some(x => x.kind === k), adult = P.isAdult(w, p), age = P.age(w, p);
+    let h = `<h4>${esc(T('sport.title'))}</h4>`;
+    if (!c.on) {
+      h += `<p class="muted">${esc(T(c.sport ? 'sport.stopped' : 'sport.none'))}</p><div class="life-cats">${LES.Sport.SPORTS.map(x => `<button class="ghost small" data-takeup="${x.id}" ${busy('TAKE_UP_SPORT') ? 'disabled' : ''}>${esc(T(`sport.${x.id}`))}</button>`).join('')}</div>`;
+      return h + (c.medals ? `<p class="muted">${esc(T('sport.medals', c.medals))}</p>` : '');
+    }
+    h += `<p><b>${esc(T(`sport.${c.sport}`))}</b> · ${esc(T(`sport.level.${c.level}`))}</p><p class="muted">${esc(T('sport.stats', { rating: c.rating, skill: c.skill, best: c.best, form: c.form > 0 ? `+${c.form}` : c.form }))}</p>`;
+    if (c.injured) h += `<p>🩹 ${esc(T('sport.injured', { date: U.fmtDate(c.injured) }))}</p>`;
+    if (c.banned) h += `<p>⛔ ${esc(T('sport.banned', { date: U.fmtDate(c.banned) }))}</p>`;
+    h += `<div class="life-cats" role="group"><span class="muted small">${esc(T('sport.load'))}</span>${['light', 'normal', 'hard'].map(k => `<button class="${c.load === k ? 'on' : ''}" data-train="${k}" aria-pressed="${c.load === k}">${esc(T(`sport.load.${k}`))}</button>`).join('')}</div>`;
+    h += `<div class="life-cats"><button data-enter="1" ${busy('ENTER_EVENT') ? 'disabled' : ''}>${esc(T('sport.enter'))}</button>${age >= 13 ? `<button data-tryout="1" ${busy('TRY_OUT') ? 'disabled' : ''}>${esc(T('sport.tryout'))}</button>` : ''}${adult ? `<button data-signc="1" ${busy('SIGN_CONTRACT') ? 'disabled' : ''}>${esc(T('sport.sign'))}</button>` : ''}</div>`;
+    if (c.coach) h += `<p>${esc(T('sport.coachNow', { name: c.coach.name, q: c.coach.q, fee: c.coach.fee }))} <button class="link" data-leavecoach="1">${esc(T('sport.leave'))}</button></p>`;
+    else if (c.level !== 'academy') h += c.coaches.length ? `<div class="life-cats">${c.coaches.map(x => `<button class="ghost small" data-findcoach="${x.id}" ${busy('FIND_COACH') ? 'disabled' : ''}>${esc(T('sport.ask', { name: x.name, q: x.q, fee: x.fee }))}</button>`).join('')}</div>` : `<p class="muted">${esc(T('sport.noCoach'))}</p>`;
+    const bits = [];
+    if (c.medals) bits.push(T('sport.medals', c.medals));
+    if (c.pb) bits.push(T('sport.pb', { pb: c.pb }));
+    if (c.fame) bits.push(T('sport.fame', { fame: c.fame }));
+    if (bits.length) h += `<p class="muted">${esc(bits.join(' · '))}</p>`;
+    if (c.next) h += `<p class="muted">${esc(T('sport.next', { ev: c.next.ev === 'league' ? T('sport.ev.league') : G(c.next.ev), date: U.fmtDate(c.next.day) }))}</p>`;
+    if (c.last) {
+      const L = c.last, txt = L.kind === 'race' ? T('sport.lastRace', { place: L.place + 1, n: L.field.length }) : L.opp ? T('sport.lastTeam', { a: L.a, b: L.b, opp: L.opp }) : T(`sport.out.${Math.min(3, L.place)}`, { score: `${L.a}-${L.b}` });
+      h += `<p>${esc(T('sport.last', { text: txt, date: U.fmtDate(L.day) }))} <button class="ghost small" data-watch="1">▶ ${esc(T('sport.watch'))}</button></p>`;
+    }
+    if (adult) {
+      if (c.coaching) h += `<p class="muted">${esc(c.students.length ? T('sport.coaching', { names: c.students.map(x => x.name).join(', ') }) : T('sport.noStudents'))}</p>`;
+      else if (c.best >= LES.Sport.COACH_MIN && age >= 25) h += `<button class="ghost small" data-becomecoach="1" ${busy('BECOME_COACH') ? 'disabled' : ''}>${esc(T('sport.becomeCoach'))}</button> `;
+      const kids = p.children.map(id => w.people[id]).filter(q => q && q.alive && !q.away && !P.isAdult(w, q) && P.age(w, q) >= 7 && !(q.sport && q.sport.coach === p.id));
+      if (kids.length && c.best >= 30) h += `<div class="life-cats">${kids.slice(0, 3).map(q => `<button class="ghost small" data-coachkid="${q.id}">${esc(T('sport.coachKid', { name: name1(q) }))}</button>`).join('')}</div>`;
+    }
+    return h + `<p><button class="link" data-retiresport="1">${esc(T('sport.retire'))}</button></p><p class="note">${esc(T('sport.note'))}</p>`;
+  }
+  // Your talent (talent careers step 4): field, level, practice, teacher, group, contests, agent, going pro.
+  function talentHtml(w, p) {
+    const c = Pl.talentCard && Pl.talentCard(w, p);
+    if (!c) return '';
+    const s = w.player, busy = k => s.pending.some(x => x.kind === k), adult = P.isAdult(w, p), age = P.age(w, p), TI = (LES.UI.TALENT_ICON || {});
+    let h = `<h4>${esc(T('ta.title'))}</h4>`;
+    const kids = c.kids.length ? `<div class="life-cats">${c.kids.map(k => k.limited ? `<span class="muted small">${esc(T('ta.kidLimited', { name: k.name }))}</span>` : `<button class="ghost small" data-limitgame="${k.id}" ${busy('LIMIT_GAMING') ? 'disabled' : ''}>${esc(T('ta.limitKid', { name: k.name }))}</button>`).join('')}</div>` : '';
+    if (!c.on) {
+      h += `<p class="muted">${esc(T(c.field ? 'ta.stoppedP' : 'ta.noneP'))}</p><div class="life-cats">${LES.Talent.FIELDS.map(f => `<button class="ghost small" data-takeuptalent="${f.id}" ${busy('TAKE_UP_TALENT') ? 'disabled' : ''}>${TI[f.id] || ''} ${esc(T(`ta.f.${f.id}`))}</button>`).join('')}</div>`;
+      return h + kids;
+    }
+    h += `<p><b>${TI[c.field] || ''} ${esc(T(`ta.f.${c.field}`))}</b> · ${esc(T(`ta.lv.${c.level}`))}${c.pro ? ` · ${esc(T('ta.payP', { pay: c.pay }))}` : ''}</p><p class="muted">${esc(T('ta.statsP', { rating: c.rating, skill: c.skill, best: c.best }))}</p>`;
+    if (c.limit) h += `<p>⏳ ${esc(T('ta.limitP', { date: U.fmtDate(c.limit) }))}</p>`;
+    h += `<div class="life-cats" role="group"><span class="muted small">${esc(T('ta.loadP'))}</span>${['light', 'normal', 'hard'].map(k => `<button class="${c.load === k ? 'on' : ''}" data-practise="${k}" aria-pressed="${c.load === k}">${esc(T(`ta.load.${k}`))}</button>`).join('')}</div>`;
+    h += `<div class="life-cats"><button data-contest="1" ${busy('ENTER_CONTEST') ? 'disabled' : ''}>${esc(T('ta.contest'))}</button>${age >= 12 ? `<button data-showcase="1" ${busy('SHOWCASE') ? 'disabled' : ''}>${esc(T(`ta.show.${c.field}`))}</button>` : ''}${age >= 16 && !c.agent ? `<button data-signagent="1" ${busy('SIGN_AGENT') ? 'disabled' : ''}>${esc(T('ta.findAgent'))}</button>` : ''}${adult && !c.pro ? `<button data-gopro="1" ${busy('GO_PRO') ? 'disabled' : ''}>${esc(T('ta.goPro'))}</button>` : ''}</div>`;
+    if (c.teacher) h += `<p>${esc(T('ta.teacherNow', { name: c.teacher.name, q: c.teacher.q, fee: c.teacher.fee }))} <button class="link" data-leaveteacher="1">${esc(T('ta.leave'))}</button></p>`;
+    else if (!c.pro) h += c.teachers.length ? `<div class="life-cats">${c.teachers.map(x => `<button class="ghost small" data-findteacher="${x.id}" ${busy('FIND_TEACHER') ? 'disabled' : ''}>${esc(T('ta.ask', { name: x.name, q: x.q, fee: x.fee }))}</button>`).join('')}</div>` : `<p class="muted">${esc(T('ta.noTeacher'))}</p>`;
+    if (c.group) h += `<p>${esc(T('ta.inGroup', { group: T(`ta.group.${c.group}`) }))} <button class="link" data-leavegroup="1">${esc(T('ta.leave'))}</button></p>`;
+    else if (age >= 8 && c.mates >= 2) h += `<button class="ghost small" data-joingroup="1" ${busy('JOIN_GROUP') ? 'disabled' : ''}>${esc(T('ta.join', { group: T(`ta.group.${c.groupKind}`) }))}</button> `;
+    const bits = [];
+    if (c.agent) bits.push(T('ta.agent'));
+    if (c.fame) bits.push(`${T('ta.fame')} ${c.fame}`);
+    if (c.awards) bits.push(`🏆 ${c.awards}`);
+    if (c.gigs) bits.push(T('ta.gigsP', { count: c.gigs }));
+    if (bits.length) h += `<p class="muted">${esc(bits.join(' · '))}</p>`;
+    if (c.next) h += `<p class="muted">${esc(T('ta.nextP', { ev: G(c.next.ev), date: U.fmtDate(c.next.day) }))}</p>`;
+    if (adult) {
+      if (c.teaching) h += `<p class="muted">${esc(c.students.length ? T('ta.teaching', { names: c.students.map(x => x.name).join(', ') }) : T('ta.noStudents'))}</p>`;
+      else if (c.best >= LES.Talent.TEACH_MIN && age >= 22) h += `<button class="ghost small" data-becometeacher="1" ${busy('BECOME_TEACHER') ? 'disabled' : ''}>${esc(T('ta.becomeTeacher'))}</button> `;
+    }
+    return h + kids + `<p><button class="link" data-quittalent="1">${esc(T('ta.quit'))}</button></p><p class="note">${esc(T('ta.noteP'))}</p>`;
+  }
   function healthHtml(w, p) {
     const s = w.player, busy = k => s.pending.some(c => c.kind === k), ex = s.exercise || 'none', away = s.trip && s.trip.until > w.day;
     return `${away ? `<p><b>${esc(T('trip.on', { trip: T(`trip.${s.trip.kind}`), date: U.fmtDate(s.trip.until) }))}</b></p>` : ''}<div class="life-cats"><button data-doctor="1" ${busy('SEE_DOCTOR') ? 'disabled' : ''}>${esc(T('health.doctor'))}</button><button data-counselling="1" ${busy('COUNSELLING') ? 'disabled' : ''}>${esc(T('health.counselling', { cost: U.fmtMoney(Math.round(0.05 * Pl.typicalPay(w))) }))}</button><button data-rest="1" ${busy('REST') ? 'disabled' : ''}>${esc(T('health.rest'))}</button></div>
       <h4>${esc(T('health.exercise'))}</h4><div class="life-cats" role="group">${['none', 'light', 'regular'].map(k => `<button class="${ex === k ? 'on' : ''}" data-exercise="${k}" aria-pressed="${ex === k}">${esc(T(`exercise.${k}`))}</button>`).join('')}</div>
       <h4>${esc(T('health.trips'))}</h4><div class="life-cats">${Object.keys(Pl.TRIPS).map(k => `<button data-travel="${k}" ${busy('TRAVEL') || away ? 'disabled' : ''}>${esc(T(`trip.${k}`))} · ${U.fmtMoney(Pl.tripCost(w, k))} · ${esc(T('health.days', { count: Pl.TRIPS[k].days }))}</button>`).join('')}</div>
-      <p class="note">${esc(T('health.note'))}</p>`;
+      <p class="note">${esc(T('health.note'))}</p>${sportHtml(w, p)}${talentHtml(w, p)}`;
   }
   // The life has ended: who comes next (a child or grandchild, someone random, someone you pick) or just watch.
   // "A life remembered": the life that just ended, in a few lines (from the engine's own records).
@@ -190,6 +280,19 @@
       <p class="note">${esc(T('care.note'))}</p>`;
   }
   // Your own business: run it (put money in, sell, close) or start one the engine would allow.
+  // Your staff (businesses that hire people, step 2): who works for you, the posts to fill, offers to people you know.
+  function staffHtml(w, p) {
+    const sc = Pl.staffCard && Pl.staffCard(w, p);
+    if (!sc) return '';
+    const s = w.player, busy = (k, pid) => s.pending.some(c => c.kind === k && (pid === undefined || c.args.pid === pid));
+    let h = `<h4>${esc(T('staff.title'))}</h4>`;
+    h += sc.staff.length ? `<ul class="list-plain life-jobs">${sc.staff.map(m => `<li><span>${UI.plink(w, m.id)}${m.family ? ` <small class="muted">· ${esc(T('staff.family'))}</small>` : ''}<br><small class="muted">${esc(T('staff.row', { job: G(m.job), pay: U.fmtMoney(m.pay), fit: Math.round(m.fit * 100) }))}</small></span><span><button class="ghost small" data-raisestaff="${m.id}" ${busy('RAISE_STAFF', m.id) ? 'disabled' : ''}>${esc(T('staff.raise'))}</button> <button class="ghost small" data-letgo="${m.id}" ${busy('LET_GO', m.id) ? 'disabled' : ''}>${esc(T('staff.letgo'))}</button></span></li>`).join('')}</ul>` : `<p class="muted">${esc(T('staff.none'))}</p>`;
+    for (const post of sc.posts.filter(x => x.have < x.n)) {
+      const j = LES.C.JOB_BY_ID[post.job], cands = Pl.staffCandidates(w, p, post.job);
+      h += `<p class="muted">${esc(T('staff.open', { job: G(j.title), have: post.have, n: post.n }))}</p>${cands.length ? `<div class="life-cats">${cands.map(q => `<button class="ghost small" data-offerjob="${q.id}|${post.job}" ${busy('OFFER_JOB', q.id) ? 'disabled' : ''}>${esc(T('staff.offer', { name: name1(q) }))}</button>`).join('')}</div>` : ''}`;
+    }
+    return h + `<p class="note">${esc(T('staff.auto'))}</p>`;
+  }
   function bizHtml(w, p) {
     if (!Pl.bizTypes) return '';
     const s = w.player, busy = k => s.pending.some(c => c.kind === k), b = p.manages >= 0 && w.biz[p.manages] && w.biz[p.manages].open ? w.biz[p.manages] : null;
@@ -205,13 +308,61 @@
     const busy = (k, key) => s.pending.some(c => c.kind === k && (key === undefined || c.args.key === key || c.args.role === key));
     const council = CO.ORDER.map(role => { const o = g.officials && g.officials[role], met = s.persuaded && s.persuaded[role] !== undefined && w.day - s.persuaded[role] <= 60;
       return `<li><span><b>${esc(G(CO.ROLES[role].en))}</b> <small class="muted">${o ? esc(CO.name(w, o)) : esc(T('gov.vacant'))}${met ? ` · ${esc(T('gov.met'))}` : ''}</small></span>${o ? `<button class="ghost small" data-meetoff="${role}" ${busy('MEET_OFFICIAL', role) ? 'disabled' : ''}>${esc(T('gov.meet'))}</button>` : ''}</li>`; }).join('');
-    const laws = GVx.LAWS.map(law => { const cur = g.laws[law.key];
+    const laws = GVx.lawsFor(w).map(law => { const cur = g.laws[law.key];
       const opts = law.options.filter(o => String(o[0]) !== String(cur)).map(o => { const lean = Pl.lawLean(w, law.key, o[0]);
         return `<li><span>→ ${esc(G(o[1]))} <small class="law-lean" title="${esc(lean.map(x => `${G(CO.ROLES[x.role].en)}: ${T(`gov.lean.${x.lean}`)}`).join(' · '))}">${lean.map(x => mark[x.lean]).join(' ')}</small></span><button class="ghost small teal" data-law="${esc(`${law.key}|${o[0]}`)}" ${busy('PROPOSE_LAW', law.key) ? 'disabled' : ''}>${esc(T('gov.propose'))}</button></li>`; }).join('');
       return `<details class="life-more" ${keep(`law-${law.key}`)}><summary>${esc(G(law.name))} <small class="muted">${esc(T('gov.now', { item: GVx.optName(law.key, cur) }))}</small></summary><ul class="list-plain">${opts}</ul></details>`; }).join('');
     return `<h4>${esc(T('gov.council'))}</h4><ul class="list-plain">${council}</ul><h4>${esc(T('gov.changeLaw'))}</h4>${laws}<p class="note">${esc(T('gov.lawNote'))}</p>`;
   }
 
+  // Festivals and seasons (step 4): the next festival, school holidays, going home, open houses, festival money,
+  // the festival rush, holiday programmes, leave, and floods (getting ready, the relief centre, the clean-up).
+  function festHtml(w, p) {
+    const c = Pl.festCard && Pl.festCard(w, p);
+    if (!c) return '';
+    const s = w.player, busy = k => s.pending.some(x => x.kind === k), btn = (data, k, label) => `<button class="ghost small" data-${data} ${busy(k) ? 'disabled' : ''}>${esc(label)}</button>`;
+    let h = `<h4>${esc(T('fest.title'))}</h4>`;
+    const lines = [];
+    if (c.fest) lines.push(c.fest.now ? T('fest.now', { festival: c.fest.name }) : T('fest.next', { festival: c.fest.name, date: U.fmtDate(c.fest.day), count: c.fest.day - w.day }));
+    if (c.holiday) lines.push(T('fest.holidayNow')); else if (c.nextHoliday !== null && c.nextHoliday !== undefined) lines.push(T('fest.holidayNext', { date: U.fmtDate(c.nextHoliday) }));
+    if (c.rush) lines.push(T('fest.rush', { festival: c.rush }));
+    if (lines.length) h += `<p class="muted">${esc(lines.join(' · '))}</p>`;
+    if (!P.isAdult(w, p)) return h;
+    const b = [];
+    if (c.away && c.fest) b.push(btn('gohome="1"', 'GO_HOME', T('fest.goHome', { name: c.away.name })));
+    if (c.host && !c.hosting) b.push(btn('hostoh="1"', 'HOST_OPEN_HOUSE', T('fest.host')));
+    if (c.visit) b.push(btn(`visitoh="${c.visit.pid}"`, 'VISIT_OPEN_HOUSE', T('fest.visit', { name: c.visit.name })));
+    if (c.gift) b.push(btn('angpow="1"', 'GIVE_ANGPOW', T('fest.angpow')));
+    if (c.rush) { b.push(btn('stall="1"', 'FESTIVAL_STALL', T('fest.stall'))); if (!c.job) b.push(btn('seasonal="1"', 'SEASONAL_JOB', T('fest.seasonal'))); }
+    for (const k of c.kids || []) if (!k.prog) b.push(btn(`holprog="${k.id}"`, 'HOLIDAY_PROGRAMME', T('fest.programme', { name: k.name })));
+    if (c.job && (c.fest || c.holiday)) b.push(btn('leave="1"', 'TAKE_LEAVE', T('fest.leave')));
+    if (c.hosting) h += `<p>🎉 ${esc(T('fest.hosting'))}</p>`;
+    if (c.flood) {
+      h += `<p class="muted">🌊 ${esc(T(c.flood.warn ? 'fest.floodWarn' : 'fest.floodRisk'))}${c.flood.prepared ? ` · ${esc(T('fest.prepared'))}` : ''}</p>`;
+      if (c.flood.season && !c.flood.prepared) b.push(btn('floodprep="1"', 'PREPARE_FLOOD', T('fest.prepare')));
+      if (c.flood.warn && !c.evac) b.push(btn('evacuate="1"', 'EVACUATE', T('fest.evacuate')));
+    }
+    if (c.evac) h += `<p>⛺ ${esc(T('fest.evacuated', { date: U.fmtDate(c.evac) }))}</p>`;
+    if (c.repair) h += `<p class="muted">🔧 ${esc(T('fest.repair', { amt: c.repair }))}</p>`;
+    if (c.cleanup) b.push(btn('cleanup="1"', 'JOIN_CLEANUP', T('fest.cleanup')));
+    if (b.length) h += `<div class="life-cats">${b.join('')}</div>`;
+    return h + `<p class="note">${esc(T('fest.note'))}</p>`;
+  }
+  // Feuds and alliances (rules revision 17): your feuds (make peace, complain to the council), your allies, your
+  // friends' quarrels (take sides) and people you could team up with.
+  function tiesHtml(w, p) {
+    const c = Pl.tiesCard && Pl.tiesCard(w, p);
+    if (!c) return '';
+    const s = w.player, busy = k => s.pending.some(x => x.kind === k), btn = (data, k, label) => `<button class="ghost small" data-${data} ${busy(k) ? 'disabled' : ''}>${esc(label)}</button>`;
+    const why = x => G((x.k === 'ally' ? LES.Ties.ALLY_WHY : LES.Ties.WHY)[x.why] || x.why);
+    let h = `<h4>${esc(T('tie.title'))}</h4>`;
+    if (c.feuds.length) h += `<ul class="list-plain">${c.feuds.map(x => `<li><span>⚡ ${UI.plink(w, x.id)} <small class="muted">${esc(why(x))} · ${esc(T('tie.heat', { n: x.heat }))}</small></span><span>${btn(`peace="${x.id}"`, 'MAKE_PEACE', T('tie.peace'))}${x.council ? btn(`complain="${x.id}"`, 'COMPLAIN', T('tie.complain')) : ''}</span></li>`).join('')}</ul>`;
+    if (c.allies.length) h += `<ul class="list-plain">${c.allies.map(x => `<li><span>🤝 ${UI.plink(w, x.id)} <small class="muted">${esc(why(x))}</small></span></li>`).join('')}</ul>`;
+    if (!c.feuds.length && !c.allies.length) h += `<p class="muted">${esc(T('tie.none'))}</p>`;
+    if (c.quarrels.length) h += `<p class="muted">${esc(T('tie.quarrels'))}</p><ul class="list-plain">${c.quarrels.map(x => `<li><span>${esc(T('tie.quarrel', { friend: x.name, foe: x.foeName }))}</span>${btn(`sides="${x.id}|${x.foe}"`, 'TAKE_SIDES', T('tie.sides'))}</li>`).join('')}</ul>`;
+    if (c.suggest.length) h += `<p class="muted">${esc(T('tie.teamUp'))}</p><ul class="list-plain">${c.suggest.map(x => `<li><span>${UI.plink(w, x.id)} <small class="muted">${esc(G(LES.Ties.ALLY_WHY[x.how] || x.how))}</small></span>${btn(`allyask="${x.id}"`, 'FORM_ALLIANCE', T('tie.ally'))}</li>`).join('')}</ul>`;
+    return h + `<p class="note">${esc(T('tie.note'))}</p>`;
+  }
   function communityHtml(w, p) {
     const s = w.player, busy = k => s.pending.some(c => c.kind === k), g = w.gov, elect = g && LES.Gov && !LES.Gov.appointed();
     const newcomers = w.living.filter(q => q.alive && !q.away && q.migrant && P.isAdult(w, q) && q.arrivedDay !== null && q.arrivedDay > w.day - 90).slice(0, 4);
@@ -220,7 +371,7 @@
       ${elect ? `<h4>${esc(T('com.election'))}</h4><p>${esc(T('com.next', { date: U.fmtDate(g.electionDay), title: LES.Gov.title(w) }))}</p>${s.stand ? `<p class="muted">${esc(T('com.standing'))}</p>` : `<button class="ghost small" data-stand="1" ${busy('STAND') || P.age(w, p) < 21 ? 'disabled' : ''}>${esc(T('com.stand'))}</button>`}` : ''}
       ${Pl.isPresident && Pl.isPresident(w, p) ? lawHtml(w, p) : ''}
       ${newcomers.length ? `<h4>${esc(T('com.newcomers'))}</h4><ul class="list-plain">${newcomers.map(q => `<li><span>${UI.plink(w, q.id)}</span><button class="ghost small" data-welcome="${q.id}">${esc(T('com.welcome'))}</button></li>`).join('')}</ul>` : ''}
-      <p class="note">${esc(T('com.note'))}</p>`;
+      <p class="note">${esc(T('com.note'))}</p>${festHtml(w, p)}${tiesHtml(w, p)}`;
   }
   function workHtml(w, p) {
     if (!p.adult) return `<p class="muted">${esc(T('cat.youngWork'))}</p>`;
@@ -229,7 +380,8 @@
     const old = P.age(w, p) >= 55 && !p.retired && Pl.HANDLERS.RETIRE ? `<div class="life-cats"><button data-retire="1" ${busy('RETIRE') ? 'disabled' : ''}>${esc(T('work.retire'))}</button>${p.job && !s.keepWorking && P.age(w, p) >= 58 ? `<button data-keep="1" ${busy('KEEP_WORKING') ? 'disabled' : ''}>${esc(T('work.keep'))}</button>` : ''}</div>` : '';
     const now = p.job ? `<p>${esc(T('work.now', { job: p.job.title, pay: U.fmtMoney(p.job.salary), date: U.fmtDate(p.job.startDay) }))}</p>${Pl.HANDLERS.ASK_RAISE && !p.job.fixedTitle ? `<button class="ghost small" data-raise="1" ${busy('ASK_RAISE') ? 'disabled' : ''}>${esc(T('work.raise'))}</button> <button class="ghost small" data-quit="1" ${busy('QUIT_JOB') ? 'disabled' : ''}>${esc(T('work.quit'))}</button>` : ''}` : '';
     const when = v => { const d = v.closeDay - w.day; return d > 0 ? T('time.inDays', { count: d }) : T('time.today'); };
-    return `${now}${old}${bizHtml(w, p)}${apps.length ? `<h4>${esc(T('jobs.yourApps'))}</h4><ul class="list-plain">${apps.map(a => `<li><span>📄 ${esc(G(a.title))} · ${U.fmtMoney(a.salary)}</span><span class="muted">${esc(T('jobs.decides', { when: a.closeDay > w.day ? T('time.inDays', { count: a.closeDay - w.day }) : T('time.today') }))}</span></li>`).join('')}</ul>` : ''}
+    const bb = Pl.bossOf && Pl.bossOf(w, p), boss = bb ? `<p class="muted">${esc(T('work.boss', { boss: LES.P.name(bb.boss), biz: bb.biz.name }))}</p>` : '';
+    return `${now}${boss}${old}${bizHtml(w, p)}${staffHtml(w, p)}${apps.length ? `<h4>${esc(T('jobs.yourApps'))}</h4><ul class="list-plain">${apps.map(a => `<li><span>📄 ${esc(G(a.title))} · ${U.fmtMoney(a.salary)}</span><span class="muted">${esc(T('jobs.decides', { when: a.closeDay > w.day ? T('time.inDays', { count: a.closeDay - w.day }) : T('time.today') }))}</span></li>`).join('')}</ul>` : ''}
       <h4>${esc(T('jobs.openings'))}</h4>
       ${list.length ? `<ul class="list-plain life-jobs">${list.map(v => {
         const applied = v.appSet.has(p.id), queued = waiting.includes(v.id);
@@ -244,13 +396,13 @@
   // page, the latest lines of your story, settings. Views B (planner) and C (story) come next.
   const ICON = { work: '💼', money: '💰', love: '❤️', health: '🩺', learn: '🎓', community: '🤝', care: '🧸', friends: '👫', school: '🎒' };
   const GROUP = { // the colour of a planned request in the day bar
-    work: ['APPLY_JOB', 'ASK_RAISE', 'QUIT_JOB', 'START_BIZ', 'INJECT', 'SELL_BIZ', 'CLOSE_BIZ', 'RETIRE', 'KEEP_WORKING'],
-    money: ['INVEST', 'SELL', 'BUY_STOCK', 'SELL_STOCK', 'MOVE_HOME', 'BUY_TICKET'],
+    work: ['APPLY_JOB', 'ASK_RAISE', 'QUIT_JOB', 'START_BIZ', 'INJECT', 'SELL_BIZ', 'CLOSE_BIZ', 'RETIRE', 'KEEP_WORKING', 'OFFER_JOB', 'RAISE_STAFF', 'LET_GO'],
+    money: ['INVEST', 'SELL', 'BUY_STOCK', 'SELL_STOCK', 'MOVE_HOME', 'BUY_TICKET', 'BUY_HOME', 'BUY_SMALLER', 'SELL_HOME', 'PAY_EXTRA', 'ASK_DEPOSIT', 'BUY_LET', 'SELL_LET'],
     love: ['DATE_NIGHT', 'ASK_DATE', 'ASK_PARTNER', 'PROPOSE', 'SEPARATE', 'COUNSEL', 'BABY_WISH', 'CARE_CHILD', 'CHOOSE_SCHOOL', 'VISIT', 'GIFT', 'AFFAIR', 'END_AFFAIR', 'CONFESS', 'ASK_CARE'],
     friends: ['MAKE_FRIEND', 'MEET_ONLINE', 'HANG_OUT', 'HELP_FRIEND', 'ASK_HELP', 'INTRODUCE'],
-    health: ['SEE_DOCTOR', 'COUNSELLING', 'REST', 'SET_EXERCISE', 'TRAVEL'],
+    health: ['SEE_DOCTOR', 'COUNSELLING', 'REST', 'SET_EXERCISE', 'TRAVEL', 'TAKE_UP_SPORT', 'TRAIN', 'TRAIN_HARD', 'TRAIN_LIGHT', 'FIND_COACH', 'LEAVE_COACH', 'TRY_OUT', 'ENTER_EVENT', 'SIGN_CONTRACT', 'RETIRE_SPORT', 'BECOME_COACH', 'TAKE_STUDENT', 'COACH_CHILD', 'USE_SUPPLEMENT', 'TAKE_BRIBE', 'REPORT_BRIBE', 'TAKE_UP_TALENT', 'PRACTISE', 'PRACTISE_HARD', 'PRACTISE_LIGHT', 'FIND_TEACHER', 'LEAVE_TEACHER', 'JOIN_GROUP', 'LEAVE_GROUP', 'ENTER_CONTEST', 'SHOWCASE', 'SIGN_AGENT', 'GO_PRO', 'BECOME_TEACHER', 'QUIT_TALENT', 'COPY_WORK', 'LIMIT_GAMING'],
     learn: ['ENROLL', 'DROP_OUT', 'SET_EFFORT', 'ASK_CLUB', 'QUIT_CLUB', 'ASK_SCHOOL', 'SET_PLAN', 'ASK_ALLOWANCE', 'STOP_SPENDING', 'SET_GOAL'],
-    community: ['DONATE', 'VOLUNTEER', 'STAND', 'WELCOME', 'PROPOSE_LAW', 'MEET_OFFICIAL'],
+    community: ['DONATE', 'VOLUNTEER', 'STAND', 'WELCOME', 'PROPOSE_LAW', 'MEET_OFFICIAL', 'GO_HOME', 'HOST_OPEN_HOUSE', 'VISIT_OPEN_HOUSE', 'GIVE_ANGPOW', 'PREPARE_FLOOD', 'EVACUATE', 'JOIN_CLEANUP', 'MAKE_PEACE', 'TAKE_SIDES', 'FORM_ALLIANCE', 'COMPLAIN', 'HOLIDAY_PROGRAMME', 'FESTIVAL_STALL', 'SEASONAL_JOB', 'TAKE_LEAVE'],
   };
   const groupOf = k => Object.keys(GROUP).find(g => GROUP[g].includes(k)) || 'work';
   const name1 = p => (p ? p.first.split(' ')[0] : '');
@@ -273,7 +425,20 @@
     separate: ['SEPARATE', () => ({}), 'love.sure'], baby: ['BABY_WISH', v => ({ wish: v })], endaffair: ['END_AFFAIR', () => ({})], carekid: ['CARE_CHILD', v => ({ pid: num(v) })],
     visit: ['VISIT', v => ({ pid: num(v) })], gift: ['GIFT', v => ({ pid: num(v), share: 0.1 })], goal: ['SET_GOAL', v => ({ goal: v })],
     datenight: ['DATE_NIGHT', () => ({})], meetoff: ['MEET_OFFICIAL', v => ({ role: v })], law: ['PROPOSE_LAW', v => { const i = v.indexOf('|'); return { key: v.slice(0, i), v: v.slice(i + 1) }; }], online: ['MEET_ONLINE', () => ({})], hang: ['HANG_OUT', v => ({ pid: num(v) })], helpfr: ['HELP_FRIEND', v => ({ pid: num(v) })], askjob: ['ASK_HELP', v => ({ pid: num(v), kind: 'job' })],
-    askmoney: ['ASK_HELP', v => ({ pid: num(v), kind: 'money' })], intro: ['INTRODUCE', v => ({ pid: num(v) })], confess: ['CONFESS', () => ({}), 'love.sure'],
+    askmoney: ['ASK_HELP', v => ({ pid: num(v), kind: 'money' })],
+    buyhome: ['BUY_HOME', v => ({ tier: num(v) })], buysmall: ['BUY_SMALLER', () => ({})], sellhome: ['SELL_HOME', () => ({}), 'home.sure'], payextra: ['PAY_EXTRA', v => ({ share: num(v) })],
+    takeup: ['TAKE_UP_SPORT', v => ({ sport: v })], train: ['TRAIN', v => ({ load: v })], findcoach: ['FIND_COACH', v => ({ pid: num(v) })], leavecoach: ['LEAVE_COACH', () => ({})],
+    tryout: ['TRY_OUT', () => ({})], enter: ['ENTER_EVENT', () => ({})], signc: ['SIGN_CONTRACT', () => ({})], retiresport: ['RETIRE_SPORT', () => ({}), 'sport.retireSure'],
+    becomecoach: ['BECOME_COACH', () => ({})], coachkid: ['COACH_CHILD', v => ({ pid: num(v) })],
+    takeuptalent: ['TAKE_UP_TALENT', v => ({ field: v })], practise: ['PRACTISE', v => ({ load: v })], findteacher: ['FIND_TEACHER', v => ({ pid: num(v) })], leaveteacher: ['LEAVE_TEACHER', () => ({})],
+    joingroup: ['JOIN_GROUP', () => ({})], leavegroup: ['LEAVE_GROUP', () => ({})], contest: ['ENTER_CONTEST', () => ({})], showcase: ['SHOWCASE', () => ({})], signagent: ['SIGN_AGENT', () => ({})],
+    gopro: ['GO_PRO', () => ({})], becometeacher: ['BECOME_TEACHER', () => ({})], quittalent: ['QUIT_TALENT', () => ({}), 'ta.quitSure'], limitgame: ['LIMIT_GAMING', v => ({ pid: num(v) })],
+    gohome: ['GO_HOME', () => ({})], hostoh: ['HOST_OPEN_HOUSE', () => ({})], visitoh: ['VISIT_OPEN_HOUSE', v => ({ pid: num(v) })], angpow: ['GIVE_ANGPOW', () => ({})],
+    stall: ['FESTIVAL_STALL', () => ({})], seasonal: ['SEASONAL_JOB', () => ({})], holprog: ['HOLIDAY_PROGRAMME', v => ({ pid: num(v) })], leave: ['TAKE_LEAVE', () => ({})],
+    floodprep: ['PREPARE_FLOOD', () => ({})], evacuate: ['EVACUATE', () => ({})], cleanup: ['JOIN_CLEANUP', () => ({})],
+    peace: ['MAKE_PEACE', v => ({ pid: num(v) })], complain: ['COMPLAIN', v => ({ pid: num(v) })], allyask: ['FORM_ALLIANCE', v => ({ pid: num(v) })],
+    sides: ['TAKE_SIDES', v => { const [pid, foe] = v.split('|'); return { pid: num(pid), foe: num(foe) }; }],
+    askdep: ['ASK_DEPOSIT', () => ({})], offerjob: ['OFFER_JOB', v => { const [pid, job] = v.split('|'); return { pid: num(pid), job }; }], raisestaff: ['RAISE_STAFF', v => ({ pid: num(v) })], letgo: ['LET_GO', v => ({ pid: num(v) }), 'staff.sure'], buylet: ['BUY_LET', v => ({ tier: num(v) })], selllet: ['SELL_LET', v => ({ i: num(v) }), 'home.sure'], intro: ['INTRODUCE', v => ({ pid: num(v) })], confess: ['CONFESS', () => ({}), 'love.sure'],
   };
   const actionOf = b => { for (const k of Object.keys(ACTIONS)) if (b.dataset[k] !== undefined && b.dataset[k] !== '') return [k, ACTIONS[k]]; return null; };
   const whyText = (w, kind, args, r) => LES.I18n.render(Pl.whyNot(w, kind, args, r));
@@ -467,6 +632,7 @@
       if (b.dataset.succ) { const err = Pl.succeed(w, Number(b.dataset.succ), b.dataset.how); if (err) UI.toast(esc(T(`succ.err.${err}`))); else { UI._lifeSearch = ''; UI.app.focusPlayer(); } redraw(); return; }
       if (b.dataset.succrandom) { const q = Pl.randomHeir(w); if (q && !Pl.succeed(w, q.id, 'random')) UI.app.focusPlayer(); redraw(); return; }
       if (b.dataset.spectate) { Pl.spectate(w); redraw(); return; }
+      if (b.dataset.watch) { if (!(LES.Room && LES.Room.watch && LES.Room.watch(UI.app.renderer, w))) UI.toast(esc(T('sport.noWatch'))); return; } // watch your last match in the stadium
       const a = actionOf(b);
       if (!a) return;
       const [k, [kind, argsOf, sure]] = a;

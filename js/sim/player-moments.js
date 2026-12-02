@@ -58,9 +58,12 @@
   // The new moments: an existing moment's situation (or an affair situation), once in a life.
   for (const n of Pl.NEW_MOMENTS || []) {
     if (Pl.eventById(n.id)) continue;
-    const t = n.from ? Pl.eventById(n.from) : null, base = t ? t.when : n.when, cond = n.needs ? `new:${n.id}` : base;
+    const t = n.from ? Pl.eventById(n.from) : null, base = t ? t.when : n.when;
+    let cond = n.needs ? `new:${n.id}` : base;
     if (n.needs) Pl.CONDITIONS[cond] = (w, p) => !!(st(w).memories && st(w).memories[n.needs]) && (!Pl.CONDITIONS[base] || Pl.CONDITIONS[base](w, p));
-    Pl.EVENTS.push({ id: n.id, stages: [n.stage], minAge: n.minAge, maxAge: n.maxAge, when: cond, chance: t ? Math.min(0.3, t.chance) : 0.3, cooldown: 99999, expires: t ? t.expires : 20,
+    if (n.only) { const inner = cond; cond = `only:${n.id}`; Pl.CONDITIONS[cond] = (w, p) => (!Pl.CONDITIONS[inner] || Pl.CONDITIONS[inner](w, p)) && !!Pl.festIdNow && n.only.includes(Pl.festIdNow(w, p)); } // (festival moments: only for these festivals)
+    if (n.field) { const inner2 = cond; cond = `field:${n.id}`; Pl.CONDITIONS[cond] = (w, p) => (!Pl.CONDITIONS[inner2] || Pl.CONDITIONS[inner2](w, p)) && (Pl.talentFieldOf ? Pl.talentFieldOf(w, p, n.when) : p.talent && p.talent.id) === n.field; } // (talent moments: only for this talent; a parent's moment: the child's)
+    Pl.EVENTS.push({ id: n.id, stages: n.stages || [n.stage], minAge: n.minAge, maxAge: n.maxAge, when: cond, chance: t ? Math.min(0.3, t.chance) : 0.3, cooldown: 99999, expires: t ? t.expires : 20,
       imp: n.when === 'affairFound' ? 2 : 1, params: t ? t.params : n.params, mature: n.mature || (t && t.mature), fresh: true, callback: n.needs || undefined,
       choices: n.fx.map((f, i) => (f.req ? { id: 'abcd'[i], cmd: f.req, target: n.targets[i] } : { id: 'abcd'[i], story: true })) });
   }
@@ -106,6 +109,7 @@
     for (const [name, v] of e.bond || []) {
       const q = named(w, p, name, params);
       if (!q || !q.alive || q === p) continue;
+      if (q.id === p.partnerId && Pl.coupleStart) Pl.coupleStart(w, p); // a partner starts at 60 (player-couple.js)
       const b = s.bonds = s.bonds || {}, was = b[q.id] === undefined ? 30 : b[q.id];
       b[q.id] = U.clamp(was + v, 0, 100);
       out.push(['bond', P.name(q), b[q.id] - was]);
@@ -122,6 +126,32 @@
       if (s.affair.susp >= 100 && Pl.affairComesOut) Pl.affairComesOut(w, p, 'found');
     }
     if (e.rep) { const was = s.rep === undefined ? 50 : s.rep; s.rep = U.clamp(was + e.rep, 0, 100); if (s.rep !== was) out.push(['rep', s.rep - was]); }
+    // Sport moments (SP-xxx): skill in your sport (0-100), form for the next matches (-10..10), fame (0-100), a small
+    // injury (one to three weeks out). Only while you play a sport (js/sim/sport.js).
+    const sp = p.sport && LES.Sport && LES.Sport.active(p) ? p.sport : null;
+    if (sp && e.skill) { const was = sp.skill; sp.skill = U.clamp(sp.skill + e.skill, 0, 100); sp.best = Math.max(sp.best || 0, sp.skill); const d = Math.round(sp.skill - was); if (d) out.push(['skill', d]); }
+    if (sp && e.form) { const was = sp.form || 0; sp.form = U.clamp(was + e.form, -10, 10); const d = Math.round(sp.form - was); if (d) out.push(['form', d]); }
+    if (sp && e.fame) { const was = sp.fame || 0; sp.fame = U.clamp(was + e.fame, 0, 100); if (sp.fame !== was) out.push(['fame', sp.fame - was]); }
+    if (sp && e.inj && !(p.injuredUntil > w.day)) { const days = Pl.rng(w).int(7, 21); p.injuredUntil = w.day + days; sp.inj = (sp.inj || 0) + 1; out.push(['injury', Math.ceil(days / 7)]); }
+    // Talent moments (TA-xxx): skill in your talent (0-100) and fame (0-100), only while you practise (js/sim/talent.js).
+    const ta = p.talent && LES.Talent && LES.Talent.active(p) ? p.talent : null;
+    if (ta && e.tskill) { const was = ta.skill; ta.skill = U.clamp(Math.round((ta.skill + e.tskill) * 10) / 10, 0, 100); ta.best = Math.max(ta.best || 0, ta.skill); const d = Math.round(ta.skill - was); if (d) out.push(['tskill', d, ta.id]); }
+    if (ta && e.tfame) { const was = ta.fame || 0; ta.fame = U.clamp(was + e.tfame, 0, 100); if (!ta.fame) delete ta.fame; const d = (ta.fame || 0) - was; if (d) out.push(['tfame', d]); }
+    // Feud moments (FA-xxx): a feud gets more or less bitter, an alliance stronger or weaker (heat 0-100,
+    // js/sim/ties.js). A feud that cools below 8 is let go; an alliance below 10 drifts apart. Only an existing tie
+    // changes, except that a positive FEUD with someone you are not tied to starts a small quarrel (taking sides).
+    const TI = LES.Ties && LES.Ties.on(w) ? LES.Ties : null;
+    for (const [k, list] of TI ? [['feud', e.feud], ['ally', e.ally]] : []) for (const [name, v] of list || []) {
+      const q = named(w, p, name, params);
+      if (!q || !q.alive || q === p || q.away) continue;
+      let t = TI.between(w, p, q);
+      if (!t && k === 'feud' && v > 0 && P.isAdult(w, p) && q.adult) { t = TI.feud(w, p, q, 'sides', 15 + v, { noSides: true, quiet: true }); if (t) out.push(['feud', P.name(q), t.heat]); continue; }
+      if (!t || t.k !== k) continue;
+      const was = t.heat; t.heat = U.clamp(t.heat + v, 0, 100); const d = Math.round(t.heat - was);
+      if (d) out.push([k, P.name(q), d]);
+      if (k === 'feud' && t.heat < 8) { TI.end(w, t, 'faded'); out.push(['tieEnd', P.name(q), 'feud']); }
+      else if (k === 'ally' && t.heat < 10) { TI.end(w, t, 'drift'); out.push(['tieEnd', P.name(q), 'ally']); }
+    }
     if (e.mem) (s.memories = s.memories || {})[e.mem] = w.day;
     return out;
   };
@@ -168,6 +198,12 @@
       if (c === 'trait') return { key: x === 'up' ? 'fx.traitUp' : 'fx.trait', params: { trait: { key: `trait.${v}` } } };
       if (c === 'bond') return { key: 'fx.bond', params: { name: v, n: sign(x) } };
       if (c === 'time') return { key: 'fx.time', params: { count: v } };
+      if (c === 'skill' || c === 'form' || c === 'fame') return { key: `fx.${c}`, params: { n: sign(v) } };
+      if (c === 'injury') return { key: 'fx.injury', params: { count: v } };
+      if (c === 'tskill') return { key: 'fx.tskill', params: { n: sign(v), field: { key: `ta.lc.${x}` } } };
+      if (c === 'tfame') return { key: 'fx.tfame', params: { n: sign(v) } };
+      if (c === 'feud' || c === 'ally') return { key: `fx.${c}`, params: { name: v, n: sign(x) } };
+      if (c === 'tieEnd') return { key: `fx.end.${x}`, params: { name: v } };
       return { key: 'fx.cost', params: { amt: v } };
     });
     if (!items.length) return { key: 'fx.list0' };

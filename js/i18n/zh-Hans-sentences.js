@@ -6,6 +6,26 @@
 // without a pattern is shown in English. Loaded with js/i18n/zh-Hans.js (LES.I18n.set).
 LES.I18n.sentences('zh-Hans', [
   // rules revision 11 (rent while held): before the general "Took over ..."
+  [/^Got a raise from (.+) \((.+)\/mo\)$/, "{1}给加了薪（每月{2}）"],
+  [/^(.+) gave a raise after asking \((.+)\/mo\)$/, "{1}在请求后加了薪（每月{2}）"],
+  [/^Gave a job at (.+) to (.+) \(family\)$/, "把{1}的一份工作给了{2}（家人）"],
+  [/^(.+) let (.+) go \(three losing months\)$/, "{1}辞退了{2}（连续三个月亏损）"],
+  [/^Bought a home to let \((.+)\) for (.+) with a (.+) loan$/, "买下一处出租房（{1}），价格{2}，贷款{3}"],
+  [/^Sold a let home \((.+)\) for (.+) \((.+)\)$/, "卖掉了一处出租房（{1}），售价{2}（{3}）"],
+  [/^Home purchase: (.+?) (stamp duty|transfer tax|deed tax), a (.+) first-home grant$/, "购房：{2}{1}，首套房补贴{3}"],
+  [/^Home purchase: (.+?) (stamp duty|transfer tax|deed tax)$/, "购房：{2}{1}"],
+  [/^Paid (.+) tax on selling the home within (\d+) years?$/, "在{2}年内卖房，缴税{1}"],
+  [/^The home loan's rate changed to (.+)%: repayments now (.+) a month$/, "房贷利率调整为{1}%：月供现在为{2}"],
+  [/^Bought a home \((.+)\) for (.+) with a (.+) loan$/, "买下了一处住房（{1}），价格{2}，贷款{3}"],
+  [/^Moved up and bought a home \((.+)\) for (.+) with a (.+) loan$/, "换了更好的房子：买下了一处住房（{1}），价格{2}，贷款{3}"],
+  [/^The bank took the home back and sold it for (.+) \(three months behind on the loan\)$/, "银行收回了住房，以{1}卖出（房贷拖欠了三个月）"],
+  [/^Sold the home \((.+)\) for (.+) \(a gain of (.+); (.+)\)$/, "卖掉了住房（{1}），售价{2}（赚了{3}；{4}）"],
+  [/^Sold the home \((.+)\) for (.+) \(a loss of (.+); (.+)\)$/, "卖掉了住房（{1}），售价{2}（亏了{3}；{4}）"],
+  [/^Paid off the home loan$/, "还清了房贷"],
+  [/^Fell behind on the home loan$/, "房贷开始拖欠"],
+  [/^Kept the family home after (.+) died$/, "{1}去世后保住了家里的房子"],
+  [/^Took over the home and its loan while (.+) is away$/, "在{1}不在期间接手了住房和房贷"],
+  [/^Parents helped with a home deposit \((.+)\)$/, "父母帮忙付了买房首付（{1}）"],
   [/^Took over the rent while (.+) is in (prison|rehab)$/, '在{1}{2}期间接手支付房租'],
   [/^Gave up the rented (.+)$/, '退掉了租住的{1}'],
   [/^Moved into an? (.+) after prison$/, '出狱后搬进了{1}'],
@@ -1058,3 +1078,113 @@ LES.I18n.sentences('zh-Hans', [
 // Birth rate as a number (Play a Life plan part 1, Nov 2026)
 LES.I18n.glossary("zh-Hans", {"A number (children per woman)": "指定数字（每名女性的子女数）", "Children per woman": "每名女性的子女数", "The average number of children a woman has in her life. Today: Malaysia 1.6, UK 1.4, USA 1.6, China 1.0. About 2.1 keeps a population steady.": "一名女性一生平均生育的子女数。目前：马来西亚 1.6，英国 1.4，美国 1.6，中国 1.0。约 2.1 可使人口保持稳定。"});
 LES.I18n.sentences("zh-Hans", [[/^([\d.]+) children per woman is very low: the town will age and shrink, and may empty out over a few generations\.$/, "每名女性 {1} 个子女非常低：小镇会老龄化并萎缩，几代之后可能人去镇空。"], [/^([\d.]+) children per woman is very high: the population will grow fast, homes will be crowded and the game will slow down\.$/, "每名女性 {1} 个子女非常高：人口会迅速增长，住房拥挤，游戏也会变慢。"], [/^Children per woman must be a number from 0\.3 to 6\.$/, "每名女性的子女数必须是 0.3 到 6 之间的数字。"]]);
+LES.I18n.glossary("zh-Hans", {"moving house": "搬家", "moving up": "换更好的房子", "moved in with a partner": "和伴侣住到一起", "moving away": "搬离本镇", "going to prison or rehab": "入狱或进戒毒所", "could not keep up the loan": "还不起房贷", "the home loan": "房贷", "a home deposit": "买房首付", "helping with a home deposit": "帮忙付买房首付", "Home buying": "购房", "On: households buy homes with mortgages": "开启：家庭可以贷款买房", "Off: everyone rents": "关闭：所有人都租房", "With it on, households with a steady job and a deposit can buy their home with a bank loan (with the deposit, term and limits of each country); owners pay the loan instead of rent, and the home counts in their wealth. Starting towns begin with owners at about the national rate.": "开启后，有稳定工作和首付的家庭可以向银行贷款买房（首付、期限和额度按各国规定）；房主付房贷而不付房租，住房计入财富。新城镇开局时的房主比例约等于全国水平。"});
+LES.I18n.glossary("zh-Hans", {"First-home help": "首套房支持", "No stamp duty on a first home up to RM500k": "首套房（50万令吉以内）免印花税", "No stamp duty and a 5% deposit grant (up to RM25k)": "免印花税并补贴5%首付（最多2.5万令吉）", "First-time buyer stamp duty relief": "首次购房者印花税减免", "Relief and a 5% deposit grant (up to £25k)": "减免并补贴5%首付（最多2.5万英镑）", "No transfer tax on a first home": "首套房免交易税", "No transfer tax and a 5% down-payment grant (up to $25k)": "免交易税并补贴5%首付（最多2.5万美元）", "None (3% deed tax)": "无（契税3%）", "1% deed tax on a first home": "首套房契税1%", "1% deed tax and a 5% purchase subsidy (up to ¥100k)": "契税1%并补贴5%购房款（最多10万元）", "stamp duty": "印花税", "transfer tax": "交易税", "deed tax": "契税", "property tax": "房产税", "property gains tax": "房产增值税", "first-home grants": "首套房补贴"});
+LES.I18n.glossary("zh-Hans", {"could not keep it up": "负担不起了", "a let home": "出租房", "a home to let": "买出租房"});
+LES.I18n.glossary("zh-Hans", {"Small flat": "小公寓", "Mobile home": "移动房屋", "Village house": "村屋"});
+LES.I18n.glossary("zh-Hans", {"Sport careers": "体育生涯", "On: townspeople play sport, train and coach": "开启：居民参加体育运动、训练和执教", "Off: no sport careers": "关闭：没有体育生涯", "With it on, children pick a sport by the country's favourites and their body, train and get better (faster with a coach, who is a real townsperson paid a monthly fee); some keep playing as adults, and people stop with age, work and injuries.": "开启后，孩子会按本国喜爱的运动和自身体质选择一项运动，通过训练不断进步（有教练时更快，教练是镇上的真实居民，按月收费）；有些人成年后继续运动，人们会因年龄、工作和伤病而停止。"}); // sport careers, step 1: the setting
+LES.I18n.glossary("zh-Hans", {"Professional Athlete": "职业运动员", "Sports Coach": "体育教练", "Physiotherapist": "物理治疗师", "Sports funding": "体育经费", "youth sport": "青少年体育", "Basic: a quarter of children's coaching fees and academy places": "基本：补贴四分之一的儿童训练费并提供青训名额", "Strong: half of children's coaching fees and more academy places": "大力：补贴一半的儿童训练费并提供更多青训名额", "Strong: state sports schools, half of children's coaching fees": "大力：国家体校，补贴一半的儿童训练费", "None (families and clubs pay)": "无（由家庭和俱乐部支付）", "contract ended": "合同到期", "club closed": "俱乐部解散"}); // sport careers, step 2: jobs and the law
+LES.I18n.sentences("zh-Hans", [
+  [/^Won (gold|silver|bronze) in (.+) at the (.+)$/, "在{3}的{2}项目中获得{1}"],
+  [/^Set a town record in (.+): (.+)$/, "创下{1}的镇纪录：{2}"],
+  [/^Won the league with (.+)$/, "随{1}夺得联赛冠军"],
+  [/^Called up to the national (.+) team$/, "入选国家{1}队"],
+  [/^Picked for the international games in (.+)$/, "入选国际运动会{1}项目"],
+  [/^(.+) beat (.+) (\d+-\d+) at home$/, "{1}主场以{3}击败{2}"],
+  [/^(.+) beat (.+) (\d+-\d+)$/, "{1}客场以{3}击败{2}"],
+  [/^(.+) lost to (.+) (\d+-\d+) at home$/, "{1}主场以{3}负于{2}"],
+  [/^(.+) lost to (.+) (\d+-\d+)$/, "{1}客场以{3}负于{2}"],
+  [/^(.+) drew (\d+-\d+) with (.+) at home$/, "{1}主场{2}战平{3}"],
+  [/^(.+) drew (\d+-\d+) with (.+)$/, "{1}客场{2}战平{3}"],
+  [/^(.+) won the league!$/, "{1}夺得联赛冠军！"],
+  [/^(.+) finished (\d+)(?:st|nd|rd|th) in the league$/, "{1}在联赛中排名第{2}"],
+  [/^(\d+) (?:person|people) ran the town marathon; (.+) won in (.+)$/, "{1}人参加了镇马拉松；{2}以{3}夺冠"],
+]); // sport careers, step 3: results and records
+LES.I18n.glossary("zh-Hans", {"gold": "金牌", "silver": "银牌", "bronze": "铜牌", "school sports day": "学校运动会", "school games": "校际运动会", "town marathon": "镇马拉松", "national championships": "全国锦标赛", "international games": "国际运动会", "football": "足球", "basketball": "篮球", "badminton": "羽毛球", "tennis": "网球", "ping pong": "乒乓球", "swimming": "游泳", "sprinting": "短跑", "marathon": "马拉松"}); // sport careers, step 3
+LES.I18n.sentences("zh-Hans", [
+  [/^Won an open (.+) tournament$/, "赢得一项{1}公开赛"],
+  [/^Retired from (.+)$/, "退出{1}比赛"],
+  [/^Banned from (.+) for (.+)$/, "因{2}被{1}禁赛"],
+]); // sports careers, step 4
+LES.I18n.glossary("zh-Hans", {"doping": "服用禁药", "match-fixing": "操纵比赛", "retired from sport": "退出体坛", "banned": "禁赛", "Reported an attempt to fix a match": "举报了一次操纵比赛的企图"}); // sports careers, step 4
+LES.I18n.glossary("zh-Hans", {"Sports Arena": "体育馆", "Tennis Courts": "网球场", "Aquatic Centre": "游泳馆", "Basketball Court": "篮球场"}); // sports careers, step 6: the sports complex
+// Festivals and seasons, step 1 (Dec 2026): the setting and children's days off school.
+LES.I18n.glossary("zh-Hans", {"Festivals & seasons": "节日与季节", "On: school holidays, weather and seasonal life": "开：学校假期、天气和季节生活", "Off: every day is the same": "关：每天都一样", "With it on, schools close for the country's holidays, festival days and snow days (working parents find a grandparent or pay for a holiday programme); rain, haze and snow keep people from the park; homes pay more for heating in winter; and delivery and market gigs pay more in the rush before a big festival.": "开启后，学校会在本国的假期、节日和下雪天停课（上班的父母会请祖父母帮忙或付费参加假期班）；下雨、雾霾和下雪让人们少去公园；冬季家庭的取暖费更高；大节日前的忙碌期，外卖和市集零工的报酬更高。", "At home (school holidays)": "在家（学校假期）", "At home (festival holiday)": "在家（节日放假）", "At home (snow day: school is closed)": "在家（下雪天：学校停课）", "At a holiday programme": "参加假期班"});
+// Festivals and seasons, step 2 (Dec 2026): reunions, going home, open houses, fun runs, dragon boats.
+LES.I18n.sentences("zh-Hans", [
+  [/^(.+) came home for (.+)$/, "{1}回家过{2}"],
+  [/^Went home to (.+) for (.+)$/, "回到{1}身边过{2}"],
+  [/^Held an open house for (.+) \((\d+) guests?\)$/, "为{1}举办开放门户（{2}位客人）"],
+  [/^(\d+) famil(?:y|ies) gathered for (.+) reunions$/, "{1}个家庭团聚过{2}"],
+  [/^(\d+) households? held open houses for (.+); (\d+) visits?, (\d+) across religions$/, "{1}户人家为{2}举办开放门户；共{3}次拜访，其中{4}次跨宗教"],
+  [/^(\d+) (?:person|people) ran the (.+) fun run$/, "{1}人参加了{2}趣味跑"],
+  [/^The town's dragon boat crew won the (.+) race!$/, "本镇龙舟队赢得了{1}龙舟赛！"],
+  [/^The town's dragon boat crew finished (\d+)(?:st|nd|rd|th) in the (.+) race$/, "本镇龙舟队在{2}龙舟赛中获得第{1}名"],
+]);
+LES.I18n.glossary("zh-Hans", {"Open house": "开放门户"});
+// Festivals and seasons, step 3 (Dec 2026): flood warnings, the relief centre, the clean-up, the climate trend.
+LES.I18n.sentences("zh-Hans", [
+  [/^Flood warning: heavy rain is coming; (\d+) of (\d+) households? in low-lying areas moved their things up and laid sandbags$/, "洪水预警：大雨将至；低洼地区{2}户人家中有{1}户已把物品搬高并堆好沙包"],
+  [/^(\d+) neighbours? joined the clean-up after the floods$/, "{1}位邻居参加了洪灾后的清理"],
+  [/^Stayed at the relief centre for (\d+) days$/, "在疏散中心住了{1}天"],
+  [/^Home insurance paid (.+) for the flood damage$/, "房屋保险赔付了{1}的水灾损失"],
+]);
+LES.I18n.glossary("zh-Hans", {"Helped neighbours clean up after the flood": "帮邻居清理水灾后的家园", "Fell ill with dengue after the flood": "水灾后染上骨痛热症", "At the relief centre": "在疏散中心", "At home (flood: school is closed)": "在家（水灾：学校停课）", "Flood clean-up": "水灾清理", "Climate trend": "气候趋势", "Off: the weather stays as it is today": "关：天气保持现状", "On: floods and heatwaves slowly become more common": "开：洪水和热浪慢慢变得更常见", "With it on, floods and heatwaves (haze or smog) become a little likelier every year, up to twice as likely after 50 years. Off by default.": "开启后，洪水和热浪（烟霾或雾霾）每年都会更可能发生一点，50年后最多变为两倍。默认关闭。"});
+// Feuds and alliances (rules revision 17, Dec 2026).
+LES.I18n.sentences("zh-Hans", [
+  [/^Fell out with (.+) over (.+)$/, "因{2}与{1}闹翻"],
+  [/^Became allies with (.+) \((.+)\)$/, "与{1}结盟（{2}）"],
+  [/^Made peace with (.+) with an elder's help$/, "在长辈调解下与{1}和解"],
+  [/^Made peace with (.+) through the council$/, "经市议会调解与{1}和解"],
+  [/^Made peace with (.+) at (.+)$/, "在{2}与{1}和解"],
+  [/^Made peace with (.+)$/, "与{1}和解"],
+  [/^Let the quarrel with (.+) go$/, "放下了与{1}的争执"],
+  [/^(.+) helped out with (.+)$/, "{1}出手相助，给了{2}"],
+  [/^Helped (.+) out with (.+)$/, "帮了{1}一把，给了{2}"],
+  [/^(.+) won a small-claims case against (.+) \((.+)\)$/, "{1}在小额索偿案中胜诉{2}（{3}）"],
+  [/^Won a small-claims case against (.+) \((.+)\)$/, "在小额索偿案中胜诉{1}（{2}）"],
+  [/^Lost a small-claims case to (.+) \((.+)\)$/, "在小额索偿案中败给{1}（{2}）"],
+  [/^The (.+)–(.+) feud passed to a new generation$/, "{1}家与{2}家的恩怨传给了下一代"],
+  [/^Was fined (.+) after a complaint by (.+)$/, "因{2}投诉被罚款{1}"],
+]);
+LES.I18n.glossary("zh-Hans", {"a neighbours' dispute": "邻里纠纷", "a business rivalry": "生意竞争", "trouble at work": "工作上的摩擦", "being fired": "被解雇", "the inheritance": "遗产", "the break-up": "分手", "the election": "选举", "a sports rivalry": "体育较量", "a friend's quarrel": "朋友的纠纷", "an old family feud": "家族旧怨", "good neighbours": "好邻居", "colleagues": "同事", "the congregation": "同一宗教场所", "business": "生意往来", "the flood clean-up": "水灾清理", "the open house": "开放门户", "old friends": "老朋友", "a marriage in the family": "家中联姻", "the council": "市议会", "a common rival": "共同的对手", "the campaign": "竞选", "Feuds & alliances": "恩怨与联盟", "On: townspeople fall out and team up": "开：镇民会闹翻，也会结盟", "Off: no feuds or alliances": "关：没有恩怨或联盟", "With it on, townspeople fall out (neighbours, business rivals, colleagues, families, elections) and team up (colleagues, the congregation, in-laws, trading partners). Feuds cause stress, price wars and votes against; allies help in hard times, vote together and hire each other's children. Feuds cool down, end at festival time or in court.": "开启后，镇民会闹翻（邻居、生意对手、同事、家人、选举）也会结盟（同事、教友、姻亲、生意伙伴）。恩怨带来压力、价格战和反对票；盟友在困难时相助、一起投票，还会雇用对方的孩子。恩怨会淡化，也会在节日或法庭上了结。"});
+LES.I18n.sentences("zh-Hans", [
+  [/^Was paid for a\ gig for the first time$/, "第一次因演出拿到报酬"],
+  [/^Was paid for a\ painting for the first time$/, "第一次卖出画作"],
+  [/^Was paid for a\ part\ in\ a\ play for the first time$/, "第一次因在戏里演出拿到报酬"],
+  [/^Was paid for streaming\ games for the first time$/, "第一次靠游戏直播赚钱"],
+]);
+LES.I18n.glossary("zh-Hans", {"Musician": "音乐人", "Artist": "画家", "Actor": "演员", "Pro Gamer": "职业电竞选手", "Talent careers": "才艺事业", "On: music, art, acting and e-sports": "开：音乐、美术、表演和电竞", "Off: no talent careers": "关：没有才艺事业", "With it on, townspeople practise music, art, acting or e-sports (faster with a teacher, a real townsperson paid a monthly fee). Most stay amateurs; the good earn from gigs in some months, and a very few turn professional, renewed only while they stay good and known.": "开启后，镇民会练习音乐、美术、表演或电竞（有老师会进步更快；老师是镇上的真实居民，按月收费）。大多数人只是业余爱好者；水平好的人有些月份能靠演出赚点钱，极少数人成为职业者，只有保持水准和名气才能续约。"});
+LES.I18n.sentences("zh-Hans", [
+  [/^Won first prize at the (.+)$/, "在{1}获得一等奖"],
+  [/^Won second prize at the (.+)$/, "在{1}获得二等奖"],
+  [/^Won third prize at the (.+)$/, "在{1}获得三等奖"],
+  [/^(\d+) took part in the (.+); (.+) won$/, "{1}人参加了{2}，{3}夺冠"],
+  [/^(\d+) children were in the school play; (.+) played the lead$/, "{1}个孩子参演了学校话剧，{2}担任主角"],
+  [/^Played the lead in the school play$/, "在学校话剧中担任主角"],
+  [/^Signed with a talent agency$/, "与一家经纪公司签约"],
+  [/^Was dropped by their talent agency$/, "被经纪公司解约"],
+  [/^Paid (.+) to a fake talent agent, who disappeared$/, "付了{1}给一个假经纪人，对方随后消失了"],
+  [/^Paid (.+) to a fake talent agent for (.+)$/, "为{2}付了{1}给一个假经纪人"],
+  [/^Police warned of a fake talent agent who took fees from young hopefuls and vanished$/, "警方提醒：一名假经纪人向怀抱梦想的年轻人收钱后消失了"],
+  [/^Was caught copying (.+)'s work$/, "抄袭{1}的作品被发现"],
+  [/^Found that (.+) had copied their work$/, "发现{1}抄袭了自己的作品"],
+  [/^(.+) was caught copying (.+)'s work$/, "{1}抄袭{2}的作品被发现"],
+  [/^The new Arts Centre opened, with a gaming café next door$/, "新的艺术中心开幕了，旁边还有一家电竞网咖"],
+]);
+LES.I18n.glossary("zh-Hans", {"art exhibition": "美术展", "town concert": "小镇音乐会", "theatre show": "戏剧演出", "e-sports tournament": "电竞比赛", "national music contest": "全国音乐大赛", "national art prize": "全国美术奖", "national drama awards": "全国戏剧奖", "national e-sports finals": "全国电竞总决赛", "Arts Centre": "艺术中心", "Gaming Café": "电竞网咖", "Sculpture Garden": "雕塑花园", "copied work": "抄袭作品"});
+LES.I18n.sentences("zh-Hans", [
+  [/^Won an open music contest$/, "赢得了音乐公开赛"],
+  [/^Gave up music$/, "放弃了音乐"],
+  [/^Won an open art contest$/, "赢得了美术公开赛"],
+  [/^Gave up art$/, "放弃了美术"],
+  [/^Won an open acting contest$/, "赢得了表演公开赛"],
+  [/^Gave up acting$/, "放弃了表演"],
+  [/^Won an open e-sports contest$/, "赢得了电竞公开赛"],
+  [/^Gave up e-sports$/, "放弃了电竞"],
+  [/^Had a hit with a song$/, "凭一首歌大受欢迎"],
+  [/^Had a hit with an exhibition$/, "凭一场展览大受欢迎"],
+  [/^Had a hit with a showreel$/, "凭一段表演短片大受欢迎"],
+  [/^Had a hit with a stream$/, "凭一场直播大受欢迎"],
+]);
+LES.I18n.glossary("zh-Hans", {"gave up their talent career": "放弃了才艺生涯"});
