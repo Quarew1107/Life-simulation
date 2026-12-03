@@ -25,3 +25,6 @@ Idea/*
 # developer files): translation drafts and source parts (the game uses js/i18n/), design mock-ups
 translations/
 docs/design/
+
+# The website copy (tools/build-site.py), rebuilt from the game files
+dist/

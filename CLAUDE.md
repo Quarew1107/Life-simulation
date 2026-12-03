@@ -46,7 +46,7 @@ those first.
   320 px) and 14.5 (live timing: Story = 5 days/s; an 80-year life is about 1 h 55 min to 2 h 10 min) done.
   **PL-14 is complete.**
 - **PL-15 done (Nov 22 2026):** final integration matrix (`playMatrixTests`), full suite 556/556; results and the
-  known issues are in HANDOFF. **Next needs the owner:** PL-16 (Vite website) needs separate approval; PL-17 (full
+  known issues are in HANDOFF. **Next needs the owner:** PL-16 done without Vite (Dec 3 2026: `tools/build-site.py` builds `dist/`; publishing is the owner's call, see `docs/WEBSITE.md`; `main` now includes everything up to talent careers); PL-17 (full
   Chinese) **steps 1-5 done** (all screens, the report, and the engine's sentences via display-time sentence patterns in
   `js/i18n/zh-Hans-sentences.js`; English and fingerprints unchanged). Step 6 (dates, data descriptions) done too;
   The owner's review fixes (Nov 23: gaps found by a screen scanner, Chinese-only layout, deleting saved people on
