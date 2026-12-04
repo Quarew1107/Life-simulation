@@ -40,7 +40,7 @@
       add('health', 'doctor', 1, 'SEE_DOCTOR', {}); add('health', 'counselling', 1, 'COUNSELLING', {}); add('health', 'rest', 1, 'REST', {});
       for (const k of ['light', 'regular']) if (s.exercise !== k) add('health', 'exercise', k, 'SET_EXERCISE', { level: k });
       for (const k of Object.keys(Pl.TRIPS || {})) add('health', 'travel', k, 'TRAVEL', { kind: k }, { note: T('health.days', { count: Pl.TRIPS[k].days }) });
-      if (Pl.courses && !p.enrol) for (const c of Pl.courses(w, p).slice(0, 5)) add('learn', 'enroll', c.id, 'ENROLL', { course: c.id }, { odds: c.chance });
+      if (Pl.courses && !p.enrol) for (const c of Pl.courses(w, p).filter(c => !(c.chance < 0.005)).slice(0, 5)) add('learn', 'enroll', c.id, 'ENROLL', { course: c.id }, { odds: c.chance });
       add('community', 'volunteer', 1, 'VOLUNTEER', {});
       const amt = Math.max(w.px(20), Math.round(0.02 * Pl.typicalPay(w)));
       add('community', 'donate', amt, 'DONATE', { amt });

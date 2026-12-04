@@ -2818,6 +2818,32 @@
 
   // PL-15: final integration. Every country with Play a Life off and on, regions, God Mode, saves, the cost of
   // the mode when it is off, a 2,500-person town, and the town's outcomes with a played life against none.
+  // Playtest fixes (Dec 2026): getting back with an ex is a small moment; the flood news in Chinese.
+  async function playtestFixTests() {
+    print('--- Playtest fixes (Dec 2026): back together, flood news in Chinese ---', 'info');
+    const Pl = LES.Player, P = LES.P;
+    const w = new LES.World(Object.assign({}, LES.DEFAULTS, { seed: 'ptfix-1', founders: 80, play: 'random' }));
+    Pl.begin(w); w.step();
+    const p = Pl.person(w), q = w.living.find(o => o !== p && o.alive && o.adult && o.partnerId === null && !p.parents.includes(o.id) && !p.children.includes(o.id));
+    const kinds = [];
+    const link = () => { if (p.partnerId !== null) { const o = w.people[p.partnerId]; o.partnerId = null; } p.partnerId = q.id; q.partnerId = p.id; };
+    const daily = () => { for (const f of Pl.DAILY) f(w, p); };
+    const real = Pl.moment; Pl.moment = (ww, kind, params) => { kinds.push(kind); return real(ww, kind, params); };
+    try {
+      daily();
+      link(); daily();
+      p.partnerId = null; q.partnerId = null; p.exPartners.push(q.id); daily();
+      link(); daily();
+    } finally { Pl.moment = real; }
+    check('A new partner is the big "together" moment; getting back with the same ex is a small "back together" one', kinds.filter(k => /ogether$/.test(k)).join(' ') === 'together backTogether' && !Pl.MOMENTS.backTogether.big, kinds.join(' '));
+    const line = 'Monsoon floods: 12 households hit; RM1,000 relief each from the treasury';
+    const lang = LES.I18n.lang;
+    await new Promise(r => LES.I18n.set('zh-Hans', r));
+    let zh = '';
+    try { zh = LES.I18n.sentence(line); } finally { await new Promise(r => LES.I18n.set(lang || 'en', r)); }
+    check('The flood news reads fully in Chinese (the four countries\' flood names are in the glossary)', /^季风水灾：12 户受灾/.test(zh), zh);
+  }
+
   async function playMatrixTests() {
     print('--- Play a Life: final integration matrix (PL-15) ---', 'info');
     const Pl = LES.Player, D = LES.DEFAULTS, P = LES.P, K = LES.Countries;
@@ -4982,6 +5008,7 @@
       await playCatalogTests();
       await playPacingTests();
       await playMatrixTests();
+      await playtestFixTests();
       await heldTests();
       await i18nSentenceTests();
       await tileTests();
@@ -4995,6 +5022,6 @@
     document.title = failed ? `FAILED ${failed}` : `PASSED ${passed}`;
   }
 
-  window.LES_TESTS = { runAll, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
+  window.LES_TESTS = { runAll, playtestFixTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
   if (/[?&]autorun\b/.test(location.search)) runAll(); // e.g. headless: tests.html?autorun
 })(globalThis.LES);
