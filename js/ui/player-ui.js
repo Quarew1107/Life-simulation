@@ -202,10 +202,19 @@
       return h + kids;
     }
     h += `<p><b>${TI[c.field] || ''} ${esc(T(`ta.f.${c.field}`))}</b> · ${esc(T(`ta.lv.${c.level}`))}${c.pro ? ` · ${esc(T('ta.payP', { pay: c.pay }))}` : ''}</p><p class="muted">${esc(T('ta.statsP', { rating: c.rating, skill: c.skill, best: c.best }))}</p>`;
+    const path = Pl.talentPath ? Pl.talentPath(w, p) : null; // the road to going professional: target, time, ceiling, tips
+    if (path) {
+      const head = path.reached ? T(path.adult ? 'ta.path.ready' : 'ta.path.readyKid', { rating: path.rating, need: path.need }) : T('ta.path', { rating: path.rating, need: path.need });
+      h += `<div class="ta-path"><p>🎯 ${esc(head)}</p><div class="progress"><i style="width:${Math.min(100, Math.round(path.rating / path.need * 100))}%"></i></div>`;
+      if (!path.reached && path.ceiling >= path.need) h += `<p class="muted small">${esc(path.months === null ? T('ta.etaNever') : T('ta.eta', { time: Pl.talentTime(path.months) }))}</p>`;
+      h += path.tips.map(x => `<p class="muted small">💡 ${esc(T(x.key, x.params || {}))}</p>`).join('') + '</div>';
+    }
     if (c.limit) h += `<p>⏳ ${esc(T('ta.limitP', { date: U.fmtDate(c.limit) }))}</p>`;
     h += `<div class="life-cats" role="group"><span class="muted small">${esc(T('ta.loadP'))}</span>${['light', 'normal', 'hard'].map(k => `<button class="${c.load === k ? 'on' : ''}" data-practise="${k}" aria-pressed="${c.load === k}">${esc(T(`ta.load.${k}`))}</button>`).join('')}</div>`;
     h += `<div class="life-cats"><button data-contest="1" ${busy('ENTER_CONTEST') ? 'disabled' : ''}>${esc(T('ta.contest'))}</button>${age >= 12 ? `<button data-showcase="1" ${busy('SHOWCASE') ? 'disabled' : ''}>${esc(T(`ta.show.${c.field}`))}</button>` : ''}${age >= 16 && !c.agent ? `<button data-signagent="1" ${busy('SIGN_AGENT') ? 'disabled' : ''}>${esc(T('ta.findAgent'))}</button>` : ''}${adult && !c.pro ? `<button data-gopro="1" ${busy('GO_PRO') ? 'disabled' : ''}>${esc(T('ta.goPro'))}</button>` : ''}</div>`;
     if (c.teacher) h += `<p>${esc(T('ta.teacherNow', { name: c.teacher.name, q: c.teacher.q, fee: c.teacher.fee }))} <button class="link" data-leaveteacher="1">${esc(T('ta.leave'))}</button></p>`;
+    else if (p.talent.outside && !c.pro) h += `<p>${esc(T('ta.cityNow', { fee: U.fmtMoney(Pl.cityFee(w)) }))} <button class="link" data-leaveteacher="1">${esc(T('ta.leave'))}</button></p>`;
+    else if (!c.pro && !c.teachers.length && Pl.cityLessonsOpen && Pl.cityLessonsOpen(w, p)) h += `<p class="muted">${esc(T('ta.noTeacher'))}</p><button class="ghost small" data-citylessons="1" ${busy('TAKE_CITY_LESSONS') ? 'disabled' : ''}>🏙️ ${esc(T('ta.city', { fee: U.fmtMoney(Pl.cityFee(w)) }))}</button>`;
     else if (!c.pro) h += c.teachers.length ? `<div class="life-cats">${c.teachers.map(x => `<button class="ghost small" data-findteacher="${x.id}" ${busy('FIND_TEACHER') ? 'disabled' : ''}>${esc(T('ta.ask', { name: x.name, q: x.q, fee: x.fee }))}</button>`).join('')}</div>` : `<p class="muted">${esc(T('ta.noTeacher'))}</p>`;
     if (c.group) h += `<p>${esc(T('ta.inGroup', { group: T(`ta.group.${c.group}`) }))} <button class="link" data-leavegroup="1">${esc(T('ta.leave'))}</button></p>`;
     else if (age >= 8 && c.mates >= 2) h += `<button class="ghost small" data-joingroup="1" ${busy('JOIN_GROUP') ? 'disabled' : ''}>${esc(T('ta.join', { group: T(`ta.group.${c.groupKind}`) }))}</button> `;
@@ -403,7 +412,7 @@
     money: ['INVEST', 'SELL', 'BUY_STOCK', 'SELL_STOCK', 'MOVE_HOME', 'BUY_TICKET', 'BUY_HOME', 'BUY_SMALLER', 'SELL_HOME', 'PAY_EXTRA', 'ASK_DEPOSIT', 'BUY_LET', 'SELL_LET'],
     love: ['DATE_NIGHT', 'ASK_DATE', 'ASK_PARTNER', 'PROPOSE', 'SEPARATE', 'COUNSEL', 'BABY_WISH', 'CARE_CHILD', 'CHOOSE_SCHOOL', 'VISIT', 'GIFT', 'AFFAIR', 'END_AFFAIR', 'CONFESS', 'ASK_CARE'],
     friends: ['MAKE_FRIEND', 'MEET_ONLINE', 'HANG_OUT', 'HELP_FRIEND', 'ASK_HELP', 'INTRODUCE'],
-    health: ['SEE_DOCTOR', 'COUNSELLING', 'REST', 'SET_EXERCISE', 'TRAVEL', 'TAKE_UP_SPORT', 'TRAIN', 'TRAIN_HARD', 'TRAIN_LIGHT', 'FIND_COACH', 'LEAVE_COACH', 'TRY_OUT', 'ENTER_EVENT', 'SIGN_CONTRACT', 'RETIRE_SPORT', 'BECOME_COACH', 'TAKE_STUDENT', 'COACH_CHILD', 'USE_SUPPLEMENT', 'TAKE_BRIBE', 'REPORT_BRIBE', 'TAKE_UP_TALENT', 'PRACTISE', 'PRACTISE_HARD', 'PRACTISE_LIGHT', 'FIND_TEACHER', 'LEAVE_TEACHER', 'JOIN_GROUP', 'LEAVE_GROUP', 'ENTER_CONTEST', 'SHOWCASE', 'SIGN_AGENT', 'GO_PRO', 'BECOME_TEACHER', 'QUIT_TALENT', 'COPY_WORK', 'LIMIT_GAMING'],
+    health: ['SEE_DOCTOR', 'COUNSELLING', 'REST', 'SET_EXERCISE', 'TRAVEL', 'TAKE_UP_SPORT', 'TRAIN', 'TRAIN_HARD', 'TRAIN_LIGHT', 'FIND_COACH', 'LEAVE_COACH', 'TRY_OUT', 'ENTER_EVENT', 'SIGN_CONTRACT', 'RETIRE_SPORT', 'BECOME_COACH', 'TAKE_STUDENT', 'COACH_CHILD', 'USE_SUPPLEMENT', 'TAKE_BRIBE', 'REPORT_BRIBE', 'TAKE_UP_TALENT', 'PRACTISE', 'PRACTISE_HARD', 'PRACTISE_LIGHT', 'FIND_TEACHER', 'TAKE_CITY_LESSONS', 'LEAVE_TEACHER', 'JOIN_GROUP', 'LEAVE_GROUP', 'ENTER_CONTEST', 'SHOWCASE', 'SIGN_AGENT', 'GO_PRO', 'BECOME_TEACHER', 'QUIT_TALENT', 'COPY_WORK', 'LIMIT_GAMING'],
     learn: ['ENROLL', 'DROP_OUT', 'SET_EFFORT', 'ASK_CLUB', 'QUIT_CLUB', 'ASK_SCHOOL', 'SET_PLAN', 'ASK_ALLOWANCE', 'STOP_SPENDING', 'SET_GOAL'],
     community: ['DONATE', 'VOLUNTEER', 'STAND', 'WELCOME', 'PROPOSE_LAW', 'MEET_OFFICIAL', 'GO_HOME', 'HOST_OPEN_HOUSE', 'VISIT_OPEN_HOUSE', 'GIVE_ANGPOW', 'PREPARE_FLOOD', 'EVACUATE', 'JOIN_CLEANUP', 'MAKE_PEACE', 'TAKE_SIDES', 'FORM_ALLIANCE', 'COMPLAIN', 'HOLIDAY_PROGRAMME', 'FESTIVAL_STALL', 'SEASONAL_JOB', 'TAKE_LEAVE'],
   };
@@ -433,7 +442,7 @@
     takeup: ['TAKE_UP_SPORT', v => ({ sport: v })], train: ['TRAIN', v => ({ load: v })], findcoach: ['FIND_COACH', v => ({ pid: num(v) })], leavecoach: ['LEAVE_COACH', () => ({})],
     tryout: ['TRY_OUT', () => ({})], enter: ['ENTER_EVENT', () => ({})], signc: ['SIGN_CONTRACT', () => ({})], retiresport: ['RETIRE_SPORT', () => ({}), 'sport.retireSure'],
     becomecoach: ['BECOME_COACH', () => ({})], coachkid: ['COACH_CHILD', v => ({ pid: num(v) })],
-    takeuptalent: ['TAKE_UP_TALENT', v => ({ field: v })], practise: ['PRACTISE', v => ({ load: v })], findteacher: ['FIND_TEACHER', v => ({ pid: num(v) })], leaveteacher: ['LEAVE_TEACHER', () => ({})],
+    takeuptalent: ['TAKE_UP_TALENT', v => ({ field: v })], practise: ['PRACTISE', v => ({ load: v })], findteacher: ['FIND_TEACHER', v => ({ pid: num(v) })], citylessons: ['TAKE_CITY_LESSONS', () => ({})], leaveteacher: ['LEAVE_TEACHER', () => ({})],
     joingroup: ['JOIN_GROUP', () => ({})], leavegroup: ['LEAVE_GROUP', () => ({})], contest: ['ENTER_CONTEST', () => ({})], showcase: ['SHOWCASE', () => ({})], signagent: ['SIGN_AGENT', () => ({})],
     gopro: ['GO_PRO', () => ({})], becometeacher: ['BECOME_TEACHER', () => ({})], quittalent: ['QUIT_TALENT', () => ({}), 'ta.quitSure'], limitgame: ['LIMIT_GAMING', v => ({ pid: num(v) })],
     gohome: ['GO_HOME', () => ({})], hostoh: ['HOST_OPEN_HOUSE', () => ({})], visitoh: ['VISIT_OPEN_HOUSE', v => ({ pid: num(v) })], angpow: ['GIVE_ANGPOW', () => ({})],

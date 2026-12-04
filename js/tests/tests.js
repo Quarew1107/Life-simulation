@@ -2870,6 +2870,63 @@
     check('The release card and the moments read in all five languages (no leftover {names})', texts.every(t => t && !/\{\w+\}|moment\.|ev\.IN/.test(t)), texts.find(t => /\{\w+\}/.test(t)) || '');
   }
 
+  // Play a Life: the road to a talent career (Dec 2026): the path on the card, city lessons, a big break.
+  async function playTalentPathTests() {
+    print('--- Play a Life: the road to a talent career (Dec 2026) ---', 'info');
+    const Pl = LES.Player, P = LES.P, I = LES.I18n, TA = LES.Talent, C = LES.C;
+    const mk = seed => {
+      const w = new LES.World(Object.assign({}, LES.DEFAULTS, { seed, founders: 120, play: 'random', playStage: 'adult' }));
+      Pl.begin(w); while (w.player.waiting) w.step();
+      for (let d = 0; d < 40; d++) w.step();
+      const p = Pl.person(w);
+      if (p.job && p.job.talent) LES.Labour.endJob(w, p, 'test');
+      if (p.manages >= 0 || p.enrol) return null;
+      w.player.played = true;
+      return { w, p };
+    };
+    let o = null; for (let i = 0; i < 8 && !o; i++) o = mk(`tpath-${i}`);
+    if (!o) { check('A played adult for the talent path tests was found', false); return; }
+    const { w, p } = o, music = TA.BY_ID.music;
+    // 1. The path: target, rating, an estimate that matches real practice.
+    TA.start(w, p, music, 20); p.talent.load = 'hard';
+    p.att = p.att.map(() => 8); // (able enough to get there)
+    const path = Pl.talentPath(w, p);
+    check('The path shows the rating, the 70 needed to ask, and a time estimate', !!path && path.need === TA.PRO - 2 && path.rating === Math.round(TA.rating(p)) && !path.reached && path.months > 0 && path.ceiling >= path.need, JSON.stringify(path));
+    let m = 0; while (TA.rating(p) < path.need && m < 400) { for (let d = 0; d < 30; d++) w.step(); m++; if (!TA.active(p)) break; }
+    check('The estimate matches real practice (within a fifth, give or take two months)', Math.abs(m - path.months) <= Math.max(2, path.months * 0.2), `estimated ${path.months}, took ${m} months`);
+    // 2. The ceiling: a low natural ability is told so.
+    const keep = p.att.slice(); p.att = p.att.map(() => 2); p.talent.skill = 30;
+    const low = Pl.talentPath(w, p);
+    check('A low natural ability: the ceiling is shown and no time estimate', low.ceiling < low.need && low.months === null && low.tips[0].key === 'ta.tip.ceiling');
+    p.att = keep;
+    // 3. A refusal says the numbers.
+    const gp = Pl.HANDLERS.GO_PRO.params(w, p);
+    check('"Not good enough" says your rating and the 70 needed', gp.need === TA.PRO - 2 && I.t('cmd.GO_PRO.not_good_enough', gp).includes(String(TA.PRO - 2)) && I.t('cmd.GO_PRO.not_good_enough', gp).includes(String(gp.rating)));
+    // 4. City lessons when nobody in town can teach you (here: a very skilled player).
+    p.talent.skill = 96; p.talent.best = 96; p.talent.teacher = -1;
+    w.ledger.pay('GENESIS', p, 'cash', 60 * Pl.cityFee(w));
+    const ok = Pl.check(w, 'TAKE_CITY_LESSONS', {});
+    Pl.plan(w, 'TAKE_CITY_LESSONS', {}); w.step();
+    const s0 = p.talent.skill, q0 = TA.gainAt(p, music, P.age(w, p), s0, -1, p.talent.load, p.talent.group);
+    for (let d = 0; d < 31; d++) w.step();
+    check('City lessons: offered when no one in town is good enough, and they speed up practice', ok.ok && !!p.talent.outside && p.talent.skill - s0 > q0 * 1.3 && w.checkInvariants().length === 0, `${ok.code || ''} +${(p.talent.skill - s0).toFixed(2)} vs ${q0.toFixed(2)}`);
+    Pl.plan(w, 'LEAVE_TEACHER', {}); w.step();
+    check('Leaving stops the city lessons', !p.talent.outside);
+    // 5. The big break: a one-year trial contract.
+    let o2 = null; for (let i = 0; i < 8 && !o2; i++) o2 = mk(`tpath-break-${i}`);
+    const w2 = o2.w, p2 = o2.p; // (a fresh town: years of practice above may have made the player a business owner)
+    TA.start(w2, p2, music, 100); p2.att = p2.att.map(() => 8); p2.talent.semi = w2.day;
+    const cond = Pl.CONDITIONS.talentBreak(w2, p2), out = Pl.applyEffects(w2, p2, Pl.MOMENT_FX['BB-001'][0], {});
+    const fx = I.t(Pl.fxText(out).key, Pl.fxText(out).params);
+    check('A big break (semi-pro, rated 66+): the trial contract makes you a professional for a year', cond && TA.isPro(p2) && p2.job.contractEnd === w2.day + 365 && p2.job.trial && /trial contract/.test(fx) && w2.checkInvariants().length === 0, `${cond} ${fx} ${w2.checkInvariants().slice(0, 2).join(' ')}`);
+    check('BB-001 is an important moment with 3 choices and texts', Pl.isImportant({ ev: 'BB-001' }) && Pl.eventById('BB-001').choices.every(c => I.has(`ev.BB-001.${c.id}`) && I.has(`ev.BB-001.${c.id}.res`)));
+    // 6. The texts in every language.
+    const texts = [];
+    for (const lang of ['en', 'zh-Hans', 'ja', 'ko', 'es']) { await new Promise(r => I.set(lang, r)); texts.push(I.t('ta.path', { rating: 60, need: 70 }), I.t('ta.eta', { time: Pl.talentTime(30) }), I.t('ta.tip.teacher', { time: Pl.talentTime(8) }), I.t('ev.BB-001.body', { field: { key: 'ta.lc.music' } }), I.t('cmd.GO_PRO.not_good_enough', { rating: 60, need: 70 }), I.t('ta.city', { fee: 'X' })); }
+    await new Promise(r => I.set('en', r));
+    check('The talent path texts read in all five languages (no leftover {names}, the newest wording)', texts.every(x => x && !/\{\w+\}|ta\.|ev\.TA/.test(x)) && texts.filter(x => /70/.test(x)).length >= 10, texts.find(x => /\{\w+\}|ta\./.test(x)) || '');
+  }
+
   // Play a Life: moving away (Dec 2026): asked first, staying with a relative, coming back, more ways to pick the next life.
   async function playMoveTests() {
     print('--- Play a Life: moving away (Dec 2026) ---', 'info');
@@ -3416,7 +3473,7 @@
   async function momentTests() {
     print('--- Life moments: effects, traits, memories and callbacks ---', 'info');
     const Pl = LES.Player, I = LES.I18n;
-    const orig = Pl.EVENTS.filter(e => !e.callback && !e.fresh && !e.inside && !e.move && !e.id.startsWith('FR-') && !e.id.startsWith('CP-')), cbs = Pl.EVENTS.filter(e => e.callback && !e.fresh), fresh = Pl.EVENTS.filter(e => e.fresh);
+    const orig = Pl.EVENTS.filter(e => !e.callback && !e.fresh && !e.inside && !e.move && !e.path && !e.id.startsWith('FR-') && !e.id.startsWith('CP-')), cbs = Pl.EVENTS.filter(e => e.callback && !e.fresh), fresh = Pl.EVENTS.filter(e => e.fresh);
     let noFx = [], noText = [];
     for (const e of Pl.EVENTS) {
       e.choices.forEach(c => { if (!Pl.effectsOf(e.id, c.id)) noFx.push(`${e.id}.${c.id}`); for (const k of [`ev.${e.id}.${c.id}`, `ev.${e.id}.${c.id}.res`]) if (I.t(k) === k) noText.push(k); });
@@ -5153,6 +5210,7 @@
       await playtestFixTests();
       await playInsideTests();
       await playMoveTests();
+      await playTalentPathTests();
       await heldTests();
       await i18nSentenceTests();
       await tileTests();
@@ -5166,6 +5224,6 @@
     document.title = failed ? `FAILED ${failed}` : `PASSED ${passed}`;
   }
 
-  window.LES_TESTS = { runAll, playtestFixTests, playInsideTests, playMoveTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
+  window.LES_TESTS = { runAll, playtestFixTests, playInsideTests, playMoveTests, playTalentPathTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
   if (/[?&]autorun\b/.test(location.search)) runAll(); // e.g. headless: tests.html?autorun
 })(globalThis.LES);
