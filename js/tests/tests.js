@@ -2870,6 +2870,94 @@
     check('The release card and the moments read in all five languages (no leftover {names})', texts.every(t => t && !/\{\w+\}|moment\.|ev\.IN/.test(t)), texts.find(t => /\{\w+\}/.test(t)) || '');
   }
 
+  // Play a Life: moving away (Dec 2026): asked first, staying with a relative, coming back, more ways to pick the next life.
+  async function playMoveTests() {
+    print('--- Play a Life: moving away (Dec 2026) ---', 'info');
+    const Pl = LES.Player, P = LES.P, I = LES.I18n, Mi = LES.Migration, why = 'better job prospects elsewhere';
+    const ids = ['MV-001', 'MV-002', 'MV-003'];
+    check('3 moving-away questions with 3 choices each and texts in English', ids.every(id => { const e = Pl.eventById(id); return e && e.choices.length === 3 && Pl.isImportant({ ev: id }) && I.has(`ev.${id}.title`) && e.choices.every(c => I.has(`ev.${id}.${c.id}`) && I.has(`ev.${id}.${c.id}.res`)); }));
+    // A played person and the head of the household they would leave with.
+    const mk = (seed, stage, ok) => {
+      for (let i = 0; i < 12; i++) {
+        const w = new LES.World(Object.assign({}, LES.DEFAULTS, { seed: `${seed}-${i}`, founders: 150, play: 'random', playStage: stage }));
+        Pl.begin(w); while (w.player.waiting) w.step();
+        for (let d = 0; d < 40; d++) w.step();
+        const p = Pl.person(w);
+        if (!p || !p.alive || p.away || p.inst) continue;
+        const head = P.isAdult(w, p) ? (p.isHead ? p : p.partnerId !== null && w.people[p.partnerId].isHead ? w.people[p.partnerId] : null) : p.caregivers.map(id => w.people[id]).find(g => g.isHead && g.alive && !g.away) || null;
+        if (!head || head.inst || (ok && !ok(w, p, head))) continue;
+        return { w, p, head };
+      }
+      return null;
+    };
+    const ask = o => { o.w.player.stopOn = { important: true, minor: true, moments: true }; return Pl.holdMove(o.w, o.head, why); };
+    const item = o => (o.w.player.inbox || []).find(x => x.ev.startsWith('MV-'));
+    // 1. No player on screen (no stop asked for): nothing is held, the town moves them as before.
+    const a = mk('move-a', 'adult');
+    check('Without a player on screen the town is not held (moving works exactly as before)', !!a && Pl.holdMove(a.w, a.head, why) === false && !item(a));
+    // 2. An adult is asked; staying keeps the household in town and later moves are ignored for two years.
+    const held = ask(a), it = item(a);
+    check('An adult is asked first (MV-001, important); the household is still in town', held && !!it && it.ev === 'MV-001' && !a.p.away && !a.head.away && /job/.test(I.t(`ev.${it.ev}.body`, it.params)));
+    Pl.choose(a.w, it.uid, 'b'); a.w.step(); a.w.step();
+    check('"Stay here": the household stays, and the next move the town picks is held without asking', !a.p.away && !a.w.player.move && a.w.player.moveStay > a.w.day && Pl.holdMove(a.w, a.head, why) === true && !item(a) && (a.w.player.moments || []).some(m => m.kind === 'moveStay'));
+    // 3. Wait a year: asked again a year later.
+    const b = mk('move-b', 'adult'); ask(b); Pl.choose(b.w, item(b).uid, 'c'); b.w.step();
+    const waitDay = b.w.player.moveWait && b.w.player.moveWait.day;
+    for (let d = 0; d < 370 && !item(b); d++) b.w.step();
+    check('"Wait a year": the question comes back about a year later', !!waitDay && !!item(b) && b.w.day >= waitDay && !b.p.away);
+    // 4. Go: the household leaves and the life ends, keeping why.
+    const c = mk('move-c', 'adult'); ask(c); Pl.choose(c.w, item(c).uid, 'a'); c.w.step(); c.w.step();
+    check('"Move with the family": they leave and the life ends with the reason kept', !!c.p.away && !!c.w.player.ended && c.w.player.ended.why === 'away' && c.w.player.ended.reason === 'jobs' && c.w.checkInvariants().length === 0, c.w.checkInvariants().slice(0, 2).join(' '));
+    // 5. Left unanswered: the family goes, as the town would have it. "Let them decide" goes too.
+    const d = mk('move-d', 'adult'); ask(d);
+    for (let k = 0; k < 25 && !d.p.away; k++) d.w.step();
+    const e = mk('move-e', 'adult'); ask(e); Pl.autoDecide(e.w, item(e).uid); e.w.step();
+    check('Unanswered, or decided by the character: the family moves', !!d.p.away && !!e.p.away);
+    // 6. Coming back: the same life carries on.
+    Mi.returnHome(c.w, c.w.people[c.head.id].away ? c.head : c.p);
+    const back = Pl.backHome(c.w), err = back ? Pl.succeed(c.w, back.id, 'back') : 'none';
+    check('Coming back to town: you can carry on the same life', back === c.p && !err && !c.w.player.ended && Pl.person(c.w) === c.p && c.w.player.chain[c.w.player.chain.length - 1].how === 'back', err);
+    // 7. A child under 13 just goes; a teen is asked (MV-002 with a relative to stay with, else MV-003).
+    const k = mk('move-k', 'child', (w, p) => P.age(w, p) < 13);
+    check('A child under 13 is not asked (the family just moves)', !!k && ask(k) === false && !item(k));
+    // An older town (three generations) for the rest: a teen with a grandparent, aunt or uncle in town; an adult with a parent here.
+    const old = new LES.World(Object.assign({}, LES.DEFAULTS, { seed: 'move-old', founders: 100 }));
+    for (let dd = 0; dd < 365 * 34; dd++) { old.step(); if (dd % 365 === 0) await yieldUI(); }
+    const play = (w, q) => { w.player = { id: q.id, how: 'random', since: w.day, chain: [{ id: q.id, day: w.day, how: 'random' }], pending: [], nextId: 1, journal: [], apps: [], inbox: [], played: false }; };
+    const headOf = (w, q) => q.caregivers.map(id => w.people[id]).find(g => g.isHead && g.alive && !g.away && !g.inst) || null;
+    let t = null;
+    for (const q of old.living) {
+      const age = P.age(old, q), h = !P.isAdult(old, q) && age >= 13 && !q.away && !q.inst ? headOf(old, q) : null;
+      if (!h) continue;
+      play(old, q); old.player.stopOn = { important: true };
+      if (Pl.holdMove(old, h, why) && item({ w: old }) && item({ w: old }).ev === 'MV-002') { t = { w: old, p: q, head: h }; break; }
+      delete old.player;
+    }
+    if (t) {
+      const ti = item(t), rel = t.w.people[ti.params.pid], parents = t.p.caregivers.slice();
+      Pl.choose(t.w, ti.uid, 'b'); t.w.step(); t.w.step();
+      check('A teen can stay with a relative: they stay in town in the relative\'s care and home, the parents leave', !t.p.away && t.p.caregivers.includes(rel.id) && rel.careOf.includes(t.p.id) && t.p.homeId === rel.homeId && parents.every(id => t.w.people[id].away || !t.w.people[id].alive || t.w.people[id] === rel) && t.w.checkInvariants().length === 0, t.w.checkInvariants().slice(0, 2).join(' '));
+    } else check('A teen with a relative in town was found to test staying behind', false);
+    // 8. The next life: family in town, and someone about the same age.
+    if (t) for (let dd = 0; dd < 30; dd++) old.step();
+    const fp = old.living.find(q => P.isAdult(old, q) && !q.away && !q.inst && (q.isHead || (q.partnerId !== null && old.people[q.partnerId].isHead)) && q.parents.some(id => old.people[id].alive && !old.people[id].away && old.people[id].homeId !== q.homeId));
+    if (fp) play(old, fp);
+    const f = fp ? { w: old, p: fp, head: fp.isHead ? fp : old.people[fp.partnerId] } : null;
+    w8: {
+      if (!f) { check('A played adult with a parent in town was found', false); break w8; }
+      LES.Migration.leave(f.w, f.head, why); f.w.step();
+      const fam = Pl.family(f.w), same = Pl.sameAge(f.w), endAge = f.w.player.ended && f.w.player.ended.age;
+      check('After moving away: family still in town is offered (a parent here), and someone about the same age', fam.some(x => x.rel === 'parent') && !!same && Math.abs(P.age(f.w, same) - endAge) <= 7);
+      const err2 = Pl.succeed(f.w, fam[0].q.id, 'family');
+      check('Taking over a family member works and is remembered as "family"', !err2 && f.w.player.chain[f.w.player.chain.length - 1].how === 'family' && Pl.person(f.w) === fam[0].q, err2);
+    }
+    // 9. The texts in every language.
+    const texts = [];
+    for (const lang of ['zh-Hans', 'ja', 'ko', 'es']) { await new Promise(r => I.set(lang, r)); for (const id of ids) texts.push(I.t(`ev.${id}.body`, { why: { key: 'mv.why.jobs' }, other: 'A' }), I.t(`ev.${id}.b`, { other: 'A' })); texts.push(I.t('succ.back', { name: 'A' }), I.t('succ.leftWhy', { why: I.t('mv.why.cost') })); }
+    await new Promise(r => I.set('en', r));
+    check('The moving-away texts read in all five languages (no leftover {names})', texts.every(x => x && !/\{\w+\}|mv\.why|ev\.MV/.test(x)), texts.find(x => /\{\w+\}|mv\.why/.test(x)) || '');
+  }
+
   // Playtest fixes (Dec 2026): getting back with an ex is a small moment; the flood news in Chinese.
   async function playtestFixTests() {
     print('--- Playtest fixes (Dec 2026): back together, flood news in Chinese ---', 'info');
@@ -3328,7 +3416,7 @@
   async function momentTests() {
     print('--- Life moments: effects, traits, memories and callbacks ---', 'info');
     const Pl = LES.Player, I = LES.I18n;
-    const orig = Pl.EVENTS.filter(e => !e.callback && !e.fresh && !e.inside && !e.id.startsWith('FR-') && !e.id.startsWith('CP-')), cbs = Pl.EVENTS.filter(e => e.callback && !e.fresh), fresh = Pl.EVENTS.filter(e => e.fresh);
+    const orig = Pl.EVENTS.filter(e => !e.callback && !e.fresh && !e.inside && !e.move && !e.id.startsWith('FR-') && !e.id.startsWith('CP-')), cbs = Pl.EVENTS.filter(e => e.callback && !e.fresh), fresh = Pl.EVENTS.filter(e => e.fresh);
     let noFx = [], noText = [];
     for (const e of Pl.EVENTS) {
       e.choices.forEach(c => { if (!Pl.effectsOf(e.id, c.id)) noFx.push(`${e.id}.${c.id}`); for (const k of [`ev.${e.id}.${c.id}`, `ev.${e.id}.${c.id}.res`]) if (I.t(k) === k) noText.push(k); });
@@ -5064,6 +5152,7 @@
       await playMatrixTests();
       await playtestFixTests();
       await playInsideTests();
+      await playMoveTests();
       await heldTests();
       await i18nSentenceTests();
       await tileTests();
@@ -5077,6 +5166,6 @@
     document.title = failed ? `FAILED ${failed}` : `PASSED ${passed}`;
   }
 
-  window.LES_TESTS = { runAll, playtestFixTests, playInsideTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
+  window.LES_TESTS = { runAll, playtestFixTests, playInsideTests, playMoveTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
   if (/[?&]autorun\b/.test(location.search)) runAll(); // e.g. headless: tests.html?autorun
 })(globalThis.LES);

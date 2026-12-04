@@ -244,10 +244,13 @@
   }
   function successionHtml(w) {
     const s = w.player, e = s.ended, who = w.people[e.id], heirs = Pl.heirs(w);
-    const res = Pl.search(w, UI._lifeSearch || '', 10);
-    return `${rememberHtml(w)}<div class="card"><h3>${esc(T(e.why === 'died' ? 'succ.died' : 'succ.left', { name: P.name(who), age: e.age }))}</h3>${s.spectator ? `<p class="muted">${esc(T('succ.watching'))}</p>` : `<p>${esc(T('succ.intro'))}</p>`}
-      <h4>${esc(T('succ.heirs'))}</h4>${heirs.length ? `<ul class="list-plain">${heirs.map(q => `<li><span>${UI.plink(w, q.id)} <small class="muted">${Math.floor(P.age(w, q))}</small></span><button class="ghost small" data-succ="${q.id}" data-how="heir">${esc(T('succ.take'))}</button></li>`).join('')}</ul>` : `<p class="muted">${esc(T('succ.noHeirs'))}</p>`}
-      <h4>${esc(T('succ.other'))}</h4><button class="ghost" data-succrandom="1">🎲 ${esc(T('succ.random'))}</button>
+    const res = Pl.search(w, UI._lifeSearch || '', 10), back = Pl.backHome ? Pl.backHome(w) : null, fam = Pl.family ? Pl.family(w) : [], same = Pl.sameAge ? Pl.sameAge(w) : null;
+    const backHtml = back ? `<div class="card"><p>🏠 ${esc(T('succ.back', { name: P.name(back) }))}</p><button data-succ="${back.id}" data-how="back">${esc(T('succ.continue', { name: back.first }))}</button></div>` : '';
+    const famHtml = fam.length ? `<h4>${esc(T('succ.family'))}</h4><ul class="list-plain">${fam.slice(0, 8).map(({ q, rel }) => `<li><span>${UI.plink(w, q.id)} <small class="muted">${esc(T(`succ.rel.${rel}`))} · ${Math.floor(P.age(w, q))}</small></span><button class="ghost small" data-succ="${q.id}" data-how="family">${esc(T('succ.take'))}</button></li>`).join('')}</ul>` : '';
+    const whyHtml = e.why === 'away' && e.reason ? `<p class="muted">${esc(T('succ.leftWhy', { why: T(`mv.why.${e.reason}`) }))}</p>` : '';
+    return `${rememberHtml(w)}${backHtml}<div class="card"><h3>${esc(T(e.why === 'died' ? 'succ.died' : 'succ.left', { name: P.name(who), age: e.age }))}</h3>${whyHtml}${s.spectator ? `<p class="muted">${esc(T('succ.watching'))}</p>` : `<p>${esc(T('succ.intro'))}</p>`}
+      <h4>${esc(T('succ.heirs'))}</h4>${heirs.length ? `<ul class="list-plain">${heirs.map(q => `<li><span>${UI.plink(w, q.id)} <small class="muted">${Math.floor(P.age(w, q))}</small></span><button class="ghost small" data-succ="${q.id}" data-how="heir">${esc(T('succ.take'))}</button></li>`).join('')}</ul>` : `<p class="muted">${esc(T('succ.noHeirs'))}</p>`}${famHtml}
+      <h4>${esc(T('succ.other'))}</h4>${same ? `<button class="ghost" data-succage="1">🎂 ${esc(T('succ.age'))}</button> ` : ''}<button class="ghost" data-succrandom="1">🎲 ${esc(T('succ.random'))}</button>
       <label class="life-search">${esc(T('succ.search'))} <input id="life-search" type="search" value="${esc(UI._lifeSearch || '')}" placeholder="${esc(T('succ.searchPh'))}" autocomplete="off"></label>
       <ul class="list-plain" id="life-search-res">${res.map(q => `<li><span>${UI.plink(w, q.id)} <small class="muted">${Math.floor(P.age(w, q))}</small></span><button class="ghost small" data-succ="${q.id}" data-how="chosen">${esc(T('succ.take'))}</button></li>`).join('')}</ul>
       ${s.spectator ? '' : `<button class="link" data-spectate="1">${esc(T('succ.spectate'))}</button>`}</div>
@@ -638,6 +641,7 @@
       if (b.dataset.choice) { say(Pl.choose(w, b.dataset.uid, b.dataset.choice)); return; }
       if (b.dataset.auto) { Pl.autoDecide(w, b.dataset.auto); redraw(); return; }
       if (b.dataset.succ) { const err = Pl.succeed(w, Number(b.dataset.succ), b.dataset.how); if (err) UI.toast(esc(T(`succ.err.${err}`))); else { UI._lifeSearch = ''; UI.app.focusPlayer(); } redraw(); return; }
+      if (b.dataset.succage) { const q = Pl.sameAge(w); if (q && !Pl.succeed(w, q.id, 'age')) UI.app.focusPlayer(); redraw(); return; }
       if (b.dataset.succrandom) { const q = Pl.randomHeir(w); if (q && !Pl.succeed(w, q.id, 'random')) UI.app.focusPlayer(); redraw(); return; }
       if (b.dataset.spectate) { Pl.spectate(w); redraw(); return; }
       if (b.dataset.watch) { if (!(LES.Room && LES.Room.watch && LES.Room.watch(UI.app.renderer, w))) UI.toast(esc(T('sport.noWatch'))); return; } // watch your last match in the stadium
@@ -788,6 +792,11 @@
     if (end && UI._lifeEnded !== `${end.id}-${end.day}`) { // the life just ended: say so, and pause to choose
       UI._lifeEnded = `${end.id}-${end.day}`;
       if (w.day - end.day <= 1) { const t = UI.toast(`🕯️ ${esc(T(end.why === 'died' ? 'succ.died' : 'succ.left', { name: P.name(w.people[end.id]), age: end.age }))}`, U.fmtDate(w.day), -1, true); if (t) t.onclick = () => UI.setTab('life'); if (!app.paused) app.togglePause(); UI.setTab('life'); }
+    }
+    const back = end && Pl.backHome ? Pl.backHome(w) : null;
+    if (back && UI._lifeBack !== `${end.id}-${end.day}`) { // the person you played has come back to town
+      UI._lifeBack = `${end.id}-${end.day}`;
+      const t = UI.toast(`🏠 ${esc(T('succ.back', { name: P.name(back) }))}`, U.fmtDate(w.day), -1, true); if (t) t.onclick = () => UI.setTab('life'); if (!app.paused) app.togglePause(); UI.setTab('life');
     }
     const inbox = s.inbox || [];
     if (tab) tab.dataset.count = inbox.length || '';
