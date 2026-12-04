@@ -3392,6 +3392,7 @@ LES.I18n.add('zh-Hans', {
   'g:Summer floods': "夏季水灾",
   'g:Winter floods': "冬季水灾",
   'g:Spring floods': "春季水灾",
+  'g:the owner sold it': "店主出售",
   'g:President': "主席",
   'g:Mayor': "市长",
   'g:Governor': "州长",

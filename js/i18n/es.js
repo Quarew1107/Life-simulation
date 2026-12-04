@@ -3435,6 +3435,7 @@ LES.I18n.add('es', {
   "g:Summer floods": "Inundaciones de verano",
   "g:Winter floods": "Inundaciones de invierno",
   "g:Spring floods": "Inundaciones de primavera",
+  "g:the owner sold it": "el dueño lo vendió",
   "g:President": "Presidente",
   "g:Mayor": "Alcalde",
   "g:Governor": "Gobernador",

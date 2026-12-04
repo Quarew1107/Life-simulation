@@ -3435,6 +3435,7 @@ LES.I18n.add('ko', {
   "g:Summer floods": "여름 홍수",
   "g:Winter floods": "겨울 홍수",
   "g:Spring floods": "봄 홍수",
+  "g:the owner sold it": "소유주가 매각",
   "g:President": "대통령",
   "g:Mayor": "시장",
   "g:Governor": "주지사",

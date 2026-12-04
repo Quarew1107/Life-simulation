@@ -3435,6 +3435,7 @@ LES.I18n.add('ja', {
   "g:Summer floods": "夏の洪水",
   "g:Winter floods": "冬の洪水",
   "g:Spring floods": "春の洪水",
+  "g:the owner sold it": "オーナーが売却",
   "g:President": "大統領",
   "g:Mayor": "市長",
   "g:Governor": "知事",

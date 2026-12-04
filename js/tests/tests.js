@@ -2840,8 +2840,10 @@
     const lang = LES.I18n.lang;
     await new Promise(r => LES.I18n.set('zh-Hans', r));
     let zh = '';
-    try { zh = LES.I18n.sentence(line); } finally { await new Promise(r => LES.I18n.set(lang || 'en', r)); }
+    let sold = '';
+    try { zh = LES.I18n.sentence(line); sold = LES.I18n.sentence('Embong Labs was sold for RM39.9k (the owner sold it)'); } finally { await new Promise(r => LES.I18n.set(lang || 'en', r)); }
     check('The flood news reads fully in Chinese (the four countries\' flood names are in the glossary)', /^季风水灾：12 户受灾/.test(zh), zh);
+    check('A business the played person sells reads fully in Chinese (round 2)', sold === 'Embong Labs以 RM39.9k 卖出（店主出售）', sold);
   }
 
   async function playMatrixTests() {
