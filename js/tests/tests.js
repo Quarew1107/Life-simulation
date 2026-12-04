@@ -2818,6 +2818,58 @@
 
   // PL-15: final integration. Every country with Play a Life off and on, regions, God Mode, saves, the cost of
   // the mode when it is off, a 2,500-person town, and the town's outcomes with a played life against none.
+  // Play a Life: time inside prison or rehab (Dec 2026): moments inside, good behaviour, early release, appeal, skip.
+  async function playInsideTests() {
+    print('--- Play a Life: time inside prison or rehab (Dec 2026) ---', 'info');
+    const Pl = LES.Player, I = LES.I18n, IN = Pl.INSIDE;
+    const ids = Pl.EVENTS.filter(e => e.inside).map(e => e.id);
+    check('13 moments inside (9 prison, 4 rehab), every one with its texts in English', ids.length === 13 && ids.every(id => { const e = Pl.eventById(id); return I.has(`ev.${id}.title`) && I.has(`ev.${id}.body`) && e.choices.every(c => I.has(`ev.${id}.${c.id}`) && I.has(`ev.${id}.${c.id}.res`)); }), ids.join(' '));
+    // A played adult sent to prison (after the first month, once the town has given everyone a class).
+    const mk = (seed, kind, months) => {
+      const w = new LES.World(Object.assign({}, LES.DEFAULTS, { seed, founders: 120, play: 'random', playStage: 'adult' }));
+      Pl.begin(w); while (w.player.waiting) w.step();
+      for (let d = 0; d < 40; d++) w.step();
+      const p = Pl.person(w); LES.Crime.admit(w, p, kind, months, 'test');
+      return { w, p, t0: w.day, until0: p.inst.until };
+    };
+    const run = (o, each) => { const seen = new Set(); for (let d = 0; d < 1500 && (o.p.inst || o.w.player.inside); d++) { o.w.step(); if (!o.p.inst) continue; for (const it of (o.w.player.inbox || []).slice()) { seen.add(it.ev); if (each) each(it); } } return seen; };
+    // 1. Left alone: only moments inside are offered, nothing is answered, the full sentence is served.
+    const a = mk('inside-a', 'prison', 24), seenA = run(a);
+    check('Inside, only the moments inside are offered (the first days first); left alone, the whole sentence is served', seenA.has('IN-001') && [...seenA].every(id => Pl.eventById(id).inside) && a.w.day >= a.until0 && a.w.player.insideLast && a.w.player.insideLast.early.key === 'in.sum.onTime' && a.w.checkInvariants().length === 0, [...seenA].join(' '));
+    // 2. The character answers (as at fast speed): released at two thirds with good behaviour.
+    const b = mk('inside-b', 'prison', 24); run(b, it => Pl.autoDecide(b.w, it.uid));
+    const servedB = b.w.day - b.t0, last = b.w.player.insideLast, m = (b.w.player.moments || []).filter(x => x.kind === 'released').pop();
+    check('Taking part with good behaviour: released at about two thirds of the sentence, with the big "free again" moment', last && last.early.key === 'in.sum.early' && servedB < (b.until0 - b.t0) * 0.75 && servedB >= (b.until0 - b.t0) * 0.6 && !!m && Pl.MOMENTS.released.big, `${servedB} of ${b.until0 - b.t0} days`);
+    // 3. Bad behaviour: the credit below 50 keeps them in for the full sentence.
+    const c = mk('inside-c', 'prison', 12); c.w.step(); Pl.insideOf(c.w, c.p).engaged = true;
+    run(c, it => { Pl.insideOf(c.w, c.p) && (Pl.insideOf(c.w, c.p).credit = 10); Pl.autoDecide(c.w, it.uid); });
+    check('Bad behaviour (credit under 50): no early release', c.w.player.insideLast && c.w.player.insideLast.early.key === 'in.sum.onTime' && c.w.day >= c.until0);
+    // 4. The appeal (forced to win, then to lose without money), the workshop wage (from the treasury) and the course.
+    const d = mk('inside-d', 'prison', 36); d.w.step();
+    const x = Pl.insideOf(d.w, d.p), win = IN.appealWin;
+    d.w.ledger.pay('GENESIS', d.p, 'cash', 10 * Pl.typicalPay(d.w)); const cashSet = d.p.cash;
+    IN.appealWin = 1;
+    let out; try { out = Pl.applyEffects(d.w, d.p, { appeal: 1 }, {}); } finally { IN.appealWin = win; }
+    const cutOk = out.some(i => i[0] === 'appeal' && i[1] === 'won') && d.p.inst.until < d.until0 && d.p.cash < cashSet;
+    const again = Pl.applyEffects(d.w, d.p, { appeal: 1 }, {});
+    const w1 = Pl.applyEffects(d.w, d.p, { wage: 1 }, {});
+    Pl.applyEffects(d.w, d.p, { course: 1 }, {}); const c2 = Pl.applyEffects(d.w, d.p, { course: 1 }, {});
+    check('An appeal (here forced to win) cuts the rest of the sentence and costs the fee; only one appeal per sentence', cutOk && !again.some(i => i[0] === 'appeal'));
+    check('Workshop pay (through the ledger); a second course step finishes the trade course', w1.some(i => i[0] === 'wage') && x.wage > 0 && c2.some(i => i[0] === 'course' && i[1] === 2));
+    const hadVoc = d.p.quals.includes('VOC'); run(d);
+    check('Released after the course: a vocational certificate (if they had none), the books still balance', (hadVoc || d.p.quals.includes('VOC') || !LES.C.QUALS.VOC) && d.w.checkInvariants().length === 0, d.w.checkInvariants().slice(0, 2).join(' '));
+    // 5. Rehab and the skip: the character decides every moment inside at once.
+    const e = mk('inside-e', 'rehab', 9); e.w.step(); Pl.insideSkip(e.w, true);
+    let open = 0; run(e, () => { open++; });
+    const me = (e.w.player.moments || []).filter(y => y.kind === 'released').pop();
+    check('Rehab with "skip to release": no moment inside is left waiting, and the release card names rehab', open === 0 && !!me && I.t('moment.released', me.params).includes('rehab'), `${open} open`);
+    // 6. The release card reads properly in every language.
+    const texts = [];
+    for (const lang of ['zh-Hans', 'ja', 'ko', 'es']) { await new Promise(r => I.set(lang, r)); texts.push(I.t('moment.released', m.params), I.t('ev.IN-004.body', { other: 'A' })); }
+    await new Promise(r => I.set('en', r));
+    check('The release card and the moments read in all five languages (no leftover {names})', texts.every(t => t && !/\{\w+\}|moment\.|ev\.IN/.test(t)), texts.find(t => /\{\w+\}/.test(t)) || '');
+  }
+
   // Playtest fixes (Dec 2026): getting back with an ex is a small moment; the flood news in Chinese.
   async function playtestFixTests() {
     print('--- Playtest fixes (Dec 2026): back together, flood news in Chinese ---', 'info');
@@ -3276,7 +3328,7 @@
   async function momentTests() {
     print('--- Life moments: effects, traits, memories and callbacks ---', 'info');
     const Pl = LES.Player, I = LES.I18n;
-    const orig = Pl.EVENTS.filter(e => !e.callback && !e.fresh && !e.id.startsWith('FR-') && !e.id.startsWith('CP-')), cbs = Pl.EVENTS.filter(e => e.callback && !e.fresh), fresh = Pl.EVENTS.filter(e => e.fresh);
+    const orig = Pl.EVENTS.filter(e => !e.callback && !e.fresh && !e.inside && !e.id.startsWith('FR-') && !e.id.startsWith('CP-')), cbs = Pl.EVENTS.filter(e => e.callback && !e.fresh), fresh = Pl.EVENTS.filter(e => e.fresh);
     let noFx = [], noText = [];
     for (const e of Pl.EVENTS) {
       e.choices.forEach(c => { if (!Pl.effectsOf(e.id, c.id)) noFx.push(`${e.id}.${c.id}`); for (const k of [`ev.${e.id}.${c.id}`, `ev.${e.id}.${c.id}.res`]) if (I.t(k) === k) noText.push(k); });
@@ -4853,7 +4905,7 @@
     CR.admit(wp, me, 'prison', 12, 'test');
     for (let d = 0; d < 300; d++) wp.step();
     const evs = (wp.player.journal || []).slice(j0).filter(j => j.kind === 'event');
-    check('Play a Life: no life events are offered while your character is in prison', me.inst && !evs.length && !(wp.player.inbox || []).length, evs.map(j => j.ev).join(', '));
+    check('Play a Life: in prison only the moments inside are offered (Dec 2026: player-inside.js)', me.inst && evs.every(j => (Pl.eventById(j.ev) || {}).inside) && (wp.player.inbox || []).every(it => (Pl.eventById(it.ev) || {}).inside), evs.map(j => j.ev).join(', '));
     const worked = Object.assign(Object.create(Object.getPrototypeOf(me)), me, { job: null, enrol: null, retired: false, manages: -1, inst: null, earned: Object.assign({}, me.earned, { wages: 1000 }) });
     check('"Your first full-time job" is only for someone who never worked', !Pl.CONDITIONS.seekingWork(wp, worked));
   }
@@ -5011,6 +5063,7 @@
       await playPacingTests();
       await playMatrixTests();
       await playtestFixTests();
+      await playInsideTests();
       await heldTests();
       await i18nSentenceTests();
       await tileTests();
@@ -5024,6 +5077,6 @@
     document.title = failed ? `FAILED ${failed}` : `PASSED ${passed}`;
   }
 
-  window.LES_TESTS = { runAll, playtestFixTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
+  window.LES_TESTS = { runAll, playtestFixTests, playInsideTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
   if (/[?&]autorun\b/.test(location.search)) runAll(); // e.g. headless: tests.html?autorun
 })(globalThis.LES);

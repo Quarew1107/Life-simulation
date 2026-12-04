@@ -273,7 +273,11 @@
     const s = st(w), p = Pl.person(w);
     if (!p || !p.alive || p.away) return;
     s.inbox = s.inbox || []; s.evCool = s.evCool || {};
-    if (p.inst) { s.inbox = []; return; } // in prison, rehab or the lock-up: no life events; open ones lapse quietly
+    if (p.inst) { // in prison, rehab or the lock-up: only the moments inside (player-inside.js); other open ones lapse quietly
+      s.inbox = s.inbox.filter(x => (Pl.eventById(x.ev) || {}).inside);
+      if (!Pl.insideOf || !Pl.insideOf(w, p)) return;
+      const o = only; only = e => !!e.inside && (!o || o(e));
+    }
     const age = Math.floor(P.age(w, p)), stage = Pl.stageOf(age), R = rng(w);
     const cands = [];
     for (const e of Pl.EVENTS) {
@@ -295,6 +299,7 @@
     s.inbox.push(item);
     s.evCool[e.id] = w.day + e.cooldown;
     journal(w, { kind: 'event', ev: e.id, key: 'evt.offered', params: { title: { key: `ev.${e.id}.title`, params: item.params } }, imp: item.quiet ? 1 : (e.imp || 1) });
+    if (e.inside && Pl.insideOf(w, p) && Pl.insideOf(w, p).skip) Pl.autoDecide(w, item.uid); // (skipping to release: the character decides at once)
   }
   // Unanswered events pass: nothing is done for you (your character's own routine carries on).
   function expireInbox(w) {

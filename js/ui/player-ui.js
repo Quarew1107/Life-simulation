@@ -18,7 +18,7 @@
 
   function status(w, p) {
     if (!p.alive) return T('life.status.dead');
-    if (p.inst) return T('life.status.held');
+    if (p.inst) { const x = Pl.insideOf && Pl.insideOf(w, p); return x ? T('in.status', { place: { key: `in.place.${x.kind}` }, date: U.fmtDate(p.inst.until) }) : T('life.status.held'); }
     if (p.job) return T('life.status.job', { job: p.job.title, pay: U.fmtMoney(p.job.salary) });
     if (p.manages >= 0 && w.biz[p.manages]) return T('life.status.owner', { biz: w.biz[p.manages].name });
     if (p.enrol) return T('life.status.study');
@@ -473,6 +473,13 @@
     return `<div class="life-char"><div class="life-traits">${tr}</div><small class="muted">${esc(T('life.rep', { n: Math.round(c.rep) }))}${close}${susp}</small></div>`;
   }
 
+  // Time inside (player-inside.js): the good-behaviour credit and the skip to release.
+  function insideHtml(w, p) {
+    const x = Pl.insideOf && Pl.insideOf(w, p);
+    if (!x) return '';
+    const note = x.early ? 'in.early' : x.credit >= Pl.INSIDE.need ? 'in.earlyOn' : 'in.earlyOff';
+    return `<div class="life-inside"><small class="muted">${esc(T('in.credit', { n: Math.round(x.credit) }))} · ${esc(T(note))}</small> ${x.skip ? `<small>${esc(T('in.skipping'))}</small>` : `<button class="ghost small" data-skipin="1" title="${esc(T('in.skipTip'))}">⏩ ${esc(T('in.skip'))}</button>`}</div>`;
+  }
   function headHtml(w, p, sm) {
     const goal = p.goal && LES.Goals ? LES.Goals.DEFS[p.goal.id] : null, prog = goal && goal.progress ? U.clamp(goal.progress(w, p, p.goal), 0, 1) : 0;
     const goals = P.age(w, p) >= 16 && Pl.goals ? Pl.goals(w, p) : [];
@@ -480,7 +487,7 @@
         <div class="life-pic"><canvas class="portrait" id="life-portrait" width="64" height="88" aria-hidden="true"></canvas>${LES.Album && LES.Album.available() ? `<button class="ghost life-album" data-album="1" title="${esc(T('album.tip'))}">📷 ${esc(T('ui.album'))}</button>` : ''}</div>
         <div class="life-who"><div class="life-name">${esc(sm.name)}</div>
           <div class="muted">${esc(T('life.ageStage', { age: sm.age, stage: T(`life.${sm.stage}`) }))}${UI.app.region ? ` · ${esc(LES.townName(w))}` : ''}</div>
-          <div>${esc(status(w, p))}</div>
+          <div>${esc(status(w, p))}</div>${insideHtml(w, p)}
           ${p.alive ? `<div class="life-mood">“${esc(LES.I18n.render(Pl.mood(w, p)))}”</div>` : ''}
           ${p.adult || p.nw > 0 ? `<div class="life-money">${esc(T('life.cash'))} <b>${U.fmtMoney(p.cash)}</b> · ${esc(T('life.worth'))} <b>${U.fmtMoney(p.nw)}</b></div>` : ''}</div>
         ${p.alive ? `<div class="life-rings">${ring(p.health, T('life.health'), 'var(--green)')}${ring(p.happy, T('life.happy'), 'var(--teal)')}${ring(p.stress, T('life.stress'), 'var(--red)')}</div>` : ''}
@@ -627,6 +634,7 @@
       if (b.dataset.schoolpage) { UI._schoolPid = Number(b.dataset.schoolpage); if (UI.lifeView === 'C' && !UI.storyHidden && el.closest && el.closest('.life-story')) UI.storySheet = 'school'; else { UI._schoolFrom = UI.lifePage; UI.lifePage = 'school'; } redraw(); el.scrollTop = 0; return; }
       if (b.dataset.choosesch) { say(Pl.plan(w, 'CHOOSE_SCHOOL', { pid: Number(b.dataset.pid), tier: b.dataset.choosesch })); return; }
       if (b.dataset.cancel) { Pl.cancel(w, b.dataset.cancel); redraw(); return; }
+      if (b.dataset.skipin) { Pl.insideSkip(w, true); redraw(); UI.app.setSpeed(6); return; } // (to release at 100 days a second; the release moment slows it to 1x)
       if (b.dataset.choice) { say(Pl.choose(w, b.dataset.uid, b.dataset.choice)); return; }
       if (b.dataset.auto) { Pl.autoDecide(w, b.dataset.auto); redraw(); return; }
       if (b.dataset.succ) { const err = Pl.succeed(w, Number(b.dataset.succ), b.dataset.how); if (err) UI.toast(esc(T(`succ.err.${err}`))); else { UI._lifeSearch = ''; UI.app.focusPlayer(); } redraw(); return; }
