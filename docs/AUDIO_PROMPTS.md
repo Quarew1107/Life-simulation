@@ -129,3 +129,7 @@ drums", "less busy melody", "more festive", "brighter", "without the drums at th
 makes four: `UI click.wav`, `milestone chime.wav`, `hired or promoted jingle.wav` and `cha-ching.wav`. They are
 built from sine waves, shaped noise and a small echo. They don't use any recording or sample, so the project owns
 them outright. Step 3 adds the rest once the owner likes the style.
+
+## Step 3 (music): done Dec 4 2026
+
+`python tools/prep-music.py` turns the downloads in `Sound effects new/` into the game's tracks in `Sound effects/` (cuts the fade-out, crossfades the loop join, levels loops to -20 dB and festival cues to -17 dB). To replace one track later, put the new download in `Sound effects new/` with the same name and run the script again.
