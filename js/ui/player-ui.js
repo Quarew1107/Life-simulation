@@ -256,7 +256,8 @@
     const res = Pl.search(w, UI._lifeSearch || '', 10), back = Pl.backHome ? Pl.backHome(w) : null, fam = Pl.family ? Pl.family(w) : [], same = Pl.sameAge ? Pl.sameAge(w) : null;
     const backHtml = back ? `<div class="card"><p>🏠 ${esc(T('succ.back', { name: P.name(back) }))}</p><button data-succ="${back.id}" data-how="back">${esc(T('succ.continue', { name: back.first }))}</button></div>` : '';
     const famHtml = fam.length ? `<h4>${esc(T('succ.family'))}</h4><ul class="list-plain">${fam.slice(0, 8).map(({ q, rel }) => `<li><span>${UI.plink(w, q.id)} <small class="muted">${esc(T(`succ.rel.${rel}`))} · ${Math.floor(P.age(w, q))}</small></span><button class="ghost small" data-succ="${q.id}" data-how="family">${esc(T('succ.take'))}</button></li>`).join('')}</ul>` : '';
-    const whyHtml = e.why === 'away' && e.reason ? `<p class="muted">${esc(T('succ.leftWhy', { why: T(`mv.why.${e.reason}`) }))}</p>` : '';
+    const whyHtml = (e.why === 'away' && e.reason ? `<p class="muted">${esc(T('succ.leftWhy', { why: T(`mv.why.${e.reason}`) }))}</p>` : '')
+      + (e.how ? `<p class="muted">📜 ${esc(T('how.line', { hap: e.how.hap, pct: e.how.pct, won: e.how.won, lost: e.how.lost }))}${e.how.best ? ` ${esc(T('how.best', { what: T(`pz.m.${e.how.best}`) }))}` : ''}${e.how.worst ? ` ${esc(T('how.worst', { what: T(`pz.m.${e.how.worst}`) }))}` : ''}</p>` : '');
     return `${rememberHtml(w)}${backHtml}<div class="card"><h3>${esc(T(e.why === 'died' ? 'succ.died' : 'succ.left', { name: P.name(who), age: e.age }))}</h3>${whyHtml}${s.spectator ? `<p class="muted">${esc(T('succ.watching'))}</p>` : `<p>${esc(T('succ.intro'))}</p>`}
       <h4>${esc(T('succ.heirs'))}</h4>${heirs.length ? `<ul class="list-plain">${heirs.map(q => `<li><span>${UI.plink(w, q.id)} <small class="muted">${Math.floor(P.age(w, q))}</small></span><button class="ghost small" data-succ="${q.id}" data-how="heir">${esc(T('succ.take'))}</button></li>`).join('')}</ul>` : `<p class="muted">${esc(T('succ.noHeirs'))}</p>`}${famHtml}
       <h4>${esc(T('succ.other'))}</h4>${same ? `<button class="ghost" data-succage="1">🎂 ${esc(T('succ.age'))}</button> ` : ''}<button class="ghost" data-succrandom="1">🎲 ${esc(T('succ.random'))}</button>
@@ -486,6 +487,13 @@
   }
 
   // Time inside (player-inside.js): the good-behaviour credit and the skip to release.
+  // Worries, comforts and lasting marks (player-pressure.js): why the character feels the way they do.
+  function pressureHtml(w, p) {
+    const v = Pl.pressureView && Pl.pressureView(w, p);
+    if (!v || !(v.worries.length + v.comforts.length + v.marks.length)) return '';
+    const chip = (k, cls) => `<span class="chip ${cls}" title="${esc(T(`pz.tip.${k}`))}">${esc(T(`pz.${k}`))}</span>`;
+    return `<div class="life-pressure">${v.worries.map(k => chip(k, 'bad')).join('')}${v.marks.map(k => chip(`m.${k}`, Pl.MARK[k][0] < 0 ? 'bad' : 'good')).join('')}${v.comforts.map(k => chip(k, 'good')).join('')}</div>`;
+  }
   function insideHtml(w, p) {
     const x = Pl.insideOf && Pl.insideOf(w, p);
     if (!x) return '';
@@ -499,7 +507,7 @@
         <div class="life-pic"><canvas class="portrait" id="life-portrait" width="64" height="88" aria-hidden="true"></canvas>${LES.Album && LES.Album.available() ? `<button class="ghost life-album" data-album="1" title="${esc(T('album.tip'))}">📷 ${esc(T('ui.album'))}</button>` : ''}</div>
         <div class="life-who"><div class="life-name">${esc(sm.name)}</div>
           <div class="muted">${esc(T('life.ageStage', { age: sm.age, stage: T(`life.${sm.stage}`) }))}${UI.app.region ? ` · ${esc(LES.townName(w))}` : ''}</div>
-          <div>${esc(status(w, p))}</div>${insideHtml(w, p)}
+          <div>${esc(status(w, p))}</div>${insideHtml(w, p)}${pressureHtml(w, p)}
           ${p.alive ? `<div class="life-mood">“${esc(LES.I18n.render(Pl.mood(w, p)))}”</div>` : ''}
           ${p.adult || p.nw > 0 ? `<div class="life-money">${esc(T('life.cash'))} <b>${U.fmtMoney(p.cash)}</b> · ${esc(T('life.worth'))} <b>${U.fmtMoney(p.nw)}</b></div>` : ''}</div>
         ${p.alive ? `<div class="life-rings">${ring(p.health, T('life.health'), 'var(--green)')}${ring(p.happy, T('life.happy'), 'var(--teal)')}${ring(p.stress, T('life.stress'), 'var(--red)')}</div>` : ''}

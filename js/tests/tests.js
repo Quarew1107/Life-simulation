@@ -2870,6 +2870,48 @@
     check('The release card and the moments read in all five languages (no leftover {names})', texts.every(t => t && !/\{\w+\}|moment\.|ev\.IN/.test(t)), texts.find(t => /\{\w+\}/.test(t)) || '');
   }
 
+  // Play a Life: choices that matter (Dec 2026): worries, bold gambles, lasting marks, how it went.
+  async function playPressureTests() {
+    print('--- Play a Life: choices that matter (Dec 2026) ---', 'info');
+    const Pl = LES.Player, P = LES.P, I = LES.I18n;
+    const mk = (played) => {
+      const w = new LES.World(Object.assign({}, LES.DEFAULTS, { seed: 'pressure-1', founders: 120, play: 'random', playStage: 'adult' }));
+      Pl.begin(w); for (let d = 0; d < 40; d++) w.step();
+      w.player.played = played;
+      return { w, p: Pl.person(w) };
+    };
+    // 1. Twin towns: the same person runs out of money; only the one being played feels the worry.
+    const A = mk(false), B = mk(true);
+    for (const o of [A, B]) { if (P.invValue(o.w, o.p) > 0) LES.Finance.raiseCash(o.w, o.p, P.invValue(o.w, o.p) + 1, 'test'); const take = Math.max(0, o.p.cash - Math.round(o.p.mcost * 0.3)); o.w.ledger.spend(o.p, 'cash', 'MERCHANT', take); }
+    for (let d = 0; d < 120; d++) { A.w.step(); B.w.step(); if (d % 10 === 0) for (const o of [A, B]) { const take = Math.max(0, o.p.cash - Math.round(o.p.mcost * 0.3)); o.w.ledger.spend(o.p, 'cash', 'MERCHANT', take); } } // (kept short of money)
+    check('Not yet playing: no pressure is added (the town runs exactly as before)', A.p.lifeMod === undefined && A.p.lifeStress === undefined);
+    const wB = Pl.worries(B.w, B.p);
+    check('Short of money while playing: a money worry, lower happiness than the twin who is not played', (wB.includes('money') || wB.includes('debt')) && B.p.lifeMod < 0 && B.p.happy < A.p.happy - 3, `worries ${wB.join(',')} mod ${B.p.lifeMod} happy ${Math.round(B.p.happy)} vs ${Math.round(A.p.happy)}`);
+    check('The hub shows the worries', !!Pl.pressureView(B.w, B.p) && Pl.pressureView(B.w, B.p).worries.length > 0);
+    // 2. A lasting mark (here: bankruptcy) is journaled and weighs on happiness for years.
+    const C = mk(true); C.w.step(); for (let d = 0; d < 31; d++) C.w.step();
+    C.p.bankruptUntil = C.w.day + 5 * 365; for (let d = 0; d < 31; d++) C.w.step();
+    check('A lasting mark: bankruptcy is noted in the journal and lowers the happiness target', (C.w.player.marks || []).some(m => m.kind === 'bankrupt') && (C.w.player.journal || []).some(j => j.key === 'mark.bankrupt') && C.p.lifeMod < -10, `${C.p.lifeMod}`);
+    // 3. Bold choices: mostly pay off, sometimes backfire, about even on average.
+    const D = mk(true); let won = 0, sum = 0; const n = 300;
+    for (let i = 0; i < n; i++) { D.p.happy = 50; D.p.stress = 30; const out = Pl.applyEffects(D.w, D.p, { trait: ['brave'] }, {}); if (out.some(x => x[0] === 'bold' && x[1] === 'win')) won++; sum += D.p.happy - 50; }
+    const plain = Pl.applyEffects(D.w, D.p, { happy: 2 }, {});
+    check('Bold choices: about 65% pay off, about even on average; ordinary choices are not gambles', won / n > 0.57 && won / n < 0.73 && Math.abs(sum / n) < 1 && !plain.some(x => x[0] === 'bold') && D.w.checkInvariants().length === 0, `${won}/${n}, mean ${(sum / n).toFixed(2)}`);
+    const fx = Pl.fxText([['bold', 'lose'], ['happy', -6]]);
+    check('The result says when a bold choice backfired', /backfired/.test(I.t(fx.key, fx.params)));
+    // 4. How it went, and a fresh start for the next life.
+    D.w.die(D.p, 'test'); D.w.step(); D.w.step();
+    const how = D.w.player.ended && D.w.player.ended.how;
+    check('When the life ends: average happiness, wealth rank and bold choices are summed up', !!how && how.hap > 0 && how.pct >= 0 && how.pct <= 100 && how.won + how.lost === n && /paid off/.test(I.t('how.line', how)) && D.p.lifeMod === undefined);
+    const q = Pl.randomHeir(D.w); Pl.succeed(D.w, q.id, 'random');
+    check('The next life starts with no marks or bold record', !D.w.player.marks && !D.w.player.boldWon && !D.w.player.hapN);
+    // 5. Texts in every language.
+    const texts = [];
+    for (const lang of ['en', 'zh-Hans', 'ja', 'ko', 'es']) { await new Promise(r => I.set(lang, r)); texts.push(I.t('pz.money'), I.t('pz.m.bankrupt'), I.t('mark.windfall'), I.t('fx.bold.win'), I.t('how.line', { hap: 70, pct: 40, won: 3, lost: 2 }), I.t('how.worst', { what: I.t('pz.m.loss') })); }
+    await new Promise(r => I.set('en', r));
+    check('The worries, marks and summary read in all five languages', texts.every(x => x && !/\{\w+\}|pz\.|mark\.|how\./.test(x)), texts.find(x => /\{\w+\}|pz\.|how\./.test(x)) || '');
+  }
+
   // Play a Life: the road to a talent career (Dec 2026): the path on the card, city lessons, a big break.
   async function playTalentPathTests() {
     print('--- Play a Life: the road to a talent career (Dec 2026) ---', 'info');
@@ -5211,6 +5253,7 @@
       await playInsideTests();
       await playMoveTests();
       await playTalentPathTests();
+      await playPressureTests();
       await heldTests();
       await i18nSentenceTests();
       await tileTests();
@@ -5224,6 +5267,6 @@
     document.title = failed ? `FAILED ${failed}` : `PASSED ${passed}`;
   }
 
-  window.LES_TESTS = { runAll, playtestFixTests, playInsideTests, playMoveTests, playTalentPathTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
+  window.LES_TESTS = { runAll, playtestFixTests, playInsideTests, playMoveTests, playTalentPathTests, playPressureTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
   if (/[?&]autorun\b/.test(location.search)) runAll(); // e.g. headless: tests.html?autorun
 })(globalThis.LES);

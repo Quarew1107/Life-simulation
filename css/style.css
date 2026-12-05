@@ -133,6 +133,9 @@ input:focus, select:focus, button:focus-visible { outline: 2px solid var(--teal)
 .chip { font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); background: #141b23; white-space: nowrap; }
 .chip.strat { border-color: var(--c); color: var(--c); }
 .chip.dead { border-color: var(--red); color: var(--red); }
+.life-pressure { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.chip.bad { border-color: var(--red); color: var(--red); }
+.chip.good { border-color: var(--teal); color: var(--teal); }
 /* Side panel resize grip (left edge) */
 #side-grip { position: absolute; left: -4px; top: 0; bottom: 0; width: 8px; cursor: col-resize; z-index: 5; touch-action: none; }
 #side-grip::after { content: ''; position: absolute; left: 3px; top: 0; bottom: 0; width: 2px; background: transparent; transition: background .15s; }
