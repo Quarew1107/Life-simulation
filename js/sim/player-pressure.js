@@ -18,24 +18,28 @@
 
   // ---- 1. Worries and comforts ----
   // [happiness target shift, stress a day]
-  Pl.WORRY = { money: [-10, 0.12], debt: [-6, 0.1], bankrupt: [-8, 0.1], jobless: [-6, 0.08], prison: [-6, 0.05], lonely: [-6, 0.03], cushion: [4, 0], home: [3, 0] };
+  // Money weighs hardest (the owner asked for this, Dec 5 2026): short of money, broke on top of that, and where you
+  // stand against the rest of town (the poorest fifth of adults, or the best-off fifth).
+  Pl.WORRY = { money: [-14, 0.2], broke: [-8, 0.2], debt: [-8, 0.12], bankrupt: [-10, 0.12], poorer: [-5, 0.04], jobless: [-6, 0.08], prison: [-6, 0.05], lonely: [-6, 0.03], cushion: [4, 0], home: [3, 0], wellOff: [4, 0] };
   Pl.worries = function (w, p) {
     const s = st(w), out = [];
     if (!s || !p || !p.alive || p.away) return out;
     const adult = P.isAdult(w, p), age = P.age(w, p);
     if (p.inst) out.push('prison');
     if (adult && !p.inst && p.cash + P.invValue(w, p) < p.mcost) out.push('money'); // (savings in investments count)
+    if (adult && !p.inst && (p.nw < 0 || p.cash + P.invValue(w, p) < 0.25 * p.mcost)) out.push('broke');
     if (adult && ((p.arrears || 0) > 0 || (p.medArrears || 0) > 0)) out.push('debt');
     if (p.bankruptUntil > w.day) out.push('bankrupt');
     if (adult && age < 60 && (s.pzJobless || 0) >= 6) out.push('jobless');
     if (adult && age >= 25 && p.partnerId === null && !(s.friends || []).length) out.push('lonely');
     if (adult && p.cash + P.invValue(w, p) >= 6 * p.mcost) out.push('cushion');
     if (adult && p.own) out.push('home');
+    if (adult && s.pzRank !== undefined) { if (s.pzRank < 20) out.push('poorer'); else if (s.pzRank >= 80) out.push('wellOff'); }
     return out;
   };
 
   // ---- 3. Lasting marks: [happiness, years to fade] ----
-  Pl.MARK = { bankrupt: [-12, 4], bizFail: [-8, 3], breakup: [-8, 2], loss: [-10, 3], prison: [-8, 3], promoted: [5, 2], qual: [5, 3], windfall: [8, 2], lostSavings: [-10, 3] };
+  Pl.MARK = { bankrupt: [-15, 4], bizFail: [-8, 3], breakup: [-8, 2], loss: [-10, 3], prison: [-8, 3], promoted: [5, 2], qual: [5, 3], windfall: [8, 2], lostSavings: [-14, 3] };
   const markNow = (w, m) => { const [v, yrs] = Pl.MARK[m.kind], left = 1 - (w.day - m.day) / (yrs * 365); return left > 0 ? v * left : 0; };
   function addMark(w, p, kind) {
     const s = st(w), m = { kind, day: w.day };
@@ -67,12 +71,16 @@
     const jobless = P.isAdult(w, p) && !p.job && p.manages < 0 && !p.retired && !p.enrol && !p.inst;
     s.pzJobless = jobless ? (s.pzJobless || 0) + 1 : 0;
     spotMarks(w, p);
+    if (P.isAdult(w, p)) { // wealth rank among the town's adults (percent poorer than you)
+      const adults = w.living.filter(q => q !== p && q.alive && !q.away && P.isAdult(w, q));
+      s.pzRank = adults.length ? Math.round(100 * adults.filter(q => q.nw < p.nw).length / adults.length) : 50;
+    } else delete s.pzRank;
     s.marks = (s.marks || []).filter(m => markNow(w, m) !== 0);
     if (!s.played) { delete p.lifeMod; delete p.lifeStress; return; } // (nothing until the player takes part)
     let mod = 0, stress = 0;
     for (const k of Pl.worries(w, p)) { mod += Pl.WORRY[k][0]; stress += Pl.WORRY[k][1]; }
     for (const m of s.marks) mod += markNow(w, m);
-    p.lifeMod = Math.round(U.clamp(mod, -30, 12) * 10) / 10; p.lifeStress = Math.round(stress * 100) / 100;
+    p.lifeMod = Math.round(U.clamp(mod, -35, 14) * 10) / 10; p.lifeStress = Math.round(stress * 100) / 100;
     if (!p.lifeMod) delete p.lifeMod;
     if (!p.lifeStress) delete p.lifeStress;
     s.lifeModId = p.id;
@@ -124,7 +132,7 @@
   const baseSucceed = Pl.succeed;
   Pl.succeed = function (w, pid, how) {
     const err = baseSucceed(w, pid, how), s = st(w);
-    if (!err && how !== 'back') for (const k of ['marks', 'marksAll', 'boldWon', 'boldLost', 'hapSum', 'hapN', 'pz', 'pzJobless', 'pzNw']) delete s[k];
+    if (!err && how !== 'back') for (const k of ['marks', 'marksAll', 'boldWon', 'boldLost', 'hapSum', 'hapN', 'pz', 'pzJobless', 'pzNw', 'pzRank']) delete s[k];
     return err;
   };
   // The hub: worries, comforts and fresh marks (newest first).
