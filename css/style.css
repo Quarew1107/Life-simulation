@@ -593,11 +593,11 @@ button.off { opacity: .5; filter: grayscale(.6); cursor: help; }
 .life-day { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; margin: 8px 0 6px; }
 .life-day i { height: 12px; border-radius: 3px; background: #26303b; }
 .g-work { background: var(--gold) !important; } .g-money { background: var(--teal) !important; } .g-love { background: #ff8fb1 !important; }
-.g-health { background: var(--green) !important; } .g-learn { background: var(--blue) !important; } .g-community { background: #a98bff !important; }
+.g-passion { background: #ff9f43 !important; } .g-health { background: var(--green) !important; } .g-learn { background: var(--blue) !important; } .g-community { background: #a98bff !important; }
 .life-chips { display: flex; flex-wrap: wrap; gap: 5px; }
 .life-chip { display: inline-flex; align-items: center; gap: 5px; background: var(--panel-2) !important; border: 1px solid var(--line); border-left: 4px solid var(--line); border-radius: 12px; padding: 2px 4px 2px 8px; font-size: 12px; }
 .life-chip.g-work { border-left-color: var(--gold); } .life-chip.g-money { border-left-color: var(--teal); } .life-chip.g-love { border-left-color: #ff8fb1; }
-.life-chip.g-health { border-left-color: var(--green); } .life-chip.g-learn { border-left-color: var(--blue); } .life-chip.g-community { border-left-color: #a98bff; }
+.life-chip.g-passion { border-left-color: #ff9f43; } .life-chip.g-health { border-left-color: var(--green); } .life-chip.g-learn { border-left-color: var(--blue); } .life-chip.g-community { border-left-color: #a98bff; }
 .life-chip small { color: var(--muted); }
 .life-chip .x { background: none; border: none; color: var(--muted); padding: 0 4px; font-weight: 700; }
 .life-chip .x:hover { color: var(--red); }

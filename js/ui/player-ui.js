@@ -29,8 +29,8 @@
   const bar = (label, v, cls) => `<div class="life-stat"><span>${esc(label)}</span><div class="life-bar ${cls || ''}"><i style="width:${U.clamp(Math.round(v), 0, 100)}%"></i></div><b>${Math.round(v)}</b></div>`;
 
   // Categories by life stage: only Work does something so far; the others say so honestly.
-  const CATS = ['work', 'learn', 'money', 'love', 'health', 'community'];
-  const catsFor = stage => (stage === 'baby' ? ['care'] : stage === 'child' || stage === 'teen' ? ['care', 'learn', 'friends'] : CATS.concat('friends')); // adults have friends too (plan part 4)
+  const CATS = ['work', 'learn', 'money', 'love', 'health', 'passion', 'community']; // passion: sports and arts (Dec 2026)
+  const catsFor = stage => (stage === 'baby' ? ['care'] : stage === 'child' || stage === 'teen' ? ['care', 'learn', 'passion', 'friends'] : CATS.concat('friends')); // adults have friends too (plan part 4)
   // Children and teens: study pace, a club, pocket money (carers decide and pay).
   function learnHtml(w, p) {
     const s = w.player, eff = s.effort || 'steady', g = Pl.carerOf(w, p), waiting = k => s.pending.some(c => c.kind === k);
@@ -47,7 +47,7 @@
       school = `<h4>${esc(T('learn.school'))}</h4><p>${esc(T('learn.schoolNow', { school: T(`school.${cur}`) }))}${asked ? ` <small class="muted">· ${esc(T('school.asked'))}</small>` : ''}</p><button class="ghost small" data-schoolpage="-1">🎒 ${esc(T('love.compare'))}</button>`;
     }
     const plan = P.age(w, p) >= 14 ? `<h4>${esc(T('learn.plan'))}</h4><p class="muted">${s.plan ? esc(T('learn.planNow', { plan: T(`plan.${s.plan}`) })) : esc(T('learn.planNone'))}</p><div class="life-cats">${['degree', 'vocational', 'work'].map(k => `<button class="${s.plan === k ? 'on' : ''}" data-plan="${k}">${esc(T(`plan.${k}`))}</button>`).join('')}</div>` : '';
-    return `${school}<h4>${esc(T('learn.effort'))}</h4><div class="life-cats" role="group">${effBtns}</div><h4>${esc(T('learn.club'))}</h4>${club}<h4>${esc(T('learn.allowance'))}</h4>${allow}${plan}<p class="note">${esc(T('learn.note'))}</p>${sportHtml(w, p)}${festHtml(w, p)}`;
+    return `${school}<h4>${esc(T('learn.effort'))}</h4><div class="life-cats" role="group">${effBtns}</div><h4>${esc(T('learn.club'))}</h4>${club}<h4>${esc(T('learn.allowance'))}</h4>${allow}${plan}<p class="note">${esc(T('learn.note'))}</p>${festHtml(w, p)}`;
   }
   // Adults: courses (real admission and places), current studies.
   function adultLearnHtml(w, p) {
@@ -171,7 +171,11 @@
     h += `<div class="life-cats" role="group"><span class="muted small">${esc(T('sport.load'))}</span>${['light', 'normal', 'hard'].map(k => `<button class="${c.load === k ? 'on' : ''}" data-train="${k}" aria-pressed="${c.load === k}">${esc(T(`sport.load.${k}`))}</button>`).join('')}</div>`;
     h += `<div class="life-cats"><button data-enter="1" ${busy('ENTER_EVENT') ? 'disabled' : ''}>${esc(T('sport.enter'))}</button>${age >= 13 ? `<button data-tryout="1" ${busy('TRY_OUT') ? 'disabled' : ''}>${esc(T('sport.tryout'))}</button>` : ''}${adult ? `<button data-signc="1" ${busy('SIGN_CONTRACT') ? 'disabled' : ''}>${esc(T('sport.sign'))}</button>` : ''}</div>`;
     if (c.coach) h += `<p>${esc(T('sport.coachNow', { name: c.coach.name, q: c.coach.q, fee: c.coach.fee }))} <button class="link" data-leavecoach="1">${esc(T('sport.leave'))}</button></p>`;
-    else if (c.level !== 'academy') h += c.coaches.length ? `<div class="life-cats">${c.coaches.map(x => `<button class="ghost small" data-findcoach="${x.id}" ${busy('FIND_COACH') ? 'disabled' : ''}>${esc(T('sport.ask', { name: x.name, q: x.q, fee: x.fee }))}</button>`).join('')}</div>` : `<p class="muted">${esc(T('sport.noCoach'))}</p>`;
+    else if (c.city) h += `<p>${esc(T('sport.cityNow', { fee: c.city.fee }))} <button class="link" data-leavecoach="1">${esc(T('sport.leave'))}</button></p>`;
+    else if (c.level !== 'academy') {
+      h += c.coaches.length ? `<div class="life-cats">${c.coaches.map(x => `<button class="ghost small" data-findcoach="${x.id}" ${busy('FIND_COACH') ? 'disabled' : ''}>${esc(T('sport.ask', { name: x.name, q: x.q, fee: x.fee }))}</button>`).join('')}</div>` : `<p class="muted">${esc(c.noCoach ? T(c.noCoach.key, c.noCoach.params) : T('sport.noCoach'))}</p>`;
+      if (c.cityOpen) h += `<button class="ghost small" data-sportcity="1" ${busy('TRAIN_IN_CITY') ? 'disabled' : ''}>🏙️ ${esc(T('sport.city', { fee: U.fmtMoney(Pl.sportCityFee(w)) }))}</button>`;
+    }
     const bits = [];
     if (c.medals) bits.push(T('sport.medals', c.medals));
     if (c.pb) bits.push(T('sport.pb', { pb: c.pb }));
@@ -236,7 +240,12 @@
     return `${away ? `<p><b>${esc(T('trip.on', { trip: T(`trip.${s.trip.kind}`), date: U.fmtDate(s.trip.until) }))}</b></p>` : ''}<div class="life-cats"><button data-doctor="1" ${busy('SEE_DOCTOR') ? 'disabled' : ''}>${esc(T('health.doctor'))}</button><button data-counselling="1" ${busy('COUNSELLING') ? 'disabled' : ''}>${esc(T('health.counselling', { cost: U.fmtMoney(Math.round(0.05 * Pl.typicalPay(w))) }))}</button><button data-rest="1" ${busy('REST') ? 'disabled' : ''}>${esc(T('health.rest'))}</button></div>
       <h4>${esc(T('health.exercise'))}</h4><div class="life-cats" role="group">${['none', 'light', 'regular'].map(k => `<button class="${ex === k ? 'on' : ''}" data-exercise="${k}" aria-pressed="${ex === k}">${esc(T(`exercise.${k}`))}</button>`).join('')}</div>
       <h4>${esc(T('health.trips'))}</h4><div class="life-cats">${Object.keys(Pl.TRIPS).map(k => `<button data-travel="${k}" ${busy('TRAVEL') || away ? 'disabled' : ''}>${esc(T(`trip.${k}`))} · ${U.fmtMoney(Pl.tripCost(w, k))} · ${esc(T('health.days', { count: Pl.TRIPS[k].days }))}</button>`).join('')}</div>
-      <p class="note">${esc(T('health.note'))}</p>${sportHtml(w, p)}${talentHtml(w, p)}`;
+      <p class="note">${esc(T('health.note'))}</p>`;
+  }
+  // Sports and arts (Dec 2026): their own page, for children from 6 as well as adults.
+  function passionHtml(w, p) {
+    const h = sportHtml(w, p) + talentHtml(w, p);
+    return h || `<p class="muted">${esc(T('passion.young'))}</p>`;
   }
   // The life has ended: who comes next (a child or grandchild, someone random, someone you pick) or just watch.
   // "A life remembered": the life that just ended, in a few lines (from the engine's own records).
@@ -407,13 +416,14 @@
   // ======================= View A: the life hub (default) =======================
   // Who you are (mood, goal), decisions (important ones first), tomorrow's plan, six tiles that open their own
   // page, the latest lines of your story, settings. Views B (planner) and C (story) come next.
-  const ICON = { work: '💼', money: '💰', love: '❤️', health: '🩺', learn: '🎓', community: '🤝', care: '🧸', friends: '👫', school: '🎒' };
+  const ICON = { work: '💼', money: '💰', love: '❤️', health: '🩺', passion: '🏅', learn: '🎓', community: '🤝', care: '🧸', friends: '👫', school: '🎒' };
   const GROUP = { // the colour of a planned request in the day bar
     work: ['APPLY_JOB', 'ASK_RAISE', 'QUIT_JOB', 'START_BIZ', 'INJECT', 'SELL_BIZ', 'CLOSE_BIZ', 'RETIRE', 'KEEP_WORKING', 'OFFER_JOB', 'RAISE_STAFF', 'LET_GO'],
     money: ['INVEST', 'SELL', 'BUY_STOCK', 'SELL_STOCK', 'MOVE_HOME', 'BUY_TICKET', 'BUY_HOME', 'BUY_SMALLER', 'SELL_HOME', 'PAY_EXTRA', 'ASK_DEPOSIT', 'BUY_LET', 'SELL_LET'],
     love: ['DATE_NIGHT', 'ASK_DATE', 'ASK_PARTNER', 'PROPOSE', 'SEPARATE', 'COUNSEL', 'BABY_WISH', 'CARE_CHILD', 'CHOOSE_SCHOOL', 'VISIT', 'GIFT', 'AFFAIR', 'END_AFFAIR', 'CONFESS', 'ASK_CARE'],
     friends: ['MAKE_FRIEND', 'MEET_ONLINE', 'HANG_OUT', 'HELP_FRIEND', 'ASK_HELP', 'INTRODUCE'],
-    health: ['SEE_DOCTOR', 'COUNSELLING', 'REST', 'SET_EXERCISE', 'TRAVEL', 'TAKE_UP_SPORT', 'TRAIN', 'TRAIN_HARD', 'TRAIN_LIGHT', 'FIND_COACH', 'LEAVE_COACH', 'TRY_OUT', 'ENTER_EVENT', 'SIGN_CONTRACT', 'RETIRE_SPORT', 'BECOME_COACH', 'TAKE_STUDENT', 'COACH_CHILD', 'USE_SUPPLEMENT', 'TAKE_BRIBE', 'REPORT_BRIBE', 'TAKE_UP_TALENT', 'PRACTISE', 'PRACTISE_HARD', 'PRACTISE_LIGHT', 'FIND_TEACHER', 'TAKE_CITY_LESSONS', 'LEAVE_TEACHER', 'JOIN_GROUP', 'LEAVE_GROUP', 'ENTER_CONTEST', 'SHOWCASE', 'SIGN_AGENT', 'GO_PRO', 'BECOME_TEACHER', 'QUIT_TALENT', 'COPY_WORK', 'LIMIT_GAMING'],
+    health: ['SEE_DOCTOR', 'COUNSELLING', 'REST', 'SET_EXERCISE', 'TRAVEL'],
+    passion: ['TAKE_UP_SPORT', 'TRAIN_IN_CITY', 'TRAIN', 'TRAIN_HARD', 'TRAIN_LIGHT', 'FIND_COACH', 'LEAVE_COACH', 'TRY_OUT', 'ENTER_EVENT', 'SIGN_CONTRACT', 'RETIRE_SPORT', 'BECOME_COACH', 'TAKE_STUDENT', 'COACH_CHILD', 'USE_SUPPLEMENT', 'TAKE_BRIBE', 'REPORT_BRIBE', 'TAKE_UP_TALENT', 'PRACTISE', 'PRACTISE_HARD', 'PRACTISE_LIGHT', 'FIND_TEACHER', 'TAKE_CITY_LESSONS', 'LEAVE_TEACHER', 'JOIN_GROUP', 'LEAVE_GROUP', 'ENTER_CONTEST', 'SHOWCASE', 'SIGN_AGENT', 'GO_PRO', 'BECOME_TEACHER', 'QUIT_TALENT', 'COPY_WORK', 'LIMIT_GAMING'],
     learn: ['ENROLL', 'DROP_OUT', 'SET_EFFORT', 'ASK_CLUB', 'QUIT_CLUB', 'ASK_SCHOOL', 'SET_PLAN', 'ASK_ALLOWANCE', 'STOP_SPENDING', 'SET_GOAL'],
     community: ['DONATE', 'VOLUNTEER', 'STAND', 'WELCOME', 'PROPOSE_LAW', 'MEET_OFFICIAL', 'GO_HOME', 'HOST_OPEN_HOUSE', 'VISIT_OPEN_HOUSE', 'GIVE_ANGPOW', 'PREPARE_FLOOD', 'EVACUATE', 'JOIN_CLEANUP', 'MAKE_PEACE', 'TAKE_SIDES', 'FORM_ALLIANCE', 'COMPLAIN', 'HOLIDAY_PROGRAMME', 'FESTIVAL_STALL', 'SEASONAL_JOB', 'TAKE_LEAVE'],
   };
@@ -440,7 +450,7 @@
     datenight: ['DATE_NIGHT', () => ({})], meetoff: ['MEET_OFFICIAL', v => ({ role: v })], law: ['PROPOSE_LAW', v => { const i = v.indexOf('|'); return { key: v.slice(0, i), v: v.slice(i + 1) }; }], online: ['MEET_ONLINE', () => ({})], hang: ['HANG_OUT', v => ({ pid: num(v) })], helpfr: ['HELP_FRIEND', v => ({ pid: num(v) })], askjob: ['ASK_HELP', v => ({ pid: num(v), kind: 'job' })],
     askmoney: ['ASK_HELP', v => ({ pid: num(v), kind: 'money' })],
     buyhome: ['BUY_HOME', v => ({ tier: num(v) })], buysmall: ['BUY_SMALLER', () => ({})], sellhome: ['SELL_HOME', () => ({}), 'home.sure'], payextra: ['PAY_EXTRA', v => ({ share: num(v) })],
-    takeup: ['TAKE_UP_SPORT', v => ({ sport: v })], train: ['TRAIN', v => ({ load: v })], findcoach: ['FIND_COACH', v => ({ pid: num(v) })], leavecoach: ['LEAVE_COACH', () => ({})],
+    takeup: ['TAKE_UP_SPORT', v => ({ sport: v })], train: ['TRAIN', v => ({ load: v })], findcoach: ['FIND_COACH', v => ({ pid: num(v) })], leavecoach: ['LEAVE_COACH', () => ({})], sportcity: ['TRAIN_IN_CITY', () => ({})],
     tryout: ['TRY_OUT', () => ({})], enter: ['ENTER_EVENT', () => ({})], signc: ['SIGN_CONTRACT', () => ({})], retiresport: ['RETIRE_SPORT', () => ({}), 'sport.retireSure'],
     becomecoach: ['BECOME_COACH', () => ({})], coachkid: ['COACH_CHILD', v => ({ pid: num(v) })],
     takeuptalent: ['TAKE_UP_TALENT', v => ({ field: v })], practise: ['PRACTISE', v => ({ load: v })], findteacher: ['FIND_TEACHER', v => ({ pid: num(v) })], citylessons: ['TAKE_CITY_LESSONS', () => ({})], leaveteacher: ['LEAVE_TEACHER', () => ({})],
@@ -563,6 +573,13 @@
         return { text: kids ? `${base} · ${T('tile.kids', { count: kids })}` : base, idea: !!(s.dating && s.dating.dates >= 3) };
       }
       case 'health': return { text: s.trip && s.trip.until > w.day ? T('trip.on', { trip: T(`trip.${s.trip.kind}`), date: U.fmtDate(s.trip.until) }) : T('tile.health', { health: Math.round(p.health), ex: T(`exercise.${s.exercise || 'none'}`) }), idea: p.stress > 70 || p.health < 60 };
+      case 'passion': {
+        const sc = Pl.sportCard ? Pl.sportCard(w, p) : null, tc = Pl.talentCard ? Pl.talentCard(w, p) : null, bits = [];
+        if (sc && sc.on) bits.push(`${T(`sport.${sc.sport}`)} ${sc.rating}`);
+        if (tc && tc.on) bits.push(`${T(`ta.f.${tc.field}`)} ${tc.rating}`);
+        const idea = !!(sc && sc.on && !sc.coach && !sc.city && sc.level !== 'academy' && (sc.coaches.length || sc.cityOpen)) || !!(tc && tc.on && !tc.pro && !tc.teacher && !p.talent.outside && tc.teachers.length);
+        return { text: bits.length ? bits.join(' · ') : T(sc || tc ? 'tile.passion.none' : 'passion.young'), idea };
+      }
       case 'learn': return P.isAdult(w, p) ? { text: p.enrol ? T('life.status.study') : T('tile.courses', { count: Pl.courses ? Pl.courses(w, p).length : 0 }), idea: !p.enrol && !!Pl.courses && Pl.courses(w, p).some(c => c.chance > 0.6) }
         : { text: `${T(`school.${Pl.currentTier ? Pl.currentTier(w, p) : 'public'}`)}${s.club ? ` · ${T(`club.${s.club.id}`)}` : ''}`, idea: !s.club && P.age(w, p) >= 4 };
       case 'community': { const g = w.gov, el = g && LES.Gov && !LES.Gov.appointed(); return { text: el ? T('tile.election', { date: U.fmtDate(g.electionDay) }) : T('tile.volunteered', { count: s.volunteered || 0 }), idea: el && !s.stand && g.electionDay - w.day < 200 && P.age(w, p) >= 21 && g.president !== p.id }; }
@@ -572,7 +589,7 @@
     }
   }
   const pageHtml = (w, p, k) => (k === 'school' ? schoolHtml(w, p) : k === 'work' ? workHtml(w, p) : k === 'care' ? careHtml(w, p) : k === 'learn' && !P.isAdult(w, p) ? learnHtml(w, p) : k === 'learn' ? adultLearnHtml(w, p)
-    : k === 'money' ? moneyHtml(w, p) : k === 'love' ? loveHtml(w, p) : k === 'community' ? communityHtml(w, p) : k === 'health' ? healthHtml(w, p) : k === 'friends' ? friendsHtml(w, p) : '');
+    : k === 'money' ? moneyHtml(w, p) : k === 'love' ? loveHtml(w, p) : k === 'community' ? communityHtml(w, p) : k === 'health' ? healthHtml(w, p) : k === 'passion' ? passionHtml(w, p) : k === 'friends' ? friendsHtml(w, p) : '');
   function areasHtml(w, p, cats) {
     if (UI.lifePage && (cats.includes(UI.lifePage) || UI.lifePage === 'school')) {
       const k = UI.lifePage;

@@ -2969,6 +2969,53 @@
     check('The talent path texts read in all five languages (no leftover {names}, the newest wording)', texts.every(x => x && !/\{\w+\}|ta\.|ev\.TA/.test(x)) && texts.filter(x => /70/.test(x)).length >= 10, texts.find(x => /\{\w+\}|ta\./.test(x)) || '');
   }
 
+  // Play a Life: a coach in the city (Dec 2026): when no coach in town has a place, the played person can train in the city.
+  async function playSportCityTests() {
+    print('--- Play a Life: a coach in the city (Dec 2026) ---', 'info');
+    const Pl = LES.Player, P = LES.P, I = LES.I18n, SP = LES.Sport;
+    const mk = seed => {
+      const w = new LES.World(Object.assign({}, LES.DEFAULTS, { seed, founders: 120, play: 'random', playStage: 'adult' }));
+      Pl.begin(w); while (w.player.waiting) w.step();
+      for (let d = 0; d < 40; d++) w.step();
+      const p = Pl.person(w);
+      if (!p || !p.alive || p.inst || p.manages >= 0 || P.age(w, p) > 45) return null;
+      w.player.played = true;
+      return { w, p };
+    };
+    let o = null; for (let i = 0; i < 8 && !o; i++) o = mk(`scity-${i}`);
+    if (!o) { check('A played adult for the city coach tests was found', false); return; }
+    const { w, p } = o;
+    // A sport with no coach in town, and one with a coach who has a free place.
+    const none = SP.SPORTS.find(s => !SP.coaches(w, s.id).some(c => c !== p)), some = SP.SPORTS.find(s => SP.coaches(w, s.id).some(c => c !== p && SP.studentsOf(w, c).length < SP.STUDENTS_MAX));
+    if (!none || !some) { check('This town has a sport without a coach and one with a coach', false, `${!!none} ${!!some}`); return; }
+    w.ledger.pay('GENESIS', p, 'cash', 60 * Pl.sportCityFee(w));
+    SP.start(w, p, some, 20);
+    const has = Pl.check(w, 'TRAIN_IN_CITY', {});
+    check('With a free coach in town, the city is not offered ("ask them first")', !has.ok && has.code === 'town_has' && !Pl.sportCard(w, p).cityOpen && Pl.sportCard(w, p).coaches.length > 0, has.code);
+    SP.start(w, p, none, 20); p.sport.load = 'normal';
+    const card0 = Pl.sportCard(w, p), why = I.t(card0.noCoach.key, card0.noCoach.params);
+    check('No coach in town: the card says why and offers the city', card0.cityOpen && card0.coaches.length === 0 && card0.noCoach.key === 'sport.noCoachWhy' && /well enough to coach/.test(why) && !/\{\w+\}/.test(why), why);
+    const ok = Pl.check(w, 'TRAIN_IN_CITY', {});
+    Pl.plan(w, 'TRAIN_IN_CITY', {}); w.step();
+    const s0 = p.sport.skill, base = SP.gain(w, p, -1);
+    let m = 0; for (; m < 3; m++) { for (let d = 0; d < 30; d++) w.step(); if (SP.injured(w, p)) break; }
+    check('Training in the city: started and faster than training alone', ok.ok && !!p.sport.outside && p.sport.skill - s0 > base * 1.2 * Math.max(1, m - 1) && w.checkInvariants().length === 0, `${ok.code || ''} +${(p.sport.skill - s0).toFixed(2)} vs ${base.toFixed(2)}/month, ${m} months`);
+    check('The card shows the city coach and no town coaches', !!Pl.sportCard(w, p).city && !Pl.sportCard(w, p).cityOpen);
+    Pl.plan(w, 'LEAVE_COACH', {}); w.step();
+    check('"Leave" ends the city training', !p.sport.outside);
+    // Unpaid: it stops, with a line in the journal.
+    p.sport.outside = w.day; const spend = Math.max(0, p.cash - 10); w.ledger.spend(p, 'cash', 'MERCHANT', spend);
+    for (let d = 0; d < 31 && p.sport.outside; d++) { if (p.cash > p.mcost) w.ledger.spend(p, 'cash', 'MERCHANT', p.cash - 10); w.step(); }
+    check('When it cannot be paid, the city training stops and the journal says so', !p.sport.outside && (w.player.journal || []).some(j => j.key === 'sport.cityEnd'));
+    // The town is untouched: a townsperson is never charged for the city.
+    check('Only the played person trains in the city', w.living.every(q => q === p || !q.sport || !q.sport.outside));
+    // Texts.
+    const texts = [];
+    for (const lang of ['en', 'zh-Hans', 'ja', 'ko', 'es']) { await new Promise(r => I.set(lang, r)); texts.push(I.t('cat.passion'), I.t('sport.city', { fee: 'RM1' }), I.t('sport.noCoachWhy', { sport: { key: 'sport.basketball' }, count: 3 }), I.t('cmd.TRAIN_IN_CITY.ok', { fee: 'RM1' }), I.t('act.TRAIN_IN_CITY'), I.t('tile.passion.none'), I.t('passion.young')); }
+    await new Promise(r => I.set('en', r));
+    check('The sports and arts texts read in all five languages', texts.every(x => x && !/\{\w+\}|^(cat|sport|cmd|act|tile|passion)\./.test(x)) && new Set(texts).size >= 30, texts.find(x => /\{\w+\}|^(cat|sport|cmd|act|tile|passion)\./.test(x)) || '');
+  }
+
   // Play a Life: moving away (Dec 2026): asked first, staying with a relative, coming back, more ways to pick the next life.
   async function playMoveTests() {
     print('--- Play a Life: moving away (Dec 2026) ---', 'info');
@@ -5254,6 +5301,7 @@
       await playMoveTests();
       await playTalentPathTests();
       await playPressureTests();
+      await playSportCityTests();
       await heldTests();
       await i18nSentenceTests();
       await tileTests();
@@ -5267,6 +5315,6 @@
     document.title = failed ? `FAILED ${failed}` : `PASSED ${passed}`;
   }
 
-  window.LES_TESTS = { runAll, playtestFixTests, playInsideTests, playMoveTests, playTalentPathTests, playPressureTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
+  window.LES_TESTS = { runAll, playtestFixTests, playInsideTests, playMoveTests, playTalentPathTests, playPressureTests, playSportCityTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
   if (/[?&]autorun\b/.test(location.search)) runAll(); // e.g. headless: tests.html?autorun
 })(globalThis.LES);
