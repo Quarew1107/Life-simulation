@@ -11,6 +11,14 @@ Double-click **`Start Simulation.bat`**, or open `index.html` in Edge or Chrome.
 2. **Your town.** The six settings people change most: founding population (the map size follows), years to simulate, starting wealth, economic cycles, crime and the world seed (🎲 picks a random one).
 3. **Advanced settings** (folded away): everything else, in groups for base rules, town and map, goal, economy and prices, people and families, society and religion, crime and justice, and government. Changing a base rule switches the rules to Custom.
 
+**Play a Life:** the *Play a Life* card on the setup screen lets you live one resident's life from the inside: a random resident or a character you design, at any life stage. You make their choices and everyone else decides for themselves.
+- **The hub** (*My life* tab) shows who you are, decisions waiting for you, tomorrow's plan and tiles for each part of life: work, learning, money, love and family, health, sports and arts, community and friends (children see family, learning, sports and arts, and friends). Two other views: a **Planner** (a day bar of planned requests) and a **Story** view.
+- **Decisions:** 320 life moments from babyhood to old age. Important ones stop the clock; at fast speeds the character decides everyday ones; big moments slow the game to 1×. The **Story** speed (5 days a second) plays an 80-year life in about two hours.
+- **Choices matter:** worries (short of money, broke, debts, no work, loneliness) and lasting marks (bankruptcy, a break-up, a promotion) weigh on happiness; bold choices are gambles that can pay off or backfire; when a life ends, a line sums up how it went.
+- **Careers in sport and the arts:** train or practise, find a coach or teacher (or one in the city when the town has none), enter contests, and see the rating you need to turn professional.
+- **Life goes on:** moving away (you are asked first), time in prison or rehab, an album of photos of your moments, and when a life ends you choose who comes next: a child, someone the same age, or anyone in town.
+- Options: the lottery can be hidden; affairs and casual partners sit behind a mature-content switch that is off by default. Play a Life is available in English, Chinese, Japanese, Korean and Spanish.
+
 **Countries:** step 2 → *Country* picks Malaysia (the default), the **United Kingdom**, the **United States** or **China**. Each country brings its own money (RM, £, $, ¥), prices, wages, people, names, religions, festivals, taxes, benefits, laws, crime rates, look and calibration targets, all from official statistics; towns, companies and exchanges are fictional. Some rules exist in only one country: UK Universal Credit and council tax; US health insurance, medical debt, Social Security and tax credits; China's hukou, social insurance pensions, gaokao and an appointed (not elected) Party Secretary. Starting wealth gaps between groups follow history (Advanced → *Starting wealth by group* offers an equal start); groups never differ in ability.
 
 **My Cast:** Leaders tab → **★ My cast** → *Create a person*. Choose a name, sex, age (from a baby to 90), ethnicity, religion and devotion, qualification, strategy, money, the six abilities, personality and looks (glasses, beard and headwear included, with a live preview).
@@ -66,7 +74,7 @@ At slow speeds the night (23:00–06:00) fast-forwards automatically. You can to
 
 `tools/balance.html?seeds=a,b&years=120` runs a headless balance report. `tools/calibration.html` runs the default settings for 80 years and compares them with Malaysian figures (life expectancy, fertility, unemployment, wages, income inequality).
 
-For developers:
+For developers (start with **`docs/FOR_DEVELOPERS.md`**, then `docs/HANDOFF.md`):
 - `tools/hash.html?seeds=a,b&days=1500` prints state fingerprints, to confirm that an optimisation changes nothing.
 - `tools/profile.html?founders=5000&days=60` times the engine and lists the hottest functions.
 - With Node installed, `node tools/headless.js tests|soak|calib|hash|bench` runs the same checks without a browser (see the top of the file).
