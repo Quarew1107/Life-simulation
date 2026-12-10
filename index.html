@@ -7,6 +7,8 @@
 <link rel="stylesheet" href="assets/fonts/fonts.css">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/skin.css">
+<link rel="stylesheet" href="css/themes.css">
+<script>/* the saved Appearance (theme, text size, colour-blind colours) before the first paint: js/ui/shell.js */ try { const L = JSON.parse(localStorage.getItem('les-look') || '{}'), h = document.documentElement; if (L.theme && L.theme !== 'dusk') h.dataset.theme = L.theme; if (L.size === 'large') h.dataset.size = 'large'; if (L.cb) h.dataset.cb = 'on'; } catch (e) { /* private window */ }</script>
 </head>
 <body>
 <div id="app">
@@ -55,6 +57,7 @@
             </div>
           </div>
           <label class="menu-row"><span data-i18n="menu.lang">Language</span><select id="menu-lang"></select></label>
+          <button id="btn-look" class="menu-item" role="menuitem" type="button"><span data-i18n="menu.look">Appearance</span></button>
           <button id="btn-tour" class="menu-item" role="menuitem" type="button"><span data-i18n="menu.help">How to play (short tour)</span></button>
         </div>
       </div>

@@ -46,7 +46,7 @@ More setup detail: `docs/NEW_LAPTOP.md`.
 | `js/sim/player*.js` | **Play a Life**: `player.js` (start, person, succession), `player-flow.js` (the clock, important vs everyday decisions, auto-decide), `player-moments*.js` and `player-catalog.js` (the 320 moments), one file per area (adult, teen, couple, home, sport, talent, move, pressure ...) |
 | `js/render/` | the map, buildings, people, rooms, portraits (canvas) |
 | `js/ui/` | panels; `shell.js` is the frame (Menu, View, tour), `panels.js` the five side-panel sections and their sub-tabs, `player-ui.js` the Play a Life hub, `life-planner.js` and `life-story.js` the other two views |
-| `css/` | `style.css` (the original styles) and `skin.css` (the Dec 2026 "Pixel town at dusk" look, loaded after it and overriding it) |
+| `css/` | `style.css` (the original styles) and `skin.css` (the Dec 2026 "Pixel town at dusk" look, loaded after it and overriding it), `themes.css` (the colour tokens of the five themes; use tokens, never raw colours, for interface colours; `tools/contrast-check.py` checks them) |
 | `js/i18n/` | texts: `<lang>.js` (UI), `<lang>-moments.js`, `<lang>-sentences.js` (engine sentences translated at display time) |
 | `js/tests/tests.js` | all the tests, in groups |
 | `tools/` | test runner (`edge.py`), screenshots at any window size (`shot.py`), translation checks (`i18n-check.py`), website build (`build-site.py`), art and music import |

@@ -76,8 +76,43 @@
   UI.tourStart = () => { closeAll(); UI.tourStep(0); };
   const tourDone = () => { try { return localStorage.getItem('les-tour') === '1'; } catch (e) { return true; } };
 
+  // ---- Appearance (Dec 2026, docs/THEMES_PLAN.md): colour theme, text size, colour-blind colours ----
+  // Kept in this browser only; the page's head applies it before the first paint. Colours only: nothing else changes.
+  const THEMES = [ // id, then the swatch: background, panel, accent, second accent
+    ['dusk', '#121822', '#1f2837', '#f2c14e', '#3ec7b5'], ['daylight', '#e9dfc9', '#fffaf0', '#d99a1c', '#12786b'],
+    ['kampung', '#1d1510', '#33251b', '#e8b04a', '#7cc46a'], ['pasar', '#140d1f', '#261836', '#ff6fb1', '#39e0c8'], ['contrast', '#000000', '#262626', '#ffe600', '#00e5ff']];
+  const look = () => { try { return Object.assign({ theme: 'dusk', size: 'normal', cb: false }, JSON.parse(localStorage.getItem('les-look') || '{}')); } catch (e) { return { theme: 'dusk', size: 'normal', cb: false }; } };
+  UI.setLook = function (change) {
+    const L = Object.assign(look(), change), h = document.documentElement;
+    if (L.theme && L.theme !== 'dusk') h.dataset.theme = L.theme; else delete h.dataset.theme;
+    if (L.size === 'large') h.dataset.size = 'large'; else delete h.dataset.size;
+    if (L.cb) h.dataset.cb = 'on'; else delete h.dataset.cb;
+    try { localStorage.setItem('les-look', JSON.stringify(L)); } catch (e) { /* private window: this visit only */ }
+    try { window.dispatchEvent(new Event('les-look')); } catch (e) { /* old browser */ }
+    if (UI.update) UI.update(true); // the charts redraw in the new colours
+    if ($('look-page') && !$('modal').classList.contains('hidden')) UI.openLook();
+  };
+  UI.openLook = function () {
+    const L = look(), esc = LES.U.esc, card = $('modal-card');
+    card.classList.remove('setup', 'wide'); card.onclick = null; card.oninput = null; card.onchange = null;
+    const seg = (key, opts) => `<div class="seg" role="group">${opts.map(([v, label]) => `<button type="button" data-look-${key}="${v}" class="${String(L[key]) === String(v) ? 'on' : ''}" aria-pressed="${String(L[key]) === String(v)}">${esc(T(label))}</button>`).join('')}</div>`;
+    card.innerHTML = `<div id="look-page"><h1>${esc(T('look.title'))}</h1><p class="lead">${esc(T('look.lead'))}</p>
+      <h3 class="set-q" style="font-size:16px;margin:8px 0">${esc(T('look.theme'))}</h3>
+      <div class="look-grid" role="radiogroup" aria-label="${esc(T('look.theme'))}">${THEMES.map(([id, a, b, c, d]) => `<button type="button" class="look-card${L.theme === id ? ' on' : ''}" role="radio" aria-checked="${L.theme === id}" data-look-theme="${id}"><span class="look-swatch" aria-hidden="true"><i style="background:${a}"></i><i style="background:${b}"></i><i style="background:${c}"></i><i style="background:${d}"></i></span><b>${esc(T(`look.t.${id}`))}</b><small>${esc(T(`look.d.${id}`))}</small></button>`).join('')}</div>
+      <div class="look-row"><b>${esc(T('look.size'))}</b>${seg('size', [['normal', 'look.normal'], ['large', 'look.large']])}</div>
+      <div class="look-row"><span><b>${esc(T('look.cb'))}</b><br><small class="muted">${esc(T('look.cbNote'))}</small></span>${seg('cb', [[false, 'look.off'], [true, 'look.on']])}</div>
+      <div class="modal-actions"><span class="spacer"></span><button class="primary" type="button" id="look-done">${esc(T('look.done'))}</button></div></div>`;
+    $('modal').classList.remove('hidden');
+    card.onclick = e => {
+      const t = e.target.closest('[data-look-theme]'), s = e.target.closest('[data-look-size]'), c = e.target.closest('[data-look-cb]');
+      if (t) UI.setLook({ theme: t.dataset.lookTheme }); else if (s) UI.setLook({ size: s.dataset.lookSize }); else if (c) UI.setLook({ cb: c.dataset.lookCb === 'true' });
+      else if (e.target.closest('#look-done')) { $('modal').classList.add('hidden'); card.onclick = null; }
+    };
+  };
+
   function init() {
     if (!$('btn-menu')) return;
+    $('btn-look').addEventListener('click', () => { setPop('btn-menu', false); UI.openLook(); });
     for (const [b] of POPS) $(b).addEventListener('click', e => { e.stopPropagation(); const open = $(b).getAttribute('aria-expanded') !== 'true'; closeAll(b); setPop(b, open); });
     document.addEventListener('pointerdown', e => {
       if (e.target.closest('.menu-wrap, .view-wrap')) return;
@@ -92,7 +127,7 @@
     $('menu-load-file').addEventListener('change', e => { const f = e.target.files[0]; if (f) LES_APP.loadWorld(f); e.target.value = ''; });
     fillLangs();
     $('menu-lang').addEventListener('change', e => LES.I18n.set(e.target.value));
-    window.addEventListener('les-lang', () => { fillLangs(); if (tourAt >= 0) UI.tourStep(tourAt); });
+    window.addEventListener('les-lang', () => { fillLangs(); if (tourAt >= 0) UI.tourStep(tourAt); if ($('look-page') && !$('modal').classList.contains('hidden')) UI.openLook(); });
     // "All news" beside the newest pop-up.
     const more = document.createElement('button');
     more.id = 'news-more'; more.type = 'button'; more.className = 'news-more';

@@ -2,9 +2,15 @@
 (function (LES) {
   'use strict';
   const U = LES.U;
-  const AXIS = '#8c9aab', GRID = 'rgba(140,154,171,0.14)', FONT = '11px Inter, system-ui, sans-serif';
+  // Chart chrome follows the colour theme (Dec 2026): the axis, grid, label and bar-track colours come from the page's
+  // CSS tokens (--chart-axis, --chart-grid, --chart-text, --well); data colours keep their meaning in every theme.
+  const css = (name, dflt) => { try { const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim(); return v || dflt; } catch (e) { return dflt; } };
+  let AXIS = '#8c9aab', GRID = 'rgba(140,154,171,0.14)', LABEL = '#cbd5df', TRACK = '#121920';
+  const FONT = '11px Inter, system-ui, sans-serif';
+  const themeColours = () => { AXIS = css('--chart-axis', '#8c9aab'); GRID = css('--chart-grid', 'rgba(140,154,171,0.14)'); LABEL = css('--chart-text', '#cbd5df'); TRACK = css('--well', '#121920'); };
 
   function setup(canvas) {
+    themeColours();
     const dpr = window.devicePixelRatio || 1;
     const w = canvas.clientWidth || 300, h = canvas.clientHeight || 150;
     if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
@@ -110,7 +116,7 @@
       g.textAlign = 'left'; g.textBaseline = 'middle';
       for (const it of legend) {
         g.fillStyle = it.s.color; g.fillRect(it.x, it.y - 2, 10, 3);
-        g.fillStyle = '#cbd5df'; g.fillText(it.s.label, it.x + 14, it.y);
+        g.fillStyle = LABEL; g.fillText(it.s.label, it.x + 14, it.y);
       }
     },
 
@@ -125,10 +131,10 @@
       g.textBaseline = 'middle';
       items.forEach((it, i) => {
         const y = 3 + i * rowH;
-        g.fillStyle = '#cbd5df'; g.textAlign = 'left';
+        g.fillStyle = LABEL; g.textAlign = 'left';
         g.fillText(it.label, 0, y + rowH / 2);
         const bw = it.value === null ? 0 : Math.max(2, (w - lw - rw) * Math.max(0, it.value) / max);
-        g.fillStyle = '#121920'; g.fillRect(lw, y + 4, w - lw - rw, rowH - 8);
+        g.fillStyle = TRACK; g.fillRect(lw, y + 4, w - lw - rw, rowH - 8);
         g.fillStyle = it.color; g.fillRect(lw, y + 4, bw, rowH - 8);
         g.fillStyle = AXIS; g.textAlign = 'right';
         g.fillText(it.value === null ? 'n/a' : (fmt ? fmt(it.value) : String(it.value)), w, y + rowH / 2);

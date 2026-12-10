@@ -50,6 +50,12 @@ those first.
 - **Dec 11 2026:** translations fixed in all languages (engine sentences, `i18n-records.js`) and the new interface built
   ("Pixel town at dusk": `css/skin.css`, `js/ui/shell.js`, five side-panel sections, 3-step setup; HANDOFF has the
   details and the design canvas link). Check the interface with `tools/shot.py` and `docs/playtest/scripts/ui-fit.js`.
+- **Paused Dec 11 2026 (owner: "wait for tomorrow"). Resume here:**
+  1. Colour themes are built and committed locally but **not pushed**: run the full suite first; when it passes, push.
+  2. Then **"Real town" layout** (`docs/TOWN_LAYOUT_PLAN.md`, approved as recommended: a new street-layout option, not
+     the default; straight roads; Malaysia first). Step 0 is done: the working generator demo is on the design canvas
+     (board "Real town layout", prototype code also in `handover/town-proto.js`, not on GitHub). Next: port it to
+     `js/data/town.js` as `planRealTown`, then the game hooks, drawing and tests (plan steps 1-4).
 - **Waiting on the owner:** the new music, the remaining short sound effects, publishing (`docs/WEBSITE.md`), and a
   native speaker's review of the Chinese (`docs/PL-17_REVIEW.md`).
 

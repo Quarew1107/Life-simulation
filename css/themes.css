@@ -1,0 +1,106 @@
+/* Colour themes (Dec 2026, docs/THEMES_PLAN.md, approved by the owner). Loaded last. Every interface colour is a
+   token; a theme only sets the tokens (html[data-theme=...]). The town's pixel art never changes, and neither do the
+   meanings: the accent means "do this", red means trouble, each area of life keeps its own colour.
+   Menu -> Appearance picks the theme, the text size (html[data-size=large]) and colour-blind colours
+   (html[data-cb=on]); the choice is kept in this browser (localStorage) and applied before the first paint. */
+
+/* ---- Dusk (the default) ---- */
+:root {
+  --gold-text: #f2c14e;
+  --bg: #121822; --panel: #161d28; --panel-2: #1f2837; --raised: #2a3446; --raised-2: #232c3c; --line: #2b3547;
+  --ink: #0b0f16; --ink-rgb: 11 15 22; --well: #0f141c; --bar: #1a212d;
+  --text: #f3ecdc; --muted: #b9c0cc; --soft: #c9d0db;
+  --gold: #f2c14e; --gold-dk: #b8862a; --gold-hi: #ffe08f; --gold-bg: #3b3118; --gold-bg2: #2b2615; --gold-bg-rgb: 43 38 21; --gold-tx: #ffd77a; --gold-line: #6b5a2a; --gold-rgb: 242 193 78;
+  --teal: #3ec7b5; --teal-rgb: 62 199 181; --paper: #f3ecdc; --paper-tx: #1d2533; --wood: #7a5536; --on-accent: #2a1d08;
+  --key-edge: #0d121a; --rail-btn: #1d2533; --rail-hover: #263043; --focus: #7fd1ff;
+  --bad-bg: #3a1f24; --bad-tx: #ffb3b3; --good-bg: #16352f; --good-tx: #8ff0dd; --done-bg: #2f3d33; --overlay-rgb: 18 24 34;
+  --chart-axis: #8c9aab; --chart-grid: rgba(140,154,171,.14); --chart-text: #cbd5df;
+  --green: #57d38c; --blue: #5aa9e6; --red: #ff6b6b;
+  --c-work: #f2c14e; --c-learn: #5aa9e6; --c-money: #3ec7b5; --c-love: #ff8fb1; --c-health: #57d38c; --c-passion: #ff9f43; --c-community: #a98bff; --c-friends: #7fd1ff;
+  --bevel: inset 0 3px 0 rgba(255,255,255,.06), inset 0 -4px 0 rgba(0,0,0,.4);
+}
+
+/* ---- Daylight: cream paper and dark ink, for bright rooms ---- */
+html[data-theme="daylight"] {
+  --gold-text: #7a5206;
+  color-scheme: light;
+  --bg: #e9dfc9; --panel: #f4ecdb; --panel-2: #fffaf0; --raised: #e4d8bf; --raised-2: #ece2cc; --line: #cdbd9c;
+  --ink: #a9976f; --ink-rgb: 120 104 70; --well: #e2d6bc; --bar: #efe5d0;
+  --text: #2b2218; --muted: #5f5240; --soft: #43392b;
+  --gold: #d99a1c; --gold-dk: #8a5e08; --gold-hi: #f6c65a; --gold-bg: #f6dc9c; --gold-bg2: #fbeec7; --gold-bg-rgb: 251 238 199; --gold-tx: #5c3b00; --gold-line: #c9a24e; --gold-rgb: 201 139 18;
+  --teal: #12786b; --teal-rgb: 18 120 107; --paper: #2b2218; --paper-tx: #fffaf0; --wood: #9a6a3e; --on-accent: #2a1d08;
+  --key-edge: #b3a27c; --rail-btn: #e4d8bf; --rail-hover: #dacdb0; --focus: #1f6fb2;
+  --bad-bg: #f6d2cc; --bad-tx: #8e2a1f; --good-bg: #cdece3; --good-tx: #0d5c50; --done-bg: #d7e6cd; --overlay-rgb: 248 242 228;
+  --chart-axis: #5f5240; --chart-grid: rgba(80,60,30,.15); --chart-text: #3d3426;
+  --green: #1f7f4a; --blue: #2465a8; --red: #b83226;
+  --c-work: #c98b12; --c-learn: #2465a8; --c-money: #12786b; --c-love: #c2457a; --c-health: #1f7f4a; --c-passion: #c45c16; --c-community: #6d4fc4; --c-friends: #1a7fb0;
+  --bevel: inset 0 3px 0 rgba(255,255,255,.6), inset 0 -4px 0 rgba(120,100,60,.28);
+}
+
+/* ---- Kampung: dark wood, padi green and warm lamp light ---- */
+html[data-theme="kampung"] {
+  --gold-text: #e8b04a;
+  --bg: #1d1510; --panel: #261b14; --panel-2: #33251b; --raised: #4a3626; --raised-2: #3f2e21; --line: #54402e;
+  --ink: #120c08; --ink-rgb: 18 12 8; --well: #1a120d; --bar: #2c2017;
+  --text: #f6ead2; --muted: #cdb894; --soft: #e0d0b2;
+  --gold: #e8b04a; --gold-dk: #a8741e; --gold-hi: #ffd88a; --gold-bg: #4d3818; --gold-bg2: #3c2c14; --gold-bg-rgb: 60 44 20; --gold-tx: #ffd98c; --gold-line: #8a6a30; --gold-rgb: 232 176 74;
+  --teal: #7cc46a; --teal-rgb: 124 196 106; --paper: #f3e2c0; --paper-tx: #2a1e16; --wood: #8a5a34; --on-accent: #2a1a08;
+  --key-edge: #140d08; --rail-btn: #33251b; --rail-hover: #43321f; --focus: #9fe07a;
+  --bad-bg: #4a1e18; --bad-tx: #ffb4a0; --good-bg: #24391c; --good-tx: #b6eb9c; --done-bg: #2f4024; --overlay-rgb: 38 27 20;
+  --chart-axis: #b9a27c; --chart-grid: rgba(205,184,148,.15); --chart-text: #e0d0b2;
+  --green: #8fd16b; --blue: #7fb2d9; --red: #ff7a5c;
+  --c-work: #e8b04a; --c-learn: #7fb2d9; --c-money: #7cc46a; --c-love: #f29bb0; --c-health: #8fd16b; --c-passion: #f08a3c; --c-community: #c29bf0; --c-friends: #9fd8e8;
+}
+
+/* ---- Pasar Malam: a night market, lantern pink and teal ---- */
+html[data-theme="pasar"] {
+  --gold-text: #ff8cc2;
+  --bg: #140d1f; --panel: #1c1229; --panel-2: #261836; --raised: #34224a; --raised-2: #2d1d40; --line: #3e2b55;
+  --ink: #0a0610; --ink-rgb: 10 6 16; --well: #120b1c; --bar: #1e1330;
+  --text: #f7ecff; --muted: #c4b2d6; --soft: #ddcdee;
+  --gold: #ff6fb1; --gold-dk: #b83d7c; --gold-hi: #ffa8d2; --gold-bg: #4a1d3a; --gold-bg2: #34152b; --gold-bg-rgb: 52 21 43; --gold-tx: #ffb3d9; --gold-line: #8a3a68; --gold-rgb: 255 111 177;
+  --teal: #39e0c8; --teal-rgb: 57 224 200; --paper: #f7ecff; --paper-tx: #1c1229; --wood: #6b3a5a; --on-accent: #2a0718;
+  --key-edge: #0a0610; --rail-btn: #261836; --rail-hover: #312046; --focus: #39e0c8;
+  --bad-bg: #4a1520; --bad-tx: #ffb0bd; --good-bg: #12393a; --good-tx: #93f5e6; --done-bg: #1f3a3a; --overlay-rgb: 28 18 41;
+  --chart-axis: #a996bd; --chart-grid: rgba(196,178,214,.14); --chart-text: #ddcdee;
+  --green: #5be3a0; --blue: #6fb6ff; --red: #ff6b81;
+  --c-work: #ffc94d; --c-learn: #6fb6ff; --c-money: #39e0c8; --c-love: #ff6fb1; --c-health: #5be3a0; --c-passion: #ff9a4d; --c-community: #b98bff; --c-friends: #8fe3ff;
+}
+
+/* ---- High contrast: black, white and bright yellow ---- */
+html[data-theme="contrast"] {
+  --gold-text: #ffe600;
+  --bg: #000; --panel: #000; --panel-2: #0d0d0d; --raised: #262626; --raised-2: #1a1a1a; --line: #fff;
+  --ink: #000; --ink-rgb: 0 0 0; --well: #000; --bar: #000;
+  --text: #fff; --muted: #ececec; --soft: #fff;
+  --gold: #ffe600; --gold-dk: #b3a100; --gold-hi: #fff27a; --gold-bg: #3d3700; --gold-bg2: #262200; --gold-bg-rgb: 38 34 0; --gold-tx: #ffe600; --gold-line: #ffe600; --gold-rgb: 255 230 0;
+  --teal: #00e5ff; --teal-rgb: 0 229 255; --paper: #fff; --paper-tx: #000; --wood: #666; --on-accent: #000;
+  --key-edge: #9a9a9a; --rail-btn: #1a1a1a; --rail-hover: #333; --focus: #00e5ff;
+  --bad-bg: #4d0000; --bad-tx: #ff9a9a; --good-bg: #003d3d; --good-tx: #8affff; --done-bg: #003300; --overlay-rgb: 0 0 0;
+  --chart-axis: #fff; --chart-grid: rgba(255,255,255,.3); --chart-text: #fff;
+  --green: #33ff88; --blue: #66b3ff; --red: #ff5050;
+  --c-work: #ffe600; --c-learn: #66b3ff; --c-money: #00e5ff; --c-love: #ff8ad8; --c-health: #33ff88; --c-passion: #ff9a3d; --c-community: #c9a0ff; --c-friends: #9ee8ff;
+}
+html[data-theme="contrast"] :focus-visible { outline-width: 3px; }
+html[data-theme="contrast"] .card, html[data-theme="contrast"] .stat, html[data-theme="contrast"] .pop { box-shadow: inset 0 0 0 2px #fff !important; }
+
+/* ---- Colour-blind friendly: the colours that carry meaning come from the Okabe-Ito palette ---- */
+html[data-cb="on"] {
+  --c-work: #e69f00; --c-learn: #56b4e9; --c-money: #009e73; --c-love: #cc79a7; --c-health: #0072b2; --c-passion: #d55e00; --c-community: #f0e442; --c-friends: #a0a0a0;
+  --green: #56b4e9; --red: #e69f00; --bad-tx: #ffc266; --bad-bg: #3d2a00; --good-tx: #9fd4f5; --good-bg: #0c2a3d;
+}
+html[data-cb="on"][data-theme="daylight"] { --c-health: #0072b2; --c-community: #9a8a00; --green: #0072b2; --red: #b36b00; --bad-tx: #7a4500; --bad-bg: #f8e3c0; --good-tx: #00466e; --good-bg: #d5e9f5; }
+
+/* ---- Large text: the panels, menus and dialogs a little bigger (the map keeps its scale) ---- */
+html[data-size="large"] #side, html[data-size="large"] #topbar, html[data-size="large"] .modal-card, html[data-size="large"] #toasts,
+html[data-size="large"] #goal, html[data-size="large"] .tour, html[data-size="large"] .life-story, html[data-size="large"] .life-planner, html[data-size="large"] #view-pop { zoom: 1.14; }
+
+/* ---- The Appearance page (Menu -> Appearance) ---- */
+.look-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 6px 0 14px; }
+.look-card { display: flex; flex-direction: column; gap: 8px; text-align: left; padding: 10px; border: 0; clip-path: var(--cut-s); background: var(--raised-2); color: var(--text); box-shadow: inset 0 -3px 0 var(--key-edge); }
+.look-card.on { box-shadow: inset 0 0 0 3px var(--gold) !important; background: var(--gold-bg); }
+.look-card b { font-size: 14px; } .look-card small { color: var(--muted); font-size: 12px; line-height: 1.35; }
+.look-swatch { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; height: 34px; clip-path: var(--cut-s); }
+.look-swatch i { display: block; }
+.look-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 10px 0; border-top: 1px solid var(--line); }
+.look-row .seg button { min-width: 90px; }
