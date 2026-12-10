@@ -304,3 +304,17 @@ html:lang(es) .spd-now b { font-size: 13px; }
 #map-tools .menu-item { width: 100%; height: auto; border: 0; border-radius: 0; background: none; font-size: 14px; }
 #map-tools .menu-item:hover { background: var(--raised); }
 #map-tools .menu-item.on { background: var(--gold-bg); color: var(--gold-tx); }
+
+/* ---------- Every button raised like a key (Dec 11 2026, owner: "some buttons are flat") ----------
+   Actions and choices inside the pages (Invest 25%, Sell 50%, exercise, filters, the Hub / Planner / Story switch,
+   the "?" and the person's toolbar) get the same raised edge as the other buttons; the chosen one looks pressed in. */
+.life-cats button, .seg button, .seg.wrap button, .life-views button, .subtabs button, .help-q, .p-toolbar .tb, .story-townbtn, .story-sug,
+.kin-acts button, .fr-acts button, .life-choices button:not(.link), .cast-pick button, .plan-act button, .life-stocks button:not(.link), .life-queue button, #town-switch button {
+  box-shadow: inset 0 -3px 0 #0d121a, inset 0 2px 0 rgba(255,255,255,.07) !important; transition: transform .06s, filter .1s;
+}
+:is(.life-cats, .seg, .life-views, .subtabs, .p-toolbar, #town-switch) button.on, .help-q.on, .p-toolbar .tb.on { box-shadow: inset 0 3px 0 rgba(0,0,0,.35) !important; }
+:is(.life-cats, .seg, .life-views, .subtabs, .p-toolbar, .kin-acts, .fr-acts, .life-choices, .plan-act, .life-queue) button:active:not(:disabled), .help-q:active, .story-townbtn:active, .story-sug:active { transform: translateY(2px); box-shadow: inset 0 2px 0 #0d121a !important; }
+.story-townbtn, .story-sug { border: 0 !important; border-radius: 0 !important; clip-path: var(--cut-s); }
+.plan-grip { border-radius: 0; clip-path: var(--cut-s); box-shadow: inset 0 -3px 0 var(--gold-dk); }
+/* Not possible right now: still a raised key, only faded (it says why when clicked or hovered). */
+button.off { opacity: .55; filter: grayscale(.4); }

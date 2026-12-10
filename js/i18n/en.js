@@ -3662,7 +3662,7 @@ LES.I18n.add('en', {
   'rp.next': "What you can try next",
   'rp.next1': "<b>Replay this world with one change</b> (same seed): New world → change one setting → Start. The next report compares both runs.",
   'rp.next2': "<b>Try a different seed</b> with the same settings to see how much of this result was luck.",
-  'rp.next3': "<b>Export the data</b> (CSV) from the Stats tab and analyse it in Excel.",
+  'rp.next3': "<b>Export the data</b> (CSV) from Town → Overview and analyse it in Excel.", // (owner approved the new report check-values, Dec 11 2026)
   'rp.next4': "Follow one family over generations in the Leaderboard → All-time view.",
   'rp.settings': "Settings",
   'rp.disc': "Results describe outcomes of this simulation under its specified assumptions, calibration choices and random seed; they do not establish universal real-world causes of success.",
