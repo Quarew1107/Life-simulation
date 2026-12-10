@@ -1946,3 +1946,4 @@ LES.I18n.sentences("es", [
   [/^(.+?) \(([A-Z]+)\), a government-linked company \((.+)\), listed on (.+?) at (.+); dividend yield about (\d+)%$/, "{1} ({2}), una empresa vinculada al gobierno ({3}), salió a bolsa en {4} a {5}; rentabilidad por dividendo de alrededor del {6}%"],
 ]);
 LES.I18n.glossary("es", {"after going bankrupt": "tras la quiebra", "their own choice": "por decisión propia", "community college": "community college"});
+LES.I18n.glossary("es", {"Malaysian": "Malasia"}); // the Spanish texts say "de {adj}": the country, not the adjective (Dec 2026)

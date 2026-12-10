@@ -47,6 +47,9 @@ those first.
   - work on your own branch;
   - agree with the owner how pushing and parallel agents should apply to you;
   - `Prompt for later.txt` and most of `Idea/` are not in your copy: don't look for them.
+- **Dec 11 2026:** translations fixed in all languages (engine sentences, `i18n-records.js`) and the new interface built
+  ("Pixel town at dusk": `css/skin.css`, `js/ui/shell.js`, five side-panel sections, 3-step setup; HANDOFF has the
+  details and the design canvas link). Check the interface with `tools/shot.py` and `docs/playtest/scripts/ui-fit.js`.
 - **Waiting on the owner:** the new music, the remaining short sound effects, publishing (`docs/WEBSITE.md`), and a
   native speaker's review of the Chinese (`docs/PL-17_REVIEW.md`).
 

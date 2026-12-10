@@ -45,10 +45,11 @@ More setup detail: `docs/NEW_LAPTOP.md`.
 | `js/sim/` | the engine: `world.js` (the daily and monthly loop), `person.js`, `labour.js`, `finance.js`, `ledger.js`, `government.js`, `crime.js`, `sport*.js`, `talent*.js` ... |
 | `js/sim/player*.js` | **Play a Life**: `player.js` (start, person, succession), `player-flow.js` (the clock, important vs everyday decisions, auto-decide), `player-moments*.js` and `player-catalog.js` (the 320 moments), one file per area (adult, teen, couple, home, sport, talent, move, pressure ...) |
 | `js/render/` | the map, buildings, people, rooms, portraits (canvas) |
-| `js/ui/` | panels and tabs; `player-ui.js` is the Play a Life hub, `life-planner.js` and `life-story.js` the other two views |
+| `js/ui/` | panels; `shell.js` is the frame (Menu, View, tour), `panels.js` the five side-panel sections and their sub-tabs, `player-ui.js` the Play a Life hub, `life-planner.js` and `life-story.js` the other two views |
+| `css/` | `style.css` (the original styles) and `skin.css` (the Dec 2026 "Pixel town at dusk" look, loaded after it and overriding it) |
 | `js/i18n/` | texts: `<lang>.js` (UI), `<lang>-moments.js`, `<lang>-sentences.js` (engine sentences translated at display time) |
 | `js/tests/tests.js` | all the tests, in groups |
-| `tools/` | test runner (`edge.py`), translation checks (`i18n-check.py`), website build (`build-site.py`), art and music import |
+| `tools/` | test runner (`edge.py`), screenshots at any window size (`shot.py`), translation checks (`i18n-check.py`), website build (`build-site.py`), art and music import |
 | `docs/` | `HANDOFF.md` (the full history and status), `ROADMAP.md`, `TRANSLATING.md`, `WEBSITE.md`, `AUDIO_PROMPTS.md`, `playtest/` (AI playtest reports and measuring scripts) |
 | `Idea/Life simulation expansion/` | the Play a Life design package and task cards (PL-00 to PL-17) |
 
@@ -101,4 +102,7 @@ More setup detail: `docs/NEW_LAPTOP.md`.
   added by wrapping earlier functions (`Pl.applyEffects`, `Pl.sportCard` ...). A cleaner structure is welcome, but
   test the fingerprints at every step.
 - **Website:** `python tools/build-site.py` builds `dist/`; publishing is the owner's decision (`docs/WEBSITE.md`).
+- **Interface checks:** `python tools/shot.py OUT 1366 768 docs/playtest/scripts/ui-fit.js` opens every section, sub-tab, menu and
+  setup page in all five languages and reports any label that is cut off (run it at 390 844 for phones too);
+  `docs/playtest/scripts/ui-shots.js` saves screenshots of the main screens. The design canvas is linked in HANDOFF.
 - Latest AI playtest reports: `docs/playtest/report-2026-12-04-r2.md` (how to run one: `docs/playtest/SOP.md`).

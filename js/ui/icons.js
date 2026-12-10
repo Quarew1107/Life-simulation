@@ -4,6 +4,13 @@
 (function (LES) {
   'use strict';
   const P = LES.ICON_PATHS = {
+    // Drawn for the Dec 2026 interface on the same 24x24 pixel grid (not from pixelarticons):
+    'menu': 'M3 5h18v2H3zm0 6h18v2H3zm0 6h18v2H3z',
+    'pause': 'M6 4h4v16H6zm8 0h4v16h-4z',
+    'play': 'M7 3h2v18H7zm2 2h2v14H9zm2 2h2v10h-2zm2 2h2v6h-2zm2 2h2v2h-2z',
+    'chev-left': 'M14 5h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2H8zm2 2h2v2h-2zm2 2h2v2h-2zm2 2h2v2h-2z',
+    'chev-right': 'M8 5h2v2H8zm2 2h2v2h-2zm2 2h2v2h-2zm2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2H8z',
+    'search': 'M8 3h6v2H8zM6 5h2v2H6zm8 0h2v2h-2zM4 7h2v6H4zm12 0h2v6h-2zM6 13h2v2H6zm8 0h2v2h-2zM8 15h6v2H8zm8 1h2v2h-2zm2 2h2v2h-2z',
     'user': 'M9 2h6v2H9zm0 8h6v2H9zm6-6h2v6h-2zM7 4h2v6H7zM4 18h2v4H4zm14 0h2v4h-2zM8 14h8v2H8zm-2 2h2v2H6zm10 0h2v2h-2z',
     'users': 'M5 2h6v2H5zm10 0h4v2h-4zM5 10h6v2H5zm10 0h4v2h-4zm4-6h2v6h-2zm-8 0h2v6h-2zM3 4h2v6H3zM0 18h2v4H0zm14 0h2v4h-2zm8 0h2v4h-2zM4 14h8v2H4zm12 0h4v2h-4zM2 16h2v2H2zm10 0h2v2h-2zm8 0h2v2h-2z',
     'trophy': 'M16 17H13V19H15V21H9V19H11V17H8V15H16V17ZM18 5H22V11H20V7H18V11H20V13H18V15H16V5H8V15H6V13H4V11H6V7H4V11H2V5H6V3H18V5Z',
