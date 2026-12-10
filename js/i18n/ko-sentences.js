@@ -46,7 +46,7 @@ LES.I18n.sentences('ko', [
   [/^Turned 18 and started adult life \(strategy: (.+)\)$/, '18세가 되어 성인의 삶을 시작했다(전략: {1})'],
   [/^Inherited (.+?) from (.+?) \((.+?) of it in business stakes\)$/, '{2}에게서 {1}을(를) 상속받았다(그중 {3}은(는) 사업 지분)'],
   [/^Inherited (.+?) from (.+)$/, '{2}에게서 {1}을(를) 상속받았다'],
-  [/^Lost partner (.+) \((.+)\)$/, '연인 {1}을(를) 잃었다({2})'],
+  [/^Lost partner (.+?) \((.+)\)$/, '연인 {1}을(를) 잃었다({2})'],
   [/^Died aged (\d+) \((.+)\)$/, '{1}세에 사망했다({2})'],
   [/^Switched from (.+?) to (.+?) at (.+?)\/mo \(beat (\d+) other applicants?\)$/, '{1} 직무에서 {2} 직무로 옮겼다. 월급 {3}(다른 지원자 {4}명보다 높은 평가)'],
   [/^Switched from (.+?) to (.+?) at (.+?)\/mo$/, '{1} 직무에서 {2} 직무로 옮겼다. 월급 {3}'],
@@ -269,11 +269,11 @@ LES.I18n.sentences('ko', [
   [/^injured while training$/, '훈련 중 부상'],
   [/^hurt in a motorbike accident$/, '오토바이 사고로 부상'],
   [/^hurt in a car accident$/, '자동차 사고로 부상'],
-  [/^(President|Mayor|Party Secretary|Datuk Bandar) (.+)$/, '{1} {2}'],
+  [/^(President|Mayor|Party Secretary|Datuk Bandar|Council Leader|Council President|Lord Mayor) (.+)$/, '{1} {2}'],
   [/^Supt\. (.+)$/, '경찰 간부 {1}'],
   [/^Vocational Cert\. \((.+)\)$/, '직업 자격증({1})'],
   [/^Level (\d) Diploma \((.+)\)$/, '{1}급 디플로마({2})'],
-  [/^Associate Degree \((.+)\)$/, '준학사 학위({1})'],
+  [/^Associate Degree \(([^()]+)\)$/, '준학사 학위({1})'],
   [/^Vocational Diploma \(dazhuan\) \((.+)\)$/, '직업 전문대 디플로마(다좐)({1})'],
   [/^(.+) \(the treasury is deep in debt\)$/, '{1}(국고에 막대한 부채가 있음)'],
   [/^Reach (.+?) net worth$/, '순자산 {1} 달성'],
@@ -333,7 +333,7 @@ LES.I18n.sentences('ko', [
   [/^Left the gang: (.+)$/, '갱단 탈퇴: {1}'],
   [/^(.+?) arrested by the FBI \((.+)\)$/, '{1}이(가) FBI에 체포됐다({2})'],
   [/^(.+) income tax$/, '{1} 소득세'],
-  [/^(.+?) \/ (.+)$/, '{1} / {2}'],
+  [/^(.+?) \/ (.+)$/, '{1} / {2}', 'last'],
 ]);
 // translations/ko/ko-g1.js — Korean glossary entries 1-250
 LES.I18n.glossary('ko', {
@@ -1815,7 +1815,7 @@ LES.I18n.sentences('ko', [
   [/^(.+?) moved on after (\d+) terms$/, '{1}이(가) {2}번의 임기를 마치고 전임됐다'],
   [/^(.+?) was promoted to the province$/, '{1}이(가) 성 직책으로 승진했다'],
   [/^arrested for (.+)$/, '{1} 혐의로 체포됨'],
-  [/^(.+) \(([A-Z][^()]*)\)$/, '{1}({2})'], // a course with its field, a business with its type (last: other patterns first)
+  [/^(.+) \(([A-Z][^()]*)\)$/, '{1}({2})', 'last'], // a course with its field, a business with its type (last: other patterns first)
 ]);
 // Birth rate as a number (Play a Life plan part 1, Nov 2026)
 LES.I18n.glossary("ko", {"A number (children per woman)": "숫자로 지정 (여성 1명당 자녀 수)", "Children per woman": "여성 1명당 자녀 수", "The average number of children a woman has in her life. Today: Malaysia 1.6, UK 1.4, USA 1.6, China 1.0. About 2.1 keeps a population steady.": "여성 한 명이 평생 낳는 평균 자녀 수입니다. 현재: 말레이시아 1.6, 영국 1.4, 미국 1.6, 중국 1.0. 약 2.1이면 인구가 유지됩니다."});
@@ -1930,3 +1930,19 @@ LES.I18n.sentences("ko", [
   [/^Had a hit with a stream$/, "방송(으)로 큰 호응을 얻었다"],
 ]);
 LES.I18n.glossary("ko", {"gave up their talent career": "재능의 길을 포기함"});
+// Translation check fixes (Dec 2026): law changes with a council vote and a reason, goals after bankruptcy, dying
+// abroad, China's listed state companies and reviews, US community colleges (docs/playtest/scripts/i18n-records.js).
+LES.I18n.glossary("ko", {"retired early": "조기 은퇴", "could not pay fees": "학비를 낼 수 없었음", "Jade River Exchange": "옥하 거래소", "Albion Exchange": "앨비언 거래소", "Liberty Exchange": "리버티 거래소", "School play": "학교 연극", "Serious Fraud Office": "중대사기수사청", "Pharmacy": "약학", "Census": "인구조사", "replaced as section 151 officer": "재무책임자 직에서 교체됨", "natural causes": "자연사"});
+LES.I18n.sentences("ko", [
+  [/^(.+) \(council (\d+)-(\d+)\)$/, "{1} (의회 {2}대{3} 통과)"],
+  [/^(.+) \(the treasury has money to spare\)$/, "{1}(재정에 여유가 있음)"],
+  [/^((?:RM|£|\$|¥)[\d,.]+[kM]?)\/month$/, "월 {1}"],
+  [/^(\d+(?:\.\d+)?) per 1,000 \(with auxiliary police\)$/, "인구 1,000명당 {1}명(보조경찰 포함)"],
+  [/^(.+) \(after going bankrupt\)$/, "{1}(파산 후)"],
+  [/^(.+) \(abroad\)$/, "{1}(해외에서)"],
+  [/^(\d+) years of social insurance$/, "사회보험 {1}년 가입"],
+  [/^(.+) was removed after a poor review$/, "{1}은(는) 평가 부진으로 해임되었다"],
+  [/^Associate Degree \(community college\) \((.+)\)$/, "준학사 학위(커뮤니티 칼리지) ({1})"],
+  [/^(.+?) \(([A-Z]+)\), a government-linked company \((.+)\), listed on (.+?) at (.+); dividend yield about (\d+)%$/, "{1}({2})는 정부 연계 기업({3})으로, {4}에 {5}에 상장했다. 배당수익률 약 {6}%"],
+]);
+LES.I18n.glossary("ko", {"after going bankrupt": "파산 후", "their own choice": "본인의 선택", "community college": "커뮤니티 칼리지"});

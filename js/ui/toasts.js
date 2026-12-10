@@ -49,6 +49,8 @@
 
   // html: the message (already escaped); when: a date label; pid: person to select on click (-1: none);
   // big: an important event (stays longer, teal edge); key: pop-ups with the same key share one card.
+  // Pop-ups are written in the language of the moment: a new language clears them (Dec 2026).
+  if (typeof window !== 'undefined') window.addEventListener('les-lang', () => { if (UI.clearToasts) UI.clearToasts(); });
   UI.toast = function (html, when, pid, big, key) {
     const b = box();
     if (!b) return null;

@@ -68,7 +68,7 @@
     if (!g.officials) return '';
     const rows = CO.ORDER.map(role => {
       const o = g.officials[role], R = CO.ROLES[role];
-      const who = !o ? `<span class="muted">${t('cr.vacant')}</span>` : o.id >= 0 ? UI.plink(w, o.id) : `${esc(o.name)} <span class="muted">(${t('gv.outside')})</span>`;
+      const who = !o ? `<span class="muted">${t('cr.vacant')}</span>` : o.id >= 0 ? UI.plink(w, o.id) : `${esc(G(o.name))} <span class="muted">(${t('gv.outside')})</span>`;
       const bar = o ? `<div class="track" style="width:90px;display:inline-block;vertical-align:middle"><i style="width:${Math.round(o.comp * 100)}%;background:${o.comp >= 0.6 ? '#57d38c' : o.comp >= 0.4 ? '#f2c14e' : '#e63946'}"></i></div> ${Math.round(o.comp * 100)}` : '';
       return `<tr><td><b>${esc(G(R.title))}</b>${G(R.en) !== G(R.title) ? `<br><span class="muted">${esc(G(R.en))}</span>` : ''}</td><td>${who}${o && o.crony ? ` <span class="neg">· ${t('gv.crony')}</span>` : ''}${o ? `<br><span class="muted">${t('pn.since', { date: U.fmtMonthYear(o.since) })}</span>` : ''}</td><td>${bar}</td></tr>`;
     }).join('');

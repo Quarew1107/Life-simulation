@@ -47,7 +47,7 @@ LES.I18n.sentences('zh-Hans', [
   [/^Turned 18 and started adult life \(strategy: (.+)\)$/, '满 18 岁，开始成年生活（策略：{1}）'],
   [/^Inherited (.+?) from (.+?) \((.+?) of it in business stakes\)$/, '从{2}那里继承了 {1}（其中 {3} 为企业股份）'],
   [/^Inherited (.+?) from (.+)$/, '从{2}那里继承了 {1}'],
-  [/^Lost partner (.+) \((.+)\)$/, '失去了伴侣{1}（{2}）'],
+  [/^Lost partner (.+?) \((.+)\)$/, '失去了伴侣{1}（{2}）'],
   [/^Died aged (\d+) \((.+)\)$/, '{1} 岁去世（{2}）'],
   // ---- Work and study ----
   [/^Switched from (.+?) to (.+?) at (.+?)\/mo \(beat (\d+) other applicants?\)$/, '从{1}转为{2}，月薪 {3}（击败另外 {4} 名申请人）'],
@@ -757,7 +757,7 @@ LES.I18n.glossary('zh-Hans', {
  "Railway station: trains to the big city. Newcomers arrive and leavers depart here; commuters ride to city jobs.": "火车站：通往大城市的火车。新来者在这里抵达，离开者在这里出发；通勤者坐车去城里上班。",
  "Mosque: Friday prayers, the zakat fund, Ramadan and Eid.": "清真寺：周五聚礼、天课基金、斋月和开斋节。",
  "Buddhist centre: meditation, offerings and a welfare fund.": "佛教中心：冥想、供奉和福利基金。",
- "Hindu mandir: prayers, Diwali and the temple welfare fund.": "兴都 mandir：祈祷、排灯节和庙宇福利基金。",
+ "Hindu mandir: prayers, Diwali and the temple welfare fund.": "兴都庙（mandir）：祈祷、排灯节和庙宇福利基金。",
  "Parish church: Sunday service, the food bank and the church's welfare fund.": "教区教堂：主日礼拜、食物银行和教会福利基金。",
  "Police station. Patrol cars go out from here; arrest chances depend on police strength.": "警察局。巡逻车从这里出发；逮捕概率取决于警力。",
  "Magistrates' court. Most cases end in conviction; a solicitor helps those who can pay.": "推事庭。大多数案件以定罪告终；事务律师帮助付得起钱的人。",
@@ -994,11 +994,11 @@ LES.I18n.sentences('zh-Hans', [
   [/^injured while training$/, '训练时受伤'],
   [/^hurt in a motorbike accident$/, '在摩托车事故中受伤'],
   [/^hurt in a car accident$/, '在车祸中受伤'],
-  [/^(President|Mayor|Party Secretary|Datuk Bandar) (.+)$/, '{1}{2}'],
+  [/^(President|Mayor|Party Secretary|Datuk Bandar|Council Leader|Council President|Lord Mayor) (.+)$/, '{1}{2}'],
   [/^Supt\. (.+)$/, '警司 {1}'],
   [/^Vocational Cert\. \((.+)\)$/, '职业证书（{1}）'],
   [/^Level (\d) Diploma \((.+)\)$/, '{1}级文凭（{2}）'],
-  [/^Associate Degree \((.+)\)$/, '副学士学位（{1}）'],
+  [/^Associate Degree \(([^()]+)\)$/, '副学士学位（{1}）'],
   [/^Vocational Diploma \(dazhuan\) \((.+)\)$/, '大专（{1}）'],
   [/^(.+) \(the treasury is deep in debt\)$/, '{1}（财政深陷债务）'],
   [/^Reach (.+?) net worth$/, '净资产达到 {1}'],
@@ -1058,7 +1058,7 @@ LES.I18n.sentences('zh-Hans', [
 
 LES.I18n.glossary('zh-Hans', {"chart": "图表"});
 LES.I18n.sentences('zh-Hans', [
-  [/^(.+?) \/ (.+)$/, '{1} / {2}'], // a list of courses or names (last: other patterns first)
+  [/^(.+?) \/ (.+)$/, '{1} / {2}', 'last'], // a list of courses or names (last: other patterns first)
 ]);
 
 LES.I18n.glossary('zh-Hans', {"All founders get $10,000, identical abilities (5 in every attribute), identical ageing genes and no qualifications; jobs at the start are handed out by lottery. Only personality and luck differ. Optionally, every child is born equal too.": "所有创始居民获得 $10,000、相同的能力（每项 5）、相同的衰老基因，没有学历；开始时的工作以抽签分配。只有性格和运气不同。可选：每个孩子也生而平等。", "All founders get £10,000, identical abilities (5 in every attribute), identical ageing genes and no qualifications; jobs at the start are handed out by lottery. Only personality and luck differ. Optionally, every child is born equal too.": "所有创始居民获得 £10,000、相同的能力（每项 5）、相同的衰老基因，没有学历；开始时的工作以抽签分配。只有性格和运气不同。可选：每个孩子也生而平等。", "All founders get ¥10,000, identical abilities (5 in every attribute), identical ageing genes and no qualifications; jobs at the start are handed out by lottery. Only personality and luck differ. Optionally, every child is born equal too.": "所有创始居民获得 ¥10,000、相同的能力（每项 5）、相同的衰老基因，没有学历；开始时的工作以抽签分配。只有性格和运气不同。可选：每个孩子也生而平等。"});
@@ -1073,7 +1073,7 @@ LES.I18n.sentences('zh-Hans', [
   [/^(.+?) moved on after (\d+) terms$/, '{1}任满 {2} 届后调任'],
   [/^(.+?) was promoted to the province$/, '{1}升任省里职务'],
   [/^arrested for (.+)$/, '因{1}被捕'],
-  [/^(.+) \(([A-Z][^()]*)\)$/, '{1}（{2}）'], // a course with its field, a business with its type (last: other patterns first)
+  [/^(.+) \(([A-Z][^()]*)\)$/, '{1}（{2}）', 'last'], // a course with its field, a business with its type (last: other patterns first)
 ]);
 // Birth rate as a number (Play a Life plan part 1, Nov 2026)
 LES.I18n.glossary("zh-Hans", {"A number (children per woman)": "指定数字（每名女性的子女数）", "Children per woman": "每名女性的子女数", "The average number of children a woman has in her life. Today: Malaysia 1.6, UK 1.4, USA 1.6, China 1.0. About 2.1 keeps a population steady.": "一名女性一生平均生育的子女数。目前：马来西亚 1.6，英国 1.4，美国 1.6，中国 1.0。约 2.1 可使人口保持稳定。"});
@@ -1188,3 +1188,19 @@ LES.I18n.sentences("zh-Hans", [
   [/^Had a hit with a stream$/, "凭一场直播大受欢迎"],
 ]);
 LES.I18n.glossary("zh-Hans", {"gave up their talent career": "放弃了才艺生涯"});
+// Translation check fixes (Dec 2026): law changes with a council vote and a reason, goals after bankruptcy, dying
+// abroad, China's listed state companies and reviews, US community colleges (docs/playtest/scripts/i18n-records.js).
+LES.I18n.glossary("zh-Hans", {"retired early": "提前退休", "could not pay fees": "付不起学费", "Jade River Exchange": "玉河交易所", "Albion Exchange": "阿尔比恩交易所", "Liberty Exchange": "自由交易所", "School play": "校园话剧", "Serious Fraud Office": "严重欺诈办公室", "Pharmacy": "药剂", "Census": "人口普查", "replaced as section 151 officer": "被撤换首席财务官职务", "natural causes": "自然死亡"});
+LES.I18n.sentences("zh-Hans", [
+  [/^(.+) \(council (\d+)-(\d+)\)$/, "{1}（议会 {2}比{3}通过）"],
+  [/^(.+) \(the treasury has money to spare\)$/, "{1}（财政有余钱）"],
+  [/^((?:RM|£|\$|¥)[\d,.]+[kM]?)\/month$/, "每月 {1}"],
+  [/^(\d+(?:\.\d+)?) per 1,000 \(with auxiliary police\)$/, "每千人 {1} 名（含辅警）"],
+  [/^(.+) \(after going bankrupt\)$/, "{1}（破产之后）"],
+  [/^(.+) \(abroad\)$/, "{1}（在国外）"],
+  [/^(\d+) years of social insurance$/, "缴纳社保 {1} 年"],
+  [/^(.+) was removed after a poor review$/, "{1}因考核不佳被撤职"],
+  [/^Associate Degree \(community college\) \((.+)\)$/, "副学士学位（社区学院）（{1}）"],
+  [/^(.+?) \(([A-Z]+)\), a government-linked company \((.+)\), listed on (.+?) at (.+); dividend yield about (\d+)%$/, "{1}（{2}）是一家官联公司（{3}），在{4}上市，股价 {5}；股息率约 {6}%"],
+]);
+LES.I18n.glossary("zh-Hans", {"after going bankrupt": "破产之后", "their own choice": "自己的选择", "community college": "社区学院"});
