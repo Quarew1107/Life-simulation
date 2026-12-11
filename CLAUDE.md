@@ -55,7 +55,9 @@ those first.
   hands Real towns to it, so Classic and Varied (and their fingerprints) are untouched. Tests: `realTownTests`.
   Next: the owner tries it and says what to change (e.g. more irregular streets, other countries' details, or making it
   the default).
-- **Waiting on the owner:** the new music, the remaining short sound effects, publishing (`docs/WEBSITE.md`), and a
+- **Dec 11 2026:** all 13 short sound effects made by code and in the game (`tools/make-sfx.py`, compare on
+  `tools/sound-board.html`); every sound is now commercially usable (music: Gemini, see `Sound effects/CREDITS.md`).
+- **Waiting on the owner:** listening to the new sounds and music in game, publishing (`docs/WEBSITE.md`), and a
   native speaker's review of the Chinese (`docs/PL-17_REVIEW.md`).
 
 ## Earlier status (Nov 22 2026)

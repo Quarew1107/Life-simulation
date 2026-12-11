@@ -123,12 +123,15 @@ drums", "less busy melody", "more festive", "brighter", "without the drums at th
 | 9 | Deepavali | | | | |
 | 10 | Christmas | | | | |
 
-## Effects made by code (step 1 demo)
+## Effects made by code (step 1 demo; all 13 done and in the game Dec 11 2026)
 
-`python tools/make-sfx.py` writes its sounds to `Sound effects new/` (they don't replace anything yet). The demo
-makes four: `UI click.wav`, `milestone chime.wav`, `hired or promoted jingle.wav` and `cha-ching.wav`. They are
-built from sine waves, shaped noise and a small echo. They don't use any recording or sample, so the project owns
-them outright. Step 3 adds the rest once the owner likes the style.
+`python tools/make-sfx.py` writes its sounds to `Sound effects new/`; `python tools/make-sfx.py --install` also
+replaces the game's files in `Sound effects/` (same names, levelled to the old sounds' loudness; the old ones are kept
+locally in `Sound effects old/`). All 13 effects are made this way, including the train horn, car honk and fireworks
+(the owner chose code over sound libraries on Dec 11 2026). They are built from tones, shaped noise and a small
+echo, with no recording or sample, so the project owns them outright. Compare old and new with
+`tools/sound-board.html` (through the local server). To change one, edit its function in the script and run
+`python tools/make-sfx.py "<name>" --install`.
 
 ## Step 3 (music): done Dec 4 2026
 

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LES sound board</title>
+<!-- Compare the game's sounds: "New" plays what the game uses now ("Sound effects/"), "Old" the earlier file kept
+     locally in "Sound effects old/" (not on GitHub; made by python tools/make-sfx.py --install). Open it through the
+     local server (http://localhost:8765/tools/sound-board.html), not as a file. -->
+<style>
+  body { font: 15px/1.45 system-ui, sans-serif; background: #1d1b2e; color: #eee; margin: 24px; max-width: 900px; }
+  h1 { font-size: 20px; margin: 0 0 4px; } h2 { font-size: 16px; margin: 26px 0 8px; color: #f2c14e; }
+  p { color: #bbb; margin: 4px 0 14px; }
+  table { border-collapse: collapse; width: 100%; }
+  td, th { padding: 7px 8px; border-bottom: 1px solid #36334f; text-align: left; vertical-align: middle; }
+  th { color: #aaa; font-weight: 600; font-size: 13px; }
+  button { font: inherit; padding: 5px 12px; border-radius: 6px; border: 1px solid #000; border-bottom-width: 3px; background: #f2c14e; color: #201a05; cursor: pointer; }
+  button.old { background: #6b6788; color: #fff; }
+  button:disabled { opacity: 0.35; cursor: default; }
+  .when { color: #aaa; font-size: 13px; } .len { color: #888; font-size: 13px; white-space: nowrap; }
+</style>
+</head>
+<body>
+<h1>Sound board</h1>
+<p>New: the sounds the game plays now. Old: the earlier ones (licensed for non-commercial use only), if they are kept on this computer.</p>
+<h2>Short sound effects (made by code: <code>tools/make-sfx.py</code>)</h2>
+<table id="sfx"><tr><th>Sound</th><th>When the game plays it</th><th>New</th><th>Old</th></tr></table>
+<h2>Music (made in Gemini, prepared by <code>tools/prep-music.py</code>)</h2>
+<table id="music"><tr><th>Track</th><th>When</th><th>Play</th></tr></table>
+<script>
+const SFX = [
+  ['UI click.wav', 'Clicking a button'],
+  ['milestone chime.wav', 'Someone passes a money milestone'],
+  ['goal fanfare.wav', 'Someone reaches the town goal or a life goal'],
+  ['hired or promoted jingle.wav', 'Hired, promoted, or winning an election'],
+  ['cha-ching.mp3', 'A business is founded or has a breakthrough'],
+  ['Baby bell.wav', 'A baby is born'],
+  ['Wedding bell.wav', 'A couple gets together or marries'],
+  ['Funeral bell.mp3', 'A death'],
+  ['graduation.mp3', 'Graduating'],
+  ['sad tone for bankruptcies or crashes.mp3', 'Bankruptcy, a crash, a scandal'],
+  ['train horn.mp3', 'A train arrives (the game fades it after 4.5 s)'],
+  ['car honk.mp3', 'Now and then in traffic'],
+  ['fireworks.mp3', 'Festivals'],
+];
+const MUSIC = [
+  ['setup-screen theme.mp3', 'Setup screen'], ['calm daytime.mp3', 'Daytime'], ['Night city.mp3', 'Night'],
+  ['upbeat “boom” track.mp3', 'Economic boom'], ['melancholy “recession” track.mp3', 'Recession'], ['end-of-run report theme.mp3', 'The report'],
+  ['Hari Raya festival cue.mp3', 'Hari Raya'], ['Chinese New Year festival cue.mp3', 'Chinese New Year'], ['Deepavali festival cue.mp3', 'Deepavali'], ['christmas festival cue.mp3', 'Christmas'],
+];
+let playing = null;
+const play = src => { if (playing) playing.pause(); playing = new Audio(src); playing.play(); };
+const button = (label, src, cls, cell) => {
+  const b = document.createElement('button'); b.textContent = label; if (cls) b.className = cls; b.disabled = true;
+  const a = new Audio(); a.preload = 'metadata';
+  a.onloadedmetadata = () => { b.disabled = false; cell.querySelector('.len') && (cell.querySelector('.len').textContent = ` ${a.duration.toFixed(1)} s`); };
+  a.src = src; b.onclick = () => play(src); return b;
+};
+for (const [file, when] of SFX) {
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td>${file.replace(/\.(wav|mp3)$/, '')}</td><td class="when">${when}</td><td><span class="len"></span></td><td><span class="len"></span></td>`;
+  const [, , n, o] = tr.children;
+  n.prepend(button('▶ New', `../Sound effects/${encodeURIComponent(file)}`, '', n));
+  o.prepend(button('▶ Old', `../Sound effects old/${encodeURIComponent(file)}`, 'old', o));
+  document.getElementById('sfx').appendChild(tr);
+}
+for (const [file, when] of MUSIC) {
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td>${file.replace(/\.mp3$/, '')}</td><td class="when">${when}</td><td><span class="len"></span></td>`;
+  tr.children[2].prepend(button('▶ Play', `../Sound effects/${encodeURIComponent(file)}`, '', tr.children[2]));
+  document.getElementById('music').appendChild(tr);
+}
+</script>
+</body>
+</html>
