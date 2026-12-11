@@ -448,6 +448,8 @@ LES.I18n.glossary('es', {
   "Street layout": "Trazado de calles",
   "Varied layouts change with the seed.": "Los trazados variados cambian con la semilla.",
   "Varied (avenues, a river, superblocks)": "Variado (avenidas, río y supermanzanas)",
+  "Real town (new: streets that jog, a main street, cul-de-sacs)": "Pueblo real (nuevo: calles que se desvían, una calle mayor, callejones sin salida)",
+  "Varied and Real town layouts change with the seed.": "Los trazados variados y de pueblo real cambian con la semilla.",
   "Grid (original equal blocks)": "Cuadrícula (manzanas iguales originales)",
   "Wealth goal (RM)": "Objetivo de patrimonio (RM)",
   "Goal measured in": "Valor en que se mide el objetivo",

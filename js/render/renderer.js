@@ -609,8 +609,14 @@
       for (let i = 0; i < list.length; i++) if (list[i].moving) out++;
       const town = this.town, T = town.T, n = Math.min(140, Math.round(out / 8));
       if (!this.cars || this.cars.town !== town) { // the possible cars, worked out once per town
-        const cars = [];
+        const cars = [], realPieces = town.real ? LES.roadPieces(town).pieces : null;
         for (let k = 0; k < 140; k++) {
+          if (realPieces) { // Real town: cars on the road pieces, in their lane
+            const h = hash(k * 7919 + 17), p = realPieces[(h >>> 8) % realPieces.length], dir = h & 2 ? 1 : -1, mid = (p.rw || 2) * T / 2;
+            const horiz = p.h ? 1 : 0, x0 = p.h ? p.x : p.x + mid + (dir > 0 ? -7 : 6), y0 = p.h ? p.y + mid + (dir > 0 ? 6 : -7) : p.y, len = p.h ? p.w : p.h2;
+            if (len > 8) cars.push({ horiz, dir, x0, y0, len, speed: (120 + (h >>> 4) % 120) * 0.2, off: h >>> 3, col: TRAFFIC[(h >>> 12) % TRAFFIC.length] });
+            continue;
+          }
           const h = hash(k * 7919 + 17), horiz = h & 1, dir = h & 2 ? 1 : -1;
           let x0, y0, len;
           if (horiz) {
@@ -753,8 +759,9 @@
         if (n.type !== 'lights' || n.x < x0 || n.x > x1 || n.y < y0 || n.y > y1) continue;
         const t = ((now + n.phase * CYCLE) % CYCLE) / CYCLE; // 0-0.4 NS green, 0.4-0.5 NS amber, 0.5-0.9 EW green, 0.9-1 EW amber
         const ns = t < 0.4 ? 'green' : t < 0.5 ? 'amber' : 'red', ew = t < 0.5 ? 'red' : t < 0.9 ? 'green' : 'amber';
-        lamp(n.x - 6, n.y - 12, ns); lamp(n.x + 2 * T + 4, n.y + 2 * T - 4, ns);
-        lamp(n.x + 2 * T + 4, n.y - 12, ew); lamp(n.x - 6, n.y + 2 * T - 4, ew);
+        const JW = n.w || 2 * T, JH = n.h || 2 * T; // (a Real town's junction may be bigger)
+        lamp(n.x - 6, n.y - 12, ns); lamp(n.x + JW + 4, n.y + JH - 4, ns);
+        lamp(n.x + JW + 4, n.y - 12, ew); lamp(n.x - 6, n.y + JH - 4, ew);
       }
     }
 

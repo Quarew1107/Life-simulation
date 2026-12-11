@@ -38,7 +38,7 @@
   // Low-lying blocks (the ones a flood can reach without bad luck): kampung, flats, next to the river.
   FL.lowBlocks = function (w) {
     const t = w.town;
-    return t.blocks.map((b, i) => ({ b, i })).filter(({ b }) => b.code === 'K' || b.code === 'A' || ('KAFTR'.includes(b.code) && t.layout && t.layout.river >= 0 && Math.abs(b.c - t.layout.river) <= 1)).map(x => x.i);
+    return t.blocks.map((b, i) => ({ b, i })).filter(({ b }) => b.code === 'K' || b.code === 'A' || ('KAFTR'.includes(b.code) && ((t.layout && t.layout.river >= 0 && Math.abs(b.c - t.layout.river) <= 1) || b.low))).map(x => x.i);
   };
 
   // ---- The warning ----

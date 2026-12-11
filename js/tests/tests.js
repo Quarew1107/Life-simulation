@@ -5206,6 +5206,63 @@
     check('Showing records in Chinese changes nothing in the simulation (hash, stable fingerprint, the stored English)', w.hash() === h0 && w.stableHash() === s0 && [...w.people.flatMap(p => p.log.map(e => e.text)), ...w.feed.map(e => e.text)].join('~') === texts.join('~'));
   }
 
+  // "Real town" street layout (js/data/town-real.js): an option beside Varied and Classic grid, never the default.
+  async function realTownTests() {
+    print('--- Real town layout ---', 'info');
+    const need = ['kampung', 'flat', 'terrace', 'condo', 'bungalow', 'office', 'bank', 'mall', 'shoplot', 'mamak', 'hawker', 'university', 'library',
+      'hall', 'hospital', 'school', 'park', 'factory', 'warehouse', 'station', 'cinema', 'golf'];
+    const probs = { missing: [], overlap: [], unreach: [], offStreet: [], noLow: 0 };
+    let shapes = new Set(), lows = 0;
+    for (const size of LES.MAP_ORDER) for (const seed of ['r1', 'r2', 'r3', 'r4']) {
+      const t = LES.buildTown(size, seed, 'real'), tag = `${size}/${seed}`;
+      shapes.add(t.real.shape); lows += t.blocks.filter(b => b.low).length;
+      const miss = need.filter(k => !t.kinds[k] || !t.kinds[k].length);
+      if (miss.length) probs.missing.push(`${tag}: ${miss.join(',')}`);
+      const occ = new Int32Array(t.W * t.H).fill(-1);
+      for (const b of t.buildings) {
+        if (b.decor || b.kind === 'rail') continue;
+        for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) {
+          if (x < 0 || y < 0 || x >= t.W || y >= t.H || occ[y * t.W + x] >= 0) { probs.overlap.push(`${tag}: ${b.kind} ${b.id}`); y = 1e9; break; }
+          occ[y * t.W + x] = b.id;
+        }
+      }
+      const st = t.buildings[t.byKind.station];
+      for (const b of t.buildings) {
+        if (b.id === st.id) continue;
+        const path = LES.townPath(t, st, b);
+        if (path.length === 2) { probs.unreach.push(`${tag}: ${b.kind} ${b.id}`); continue; }
+        for (let i = 1; i < path.length; i++) if (path[i].x !== path[i - 1].x && path[i].y !== path[i - 1].y) { probs.offStreet.push(`${tag}: ${b.kind} ${b.id}`); break; }
+      }
+    }
+    check('Every size builds a Real town with all its kinds of buildings (5 sizes x 4 seeds)', probs.missing.length === 0, probs.missing.slice(0, 3).join(' | '));
+    check('No two buildings overlap and none leaves the map', probs.overlap.length === 0, probs.overlap.slice(0, 3).join(' | '));
+    check('Every building can be reached from the station by road', probs.unreach.length === 0, probs.unreach.slice(0, 3).join(' | '));
+    check('Routes run along the streets (straight pieces only)', probs.offStreet.length === 0, probs.offStreet.slice(0, 3).join(' | '));
+    check('Towns differ: rivers, coasts and hills; low-lying plots near the water', shapes.size >= 3 && lows > 0, `${[...shapes].join(',')}, ${lows} low plots`);
+    const key = t => JSON.stringify([t.W, t.H, t.real.segs, t.buildings.map(b => [b.kind, b.x, b.y, b.w, b.h])]);
+    check('The same seed gives the same town; another seed a different one', key(LES.buildTown('pekan', 'same', 'real')) === key(LES.buildTown('pekan', 'same', 'real'))
+      && key(LES.buildTown('pekan', 'same', 'real')) !== key(LES.buildTown('pekan', 'other', 'real')));
+    const t = LES.buildTown('bandar', 'r1', 'real'), j = LES.junctions(t), rp = LES.roadPieces(t);
+    check('Junctions, road pieces and bus lines exist (the trunk road and the main street)', j.length > 20 && j.some(n => n.type === 'roundabout') && j.some(n => n.type === 'lights')
+      && rp.pieces.some(p => p.rw === 4) && rp.pieces.some(p => p.rw === 3) && t.busLines.length === 2 && t.busLines.every(l => l.len > 0 && l.stops.length > 1),
+      `${j.length} junctions, ${t.busLines.length} lines`);
+    check('Classic grid and Varied are still the choices they were, and Varied stays the default', LES.DEFAULTS.layout === 'varied' && !LES.buildTown('pekan', 'r1', 'varied').real && !LES.buildTown('pekan', 'r1', 'grid').real);
+    check('The setting accepts Real town', LES.validateConfig(Object.assign({}, LES.DEFAULTS, { layout: 'real' })).blockers.length === 0);
+    // A town lives in it: two years, consistency checks, then save, load and carry on identically.
+    const D = Object.assign({}, LES.DEFAULTS, { seed: 'real-run', founders: 120, layout: 'real' });
+    const a = new LES.World(D);
+    await runDays(a, 2 * 365);
+    check('A Real town runs for two years and passes its consistency checks', a.checkInvariants().length === 0 && a.counts.living > 80, a.checkInvariants().slice(0, 3).join(' | '));
+    const b = LES.Save.fromJSON(LES.Save.toJSON(a));
+    check('A saved Real town loads as the same town', b.town.real && b.hash() === a.hash() && key(b.town) === key(a.town));
+    await runDays(a, 200); await runDays(b, 200);
+    check('...and continues with identical history', a.hash() === b.hash());
+    const uk = new LES.World(Object.assign({}, LES.DEFAULTS, LES.Countries.get('uk').defaults, { country: 'uk', seed: 'real-uk', founders: 60, layout: 'real' }));
+    await runDays(uk, 300);
+    check('A Real town works in another country (UK)', uk.checkInvariants().length === 0, uk.checkInvariants().slice(0, 3).join(' | '));
+    LES.Countries.ensure(LES.DEFAULTS);
+  }
+
   async function runAll() {
     out.textContent = '';
     passed = 0; failed = 0;
@@ -5305,6 +5362,7 @@
       await heldTests();
       await i18nSentenceTests();
       await tileTests();
+      await realTownTests();
       await determinism();
       await invariantSweep(3, 60);
     } catch (err) {
@@ -5315,6 +5373,6 @@
     document.title = failed ? `FAILED ${failed}` : `PASSED ${passed}`;
   }
 
-  window.LES_TESTS = { runAll, playtestFixTests, playInsideTests, playMoveTests, playTalentPathTests, playPressureTests, playSportCityTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
+  window.LES_TESTS = { runAll, realTownTests, playtestFixTests, playInsideTests, playMoveTests, playTalentPathTests, playPressureTests, playSportCityTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
   if (/[?&]autorun\b/.test(location.search)) runAll(); // e.g. headless: tests.html?autorun
 })(globalThis.LES);

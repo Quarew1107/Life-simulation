@@ -41,7 +41,7 @@ More setup detail: `docs/NEW_LAPTOP.md`.
 | Folder | What it holds |
 |---|---|
 | `js/core/` | random numbers (`rng.js`), helpers (`util.js`), translations engine (`i18n.js`) |
-| `js/data/` | settings and defaults (`params.js`), the town map, countries |
+| `js/data/` | settings and defaults (`params.js`), the town map (`town.js`; the optional "Real town" street layout is in `town-real.js`), countries |
 | `js/sim/` | the engine: `world.js` (the daily and monthly loop), `person.js`, `labour.js`, `finance.js`, `ledger.js`, `government.js`, `crime.js`, `sport*.js`, `talent*.js` ... |
 | `js/sim/player*.js` | **Play a Life**: `player.js` (start, person, succession), `player-flow.js` (the clock, important vs everyday decisions, auto-decide), `player-moments*.js` and `player-catalog.js` (the 320 moments), one file per area (adult, teen, couple, home, sport, talent, move, pressure ...) |
 | `js/render/` | the map, buildings, people, rooms, portraits (canvas) |

@@ -448,6 +448,8 @@ LES.I18n.glossary('ko', {
   "Street layout": "도로 배치",
   "Varied layouts change with the seed.": "여러 유형의 배치는 시드에 따라 바뀝니다.",
   "Varied (avenues, a river, superblocks)": "다양한 배치(대로, 강, 대형 블록)",
+  "Real town (new: streets that jog, a main street, cul-de-sacs)": "실제 마을(신규: 어긋나게 만나는 길, 중심가, 막다른 골목)",
+  "Varied and Real town layouts change with the seed.": "다양한 배치와 실제 마을 배치는 시드에 따라 바뀝니다.",
   "Grid (original equal blocks)": "격자형(기존의 동일한 구획)",
   "Wealth goal (RM)": "자산 목표(RM)",
   "Goal measured in": "목표 측정 기준",

@@ -448,6 +448,8 @@ LES.I18n.glossary('ja', {
   "Street layout": "道路の配置",
   "Varied layouts change with the seed.": "変化のある配置はシードによって異なります。",
   "Varied (avenues, a river, superblocks)": "多様（大通り、川、大街区）",
+  "Real town (new: streets that jog, a main street, cul-de-sacs)": "本物の町（新：ずれて交わる通り、目抜き通り、袋小路）",
+  "Varied and Real town layouts change with the seed.": "多様な配置と本物の町の配置はシードによって異なります。",
   "Grid (original equal blocks)": "格子状（元の均等な街区）",
   "Wealth goal (RM)": "資産目標（RM）",
   "Goal measured in": "目標の評価基準",

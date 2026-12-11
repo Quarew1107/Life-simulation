@@ -365,6 +365,8 @@ LES.I18n.glossary('zh-Hans', {
  "Street layout": "街道布局",
  "Varied layouts change with the seed.": "多样化布局随种子变化。",
  "Varied (avenues, a river, superblocks)": "多样化（大道、河流、超大街区）",
+ "Real town (new: streets that jog, a main street, cul-de-sacs)": "真实城镇（新：错位相接的街道、主街、死胡同）",
+ "Varied and Real town layouts change with the seed.": "多样化布局和真实城镇布局随种子变化。",
  "Grid (original equal blocks)": "网格（原始的均等街区）",
  "Wealth goal (RM)": "财富目标（RM）",
  "Goal measured in": "目标计量方式",

@@ -90,6 +90,16 @@
       // Spare plot ground has its own car parks and playgrounds: keep random trees off it.
       if (town.layout) for (const bl of town.blocks) if (bl.px !== undefined && bl.code !== 'L') for (let x = bl.px; x < bl.px + bl.pw; x++) for (let y = bl.py; y < bl.py + bl.ph; y++) if (x < bl.x || x >= bl.x + 14 || y < bl.y || y >= bl.y + 11) mark(x, y);
       if (town.layout) for (let j = 0; j < town.rows; j++) for (let x = 0; x < town.W; x++) if (!LES.hasH(town, j, LES.townColOf(town, x))) for (let y = town.roadsY[j] - 1; y <= town.roadsY[j] + 2; y++) mark(x, y);
+      if (town.real) { // Real town: no trees on its roads and pavements, the river, the sea, the padi and palm land or the hills
+        const T = town.T, P = town.real, box = (x0, y0, w, h) => { for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) mark(x, y); };
+        const { pieces, nodes } = LES.roadPieces(town);
+        for (const p of pieces) { if (p.h) box(Math.floor(p.x / T) - 1, p.y / T - 1, p.w / T + 2, (p.rw || 2) + 2); else box(p.x / T - 1, Math.floor(p.y / T) - 1, (p.rw || 2) + 2, p.h2 / T + 2); }
+        for (const n of nodes) box(n.x / T - 1, n.y / T - 1, (n.w || 2 * T) / T + 2, (n.h || 2 * T) / T + 2);
+        if (P.river) for (let y = 0; y < town.H; y++) { const rx = P.river.pts[Math.min(P.river.pts.length - 1, y)]; box(rx - 1, y, P.river.w + 2, 1); }
+        if (P.sea) for (let t = 0; t < P.sea.line.length; t++) { const d = P.sea.line[t] - 2; if (P.sea.side === 'e') box(d, t, town.W - d, 1); else box(t, d, 1, town.H - d); }
+        for (const o of P.open || []) if (o.wild !== 'forest') box(o.px, o.py, o.pw, o.ph);
+        for (const hl of P.hills || []) box(hl.x - hl.r, hl.y - hl.r, 2 * hl.r, 2 * hl.r);
+      }
       for (const b of town.buildings) {
         if (b.kind === 'lot' && !b.built && !(b.block && b.block.wild)) continue; // trees may grow on empty grass lots (wild lots draw their own)
         for (let x = b.x - 1; x <= b.x + b.w; x++) for (let y = b.y - 1; y <= b.y + b.h + 1; y++) mark(x, y);
