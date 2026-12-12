@@ -168,6 +168,14 @@
     h += `<p><b>${esc(T(`sport.${c.sport}`))}</b> · ${esc(T(`sport.level.${c.level}`))}</p><p class="muted">${esc(T('sport.stats', { rating: c.rating, skill: c.skill, best: c.best, form: c.form > 0 ? `+${c.form}` : c.form }))}</p>`;
     if (c.injured) h += `<p>🩹 ${esc(T('sport.injured', { date: U.fmtDate(c.injured) }))}</p>`;
     if (c.banned) h += `<p>⛔ ${esc(T('sport.banned', { date: U.fmtDate(c.banned) }))}</p>`;
+    const path = Pl.sportPath ? Pl.sportPath(w, p) : null; // the road to a sport career: the next try-out's target, time, ceiling, tips
+    if (path && path.noClub) h += `<p class="muted small">🎯 ${esc(path.clubSport ? T('sp.path.otherClub', { club: T(`sport.${path.clubSport}`) }) : T('sp.path.noClub'))}</p>`;
+    else if (path) {
+      const head = T(path.reached ? `sp.path.ready.${path.goal}` : `sp.path.${path.goal}`, { rating: path.rating, need: path.need });
+      h += `<div class="ta-path"><p>🎯 ${esc(head)}</p><div class="progress"><i style="width:${Math.min(100, Math.round(path.rating / path.need * 100))}%"></i></div>`;
+      if (!path.reached && path.ceiling >= path.need) h += `<p class="muted small">${esc(path.months === null ? T('ta.etaNever') : T('ta.eta', { time: Pl.talentTime(path.months) }))}</p>`;
+      h += path.tips.map(x => `<p class="muted small">💡 ${esc(T(x.key, x.params || {}))}</p>`).join('') + '</div>';
+    }
     h += `<div class="life-cats" role="group"><span class="muted small">${esc(T('sport.load'))}</span>${['light', 'normal', 'hard'].map(k => `<button class="${c.load === k ? 'on' : ''}" data-train="${k}" aria-pressed="${c.load === k}">${esc(T(`sport.load.${k}`))}</button>`).join('')}</div>`;
     h += `<div class="life-cats"><button data-enter="1" ${busy('ENTER_EVENT') ? 'disabled' : ''}>${esc(T('sport.enter'))}</button>${age >= 13 ? `<button data-tryout="1" ${busy('TRY_OUT') ? 'disabled' : ''}>${esc(T('sport.tryout'))}</button>` : ''}${adult ? `<button data-signc="1" ${busy('SIGN_CONTRACT') ? 'disabled' : ''}>${esc(T('sport.sign'))}</button>` : ''}</div>`;
     if (c.coach) h += `<p>${esc(T('sport.coachNow', { name: c.coach.name, q: c.coach.q, fee: c.coach.fee }))} <button class="link" data-leavecoach="1">${esc(T('sport.leave'))}</button></p>`;

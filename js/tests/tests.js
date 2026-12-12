@@ -3020,6 +3020,21 @@
     for (const lang of ['en', 'zh-Hans', 'ja', 'ko', 'es']) { await new Promise(r => I.set(lang, r)); texts.push(I.t('cat.passion'), I.t('sport.city', { fee: 'RM1' }), I.t('sport.noCoachWhy', { sport: { key: 'sport.basketball' }, count: 3 }), I.t('cmd.TRAIN_IN_CITY.ok', { fee: 'RM1' }), I.t('act.TRAIN_IN_CITY'), I.t('tile.passion.none'), I.t('passion.young')); }
     await new Promise(r => I.set('en', r));
     check('The sports and arts texts read in all five languages', texts.every(x => x && !/\{\w+\}|^(cat|sport|cmd|act|tile|passion)\./.test(x)) && new Set(texts).size >= 30, texts.find(x => /\{\w+\}|^(cat|sport|cmd|act|tile|passion)\./.test(x)) || '');
+    // The road to a sport career (player-sport-path.js): the next try-out's target, time, ceiling and tips; reading only.
+    const sw = new LES.World(Object.assign({}, LES.DEFAULTS, { seed: 'spath-t', founders: 500 }));
+    for (let d = 0; d < 400; d++) sw.step();
+    const h0 = sw.hash(), paths = sw.living.filter(q => q.sport && LES.Sport.active(q)).map(q => [q, Pl.sportPath(sw, q)]).filter(x => x[1]);
+    const pathOk = paths.every(([q, r]) => r.noClub ? (r.goal === 'club' && (!sw.sport.club || sw.sport.club.sport !== q.sport.id))
+      : Number.isInteger(r.need) && r.need > 0 && r.ceiling >= r.rating - 1 && (r.months === null || (Number.isInteger(r.months) && r.months >= 0)) && r.tips.length <= 2
+        && (r.goal === 'academy') === (P.age(sw, q) < 20 && !q.sport.academy) && (!r.reached || r.months === null || r.months === 0));
+    check('The sport path gives a target, a time estimate, a ceiling and at most two tips for everyone in a sport', paths.length > 20 && pathOk, `${paths.length} paths`);
+    check('...it only reads: the town is unchanged', sw.hash() === h0);
+    const pro = sw.living.find(q => q.job && LES.SportCareer.isPro(q));
+    check('...and a professional has no path to show', !pro || Pl.sportPath(sw, pro) === null);
+    const ptx = [];
+    for (const lang of ['en', 'zh-Hans', 'ja', 'ko', 'es']) { await new Promise(r => I.set(lang, r)); for (const k of ['sp.path.academy', 'sp.path.club', 'sp.path.ready.academy', 'sp.path.ready.club', 'sp.path.noClub', 'sp.path.otherClub', 'sp.tip.ceiling', 'sp.tip.coach', 'sp.tip.hard', 'sp.tip.scouts']) ptx.push(I.t(k, { rating: 40, need: 55, club: 'X', n: 50, time: 'T' })); }
+    await new Promise(r => I.set('en', r));
+    check('The sport path texts read in all five languages', ptx.every(x => x && !/\{\w+\}|^sp\./.test(x)) && new Set(ptx).size === ptx.length, ptx.find(x => /\{\w+\}|^sp\./.test(x)));
   }
 
   // Play a Life: moving away (Dec 2026): asked first, staying with a relative, coming back, more ways to pick the next life.
