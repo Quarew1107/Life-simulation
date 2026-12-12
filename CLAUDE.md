@@ -39,7 +39,8 @@ those first.
 - Status and next step: see the "Playable Life Mode" item in `docs/HANDOFF.md`.
 
 ## Pick up here (Dec 9 2026)
-- **Newest work is on `playtest`** (974/974 tests), 14 commits ahead of `main`. Merging it into `main` is the owner's call.
+- **Dec 12 2026: `playtest` merged into `main`** (owner's request; merge commit 3b2b399, 987/987 tests). Both branches are level;
+  keep working on `playtest` and merge into `main` only when the owner asks.
 - **Handover:** the owner is giving the project to another developer (who also uses Claude) for a fresh perspective.
   Their guide is `docs/FOR_DEVELOPERS.md` (layout, rules, tests, known open points). Status, newest first: HANDOFF
   section 0.
