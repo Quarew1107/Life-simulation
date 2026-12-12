@@ -256,6 +256,7 @@
         c.xlinks = [{ town: A.townIdx, id: s.id, rel: 'self' }];
         for (const pid of s.parents) if (!mv.ids.includes(pid)) c.xlinks.push({ town: A.townIdx, id: pid, rel: 'parent' });
         for (const cid of s.children) if (!mv.ids.includes(cid)) c.xlinks.push({ town: A.townIdx, id: cid, rel: 'child' });
+        for (const x of s.xlinks || []) if (x.rel !== 'self' && !c.xlinks.some(y => y.town === x.town && y.id === x.id)) c.xlinks.push({ town: x.town, id: x.id, rel: x.rel }); // family left in other towns on earlier moves (Dec 2026: a second move used to drop them)
         made.push([s, c]);
       }
       // Family links inside the household.

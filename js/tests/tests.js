@@ -5227,6 +5227,36 @@
     check('Showing records in Chinese changes nothing in the simulation (hash, stable fingerprint, the stored English)', w.hash() === h0 && w.stableHash() === s0 && [...w.people.flatMap(p => p.log.map(e => e.text)), ...w.feed.map(e => e.text)].join('~') === texts.join('~'));
   }
 
+  // Bugs found by the AI playtest of Dec 12 2026 (docs/playtest/scripts/r3-*.js).
+  async function r3FixTests() {
+    print('--- Playtest round 3 fixes ---', 'info');
+    // 1. A kampung-sized capital or resort has no cheapest homes: people got no home at all and the first flood crashed.
+    const bad = [];
+    for (const [country, type] of [['my', 'capital'], ['my', 'resort'], ['uk', 'industrial'], ['us', 'capital']]) {
+      const cfg = Object.assign({}, LES.DEFAULTS, country !== 'my' ? LES.Countries.get(country).defaults : {}, { country, seed: 'kc', founders: 40, town1Type: type });
+      const w = new LES.World(cfg);
+      try { await runDays(w, 3 * 365); } catch (e) { bad.push(`${country}/${type}: ${e.message}`); continue; }
+      const homeless = w.living.filter(p => !p.away && !(p.homeId === -1 || (p.homeId >= 0 && w.town.buildings[p.homeId]))).length;
+      if (homeless || w.checkInvariants().length) bad.push(`${country}/${type}: ${homeless} without a valid home, ${w.checkInvariants().length} errors`);
+    }
+    LES.Countries.ensure(LES.DEFAULTS);
+    check('Tiny towns with no homes at some price level give everyone a real home and survive floods (3 years)', bad.length === 0, bad.join(' | '));
+    // 3. A household that moves town twice keeps its links to family left in the first town.
+    const X = LES.makeRegion(Object.assign({}, LES.DEFAULTS, { seed: 'reloc', founders: 120, towns: '3' }));
+    for (let d = 0; d < 3; d++) X.step();
+    const A = X.towns[0], B = X.towns[1];
+    const kid = A.living.find(c => c.parents.length === 2 && !c.away && c.parents.every(id => A.people[id].alive && !A.people[id].away));
+    const par = A.people[kid.parents[0]], other = kid.parents[1];
+    const leave = (w, ids) => { for (const id of ids) w.people[id].away = { since: w.day, wealth: 0, reason: 'test' }; };
+    leave(A, [kid.id, par.id]); X.relocate({ from: 0, to: 1, ids: [kid.id, par.id], reason: 'test', gangs: [-1, -1] });
+    const k1 = B.people[kid.away.id], p1 = B.people[par.away.id];
+    leave(B, [k1.id, p1.id]); X.relocate({ from: 1, to: 2, ids: [k1.id, p1.id], reason: 'test', gangs: [-1, -1] });
+    const k2 = X.towns[2].people[k1.away.id];
+    check('A second move between towns keeps the link to a parent left in the first town', k2.xlinks.some(x => x.town === 0 && x.id === other && x.rel === 'parent') && X.towns[2].checkInvariants().length === 0,
+      JSON.stringify(k2.xlinks));
+    LES.Countries.ensure(LES.DEFAULTS);
+  }
+
   // "Real town" street layout (js/data/town-real.js): an option beside Varied and Classic grid, never the default.
   async function realTownTests() {
     print('--- Real town layout ---', 'info');
@@ -5390,6 +5420,7 @@
       await i18nSentenceTests();
       await tileTests();
       await realTownTests();
+      await r3FixTests();
       await determinism();
       await invariantSweep(3, 60);
     } catch (err) {
@@ -5400,6 +5431,6 @@
     document.title = failed ? `FAILED ${failed}` : `PASSED ${passed}`;
   }
 
-  window.LES_TESTS = { runAll, realTownTests, playtestFixTests, playInsideTests, playMoveTests, playTalentPathTests, playPressureTests, playSportCityTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
+  window.LES_TESTS = { runAll, realTownTests, r3FixTests, playtestFixTests, playInsideTests, playMoveTests, playTalentPathTests, playPressureTests, playSportCityTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
   if (/[?&]autorun\b/.test(location.search)) runAll(); // e.g. headless: tests.html?autorun
 })(globalThis.LES);
