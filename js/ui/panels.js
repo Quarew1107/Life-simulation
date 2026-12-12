@@ -14,7 +14,12 @@
 
   UI.init = function (app) {
     UI.app = app;
-    document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => UI.setTab(b.dataset.tab)));
+    // The side panel's sections (Dec 2026 redesign): a click opens the section on the page last seen there.
+    document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => { const sec = b.dataset.sec; UI.setTab(sec && UI.secLast[sec] ? UI.secLast[sec] : b.dataset.tab); }));
+    $('subtabs').addEventListener('click', e => { const b = e.target.closest('[data-sub]'); if (b) UI.setTab(b.dataset.sub); });
+    $('sec-help-btn').addEventListener('click', () => { UI.secHelp = !UI.secHelp; UI.sectionHead(); });
+    $('tab-person').addEventListener('click', e => { const b = e.target.closest('[data-pgrp]'); if (!b) return; UI.personGrp = b.dataset.pgrp; UI.update(true); });
+    window.addEventListener('les-lang', () => UI.sectionHead());
     $('search').addEventListener('input', () => UI.renderLeaders(true));
     $('lb-mode').addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
@@ -72,10 +77,34 @@
     UI.initLife();
   };
 
+  // Five sections instead of nine tabs (Dec 2026 redesign). Each tab keeps its own page (tab-<name>); a section with
+  // more than one page shows them as sub-tabs (pills that wrap, so long words in any language fit).
+  UI.SECTIONS = { life: ['life'], sel: ['person', 'place'], people: ['leaders'], town: ['stats', 'society', 'crime', 'gov'], news: ['feed'] };
+  UI.SUB_KEY = { person: 'sub.person', place: 'sub.place', stats: 'sub.stats', society: 'sub.society', crime: 'sub.crime', gov: 'sub.gov' };
+  UI.secOf = tab => Object.keys(UI.SECTIONS).find(k => UI.SECTIONS[k].includes(tab)) || 'sel';
+  UI.secLast = {};
+  UI.personGrp = 'overview';
+  UI.sectionHead = function () {
+    const sec = UI.secOf(UI.tab), tabs = UI.SECTIONS[sec], rail = document.querySelector(`#tabs button[data-sec="${sec}"]`);
+    const title = $('sec-title'); if (!title) return;
+    title.textContent = rail ? rail.textContent.trim() : '';
+    $('sec-help').textContent = T(`sec.help.${sec}`);
+    $('sec-help').classList.toggle('hidden', !UI.secHelp);
+    $('sec-help-btn').setAttribute('aria-expanded', UI.secHelp ? 'true' : 'false');
+    $('sec-help-btn').classList.toggle('on', !!UI.secHelp);
+    const sub = $('subtabs');
+    sub.innerHTML = tabs.length > 1 ? tabs.map(t => `<button type="button" role="tab" data-sub="${t}" aria-selected="${t === UI.tab}" class="${t === UI.tab ? 'on' : ''}">${esc(T(UI.SUB_KEY[t]))}</button>`).join('') : '';
+    sub.classList.toggle('hidden', tabs.length < 2);
+    $('town-kpis').classList.toggle('hidden', sec !== 'town');
+    document.body.dataset.sec = sec;
+  };
   UI.setTab = function (tab) {
     UI.tab = tab;
-    document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    const sec = UI.secOf(tab);
+    UI.secLast[sec] = tab;
+    document.querySelectorAll('#tabs button').forEach(b => { const on = b.dataset.sec ? b.dataset.sec === sec : b.dataset.tab === tab; b.classList.toggle('active', on); if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
     document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.id === `tab-${tab}`));
+    UI.sectionHead();
     UI.update(true);
   };
 
@@ -246,7 +275,8 @@
         </div>
       </div>
       ${UI.toolbarHtml(app, p)}
-      <div class="card">
+      <div class="subtabs p-subtabs" role="tablist">${['overview', 'money', 'story', 'family', 'details'].map(g => `<button type="button" role="tab" data-pgrp="${g}" aria-selected="${UI.personGrp === g}" class="${UI.personGrp === g ? 'on' : ''}">${esc(T(`p.grp.${g}`))}</button>`).join('')}</div>
+      <div class="card" data-grp="overview money">
         <h3>${esc(T('pn.nw'))} <small class="muted">${esc(T('pn.peak', { amt: U.fmtMoney(p.peakNw) }))}</small></h3>
         <div class="networth"><span class="big ${nw < 0 ? 'neg' : ''}">${U.fmtMoney(nw)}</span><span class="muted">${esc(T('pn.ofGoal', { share: UI.goalShare(w, gwP) }))}${gwP < goal ? ` · ${esc(T('pn.next', { amt: U.fmtMoney(nxP.th), pct: Math.round(nxP.frac * 100) }))}` : ''}</span></div>
         ${w.price > 1.01 ? `<div class="note">${T('pn.y1money', { amt: `<b>${U.fmtMoney(realNw)}</b>`, x: w.price.toFixed(2) })}</div>` : ''}
@@ -275,13 +305,13 @@
       </div>`;
     if (p.adult && LES.Report && LES.Report.wealthStory) {
       const ws = LES.Report.wealthStory(w, p);
-      html += `<div class="card"><h3>${esc(T('pn.shaped'))}</h3><ul class="list-plain">${ws.lines.map(x => `<li>${x}</li>`).join('')}</ul><div class="note">${ws.note}</div></div>`;
+      html += `<div class="card" data-grp="money"><h3>${esc(T('pn.shaped'))}</h3><ul class="list-plain">${ws.lines.map(x => `<li>${x}</li>`).join('')}</ul><div class="note">${ws.note}</div></div>`;
     }
 
     if (p.adult && p.goal) {
       const gd = LES.Goals.DEFS[p.goal.id];
       const done = p.goalsDone.map(x => `<li><span>${LES.Goals.DEFS[x.id].icon} ${esc(LES.I18n.render(x.text))}</span><span class="muted">${esc(T('pn.age', { age: x.age }))}</span></li>`).join('');
-      html += `<div class="card"><h3>${esc(T('pn.lifeGoal'))} <small class="muted">${esc(T('pn.since', { date: U.fmtMonthYear(Math.max(0, p.goal.since)) }))}</small></h3>
+      html += `<div class="card" data-grp="overview"><h3>${esc(T('pn.lifeGoal'))} <small class="muted">${esc(T('pn.since', { date: U.fmtMonthYear(Math.max(0, p.goal.since)) }))}</small></h3>
         <div class="goal-now"><span class="goal-ic">${gd.icon}</span><div><b>${esc(G(gd.name))}</b><div class="muted">${esc(G(LES.Goals.text(p.goal)))}</div></div></div>
         <div class="progress"><i style="width:${(p.goal.progress * 100).toFixed(1)}%"></i></div>
         <div class="note">${esc(T('pn.goalNote', { pct: Math.round(p.goal.progress * 100), happy: Math.round(p.happy), avg: Math.round(p.happyAvg) }))}</div>
@@ -289,7 +319,7 @@
     }
 
     if (p.alive && !p.away && p.why && p.why.length) {
-      html += `<div class="card"><h3>${esc(T('pn.why'))} <small class="muted">${U.fmtDate(w.lastDay)}</small></h3>`;
+      html += `<div class="card" data-grp="overview"><h3>${esc(T('pn.why'))} <small class="muted">${U.fmtDate(w.lastDay)}</small></h3>`;
       const revealB = app.fast || app.paused || app.dayFrac * 1440 >= LES.SLOT_B;
       p.why.forEach((s, i) => {
         if (i === 1 && !revealB) { html += `<div class="why-slot"><div class="hd"><span class="muted">${esc(SLOT_NAMES()[1])}</span><span class="muted">${esc(T('pn.decidesAt'))}</span></div></div>`; return; }
@@ -302,36 +332,34 @@
       });
       html += `<div class="note">${esc(T('pn.whyNote'))}</div></div>`;
     } else if (p.alive && !p.adult) {
-      html += `<div class="card"><h3>${esc(T('pn.childhood'))}</h3><div class="grid2">
+      html += `<div class="card" data-grp="overview"><h3>${esc(T('pn.childhood'))}</h3><div class="grid2">
         <div><span class="muted">${esc(T('pn.upbringing'))}</span><span>${Math.round(p.upbringing * 100)}%</span></div>
         <div><span class="muted">${esc(T('pn.caregivers'))}</span><span>${p.guardian === 'WELFARE' ? esc(T('pn.chip.welfare')) : p.caregivers.length}</span></div></div>
         <div class="note">${esc(T('pn.childNote'))}</div></div>`;
     }
 
     if (p.alive) {
-      html += `<div class="card bars"><h3>${esc(T('pn.condition'))}</h3>
+      html += `<div class="card bars" data-grp="overview"><h3>${esc(T('pn.condition'))}</h3>
         ${bar(esc(T('pn.happiness')), p.happy, 100, '#f2c14e')}${bar(esc(T('pn.health')), p.health, 100, '#57d38c')}${bar(esc(T('pn.energy')), p.energy, 100, '#5aa9e6')}${bar(esc(T('pn.stress')), p.stress, 100, '#ff6b6b')}${bar(esc(T('pn.hunger')), p.hunger, 100, '#f4a261')}</div>`;
     }
-    html += `<div class="card bars"><h3>${esc(T('pn.attributes'))} <small class="muted">${esc(T('pn.attrKey'))}</small></h3>
+    html += `<div class="card bars" data-grp="details"><h3>${esc(T('pn.attributes'))} <small class="muted">${esc(T('pn.attrKey'))}</small></h3>
       ${C.ATTR_NAMES.map((n, i) => bar(esc(G(n)), p.att[i], 10, '#f2c14e', p.pot[i], p.att[i].toFixed(1))).join('')}
       ${p.ageing ? `<div class="note" title="${esc(T('pn.ageing.tip'))}">🧬 ${T('pn.ageing', { b: `<b>${p.ageing.bOnset.toFixed(0)}</b>`, br: (p.ageing.bRate * 100).toFixed(1), bf: (p.ageing.bFloor * 100).toFixed(0), m: `<b>${p.ageing.mOnset.toFixed(0)}</b>`, mr: (p.ageing.mRate * 100).toFixed(1), mf: (p.ageing.mFloor * 100).toFixed(0) })}</div>` : ''}
       ${p.attHist.length > 1 ? '<canvas class="chart" id="chart-att"></canvas>' : ''}</div>`;
-    html += `<div class="card bars"><h3>${esc(T('pn.personality'))}</h3>
+    html += `<div class="card bars" data-grp="details"><h3>${esc(T('pn.personality'))}</h3>
       ${C.PERS.map(k => bar(esc(G(C.PERS_NAMES[k])), p.pers[k], 100, '#b892ff')).join('')}
       ${bar(esc(T('pn.famDesire')), p.famDesire, 100, '#f28482')}</div>`;
 
-    html += UI.societyCard ? UI.societyCard(w, p) : '';
-    html += UI.crimeCard ? UI.crimeCard(w, p) : '';
-    html += UI.politicsCard ? UI.politicsCard(w, p) : '';
+    html += `<div data-grp="details">${UI.societyCard ? UI.societyCard(w, p) : ''}${UI.crimeCard ? UI.crimeCard(w, p) : ''}${UI.politicsCard ? UI.politicsCard(w, p) : ''}</div>`;
     if (app.region && ((p.away && p.away.town !== undefined) || (p.xlinks && p.xlinks.length))) { // links to the same family in other towns
       const R = app.region, rows = [];
       if (p.away && p.away.town !== undefined) rows.push(`<li>${esc(T('pn.x.now'))} <a href="#" data-xtown="${p.away.town}" data-xid="${p.away.id}">${U.esc(LES.townName(R.towns[p.away.town]))}</a></li>`);
       for (const x of p.xlinks || []) { const q = R.towns[x.town].people[x.id]; if (q) rows.push(`<li>${esc(T(x.rel === 'self' ? 'pn.x.from' : x.rel === 'parent' ? 'pn.x.parent' : 'pn.x.child'))} <a href="#" data-xtown="${x.town}" data-xid="${x.id}">${U.esc(LES.townName(R.towns[x.town]))}</a>${x.rel === 'self' ? '' : `: ${U.esc(P.name(q))}`}</li>`); }
-      html += `<div class="card"><h3>${esc(T('pn.otherTowns'))}</h3><ul class="list-plain xlinks">${rows.join('')}</ul></div>`;
+      html += `<div class="card" data-grp="family"><h3>${esc(T('pn.otherTowns'))}</h3><ul class="list-plain xlinks">${rows.join('')}</ul></div>`;
     }
-    if (p.clan && LES.Scenarios.CLAN_BY_ID[p.clan]) { const cl = LES.Scenarios.CLAN_BY_ID[p.clan]; html += `<div class="card"><h3>${esc(T('pn.clan'))} <small class="muted">${esc(T('pn.clanScn'))}</small></h3><p><span style="color:${cl.colour}">■</span> <b>${U.esc(G(cl.name))}</b> (${U.esc(G(cl.en))}): ${esc(T('pn.clanGift', { attr: G(C.ATTR_NAMES[cl.attr]) }))}</p></div>`; }
+    if (p.clan && LES.Scenarios.CLAN_BY_ID[p.clan]) { const cl = LES.Scenarios.CLAN_BY_ID[p.clan]; html += `<div class="card" data-grp="details"><h3>${esc(T('pn.clan'))} <small class="muted">${esc(T('pn.clanScn'))}</small></h3><p><span style="color:${cl.colour}">■</span> <b>${U.esc(G(cl.name))}</b> (${U.esc(G(cl.en))}): ${esc(T('pn.clanGift', { attr: G(C.ATTR_NAMES[cl.attr]) }))}</p></div>`; }
     if (p.adult) {
-      html += `<div class="card tiers"><h3>${esc(T('pn.lifestyle'))} <small class="muted">${esc(T('pn.lifestyleCost', { amt: U.fmtMoney(p.mcost) }))}</small></h3>
+      html += `<div class="card tiers" data-grp="money"><h3>${esc(T('pn.lifestyle'))} <small class="muted">${esc(T('pn.lifestyleCost', { amt: U.fmtMoney(p.mcost) }))}</small></h3>
         ${C.TIER_CATS.map(cat => {
           const t = C.TIERS[cat][p.tiers[cat]];
           const paysHousing = cat !== 'housing' || p.isHead;
@@ -357,12 +385,12 @@
     }
     const xps = C.XP_CATS.filter(k => p.xp[k] >= 0.05);
     if (xps.length) career += `<div class="bars" style="margin-top:6px">${xps.map(k => bar(esc(T(`pn.xp.${k}`)), p.xp[k], 5, '#3ec7b5', undefined, p.xp[k].toFixed(1))).join('')}</div>`;
-    if (p.adult) html += `<div class="card"><h3>${esc(T('pn.career'))}</h3>${career}</div>`;
+    if (p.adult) html += `<div class="card" data-grp="overview"><h3>${esc(T('pn.career'))}</h3>${career}</div>`;
 
     const owned = Object.keys(p.shares).map(k => w.biz[Number(k)]);
     const founded = w.biz.filter(b => b.founderId === p.id && !b.open);
     if (owned.length || founded.length) {
-      html += `<div class="card"><h3>${esc(T('pn.businesses'))}</h3><ul class="list-plain">`;
+      html += `<div class="card" data-grp="money"><h3>${esc(T('pn.businesses'))}</h3><ul class="list-plain">`;
       for (const b of owned) {
         html += `<li><span><b>${esc(G(b.name))}</b> <span class="muted">${esc(G(b.typeDef.name))} · ${Math.round(p.shares[b.id] * 100)}%${b.managerId === p.id ? ` · ${esc(T('pn.manager'))}` : ''}${b.booms ? ` · ${esc(T('pn.booms', { count: b.booms }))}` : ''}</span><br><span class="muted">${T('pn.revenue', { rev: U.fmtMoney(b.lastRevenue), profit: `<span class="${b.lastProfit < 0 ? 'neg' : 'pos'}">${U.fmtMoney(b.lastProfit)}</span>` })}</span></span><span>${U.fmtMoney(b.equity)}</span></li>`;
       }
@@ -380,22 +408,23 @@
     if (p.stratHist.length > 1) fam.push([T('pn.f.strat'), p.stratHist.map(s => `${esc(G(C.STRATEGY_NAMES[s.strategy]))} <span class="muted">(${U.fmtMonthYear(s.day < 0 ? 0 : s.day)}${s.reason !== 'founder' ? ', ' + esc(G(s.reason)) : ''})</span>`).join(' → ')]);
     const dyn = LES.Extras.dynasty(w, p);
     if (dyn.total) fam.push([T('pn.f.dynasty'), esc(T('pn.dynasty', { total: dyn.total, living: dyn.living, amt: U.fmtMoney(dyn.wealth) }))]);
-    if (fam.length) html += `<div class="card"><h3>${esc(T('pn.family'))}</h3>${p.parents.length || p.children.length || p.partnerId !== null || p.exPartners.length ? LES.Extras.familyTreeSvg(w, p) : ''}<ul class="list-plain">${fam.map(([k, v]) => `<li><span class="muted">${esc(k)}</span><span style="text-align:right">${v}</span></li>`).join('')}</ul></div>`;
+    if (fam.length) html += `<div class="card" data-grp="family"><h3>${esc(T('pn.family'))}</h3>${p.parents.length || p.children.length || p.partnerId !== null || p.exPartners.length ? LES.Extras.familyTreeSvg(w, p) : ''}<ul class="list-plain">${fam.map(([k, v]) => `<li><span class="muted">${esc(k)}</span><span style="text-align:right">${v}</span></li>`).join('')}</ul></div>`;
 
-    if (UI.tiesCard) html += UI.tiesCard(w, p); // feuds and allies (rules revision 17)
-    if (UI.talentCard) html += UI.talentCard(w, p); // talent careers (rules revision 18)
+    if (UI.tiesCard) html += `<div data-grp="family">${UI.tiesCard(w, p)}</div>`; // feuds and allies (rules revision 17)
+    if (UI.talentCard) html += `<div data-grp="overview">${UI.talentCard(w, p)}</div>`; // talent careers (rules revision 18)
 
     // Life story
     const entries = p.log.slice().reverse().slice(0, 150);
-    html += `<div class="card"><h3>${esc(T('pn.lifeStory'))} <small class="muted">${esc(T('pn.events', { count: p.log.length }))}</small></h3><ul class="list-plain story">
+    html += `<div class="card" data-grp="story"><h3>${esc(T('pn.lifeStory'))} <small class="muted">${esc(T('pn.events', { count: p.log.length }))}</small></h3><ul class="list-plain story">
       ${entries.map(x => `<li class="imp${x.imp}"><span class="when">${U.fmtMonthYear(x.day)}<br>${esc(T('pn.age', { age: Math.floor((x.day - p.birthDay) / 365) }))}</span><span class="what">${esc(LES.I18n.render(x.text))}</span></li>`).join('')}</ul></div>`;
 
     if (app.pinned >= 0 && app.pinned !== p.id && w.people[app.pinned]) {
-      const cut = html.indexOf('<div class="card">');
-      html = html.slice(0, cut) + LES.Extras.compareHtml(w, w.people[app.pinned], p) + html.slice(cut);
+      const cut = html.indexOf('<div class="card" data-grp="overview money">');
+      html = html.slice(0, cut) + `<div data-grp="overview">${LES.Extras.compareHtml(w, w.people[app.pinned], p)}</div>` + html.slice(cut);
     }
     const scroll = el.scrollTop;
     const keep = UI.focusKey(el);
+    el.dataset.pgrp = UI.personGrp;
     el.innerHTML = html;
     el.scrollTop = scroll;
     UI.restoreFocus(el, keep);

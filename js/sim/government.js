@@ -523,7 +523,7 @@
     const FLD = LES.Floods && LES.Floods.on(w) ? LES.Floods : null, cf = LES.Floods ? LES.Floods.climate(w.cfg, w.day) : 1; // rules revision 16: warning, relief centre, recovery; the climate trend
     if (FL && doy === FL.doy && (w.region ? w.region.monsoon(w.day) : R.next() < FL.chance * cf)) { // one monsoon for the whole region // north-east monsoon floods
       const t = w.town;
-      const low = t.blocks.map((b, i) => ({ b, i })).filter(({ b }) => 'KAFTR'.includes(b.code) && (b.code === 'K' || b.code === 'A' || (t.layout && t.layout.river >= 0 && Math.abs(b.c - t.layout.river) <= 1) || R.next() < 0.15));
+      const low = t.blocks.map((b, i) => ({ b, i })).filter(({ b }) => 'KAFTR'.includes(b.code) && (b.code === 'K' || b.code === 'A' || (t.layout && t.layout.river >= 0 && Math.abs(b.c - t.layout.river) <= 1) || b.low || R.next() < 0.15));
       const hit = [];
       while (low.length && hit.length < Math.min(4, 1 + Math.floor(t.blocks.length / 30))) hit.push(low.splice(Math.floor(R.next() * low.length), 1)[0].i);
       if (!hit.length) return;

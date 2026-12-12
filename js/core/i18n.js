@@ -62,7 +62,8 @@
   const exact1 = s => (I.has(`g:${s}`) ? I.t(`g:${s}`) : gloss[lang] && Object.prototype.hasOwnProperty.call(gloss[lang], s) ? gloss[lang][s] : null);
   const exact = s => { // "terrace house" or "trading company" inside a sentence: also as the data spells it
     const x = exact1(s); if (x !== null || !/^[a-z]/.test(s)) return x;
-    const y = exact1(s[0].toUpperCase() + s.slice(1)); return y !== null ? y : exact1(s.replace(/\b[a-z]/g, c => c.toUpperCase()));
+    const y = exact1(s[0].toUpperCase() + s.slice(1)), z = y !== null ? y : exact1(s.replace(/\b[a-z]/g, c => c.toUpperCase()));
+    return z !== null && /^\p{Lu}\p{Ll}/u.test(z) ? z[0].toLowerCase() + z.slice(1) : z; // in a sentence it stays lower case ("negocio de restaurante")
   };
   function tr(s, depth) {
     const x = exact(s);
@@ -72,7 +73,10 @@
     if (e) { const t = tr(e[2], depth + 1); return t === e[2] ? s : e[1] + t; }
     const m = /^(Senior|Lead|Head|Chief) (.+)$/.exec(s);
     if (m && I.has(`g:${m[1]} *`)) { const t = tr(m[2], depth + 1); if (t !== m[2] || exact(m[2]) !== null) return I.t(`g:${m[1]} *`, { title: t }); } // a title the same in both languages ("Barista") still takes the rank
-    for (const [re, tpl] of sentences[lang] || []) {
+    // Catch-all patterns (marked 'last': "a name (a type)", "a / b") are tried only after every specific one,
+    // so patterns added in later files are never hidden behind them (Dec 2026).
+    for (const pass of [false, true]) for (const [re, tpl, last] of sentences[lang] || []) {
+      if ((last === 'last') !== pass) continue;
       const r = re.exec(s);
       if (r) return tpl.replace(/\{(\d)\}/g, (y, n) => (r[n] === undefined ? '' : tr(r[n], depth + 1)));
     }

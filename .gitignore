@@ -28,3 +28,6 @@ docs/design/
 
 # The website copy (tools/build-site.py), rebuilt from the game files
 dist/
+Sound effects new/
+Sound effects old/
+handover/

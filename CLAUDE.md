@@ -26,7 +26,7 @@ those first.
 - **Fingerprints:** never change stored fingerprints (Classic, Malaysia, the report check-values) unless the
   owner approves it.
 
-## Play a Life (branch `feature/playable-life`)
+## Play a Life (now on branch `playtest`; `feature/playable-life` was merged into `main` on Dec 3 2026)
 - Work one task card (PL-xx) at a time, from `Idea/Life simulation expansion/CLAUDE_OPUS_5_5_MEDIUM_TASK_CARDS.md`.
 - Push the feature branch after significant work (see above), never force-push, and never merge into `main` without the owner.
   Stop for review after each card unless the owner says "continue until PL-xx".
@@ -38,7 +38,29 @@ those first.
   - leaving town ends control and offers succession.
 - Status and next step: see the "Playable Life Mode" item in `docs/HANDOFF.md`.
 
-## Pick up here (Nov 22 2026)
+## Pick up here (Dec 9 2026)
+- **Newest work is on `playtest`** (974/974 tests), 14 commits ahead of `main`. Merging it into `main` is the owner's call.
+- **Handover:** the owner is giving the project to another developer (who also uses Claude) for a fresh perspective.
+  Their guide is `docs/FOR_DEVELOPERS.md` (layout, rules, tests, known open points). Status, newest first: HANDOFF
+  section 0.
+- **If you are working for that other developer** (not the owner): follow the owner's rules above. In addition:
+  - work on your own branch;
+  - agree with the owner how pushing and parallel agents should apply to you;
+  - `Prompt for later.txt` and most of `Idea/` are not in your copy: don't look for them.
+- **Dec 11 2026:** translations fixed in all languages (engine sentences, `i18n-records.js`) and the new interface built
+  ("Pixel town at dusk": `css/skin.css`, `js/ui/shell.js`, five side-panel sections, 3-step setup; HANDOFF has the
+  details and the design canvas link). Check the interface with `tools/shot.py` and `docs/playtest/scripts/ui-fit.js`.
+- **Dec 11 2026 (later):** colour themes pushed (974/974). **"Real town" street layout built** (`docs/TOWN_LAYOUT_PLAN.md`):
+  Setup -> Advanced -> Street layout -> Real town (not the default). Code in `js/data/town-real.js`; `town.js` only
+  hands Real towns to it, so Classic and Varied (and their fingerprints) are untouched. Tests: `realTownTests`.
+  Next: the owner tries it and says what to change (e.g. more irregular streets, other countries' details, or making it
+  the default).
+- **Dec 11 2026:** all 13 short sound effects made by code and in the game (`tools/make-sfx.py`, compare on
+  `tools/sound-board.html`); every sound is now commercially usable (music: Gemini, see `Sound effects/CREDITS.md`).
+- **Waiting on the owner:** listening to the new sounds and music in game, publishing (`docs/WEBSITE.md`), and a
+  native speaker's review of the Chinese (`docs/PL-17_REVIEW.md`).
+
+## Earlier status (Nov 22 2026)
 - **PL-13 done (waiting for the owner's review):** 320 life moments in `js/sim/player-catalog.js` (baby, child,
   teen and senior 50 each, adult 120), English and Chinese texts.
 - **PL-14 in progress (plan approved Nov 22 2026):** steps 14.1 (stop budget, whole-life journal) and 14.2 (phone
@@ -74,7 +96,7 @@ those first.
     (files mix CRLF and LF).
   - Run the new test group, then all `play*Tests` groups, then the full suite in the background (never two
     headless browsers at once; never start it with `&`).
-  - Update HANDOFF, then commit and push to `feature/playable-life`.
+  - Update HANDOFF, then commit and push to the working branch (now `playtest`).
 
 ## Practical notes
 - **No Node here.** Run tests in headless Microsoft Edge:

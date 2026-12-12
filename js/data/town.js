@@ -146,6 +146,17 @@
     const { roadsY, T } = town;
     const add = function (kind, label, x, y, w, h, extra) {
       const cy = y + h / 2;
+      if (town.real) { // "Real town" (town-real.js): the door faces the street above or below the plot
+        const rd = LES.RealTown.doorRoad(town, extra && extra.block, cy), below = rd.y > cy;
+        const b = Object.assign({ id: town.buildings.length, kind, label, x, y, w, h, roadY: rd.y * T, doorBelow: below, seg: rd.seg,
+          door: { x: Math.round((x + w / 2) * T), y: (below ? y + h : y) * T } }, extra || {});
+        town.buildings.push(b);
+        if (!(kind in town.byKind)) town.byKind[kind] = b.id;
+        (town.kinds[kind] = town.kinds[kind] || []).push(b.id);
+        if (b.tier !== undefined) town.homesByTier[b.tier].push(b.id);
+        if (kind === 'shoplot') town.shoplots.push(b.id);
+        return b;
+      }
       let road = roadsY[0], bestD = Infinity;
       // Varied layouts: the door faces the nearest road that actually runs past this column.
       const col = town.layout ? LES.townColOf(town, x + w / 2) : -1;
@@ -178,6 +189,7 @@
     size = LES.MAP_ALIASES[size] || size;
     if (!LES.MAP_SIZES[size]) size = 'pekan';
     seed = seed === undefined ? 'rezeki-1' : seed;
+    if (layout === 'real' && LES.RealTown) return LES.RealTown.build(size, seed, type); // streets that jog, a main street, cul-de-sacs (town-real.js)
     const tpl = LES.planDistricts(size, seed, layout === 'varied', type);
     const rows = tpl.length, cols = tpl[0].length;
     const L = layout === 'varied' ? LES.planLayout(size, seed, tpl) : null;
@@ -342,7 +354,7 @@
     while (r + 1 < town.rows && town.rowY[r + 1] <= y) r++;
     return r;
   };
-  LES.townBlockAt = (town, x, y) => town.blocks[LES.townRowOf(town, y) * town.cols + LES.townColOf(town, x)];
+  LES.townBlockAt = (town, x, y) => (town.real ? LES.RealTown.blockAt(town, x, y) : town.blocks[LES.townRowOf(town, y) * town.cols + LES.townColOf(town, x)]);
   // Road pieces: horizontal road j between vertical roads c-1 and c (c = 0 runs to the west
   // edge), vertical road c between horizontal roads r-1 and r (r = 0 runs to the north edge).
   LES.hasH = (town, j, c) => !town.layout || town.layout.hseg[j][c];
@@ -350,6 +362,7 @@
 
   // Every road piece and intersection that exists, in pixels (for drawing).
   LES.roadPieces = function (town) {
+    if (town.real) return LES.RealTown.pieces(town);
     const { cols, rows, roadsX, roadsY, T } = town, pieces = [], nodes = [];
     for (let j = 0; j < rows; j++) for (let c = 0; c < cols; c++) {
       if (!LES.hasH(town, j, c)) continue;
@@ -376,6 +389,7 @@
   // - some other quiet four-way crossings get lights; T-junctions on minor roads stay give-way
   LES.junctions = function (town) {
     if (town._junc) return town._junc;
+    if (town.real) return LES.RealTown.junctions(town);
     const { nodes } = LES.roadPieces(town), L = town.layout, bx = LES.busIndices(town.cols, town.rows);
     const R = new LES.RNG(`${town.size}|${town.cols}x${town.rows}|${town.W}|junctions`);
     const out = [], round = new Set();
@@ -518,6 +532,7 @@
   LES.townPath = function (town, a, b) {
     const pa = a.door, pb = b.door;
     if (a.id === b.id) return [pa, pb];
+    if (town.real) return LES.RealTown.path(town, a, b);
     if (town.layout) return networkPath(town, a, b);
     const ya = a.roadY, yb = b.roadY;
     if (ya === yb) return [pa, { x: pa.x, y: ya }, { x: pb.x, y: ya }, pb];
@@ -593,7 +608,7 @@
   LES.Countries.require('town.buildings', 'town.scenery', 'town.busLine', 'town.mapSizeNames', 'town.townTypeNames', 'town.kindInfo', 'town.townNames');
   LES.Countries.on('town', K => {
     const N = K.town, set = (o, src) => { for (const k of Object.keys(o)) delete o[k]; Object.assign(o, src); };
-    set(BN, N.buildings); set(SCENERY_NAMES, N.scenery); BUS_LINE = N.busLine; set(LES.KIND_INFO, N.kindInfo);
+    set(BN, N.buildings); set(SCENERY_NAMES, N.scenery); BUS_LINE = N.busLine; LES.townBusLineName = () => BUS_LINE; set(LES.KIND_INFO, N.kindInfo);
     for (const k of Object.keys(LES.MAP_SIZES)) LES.MAP_SIZES[k].name = N.mapSizeNames[k];
     for (const k of Object.keys(LES.TOWN_TYPES)) LES.TOWN_TYPES[k].name = N.townTypeNames[k];
   });

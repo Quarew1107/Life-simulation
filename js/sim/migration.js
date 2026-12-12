@@ -50,7 +50,7 @@
       if (R.next() < outBase * push * ageF * riskF / roots) {
         const reason = w.crowding > 0.95 || ind.rent > 1.15 ? 'the high cost of living'
           : hardship >= 1 || ind.unemp > 0.08 ? 'better job prospects elsewhere' : 'a fresh start in a bigger city';
-        Mi.leave(w, p, reason);
+        if (!(w.player && LES.Player && LES.Player.holdMove && LES.Player.holdMove(w, p, reason))) Mi.leave(w, p, reason); // (Play a Life may ask the player first)
       }
     }
 

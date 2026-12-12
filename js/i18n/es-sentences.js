@@ -46,7 +46,7 @@ LES.I18n.sentences('es', [
   [/^Turned 18 and started adult life \(strategy: (.+)\)$/, 'Cumplió 18 años y comenzó la vida adulta (estrategia: {1})'],
   [/^Inherited (.+?) from (.+?) \((.+?) of it in business stakes\)$/, 'Heredó {1} de {2} (de los cuales {3} eran participaciones empresariales)'],
   [/^Inherited (.+?) from (.+)$/, 'Heredó {1} de {2}'],
-  [/^Lost partner (.+) \((.+)\)$/, 'Perdió a su pareja {1} ({2})'],
+  [/^Lost partner (.+?) \((.+)\)$/, 'Perdió a su pareja {1} ({2})'],
   [/^Died aged (\d+) \((.+)\)$/, 'Falleció a los {1} años ({2})'],
   [/^Switched from (.+?) to (.+?) at (.+?)\/mo \(beat (\d+) other applicants?\)$/, 'Cambió de {1} a {2}, con salario mensual de {3} (superó a otros {4} candidatos)'],
   [/^Switched from (.+?) to (.+?) at (.+?)\/mo$/, 'Cambió de {1} a {2}, con salario mensual de {3}'],
@@ -269,11 +269,11 @@ LES.I18n.sentences('es', [
   [/^injured while training$/, 'se lesionó mientras entrenaba'],
   [/^hurt in a motorbike accident$/, 'sufrió lesiones en un accidente de moto'],
   [/^hurt in a car accident$/, 'sufrió lesiones en un accidente de coche'],
-  [/^(President|Mayor|Party Secretary|Datuk Bandar) (.+)$/, '{1} {2}'],
+  [/^(President|Mayor|Party Secretary|Datuk Bandar|Council Leader|Council President|Lord Mayor) (.+)$/, '{1} {2}'],
   [/^Supt\. (.+)$/, 'Superintendente {1}'],
   [/^Vocational Cert\. \((.+)\)$/, 'Certificado profesional ({1})'],
   [/^Level (\d) Diploma \((.+)\)$/, 'Diploma de nivel {1} ({2})'],
-  [/^Associate Degree \((.+)\)$/, 'Título de grado asociado ({1})'],
+  [/^Associate Degree \(([^()]+)\)$/, 'Título de grado asociado ({1})'],
   [/^Vocational Diploma \(dazhuan\) \((.+)\)$/, 'Diploma profesional (dazhuan) ({1})'],
   [/^(.+) \(the treasury is deep in debt\)$/, '{1} (la tesorería está muy endeudada)'],
   [/^Reach (.+?) net worth$/, 'Alcanzar un patrimonio neto de {1}'],
@@ -333,7 +333,7 @@ LES.I18n.sentences('es', [
   [/^Left the gang: (.+)$/, 'Abandonó la banda: {1}'],
   [/^(.+?) arrested by the FBI \((.+)\)$/, '{1} fue detenido por el FBI ({2})'],
   [/^(.+) income tax$/, 'impuesto sobre la renta de {1}'],
-  [/^(.+?) \/ (.+)$/, '{1} / {2}'],
+  [/^(.+?) \/ (.+)$/, '{1} / {2}', 'last'],
 ]);
 // translations/Spanish/es-g1.js
 LES.I18n.glossary('es', {
@@ -448,6 +448,8 @@ LES.I18n.glossary('es', {
   "Street layout": "Trazado de calles",
   "Varied layouts change with the seed.": "Los trazados variados cambian con la semilla.",
   "Varied (avenues, a river, superblocks)": "Variado (avenidas, río y supermanzanas)",
+  "Real town (new: streets that jog, a main street, cul-de-sacs)": "Pueblo real (nuevo: calles que se desvían, una calle mayor, callejones sin salida)",
+  "Varied and Real town layouts change with the seed.": "Los trazados variados y de pueblo real cambian con la semilla.",
   "Grid (original equal blocks)": "Cuadrícula (manzanas iguales originales)",
   "Wealth goal (RM)": "Objetivo de patrimonio (RM)",
   "Goal measured in": "Valor en que se mide el objetivo",
@@ -1815,7 +1817,7 @@ LES.I18n.sentences('es', [
   [/^(.+?) moved on after (\d+) terms$/, '{1} dejó el cargo tras {2} mandatos'],
   [/^(.+?) was promoted to the province$/, '{1} pasó a un cargo provincial'],
   [/^arrested for (.+)$/, 'detención por {1}'],
-  [/^(.+) \(([A-Z][^()]*)\)$/, '{1} ({2})'], // a course with its field, a business with its type (last: other patterns first)
+  [/^(.+) \(([A-Z][^()]*)\)$/, '{1} ({2})', 'last'], // a course with its field, a business with its type (last: other patterns first)
 ]);
 // Birth rate as a number (Play a Life plan part 1, Nov 2026)
 LES.I18n.glossary("es", {"A number (children per woman)": "Un número (hijos por mujer)", "Children per woman": "Hijos por mujer", "The average number of children a woman has in her life. Today: Malaysia 1.6, UK 1.4, USA 1.6, China 1.0. About 2.1 keeps a population steady.": "El número medio de hijos que una mujer tiene en su vida. Hoy: Malasia 1,6, Reino Unido 1,4, EE. UU. 1,6, China 1,0. Unos 2,1 mantienen la población estable."});
@@ -1930,3 +1932,20 @@ LES.I18n.sentences("es", [
   [/^Had a hit with a stream$/, "Tuvo éxito con una retransmisión"],
 ]);
 LES.I18n.glossary("es", {"gave up their talent career": "dejó su carrera artística"});
+// Translation check fixes (Dec 2026): law changes with a council vote and a reason, goals after bankruptcy, dying
+// abroad, China's listed state companies and reviews, US community colleges (docs/playtest/scripts/i18n-records.js).
+LES.I18n.glossary("es", {"retired early": "jubilación anticipada", "could not pay fees": "no pudo pagar la matrícula", "School play": "Obra de teatro escolar", "Serious Fraud Office": "Oficina de Fraudes Graves", "Pharmacy": "Farmacia", "Census": "Censo", "replaced as section 151 officer": "sustituido como responsable financiero (sección 151)", "natural causes": "causas naturales"});
+LES.I18n.sentences("es", [
+  [/^(.+) \(council (\d+)-(\d+)\)$/, "{1} (consejo {2}-{3})"],
+  [/^(.+) \(the treasury has money to spare\)$/, "{1} (la tesorería tiene dinero de sobra)"],
+  [/^((?:RM|£|\$|¥)[\d,.]+[kM]?)\/month$/, "{1} al mes"],
+  [/^(\d+(?:\.\d+)?) per 1,000 \(with auxiliary police\)$/, "{1} por cada 1.000 (con policía auxiliar)"],
+  [/^(.+) \(after going bankrupt\)$/, "{1} (tras la quiebra)"],
+  [/^(.+) \(abroad\)$/, "{1} (en el extranjero)"],
+  [/^(\d+) years of social insurance$/, "{1} años de seguridad social"],
+  [/^(.+) was removed after a poor review$/, "{1} fue destituido tras una mala evaluación"],
+  [/^Associate Degree \(community college\) \((.+)\)$/, "Título de asociado (community college) ({1})"],
+  [/^(.+?) \(([A-Z]+)\), a government-linked company \((.+)\), listed on (.+?) at (.+); dividend yield about (\d+)%$/, "{1} ({2}), una empresa vinculada al gobierno ({3}), salió a bolsa en {4} a {5}; rentabilidad por dividendo de alrededor del {6}%"],
+]);
+LES.I18n.glossary("es", {"after going bankrupt": "tras la quiebra", "their own choice": "por decisión propia", "community college": "community college"});
+LES.I18n.glossary("es", {"Malaysian": "Malasia"}); // the Spanish texts say "de {adj}": the country, not the adjective (Dec 2026)

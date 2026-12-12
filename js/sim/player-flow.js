@@ -162,7 +162,7 @@
   // big: the UI slows to 1x and shows a card; small: a toast. Sounds: the town's bells.
   Pl.MOMENTS = {
     born: { big: true, sound: 'baby' }, school: { big: true }, schoolDone: { big: true }, graduated: { big: true }, firstJob: { big: true }, newJob: { big: false },
-    promoted: { big: false }, together: { big: true }, married: { big: true, sound: 'wedding' }, child: { big: true, sound: 'baby' }, grandchild: { big: true, sound: 'baby' },
+    promoted: { big: false }, together: { big: true }, backTogether: { big: false }, married: { big: true, sound: 'wedding' }, child: { big: true, sound: 'baby' }, grandchild: { big: true, sound: 'baby' },
     business: { big: true }, elected: { big: true }, retired: { big: true }, lost: { big: true, sound: 'funeral' }, birthday: { big: false }, home: { big: false }, jackpot: { big: true },
   };
   Pl.moment = function (w, kind, params) {
@@ -187,7 +187,7 @@
     s.snap = now;
     if (!was) return; // the first look: nothing to compare yet
     const name = id => P.name(w.people[id]);
-    if (now.partner !== null && now.partner !== was.partner) Pl.moment(w, 'together', { other: name(now.partner) });
+    if (now.partner !== null && now.partner !== was.partner) Pl.moment(w, p.exPartners.includes(now.partner) ? 'backTogether' : 'together', { other: name(now.partner) }); // (playtest Dec 2026: getting back with an ex is a small moment, not the big card again)
     if (now.married !== null && now.married !== was.married) Pl.moment(w, 'married', { other: name(now.married) });
     if (now.kids > was.kids) { const c = w.people[p.children[p.children.length - 1]]; Pl.moment(w, 'child', { child: c.first }); }
     if (now.grand > was.grand) Pl.moment(w, 'grandchild', {});

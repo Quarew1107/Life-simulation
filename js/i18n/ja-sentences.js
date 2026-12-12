@@ -46,7 +46,7 @@ LES.I18n.sentences('ja', [
   [/^Turned 18 and started adult life \(strategy: (.+)\)$/, '18歳になり成人としての生活を始めた（戦略：{1}）'],
   [/^Inherited (.+?) from (.+?) \((.+?) of it in business stakes\)$/, '{2}から{1}を相続した（うち{3}は事業持分）'],
   [/^Inherited (.+?) from (.+)$/, '{2}から{1}を相続した'],
-  [/^Lost partner (.+) \((.+)\)$/, 'パートナーの{1}を失った（{2}）'],
+  [/^Lost partner (.+?) \((.+)\)$/, 'パートナーの{1}を失った（{2}）'],
   [/^Died aged (\d+) \((.+)\)$/, '{1}歳で死亡した（{2}）'],
   [/^Switched from (.+?) to (.+?) at (.+?)\/mo \(beat (\d+) other applicants?\)$/, '{1}から{2}に転職した。月給{3}（ほかの応募者{4}人を上回った）'],
   [/^Switched from (.+?) to (.+?) at (.+?)\/mo$/, '{1}から{2}に転職した。月給{3}'],
@@ -269,11 +269,11 @@ LES.I18n.sentences('ja', [
   [/^injured while training$/, 'トレーニング中にけがをした'],
   [/^hurt in a motorbike accident$/, 'オートバイ事故でけがをした'],
   [/^hurt in a car accident$/, '自動車事故でけがをした'],
-  [/^(President|Mayor|Party Secretary|Datuk Bandar) (.+)$/, '{1} {2}'],
+  [/^(President|Mayor|Party Secretary|Datuk Bandar|Council Leader|Council President|Lord Mayor) (.+)$/, '{1} {2}'],
   [/^Supt\. (.+)$/, '警視{1}'],
   [/^Vocational Cert\. \((.+)\)$/, '職業資格（{1}）'],
   [/^Level (\d) Diploma \((.+)\)$/, 'レベル{1}ディプロマ（{2}）'],
-  [/^Associate Degree \((.+)\)$/, '準学士号（{1}）'],
+  [/^Associate Degree \(([^()]+)\)$/, '準学士号（{1}）'],
   [/^Vocational Diploma \(dazhuan\) \((.+)\)$/, '職業ディプロマ（大専）（{1}）'],
   [/^(.+) \(the treasury is deep in debt\)$/, '{1}（国庫は深刻な債務を抱えている）'],
   [/^Reach (.+?) net worth$/, '純資産{1}を達成する'],
@@ -333,7 +333,7 @@ LES.I18n.sentences('ja', [
   [/^Left the gang: (.+)$/, 'ギャングから脱退した：{1}'],
   [/^(.+?) arrested by the FBI \((.+)\)$/, '{1}がFBIに逮捕された（{2}）'],
   [/^(.+) income tax$/, '{1}の所得税'],
-  [/^(.+?) \/ (.+)$/, '{1} / {2}'],
+  [/^(.+?) \/ (.+)$/, '{1} / {2}', 'last'],
 ]);
 // translations/ja/ja-g1.js — Japanese glossary entries 1-250
 LES.I18n.glossary('ja', {
@@ -448,6 +448,8 @@ LES.I18n.glossary('ja', {
   "Street layout": "道路の配置",
   "Varied layouts change with the seed.": "変化のある配置はシードによって異なります。",
   "Varied (avenues, a river, superblocks)": "多様（大通り、川、大街区）",
+  "Real town (new: streets that jog, a main street, cul-de-sacs)": "本物の町（新：ずれて交わる通り、目抜き通り、袋小路）",
+  "Varied and Real town layouts change with the seed.": "多様な配置と本物の町の配置はシードによって異なります。",
   "Grid (original equal blocks)": "格子状（元の均等な街区）",
   "Wealth goal (RM)": "資産目標（RM）",
   "Goal measured in": "目標の評価基準",
@@ -1815,7 +1817,7 @@ LES.I18n.sentences('ja', [
   [/^(.+?) moved on after (\d+) terms$/, '{1}は{2}期務めて異動した'],
   [/^(.+?) was promoted to the province$/, '{1}は省の役職に昇進した'],
   [/^arrested for (.+)$/, '{1}で逮捕された'],
-  [/^(.+) \(([A-Z][^()]*)\)$/, '{1}（{2}）'], // a course with its field, a business with its type (last: other patterns first)
+  [/^(.+) \(([A-Z][^()]*)\)$/, '{1}（{2}）', 'last'], // a course with its field, a business with its type (last: other patterns first)
 ]);
 // Birth rate as a number (Play a Life plan part 1, Nov 2026)
 LES.I18n.glossary("ja", {"A number (children per woman)": "数値で指定（女性1人あたりの子ども数）", "Children per woman": "女性1人あたりの子ども数", "The average number of children a woman has in her life. Today: Malaysia 1.6, UK 1.4, USA 1.6, China 1.0. About 2.1 keeps a population steady.": "女性が生涯に産む子どもの平均数。現在：マレーシア 1.6、イギリス 1.4、アメリカ 1.6、中国 1.0。約 2.1 で人口が安定します。"});
@@ -1930,3 +1932,19 @@ LES.I18n.sentences("ja", [
   [/^Had a hit with a stream$/, "配信が大好評だった"],
 ]);
 LES.I18n.glossary("ja", {"gave up their talent career": "才能の道をあきらめた"});
+// Translation check fixes (Dec 2026): law changes with a council vote and a reason, goals after bankruptcy, dying
+// abroad, China's listed state companies and reviews, US community colleges (docs/playtest/scripts/i18n-records.js).
+LES.I18n.glossary("ja", {"retired early": "早期退職", "could not pay fees": "学費を払えなかった", "Jade River Exchange": "玉河取引所", "Albion Exchange": "アルビオン取引所", "Liberty Exchange": "リバティ取引所", "School play": "学校劇", "Serious Fraud Office": "重大不正捜査局", "Pharmacy": "薬学", "Census": "国勢調査", "replaced as section 151 officer": "財務責任者の職を解かれた", "natural causes": "自然死"});
+LES.I18n.sentences("ja", [
+  [/^(.+) \(council (\d+)-(\d+)\)$/, "{1}（議会 {2}対{3}で可決）"],
+  [/^(.+) \(the treasury has money to spare\)$/, "{1}（財政に余裕がある）"],
+  [/^((?:RM|£|\$|¥)[\d,.]+[kM]?)\/month$/, "月額{1}"],
+  [/^(\d+(?:\.\d+)?) per 1,000 \(with auxiliary police\)$/, "住民1,000人当たり{1}人（補助警察を含む）"],
+  [/^(.+) \(after going bankrupt\)$/, "{1}（破産後）"],
+  [/^(.+) \(abroad\)$/, "{1}（海外で）"],
+  [/^(\d+) years of social insurance$/, "社会保険加入{1}年"],
+  [/^(.+) was removed after a poor review$/, "{1}は評価不振で解任された"],
+  [/^Associate Degree \(community college\) \((.+)\)$/, "準学士号（コミュニティ・カレッジ）（{1}）"],
+  [/^(.+?) \(([A-Z]+)\), a government-linked company \((.+)\), listed on (.+?) at (.+); dividend yield about (\d+)%$/, "{1}（{2}）は政府系企業（{3}）で、{4}に株価{5}で上場した。配当利回りは約{6}%"],
+]);
+LES.I18n.glossary("ja", {"after going bankrupt": "破産後", "their own choice": "本人の選択", "community college": "コミュニティ・カレッジ"});

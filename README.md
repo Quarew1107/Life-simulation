@@ -6,14 +6,24 @@ A town of strangers in **Bandar Rezeki** each try to reach **RM100 million**. No
 
 Double-click **`Start Simulation.bat`**, or open `index.html` in Edge or Chrome. Nothing to install, and it works offline. The pixel font loads from Google Fonts when you're online. Offline, a plain font is used instead.
 
-**The setup screen** has three steps:
+**The screen** (redesigned Dec 2026, "Pixel town at dusk"): a top bar with the town and date, ⏯ play/pause and the speed in words ("◀ 1 day a second ▶"; click it for all eight speeds), 📊 Report and a ☰ **Menu** (new world, save, load, add a person, music and sound, language, **Appearance**: five colour themes (Dusk, Daylight, Kampung, Pasar Malam, High contrast), Large text and colour-blind friendly colours, and a short tour). The map has a 🗺 **View** menu (map colours, camera follows the action, inside view), zoom buttons and one line of news at the bottom. The side panel has five sections, each with a "?" that explains it: **🎮 My life** (Play a Life), **🔍 Selected** (the person or building you clicked), **👥 People** (leaderboards, search, ★ My cast), **🏘 Town** (Overview, Society, Crime, Government) and **📰 News**. On a phone the panel is a sheet with the sections along the bottom. A four-step tour runs the first time.
+
+**The setup screen** has three short steps (Back / Next, or *Start now with the usual settings*): **1. How to play** (👀 *Watch a town* or 🎮 *Play a Life*, with who and which life stage), **2. World** and **3. Your town**:
 1. **Choose a world.** **Malaysia today** (the default) is calibrated to DOSM figures, with welfare on, about 1.6 children per woman and a life expectancy of about 75. The nine what-if scenarios below build on it. **Classic rules** brings back the original engine: harsh mode, about 2.5 children per woman, longer lives and none of the newer systems. Each card shows what the world changes, what to watch, and its own options.
 2. **Your town.** The six settings people change most: founding population (the map size follows), years to simulate, starting wealth, economic cycles, crime and the world seed (🎲 picks a random one).
 3. **Advanced settings** (folded away): everything else, in groups for base rules, town and map, goal, economy and prices, people and families, society and religion, crime and justice, and government. Changing a base rule switches the rules to Custom.
 
+**Play a Life:** the *Play a Life* card on the setup screen lets you live one resident's life from the inside: a random resident or a character you design, at any life stage. You make their choices and everyone else decides for themselves.
+- **The hub** (*My life* tab) shows who you are, decisions waiting for you, tomorrow's plan and tiles for each part of life: work, learning, money, love and family, health, sports and arts, community and friends (children see family, learning, sports and arts, and friends). Two other views: a **Planner** (a day bar of planned requests) and a **Story** view.
+- **Decisions:** 320 life moments from babyhood to old age. Important ones stop the clock; at fast speeds the character decides everyday ones; big moments slow the game to 1×. The **Story** speed (5 days a second) plays an 80-year life in about two hours.
+- **Choices matter:** worries (short of money, broke, debts, no work, loneliness) and lasting marks (bankruptcy, a break-up, a promotion) weigh on happiness; bold choices are gambles that can pay off or backfire; when a life ends, a line sums up how it went.
+- **Careers in sport and the arts:** train or practise, find a coach or teacher (or one in the city when the town has none), enter contests, and see the rating you need to turn professional.
+- **Life goes on:** moving away (you are asked first), time in prison or rehab, an album of photos of your moments, and when a life ends you choose who comes next: a child, someone the same age, or anyone in town.
+- Options: the lottery can be hidden; affairs and casual partners sit behind a mature-content switch that is off by default. Play a Life is available in English, Chinese, Japanese, Korean and Spanish.
+
 **Countries:** step 2 → *Country* picks Malaysia (the default), the **United Kingdom**, the **United States** or **China**. Each country brings its own money (RM, £, $, ¥), prices, wages, people, names, religions, festivals, taxes, benefits, laws, crime rates, look and calibration targets, all from official statistics; towns, companies and exchanges are fictional. Some rules exist in only one country: UK Universal Credit and council tax; US health insurance, medical debt, Social Security and tax credits; China's hukou, social insurance pensions, gaokao and an appointed (not elected) Party Secretary. Starting wealth gaps between groups follow history (Advanced → *Starting wealth by group* offers an equal start); groups never differ in ability.
 
-**My Cast:** Leaders tab → **★ My cast** → *Create a person*. Choose a name, sex, age (from a baby to 90), ethnicity, religion and devotion, qualification, strategy, money, the six abilities, personality and looks (glasses, beard and headwear included, with a live preview).
+**My Cast:** People → **★ My cast** → *Create a person*. Choose a name, sex, age (from a baby to 90), ethnicity, religion and devotion, qualification, strategy, money, the six abilities, personality and looks (glasses, beard and headwear included, with a live preview).
 - **Family:** link people in your cast as partners (a man and a woman, as for every couple in town) or as parent and child. A household arrives together: partners share a home, and children under 18 come in their parents' care (the abilities you set are their potential).
 - **Founders:** on the setup screen, *★ My cast as founders* starts the town with the people you tick (their household comes too; with several towns, choose each person's town).
 - **During a run:** *Add to town* brings them by train. Arrivals are recorded, so *Replay with a change* brings them back on the same day with the same history.
@@ -38,14 +48,14 @@ Double-click **`Start Simulation.bat`**, or open `index.html` in Edge or Chrome.
 | Isolated Island | No migration, no commuting, dearer imports | Population, surname diversity, a closed job market |
 | Five Clans | A fictional world of five clans with innate gifts (the only place where group membership changes ability) | Which gift the economy rewards |
 
-While a scenario runs, a badge in the top bar names it, the Stats tab shows its status and chart, and the report gets a section on what happened. Run the same seed with Malaysia today to compare.
+While a scenario runs, a badge in the top bar names it, Town → Overview shows its status and chart, and the report gets a section on what happened. Run the same seed with Malaysia today to compare.
 
 **Save / load:** 💾 **Save** in the top bar downloads the whole world as a compressed file. Open it again with **📂 Load saved world** on the New world screen. A loaded world continues exactly as it would have without saving.
 
 | Control | What it does |
 |---|---|
 | Click a person | Their life: net worth, "Why did they do that?" probabilities, attributes and ageing genes, lifestyle, career, family tree, life story |
-| Click a building | Place tab: what it is, owners and businesses, residents, employees, who is there now. Click the **Bursa** for the stock market |
+| Click a building | Selected → Place: what it is, owners and businesses, residents, employees, who is there now. Click the **Bursa** for the stock market |
 | Drag / scroll | Pan / zoom the map |
 | Space | Play / pause |
 | 1–7 | Speed: 1× (1 sim minute per second), 10×, 60×, 1 day/s, 10 days/s, 100 days/s, MAX |
@@ -66,7 +76,7 @@ At slow speeds the night (23:00–06:00) fast-forwards automatically. You can to
 
 `tools/balance.html?seeds=a,b&years=120` runs a headless balance report. `tools/calibration.html` runs the default settings for 80 years and compares them with Malaysian figures (life expectancy, fertility, unemployment, wages, income inequality).
 
-For developers:
+For developers (start with **`docs/FOR_DEVELOPERS.md`**, then `docs/HANDOFF.md`):
 - `tools/hash.html?seeds=a,b&days=1500` prints state fingerprints, to confirm that an optimisation changes nothing.
 - `tools/profile.html?founders=5000&days=60` times the engine and lists the hottest functions.
 - With Node installed, `node tools/headless.js tests|soak|calib|hash|bench` runs the same checks without a browser (see the top of the file).
@@ -191,7 +201,7 @@ The map is drawn in a 3/4 top-down pixel style: you see each building's roof and
 - **Families:** dating, couples and break-ups, pregnancy and twins. Each parent decides independently about care, with guardians, a harsh mode or a welfare mode. Upbringing shapes adult ability. Estates are split per parent at death, with trusts for minors.
 - **Social class (Society on):** recalculated every month from household income, the way DOSM defines **B40 / M40 / T20**.
   - **Extra groups:** a T1 elite (the richest 1%) and households in hardship.
-  - **Mobility:** children carry their household's class at 12, and their own class is recorded at 35. This gives the Society tab's mobility table: did people who grew up B40 move up?
+  - **Mobility:** children carry their household's class at 12, and their own class is recorded at 35. This gives Town → Society's mobility table: did people who grew up B40 move up?
   - **Comparison:** class cut-offs are charted against DOSM 2024 (RM5,250 and RM11,820).
 - **Ethnicity:** the 2025 DOSM mix (Malay, Chinese, other Bumiputera such as Iban and Kadazan-Dusun, Indian, others). Groups differ in names, looks, festivals and religion mix, **never in ability**.
 - **Religion (Society on):** Islam, Buddhism, Christianity, Hinduism, other or none, assigned from the 2020 census by ethnicity, with personal devotion half inherited. Religion acts only through practices:
@@ -217,7 +227,7 @@ The map is drawn in a 3/4 top-down pixel style: you see each building's roof and
     - Company tax from the outside firms that employ residents.
     - SST inside prices (basic food and hawker meals exempt), or GST 6% if the law changes: more revenue, slightly dearer everyday spending.
     - Assessment tax on homes and premises, the 2% dividend tax above RM100k a year, EIS contributions, fines and any inheritance tax.
-    - The Gov't tab shows revenue and spending by source each month. Revenue lands near Malaysia's ~RM800 per person a month.
+    - Town → Government shows revenue and spending by source each month. Revenue lands near Malaysia's ~RM800 per person a month.
   - **Budget and public services:**
     - Teachers, nurses, doctors and police are public servants paid by the treasury; laws set how many posts there are.
     - Staffing against Malaysian norms gives a school quality (children learn more by adulthood) and a healthcare quality (lower mortality). Public clinics charge RM1 and public hospitals a small share of the bill.

@@ -465,65 +465,128 @@
       } else if (!PAVED.has(bl.code)) decals(g, 'grass', X + 8, Y + 8, BW - 16, BH - 16, bi, 5);
       if (bl.code !== 'L') fences(g, town, bl, bi);
     });
-    // Roads: built from the pieces that exist (varied towns drop some, a river replaces one).
+    // Roads: built from the pieces that exist (varied towns drop some, a river replaces one). A piece may say how
+    // wide it is (Real town: the trunk road 4 tiles, the main street 3); otherwise it is 2 tiles, as it always was.
     const { pieces, nodes } = LES.roadPieces(town);
     const L = town.layout;
     if (L) drawEdge(g, town);
     if (L) drawPlotExtras(g, town);
     if (L && L.river >= 0) drawRiver(g, town);
     if (L) drawGreenways(g, town);
+    if (town.real) { drawRealLand(g, town); drawPlotExtras(g, town); }
     const asph = tex(g, 'g.asphalt') || noisePattern(g, PAL.asphalt, PAL.asphaltDark, PAL.asphaltLight, 260);
     const walk = tiledPattern(g, PAL.pave, PAL.paveLine, 6, false), K = ROADKIT(), kit = artHas(`${K}.pN`);
     const RW = 2 * T, ext = T + 8; // pavements run on through junctions; asphalt covers them where roads cross
-    const pvis = p => (p.h ? vis(p.x - 30, p.y - 30, p.w + 60, 2 * T + 60) : vis(p.x - 30, p.y - 30, 2 * T + 60, p.h2 + 60));
+    const pw = p => (p.rw ? p.rw * T : RW), nw = n => n.w || RW, nh = n => n.h || RW;
+    const pvis = p => (p.h ? vis(p.x - 30, p.y - 30, p.w + 60, pw(p) + 60) : vis(p.x - 30, p.y - 30, pw(p) + 60, p.h2 + 60));
     for (const p of pieces) { // pavements and drains on both sides
       if (!pvis(p)) continue;
+      const R2 = pw(p);
       g.fillStyle = walk;
       if (kit) { // the country's pavement strips: kerb, pavement and (Malaysia) the monsoon drain, in one picture
-        if (p.h) { const x0 = p.x - (p.edge ? 0 : ext), w = p.w + (p.edge ? ext : 2 * ext); g.fillStyle = tex(g, `${K}.pN`); g.fillRect(x0, p.y - 8, w, 8); g.fillStyle = tex(g, `${K}.pS`); g.fillRect(x0, p.y + RW, w, 8); }
-        else { const y0 = p.y - (p.edge ? 0 : ext), h = p.h2 + (p.edge ? ext : 2 * ext); g.fillStyle = tex(g, `${K}.pW`); g.fillRect(p.x - 8, y0, 8, h); g.fillStyle = tex(g, `${K}.pE`); g.fillRect(p.x + RW, y0, 8, h); }
+        if (p.h) { const x0 = p.x - (p.edge ? 0 : ext), w = p.w + (p.edge ? ext : 2 * ext); g.fillStyle = tex(g, `${K}.pN`); g.fillRect(x0, p.y - 8, w, 8); g.fillStyle = tex(g, `${K}.pS`); g.fillRect(x0, p.y + R2, w, 8); }
+        else { const y0 = p.y - (p.edge ? 0 : ext), h = p.h2 + (p.edge ? ext : 2 * ext); g.fillStyle = tex(g, `${K}.pW`); g.fillRect(p.x - 8, y0, 8, h); g.fillStyle = tex(g, `${K}.pE`); g.fillRect(p.x + R2, y0, 8, h); }
         continue;
       }
       if (p.h) {
         const x0 = p.x - (p.edge ? 0 : ext), w = p.w + (p.edge ? ext : 2 * ext);
-        g.fillRect(x0, p.y - 6, w, 6); g.fillRect(x0, p.y + RW, w, 6);
-        rect(g, x0, p.y - 8, w, 2, PAL.drain); rect(g, x0, p.y + RW + 6, w, 2, PAL.drain); rect(g, x0, p.y - 8, w, 1, PAL.drainHi);
+        g.fillRect(x0, p.y - 6, w, 6); g.fillRect(x0, p.y + R2, w, 6);
+        rect(g, x0, p.y - 8, w, 2, PAL.drain); rect(g, x0, p.y + R2 + 6, w, 2, PAL.drain); rect(g, x0, p.y - 8, w, 1, PAL.drainHi);
       } else {
         const y0 = p.y - (p.edge ? 0 : ext), h = p.h2 + (p.edge ? ext : 2 * ext);
-        g.fillRect(p.x - 6, y0, 6, h); g.fillRect(p.x + RW, y0, 6, h);
-        rect(g, p.x - 8, y0, 2, h, PAL.drain); rect(g, p.x + RW + 6, y0, 2, h, PAL.drain);
+        g.fillRect(p.x - 6, y0, 6, h); g.fillRect(p.x + R2, y0, 6, h);
+        rect(g, p.x - 8, y0, 2, h, PAL.drain); rect(g, p.x + R2 + 6, y0, 2, h, PAL.drain);
       }
     }
     g.fillStyle = asph;
-    for (const p of pieces) { if (!pvis(p)) continue; if (p.h) g.fillRect(p.x, p.y, p.w, RW); else g.fillRect(p.x, p.y, RW, p.h2); }
-    for (const n of nodes) if (vis(n.x - 20, n.y - 20, RW + 40, RW + 40)) g.fillRect(n.x, n.y, RW, RW);
-    for (const p of pieces) { // kerbs and lane markings
+    for (const p of pieces) { if (!pvis(p)) continue; if (p.h) g.fillRect(p.x, p.y, p.w, pw(p)); else g.fillRect(p.x, p.y, pw(p), p.h2); }
+    for (const n of nodes) if (vis(n.x - 20, n.y - 20, nw(n) + 40, nh(n) + 40)) g.fillRect(n.x, n.y, nw(n), nh(n));
+    for (const p of pieces) { // kerbs and lane markings (in the middle of the road)
       if (!pvis(p)) continue;
+      const R2 = pw(p), mid = R2 / 2;
       if (p.h) {
-        if (kit) { for (let x = p.x + 4; x < p.x + p.w - 7; x += 14) put(g, `${K}.dash`, x, p.y + T - 1); decals(g, 'road', p.x, p.y + 2, p.w, RW - 4, p.y, Math.floor(p.w / 120)); continue; }
-        rect(g, p.x, p.y, p.w, 1, PAL.kerb); rect(g, p.x, p.y + RW - 1, p.w, 1, PAL.kerb);
-        for (let x = p.x + 4; x < p.x + p.w - 7; x += 14) rect(g, x, p.y + T - 1, 7, 2, PAL.laneY);
+        if (kit) { for (let x = p.x + 4; x < p.x + p.w - 7; x += 14) put(g, `${K}.dash`, x, p.y + mid - 1); decals(g, 'road', p.x, p.y + 2, p.w, R2 - 4, p.y, Math.floor(p.w / 120)); continue; }
+        rect(g, p.x, p.y, p.w, 1, PAL.kerb); rect(g, p.x, p.y + R2 - 1, p.w, 1, PAL.kerb);
+        for (let x = p.x + 4; x < p.x + p.w - 7; x += 14) rect(g, x, p.y + mid - 1, 7, 2, PAL.laneY);
       } else {
-        if (kit) { for (let y = p.y + 4; y < p.y + p.h2 - 7; y += 14) put(g, `${K}.dash`, p.x + T - 1, y, true); decals(g, 'road', p.x + 2, p.y, RW - 4, p.h2, p.x, Math.floor(p.h2 / 120)); continue; }
-        rect(g, p.x, p.y, 1, p.h2, PAL.kerb); rect(g, p.x + RW - 1, p.y, 1, p.h2, PAL.kerb);
-        for (let y = p.y + 4; y < p.y + p.h2 - 7; y += 14) rect(g, p.x + T - 1, y, 2, 7, PAL.laneY);
+        if (kit) { for (let y = p.y + 4; y < p.y + p.h2 - 7; y += 14) put(g, `${K}.dash`, p.x + mid - 1, y, true); decals(g, 'road', p.x + 2, p.y, R2 - 4, p.h2, p.x, Math.floor(p.h2 / 120)); continue; }
+        rect(g, p.x, p.y, 1, p.h2, PAL.kerb); rect(g, p.x + R2 - 1, p.y, 1, p.h2, PAL.kerb);
+        for (let y = p.y + 4; y < p.y + p.h2 - 7; y += 14) rect(g, p.x + mid - 1, y, 2, 7, PAL.laneY);
       }
     }
     for (const n of nodes) {
-      if (!vis(n.x - 20, n.y - 20, RW + 40, RW + 40)) continue;
-      if (n.deg >= 3 && kit) { // the country's zebra crossings
-        if (n.W) put(g, `${K}.zebra`, n.x - 11, n.y, true); if (n.E) put(g, `${K}.zebra`, n.x + RW + 3, n.y, true);
-        if (n.N) put(g, `${K}.zebra`, n.x, n.y - 11); if (n.S) put(g, `${K}.zebra`, n.x, n.y + RW + 3);
-      } else if (n.deg >= 3) for (let i = 0; i < 4; i++) { // zebra crossings on every arm of a junction
-        if (n.W) rect(g, n.x - 11, n.y + 2 + i * 8, 8, 4, PAL.laneW);
-        if (n.E) rect(g, n.x + RW + 3, n.y + 2 + i * 8, 8, 4, PAL.laneW);
-        if (n.N) rect(g, n.x + 2 + i * 8, n.y - 11, 4, 8, PAL.laneW);
-        if (n.S) rect(g, n.x + 2 + i * 8, n.y + RW + 3, 4, 8, PAL.laneW);
+      const W2 = nw(n), H2 = nh(n);
+      if (!vis(n.x - 20, n.y - 20, W2 + 40, H2 + 40)) continue;
+      if (n.deg >= 3 && kit) { // the country's zebra crossings (one per 2 tiles of road width)
+        for (let k = 0; k < H2 / RW; k++) { if (n.W) put(g, `${K}.zebra`, n.x - 11, n.y + k * RW, true); if (n.E) put(g, `${K}.zebra`, n.x + W2 + 3, n.y + k * RW, true); }
+        for (let k = 0; k < W2 / RW; k++) { if (n.N) put(g, `${K}.zebra`, n.x + k * RW, n.y - 11); if (n.S) put(g, `${K}.zebra`, n.x + k * RW, n.y + H2 + 3); }
+      } else if (n.deg >= 3) { // zebra crossings on every arm of a junction
+        for (let i = 0; i < H2 / 8; i++) { if (n.W) rect(g, n.x - 11, n.y + 2 + i * 8, 8, 4, PAL.laneW); if (n.E) rect(g, n.x + W2 + 3, n.y + 2 + i * 8, 8, 4, PAL.laneW); }
+        for (let i = 0; i < W2 / 8; i++) { if (n.N) rect(g, n.x + 2 + i * 8, n.y - 11, 4, 8, PAL.laneW); if (n.S) rect(g, n.x + 2 + i * 8, n.y + H2 + 3, 4, 8, PAL.laneW); }
       }
       if (n.deg >= 2 && n.deg < 3) { rect(g, n.x + T - 3, n.y + T - 3, 6, 6, PAL.asphaltLight); rect(g, n.x + T - 2, n.y + T - 2, 4, 4, '#3a3d44'); } // manhole
     }
     drawJunctions(g, town, RW, asph);
     if (L) { drawAvenues(g, town, pieces); if (L.river >= 0) drawBridges(g, town); }
+    if (town.real) drawRealStreets(g, town, pieces);
+  }
+
+  // ---- Real town (js/data/town-real.js): the river, the coast, hills and the open land, then bridges and palms ----
+  function drawRealLand(g, town) {
+    const P = town.real, T = town.T, W = town.W * T, H = town.H * T;
+    for (const o of P.open || []) { // the land the town has not reached: oil palm, padi or forest
+      const X = o.px * T, Y = o.py * T, w = o.pw * T, h = o.ph * T;
+      if (!vis(X, Y, w, h)) continue;
+      if (o.wild === 'padi') { rect(g, X + 4, Y + 4, w - 8, h - 8, '#9cc45a'); for (let y = Y + 8; y < Y + h - 6; y += 6) rect(g, X + 6, y, w - 12, 1, '#7fa84a'); rect(g, X + 4, Y + h / 2, w - 8, 2, '#c9b27a'); }
+      else if (o.wild === 'palm') { const R = prng('rpalm', o.px, o.py); for (let y = Y + 10; y < Y + h - 10; y += 26) for (let x = X + 10 + (y / 26 % 2) * 12; x < X + w - 14; x += 26) palm(g, x, y - 18 + R.int(-2, 2)); }
+      else { const R = prng('rforest', o.px, o.py); for (let i = 0; i < w * h / 700; i++) rainTree(g, X + R.int(0, w - 16), Y + R.int(0, h - 16), 0.8 + R.next() * 0.5, R); }
+    }
+    for (const hl of P.hills || []) { // forested hills in a far corner
+      const X = hl.x * T, Y = hl.y * T, r = hl.r * T;
+      if (!vis(X - r, Y - r, 2 * r, 2 * r)) continue;
+      const R = prng('rhill', hl.x, hl.y);
+      g.fillStyle = '#4f7f3c'; g.beginPath(); g.ellipse(X, Y, r, r * 0.8, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#5d8f45'; g.beginPath(); g.ellipse(X - r * 0.1, Y - r * 0.12, r * 0.65, r * 0.5, 0, 0, Math.PI * 2); g.fill();
+      for (let i = 0; i < r * r / 900; i++) { const a = R.next() * Math.PI * 2, d = Math.sqrt(R.next()) * r * 0.85; rainTree(g, X + Math.cos(a) * d - 8, Y + Math.sin(a) * d * 0.8 - 8, 0.9 + R.next() * 0.5, R); }
+    }
+    if (P.sea) { // the coast: beach, surf and the sea, fishing boats offshore
+      const east = P.sea.side === 'e', line = P.sea.line, len = east ? H : W;
+      const k0 = VIEW ? Math.max(0, ((east ? VY0 : VX0) & ~1) - 2) : 0, k1 = VIEW ? Math.min(len, (east ? VY1 : VX1) + 2) : len;
+      for (let k = k0; k < k1; k += 2) {
+        const t = Math.min(line.length - 1, Math.floor(k / T)), d = line[t] * T + Math.sin(k / 17) * 3, span = (east ? W : H) - d;
+        const band = (from, size, col) => (east ? rect(g, from, k, size, 2, col) : rect(g, k, from, 2, size, col));
+        band(d - 26, 26, tex(g, 'g.beach') || PAL.sand); band(d, span, tex(g, 'g.sea') || '#3a8fc0'); band(d, 4, '#d7f0f7');
+        if (k % 6 === 0) band(d + 12 + (k * 7) % 40, 1, '#62aad2');
+      }
+      const R = prng('rsea', 1);
+      for (let i = 0; i < Math.max(2, len / 300); i++) { const k = R.int(20, len - 40), t = Math.min(line.length - 1, Math.floor(k / T)), off = line[t] * T + 30 + R.int(0, 60), x = east ? off : k, y = east ? k : off; rect(g, x, y + 4, 16, 4, '#b5483a'); rect(g, x + 2, y + 8, 12, 2, '#7a2632'); rect(g, x + 7, y - 4, 1, 8, '#6e4e31'); rect(g, x + 8, y - 3, 5, 5, '#f4f1e8'); }
+    }
+    if (P.river) { // the river winds down from the north, with muddy banks and reeds
+      const pts = P.river.pts, rw = P.river.w * T, water = tex(g, 'g.river'), mud = tex(g, 'g.mud') || PAL.sand;
+      const y0 = VIEW ? Math.max(0, (VY0 & ~1) - 2) : 0, y1 = VIEW ? Math.min(H, VY1 + 2) : H;
+      for (let y = y0; y < y1; y += 2) {
+        const t = y / T, i = Math.min(pts.length - 2, Math.floor(t)), f = t - i, x = (pts[i] + (pts[i + 1] - pts[i]) * f) * T;
+        rect(g, x - 5, y, rw + 10, 2, mud); rect(g, x, y, rw, 2, water || '#3f8fb5');
+        if (!water) rect(g, x + 3, y, rw - 6, 2, '#4a9cc2');
+        if (y % 10 === 0) rect(g, x + rw / 2 + Math.sin(y) * rw / 3, y, 5, 1, '#7cc3e0');
+      }
+      const R = prng('rriver', 1);
+      for (let i = 0; i < H / 40; i++) { const y = R.int(0, H - 6), t = Math.floor(y / T), side = R.next() < 0.5, x = pts[Math.min(pts.length - 1, t)] * T + (side ? -8 : rw + 6); rect(g, x, y, 1, 4, '#5f8f43'); rect(g, x + 2, y + 1, 1, 3, '#6fa34b'); }
+    }
+  }
+  function drawRealStreets(g, town, pieces) {
+    const T = town.T;
+    for (const p of pieces) {
+      const R2 = (p.rw || 2) * T;
+      if (p.bridge && p.h) { // railings on the bridge
+        const X0 = p.bridge.x0 * T, X1 = p.bridge.x1 * T;
+        if (vis(X0, p.y - 12, X1 - X0, R2 + 24)) for (const yy of [p.y - 9, p.y + R2 + 7]) { rect(g, X0, yy, X1 - X0, 2, '#cfc6b0'); for (let x = X0; x < X1; x += 6) rect(g, x, yy - 2, 1, 2, '#a59f92'); }
+      }
+      if (!(p.h ? vis(p.x - 20, p.y - 40, p.w + 40, R2 + 80) : vis(p.x - 40, p.y - 20, R2 + 80, p.h2 + 40))) continue;
+      const R = prng('ravenue', p.x, p.y);
+      if (p.h && p.kind === 'trunk' && !p.bridge) for (let x = p.x + 14; x < p.x + p.w - 14; x += 40) { palm(g, x, p.y - 26); palm(g, x + 20, p.y + R2 + 2); } // palms along the trunk road
+      if (!p.h && p.kind === 'main') for (let y = p.y + 8; y < p.y + p.h2 - 16; y += 40) { rainTree(g, p.x - 20, y, 0.7, R); rainTree(g, p.x + R2 + 6, y + 20, 0.7, R); } // shade trees on the main street
+    }
   }
 
   // Roundabouts (island, ring, give-way teeth) and traffic-light stop lines and poles.
@@ -531,11 +594,13 @@
   function drawJunctions(g, town, RW, asph) {
     const T = town.T;
     for (const n of LES.junctions(town)) {
-      const cx = n.x + T, cy = n.y + T;
-      if (!vis(n.x - 24, n.y - 24, RW + 48, RW + 48)) continue;
+      const JW = n.w || RW, JH = n.h || RW, cx = n.x + JW / 2, cy = n.y + JH / 2, big = Math.max(JW, JH) > RW; // (a Real town's junction of wider roads is bigger)
+      if (!vis(n.x - 24, n.y - 24, JW + 48, JH + 48)) continue;
       if (n.type === 'roundabout') {
-        g.fillStyle = asph; g.beginPath(); g.arc(cx, cy, 20, 0, Math.PI * 2); g.fill();
-        g.strokeStyle = PAL.laneW; g.lineWidth = 1; g.setLineDash([3, 3]); g.beginPath(); g.arc(cx, cy, 14, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
+        const ring = big ? Math.max(JW, JH) / 2 + 6 : 20;
+        g.fillStyle = asph; g.beginPath(); g.arc(cx, cy, ring, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = PAL.laneW; g.lineWidth = 1; g.setLineDash([3, 3]); g.beginPath(); g.arc(cx, cy, ring - 6, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
+        if (big) { g.fillStyle = '#d9d2c3'; g.beginPath(); g.arc(cx, cy, ring - 12, 0, Math.PI * 2); g.fill(); g.fillStyle = '#7fbf5a'; g.beginPath(); g.arc(cx, cy, ring - 13, 0, Math.PI * 2); g.fill(); rect(g, cx - 2, cy - 14, 4, 16, '#cfc6b0'); rect(g, cx - 4, cy + 1, 8, 3, '#a59f92'); rect(g, cx - 1, cy - 17, 2, 3, '#f2c14e'); continue; } // a monument on the big roundabout
         // A small central island (kept clear of the lanes vehicles drive in): kerb, grass, a shrub and flowers.
         if (put(g, `${ROADKIT()}.island`, cx - 12, cy - 12)) { /* the island picture */ } else {
         g.fillStyle = '#d9d2c3'; g.beginPath(); g.arc(cx, cy, 6, 0, Math.PI * 2); g.fill();
@@ -543,13 +608,13 @@
         g.fillStyle = '#3c7d3a'; g.beginPath(); g.arc(cx, cy - 1, 3, 0, Math.PI * 2); g.fill();
         for (const f of [[-4, 1, '#f28482'], [3, 1, '#ffd166'], [-1, 3, '#ffffff']]) rect(g, cx + f[0], cy + f[1], 1, 1, f[2]); }
         const teeth = (x, y, dx, dy) => { for (let k = 0; k < 3; k++) rect(g, x + dx * k * 5, y + dy * k * 5, 3, 3, PAL.laneW); };
-        if (n.W) teeth(n.x - 4, n.y + T + 2, 0, 1); if (n.E) teeth(n.x + RW + 1, n.y + 2, 0, 1); // give way to traffic on the roundabout (left-hand traffic)
-        if (n.N) teeth(n.x + 2, n.y - 4, 1, 0); if (n.S) teeth(n.x + T + 2, n.y + RW + 1, 1, 0);
+        if (n.W) teeth(n.x - 4, n.y + JH / 2 + 2, 0, 1); if (n.E) teeth(n.x + JW + 1, n.y + 2, 0, 1); // give way to traffic on the roundabout (left-hand traffic)
+        if (n.N) teeth(n.x + 2, n.y - 4, 1, 0); if (n.S) teeth(n.x + JW / 2 + 2, n.y + JH + 1, 1, 0);
       } else if (n.type === 'lights') {
-        if (n.W) rect(g, n.x - 2, n.y + T, 2, T, PAL.laneW); if (n.E) rect(g, n.x + RW, n.y, 2, T, PAL.laneW); // stop lines on the inbound lanes
-        if (n.N) rect(g, n.x, n.y - 2, T, 2, PAL.laneW); if (n.S) rect(g, n.x + T, n.y + RW, T, 2, PAL.laneW);
-        for (const [px, py] of [[n.x - 6, n.y - 12], [n.x + RW + 4, n.y + RW - 4]]) { rect(g, px, py, 2, 12, '#4a4f57'); rect(g, px + 2, py + 11, 2, 2, 'rgba(0,0,0,0.25)'); } // poles
-        for (const [px, py] of [[n.x + RW + 4, n.y - 12], [n.x - 6, n.y + RW - 4]]) { rect(g, px, py, 2, 12, '#4a4f57'); }
+        if (n.W) rect(g, n.x - 2, n.y + JH / 2, 2, JH / 2, PAL.laneW); if (n.E) rect(g, n.x + JW, n.y, 2, JH / 2, PAL.laneW); // stop lines on the inbound lanes
+        if (n.N) rect(g, n.x, n.y - 2, JW / 2, 2, PAL.laneW); if (n.S) rect(g, n.x + JW / 2, n.y + JH, JW / 2, 2, PAL.laneW);
+        for (const [px, py] of [[n.x - 6, n.y - 12], [n.x + JW + 4, n.y + JH - 4]]) { rect(g, px, py, 2, 12, '#4a4f57'); rect(g, px + 2, py + 11, 2, 2, 'rgba(0,0,0,0.25)'); } // poles
+        for (const [px, py] of [[n.x + JW + 4, n.y - 12], [n.x - 6, n.y + JH - 4]]) { rect(g, px, py, 2, 12, '#4a4f57'); }
       }
     }
   }

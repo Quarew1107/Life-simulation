@@ -108,6 +108,16 @@
       if (b.scenery || b.decor || (b.kind === 'lot' && !b.built)) continue;
       g.fillRect(b.x * S, b.y * S, Math.max(1, b.w * S - 1), Math.max(1, b.h * S - 1));
     }
+    if (town.real) { // Real town: its road pieces, river and sea
+      const P = town.real, Tt = town.T;
+      if (P.sea) { g.fillStyle = '#4ea8de'; for (let t = 0; t < P.sea.line.length; t++) { const d = P.sea.line[t]; if (P.sea.side === 'e') g.fillRect(d * S, t * S, (W - d) * S, S); else g.fillRect(t * S, d * S, S, (H - d) * S); } }
+      if (P.river) { g.fillStyle = '#4ea8de'; for (let y = 0; y < H; y++) g.fillRect(P.river.pts[Math.min(P.river.pts.length - 1, y)] * S, y * S, P.river.w * S, S); }
+      g.fillStyle = '#55595f';
+      const { pieces, nodes } = LES.roadPieces(town);
+      for (const p of pieces) { if (p.h) g.fillRect(p.x / Tt * S, p.y / Tt * S, p.w / Tt * S, (p.rw || 2) * S); else g.fillRect(p.x / Tt * S, p.y / Tt * S, (p.rw || 2) * S, p.h2 / Tt * S); }
+      for (const n of nodes) g.fillRect(n.x / Tt * S, n.y / Tt * S, n.w / Tt * S, n.h / Tt * S);
+      return;
+    }
     // Roads (only the pieces that exist in varied towns) and the river.
     const colX = c => (L ? town.colX[c] : c * (BW + ROAD)), rowY = r => (L ? town.rowY[r] : r * (BH + ROAD));
     g.fillStyle = '#55595f';

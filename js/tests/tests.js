@@ -791,7 +791,7 @@
       'my-save': '93a0eff009e13bbf0631071fc098447a',
     };
     // 4a.6: the report names the drug policy instead of printing its key; 4b.1: a Country row in the settings table and "Today's rules".
-    const REPORT = { 'my-default': '3dd8644c', 'my-pandemic-lawless': '3a0930ad', 'my-region': '20db8eae' }; // Nov 2026 review task 3 (styling only: pixel headings, the app's dark colours, font link, download link freed; before: ab1b27f1, f1c1593e, b2dad035). Nov 2026: 'Town name' moved up the settings table (main setup page). Before that, C07 (report text only): sustained-mobility status and the four wealth origins (before: 6d4336bf, 53df8f5a, 1373d1e7). // C10 (report text only, engine fingerprints unchanged): 'How to read this', softer cause wording (before: caaeab0d, b9679882, 5a42d376). C08: a 'Town name' row in the settings table (before: 552b2b16, bca4204f, 821ba9a8). C06: new histories (rules revision 4). // C01 (report text only, engine fingerprints unchanged): tie-aware Spearman, n/a values, inheritance wording. Before C01: f66c05b8, 62c7b2a, cb8afa3d. Phase 6.2: official figures, work and business, the paper; // 4b.3: a 'Starting wealth by group' row; Phase 6: new histories and a 'Business and job markets' row
+    const REPORT = { 'my-default': 'e04ed130', 'my-pandemic-lawless': 'd3e7b5fb', 'my-region': 'ff70afd8' }; // Dec 11 2026, owner approved: the last tip says Town -> Overview, not the Stats tab (before: 3dd8644c, 3a0930ad, 20db8eae). Earlier: Nov 2026 review task 3 (styling only: pixel headings, the app's dark colours, font link, download link freed; before: ab1b27f1, f1c1593e, b2dad035). Nov 2026: 'Town name' moved up the settings table (main setup page). Before that, C07 (report text only): sustained-mobility status and the four wealth origins (before: 6d4336bf, 53df8f5a, 1373d1e7). // C10 (report text only, engine fingerprints unchanged): 'How to read this', softer cause wording (before: caaeab0d, b9679882, 5a42d376). C08: a 'Town name' row in the settings table (before: 552b2b16, bca4204f, 821ba9a8). C06: new histories (rules revision 4). // C01 (report text only, engine fingerprints unchanged): tie-aware Spearman, n/a values, inheritance wording. Before C01: f66c05b8, 62c7b2a, cb8afa3d. Phase 6.2: official figures, work and business, the paper; // 4b.3: a 'Starting wealth by group' row; Phase 6: new histories and a 'Business and job markets' row
     // Expansion 1 (rules revision 5) adds jobs, degrees and goals, so these stored fingerprints are pinned to
     // revision 4, which must keep reproducing them exactly (revision 5 is checked in expansionTests).
     const D = LES.DEFAULTS, base = { founders: 80, migration: 'normal', rulesRev: 4 };
@@ -2818,6 +2818,320 @@
 
   // PL-15: final integration. Every country with Play a Life off and on, regions, God Mode, saves, the cost of
   // the mode when it is off, a 2,500-person town, and the town's outcomes with a played life against none.
+  // Play a Life: time inside prison or rehab (Dec 2026): moments inside, good behaviour, early release, appeal, skip.
+  async function playInsideTests() {
+    print('--- Play a Life: time inside prison or rehab (Dec 2026) ---', 'info');
+    const Pl = LES.Player, I = LES.I18n, IN = Pl.INSIDE;
+    const ids = Pl.EVENTS.filter(e => e.inside).map(e => e.id);
+    check('13 moments inside (9 prison, 4 rehab), every one with its texts in English', ids.length === 13 && ids.every(id => { const e = Pl.eventById(id); return I.has(`ev.${id}.title`) && I.has(`ev.${id}.body`) && e.choices.every(c => I.has(`ev.${id}.${c.id}`) && I.has(`ev.${id}.${c.id}.res`)); }), ids.join(' '));
+    // A played adult sent to prison (after the first month, once the town has given everyone a class).
+    const mk = (seed, kind, months) => {
+      const w = new LES.World(Object.assign({}, LES.DEFAULTS, { seed, founders: 120, play: 'random', playStage: 'adult' }));
+      Pl.begin(w); while (w.player.waiting) w.step();
+      for (let d = 0; d < 40; d++) w.step();
+      const p = Pl.person(w); LES.Crime.admit(w, p, kind, months, 'test');
+      return { w, p, t0: w.day, until0: p.inst.until };
+    };
+    const run = (o, each) => { const seen = new Set(); for (let d = 0; d < 1500 && (o.p.inst || o.w.player.inside); d++) { o.w.step(); if (!o.p.inst) continue; for (const it of (o.w.player.inbox || []).slice()) { seen.add(it.ev); if (each) each(it); } } return seen; };
+    // 1. Left alone: only moments inside are offered, nothing is answered, the full sentence is served.
+    const a = mk('inside-a', 'prison', 24), seenA = run(a);
+    check('Inside, only the moments inside are offered (the first days first); left alone, the whole sentence is served', seenA.has('IN-001') && [...seenA].every(id => Pl.eventById(id).inside) && a.w.day >= a.until0 && a.w.player.insideLast && a.w.player.insideLast.early.key === 'in.sum.onTime' && a.w.checkInvariants().length === 0, [...seenA].join(' '));
+    // 2. The character answers (as at fast speed): released at two thirds with good behaviour.
+    const b = mk('inside-b', 'prison', 24); run(b, it => Pl.autoDecide(b.w, it.uid));
+    const servedB = b.w.day - b.t0, last = b.w.player.insideLast, m = (b.w.player.moments || []).filter(x => x.kind === 'released').pop();
+    check('Taking part with good behaviour: released at about two thirds of the sentence, with the big "free again" moment', last && last.early.key === 'in.sum.early' && servedB < (b.until0 - b.t0) * 0.75 && servedB >= (b.until0 - b.t0) * 0.6 && !!m && Pl.MOMENTS.released.big, `${servedB} of ${b.until0 - b.t0} days`);
+    // 3. Bad behaviour: the credit below 50 keeps them in for the full sentence.
+    const c = mk('inside-c', 'prison', 12); c.w.step(); Pl.insideOf(c.w, c.p).engaged = true;
+    run(c, it => { Pl.insideOf(c.w, c.p) && (Pl.insideOf(c.w, c.p).credit = 10); Pl.autoDecide(c.w, it.uid); });
+    check('Bad behaviour (credit under 50): no early release', c.w.player.insideLast && c.w.player.insideLast.early.key === 'in.sum.onTime' && c.w.day >= c.until0);
+    // 4. The appeal (forced to win, then to lose without money), the workshop wage (from the treasury) and the course.
+    const d = mk('inside-d', 'prison', 36); d.w.step();
+    const x = Pl.insideOf(d.w, d.p), win = IN.appealWin;
+    d.w.ledger.pay('GENESIS', d.p, 'cash', 10 * Pl.typicalPay(d.w)); const cashSet = d.p.cash;
+    IN.appealWin = 1;
+    let out; try { out = Pl.applyEffects(d.w, d.p, { appeal: 1 }, {}); } finally { IN.appealWin = win; }
+    const cutOk = out.some(i => i[0] === 'appeal' && i[1] === 'won') && d.p.inst.until < d.until0 && d.p.cash < cashSet;
+    const again = Pl.applyEffects(d.w, d.p, { appeal: 1 }, {});
+    const w1 = Pl.applyEffects(d.w, d.p, { wage: 1 }, {});
+    Pl.applyEffects(d.w, d.p, { course: 1 }, {}); const c2 = Pl.applyEffects(d.w, d.p, { course: 1 }, {});
+    check('An appeal (here forced to win) cuts the rest of the sentence and costs the fee; only one appeal per sentence', cutOk && !again.some(i => i[0] === 'appeal'));
+    check('Workshop pay (through the ledger); a second course step finishes the trade course', w1.some(i => i[0] === 'wage') && x.wage > 0 && c2.some(i => i[0] === 'course' && i[1] === 2));
+    const hadVoc = d.p.quals.includes('VOC'); run(d);
+    check('Released after the course: a vocational certificate (if they had none), the books still balance', (hadVoc || d.p.quals.includes('VOC') || !LES.C.QUALS.VOC) && d.w.checkInvariants().length === 0, d.w.checkInvariants().slice(0, 2).join(' '));
+    // 5. Rehab and the skip: the character decides every moment inside at once.
+    const e = mk('inside-e', 'rehab', 9); e.w.step(); Pl.insideSkip(e.w, true);
+    let open = 0; run(e, () => { open++; });
+    const me = (e.w.player.moments || []).filter(y => y.kind === 'released').pop();
+    check('Rehab with "skip to release": no moment inside is left waiting, and the release card names rehab', open === 0 && !!me && I.t('moment.released', me.params).includes('rehab'), `${open} open`);
+    // 6. The release card reads properly in every language.
+    const texts = [];
+    for (const lang of ['zh-Hans', 'ja', 'ko', 'es']) { await new Promise(r => I.set(lang, r)); texts.push(I.t('moment.released', m.params), I.t('ev.IN-004.body', { other: 'A' })); }
+    await new Promise(r => I.set('en', r));
+    check('The release card and the moments read in all five languages (no leftover {names})', texts.every(t => t && !/\{\w+\}|moment\.|ev\.IN/.test(t)), texts.find(t => /\{\w+\}/.test(t)) || '');
+  }
+
+  // Play a Life: choices that matter (Dec 2026): worries, bold gambles, lasting marks, how it went.
+  async function playPressureTests() {
+    print('--- Play a Life: choices that matter (Dec 2026) ---', 'info');
+    const Pl = LES.Player, P = LES.P, I = LES.I18n;
+    const mk = (played) => {
+      const w = new LES.World(Object.assign({}, LES.DEFAULTS, { seed: 'pressure-1', founders: 120, play: 'random', playStage: 'adult' }));
+      Pl.begin(w); for (let d = 0; d < 40; d++) w.step();
+      w.player.played = played;
+      return { w, p: Pl.person(w) };
+    };
+    // 1. Twin towns: the same person runs out of money; only the one being played feels the worry.
+    const A = mk(false), B = mk(true);
+    for (const o of [A, B]) { if (P.invValue(o.w, o.p) > 0) LES.Finance.raiseCash(o.w, o.p, P.invValue(o.w, o.p) + 1, 'test'); const take = Math.max(0, o.p.cash - Math.round(o.p.mcost * 0.3)); o.w.ledger.spend(o.p, 'cash', 'MERCHANT', take); }
+    for (let d = 0; d < 120; d++) { A.w.step(); B.w.step(); if (d % 10 === 0) for (const o of [A, B]) { const take = Math.max(0, o.p.cash - Math.round(o.p.mcost * 0.3)); o.w.ledger.spend(o.p, 'cash', 'MERCHANT', take); } } // (kept short of money)
+    check('Not yet playing: no pressure is added (the town runs exactly as before)', A.p.lifeMod === undefined && A.p.lifeStress === undefined);
+    const wB = Pl.worries(B.w, B.p);
+    check('Short of money while playing: a money worry, lower happiness than the twin who is not played', (wB.includes('money') || wB.includes('debt')) && B.p.lifeMod < 0 && B.p.happy < A.p.happy - 3, `worries ${wB.join(',')} mod ${B.p.lifeMod} happy ${Math.round(B.p.happy)} vs ${Math.round(A.p.happy)}`);
+    check('The hub shows the worries', !!Pl.pressureView(B.w, B.p) && Pl.pressureView(B.w, B.p).worries.length > 0);
+    // 2. A lasting mark (here: bankruptcy) is journaled and weighs on happiness for years.
+    const C = mk(true); C.w.step(); for (let d = 0; d < 31; d++) C.w.step();
+    C.p.bankruptUntil = C.w.day + 5 * 365; for (let d = 0; d < 31; d++) C.w.step();
+    check('A lasting mark: bankruptcy is noted in the journal and lowers the happiness target', (C.w.player.marks || []).some(m => m.kind === 'bankrupt') && (C.w.player.journal || []).some(j => j.key === 'mark.bankrupt') && C.p.lifeMod < -10, `${C.p.lifeMod}`);
+    // 3. Bold choices: mostly pay off, sometimes backfire, about even on average.
+    const D = mk(true); let won = 0, sum = 0; const n = 300;
+    for (let i = 0; i < n; i++) { D.p.happy = 50; D.p.stress = 30; const out = Pl.applyEffects(D.w, D.p, { trait: ['brave'] }, {}); if (out.some(x => x[0] === 'bold' && x[1] === 'win')) won++; sum += D.p.happy - 50; }
+    const plain = Pl.applyEffects(D.w, D.p, { happy: 2 }, {});
+    check('Bold choices: about 65% pay off, about even on average; ordinary choices are not gambles', won / n > 0.57 && won / n < 0.73 && Math.abs(sum / n) < 1 && !plain.some(x => x[0] === 'bold') && D.w.checkInvariants().length === 0, `${won}/${n}, mean ${(sum / n).toFixed(2)}`);
+    const fx = Pl.fxText([['bold', 'lose'], ['happy', -6]]);
+    check('The result says when a bold choice backfired', /backfired/.test(I.t(fx.key, fx.params)));
+    // 4. How it went, and a fresh start for the next life.
+    D.w.die(D.p, 'test'); D.w.step(); D.w.step();
+    const how = D.w.player.ended && D.w.player.ended.how;
+    check('When the life ends: average happiness, wealth rank and bold choices are summed up', !!how && how.hap > 0 && how.pct >= 0 && how.pct <= 100 && how.won + how.lost === n && /paid off/.test(I.t('how.line', how)) && D.p.lifeMod === undefined);
+    const q = Pl.randomHeir(D.w); Pl.succeed(D.w, q.id, 'random');
+    check('The next life starts with no marks or bold record', !D.w.player.marks && !D.w.player.boldWon && !D.w.player.hapN);
+    // 5. Texts in every language.
+    const texts = [];
+    for (const lang of ['en', 'zh-Hans', 'ja', 'ko', 'es']) { await new Promise(r => I.set(lang, r)); texts.push(I.t('pz.money'), I.t('pz.m.bankrupt'), I.t('mark.windfall'), I.t('fx.bold.win'), I.t('how.line', { hap: 70, pct: 40, won: 3, lost: 2 }), I.t('how.worst', { what: I.t('pz.m.loss') })); }
+    await new Promise(r => I.set('en', r));
+    check('The worries, marks and summary read in all five languages', texts.every(x => x && !/\{\w+\}|pz\.|mark\.|how\./.test(x)), texts.find(x => /\{\w+\}|pz\.|how\./.test(x)) || '');
+  }
+
+  // Play a Life: the road to a talent career (Dec 2026): the path on the card, city lessons, a big break.
+  async function playTalentPathTests() {
+    print('--- Play a Life: the road to a talent career (Dec 2026) ---', 'info');
+    const Pl = LES.Player, P = LES.P, I = LES.I18n, TA = LES.Talent, C = LES.C;
+    const mk = seed => {
+      const w = new LES.World(Object.assign({}, LES.DEFAULTS, { seed, founders: 120, play: 'random', playStage: 'adult' }));
+      Pl.begin(w); while (w.player.waiting) w.step();
+      for (let d = 0; d < 40; d++) w.step();
+      const p = Pl.person(w);
+      if (p.job && p.job.talent) LES.Labour.endJob(w, p, 'test');
+      if (p.manages >= 0 || p.enrol) return null;
+      w.player.played = true;
+      return { w, p };
+    };
+    let o = null; for (let i = 0; i < 8 && !o; i++) o = mk(`tpath-${i}`);
+    if (!o) { check('A played adult for the talent path tests was found', false); return; }
+    const { w, p } = o, music = TA.BY_ID.music;
+    // 1. The path: target, rating, an estimate that matches real practice.
+    TA.start(w, p, music, 20); p.talent.load = 'hard';
+    p.att = p.att.map(() => 8); // (able enough to get there)
+    const path = Pl.talentPath(w, p);
+    check('The path shows the rating, the 70 needed to ask, and a time estimate', !!path && path.need === TA.PRO - 2 && path.rating === Math.round(TA.rating(p)) && !path.reached && path.months > 0 && path.ceiling >= path.need, JSON.stringify(path));
+    let m = 0; while (TA.rating(p) < path.need && m < 400) { for (let d = 0; d < 30; d++) w.step(); m++; if (!TA.active(p)) break; }
+    check('The estimate matches real practice (within a fifth, give or take two months)', Math.abs(m - path.months) <= Math.max(2, path.months * 0.2), `estimated ${path.months}, took ${m} months`);
+    // 2. The ceiling: a low natural ability is told so.
+    const keep = p.att.slice(); p.att = p.att.map(() => 2); p.talent.skill = 30;
+    const low = Pl.talentPath(w, p);
+    check('A low natural ability: the ceiling is shown and no time estimate', low.ceiling < low.need && low.months === null && low.tips[0].key === 'ta.tip.ceiling');
+    p.att = keep;
+    // 3. A refusal says the numbers.
+    const gp = Pl.HANDLERS.GO_PRO.params(w, p);
+    check('"Not good enough" says your rating and the 70 needed', gp.need === TA.PRO - 2 && I.t('cmd.GO_PRO.not_good_enough', gp).includes(String(TA.PRO - 2)) && I.t('cmd.GO_PRO.not_good_enough', gp).includes(String(gp.rating)));
+    // 4. City lessons when nobody in town can teach you (here: a very skilled player).
+    p.talent.skill = 96; p.talent.best = 96; p.talent.teacher = -1;
+    w.ledger.pay('GENESIS', p, 'cash', 60 * Pl.cityFee(w));
+    const ok = Pl.check(w, 'TAKE_CITY_LESSONS', {});
+    Pl.plan(w, 'TAKE_CITY_LESSONS', {}); w.step();
+    const s0 = p.talent.skill, q0 = TA.gainAt(p, music, P.age(w, p), s0, -1, p.talent.load, p.talent.group);
+    for (let d = 0; d < 31; d++) w.step();
+    check('City lessons: offered when no one in town is good enough, and they speed up practice', ok.ok && !!p.talent.outside && p.talent.skill - s0 > q0 * 1.3 && w.checkInvariants().length === 0, `${ok.code || ''} +${(p.talent.skill - s0).toFixed(2)} vs ${q0.toFixed(2)}`);
+    Pl.plan(w, 'LEAVE_TEACHER', {}); w.step();
+    check('Leaving stops the city lessons', !p.talent.outside);
+    // 5. The big break: a one-year trial contract.
+    let o2 = null; for (let i = 0; i < 8 && !o2; i++) o2 = mk(`tpath-break-${i}`);
+    const w2 = o2.w, p2 = o2.p; // (a fresh town: years of practice above may have made the player a business owner)
+    TA.start(w2, p2, music, 100); p2.att = p2.att.map(() => 8); p2.talent.semi = w2.day;
+    const cond = Pl.CONDITIONS.talentBreak(w2, p2), out = Pl.applyEffects(w2, p2, Pl.MOMENT_FX['BB-001'][0], {});
+    const fx = I.t(Pl.fxText(out).key, Pl.fxText(out).params);
+    check('A big break (semi-pro, rated 66+): the trial contract makes you a professional for a year', cond && TA.isPro(p2) && p2.job.contractEnd === w2.day + 365 && p2.job.trial && /trial contract/.test(fx) && w2.checkInvariants().length === 0, `${cond} ${fx} ${w2.checkInvariants().slice(0, 2).join(' ')}`);
+    check('BB-001 is an important moment with 3 choices and texts', Pl.isImportant({ ev: 'BB-001' }) && Pl.eventById('BB-001').choices.every(c => I.has(`ev.BB-001.${c.id}`) && I.has(`ev.BB-001.${c.id}.res`)));
+    // 6. The texts in every language.
+    const texts = [];
+    for (const lang of ['en', 'zh-Hans', 'ja', 'ko', 'es']) { await new Promise(r => I.set(lang, r)); texts.push(I.t('ta.path', { rating: 60, need: 70 }), I.t('ta.eta', { time: Pl.talentTime(30) }), I.t('ta.tip.teacher', { time: Pl.talentTime(8) }), I.t('ev.BB-001.body', { field: { key: 'ta.lc.music' } }), I.t('cmd.GO_PRO.not_good_enough', { rating: 60, need: 70 }), I.t('ta.city', { fee: 'X' })); }
+    await new Promise(r => I.set('en', r));
+    check('The talent path texts read in all five languages (no leftover {names}, the newest wording)', texts.every(x => x && !/\{\w+\}|ta\.|ev\.TA/.test(x)) && texts.filter(x => /70/.test(x)).length >= 10, texts.find(x => /\{\w+\}|ta\./.test(x)) || '');
+  }
+
+  // Play a Life: a coach in the city (Dec 2026): when no coach in town has a place, the played person can train in the city.
+  async function playSportCityTests() {
+    print('--- Play a Life: a coach in the city (Dec 2026) ---', 'info');
+    const Pl = LES.Player, P = LES.P, I = LES.I18n, SP = LES.Sport;
+    const mk = seed => {
+      const w = new LES.World(Object.assign({}, LES.DEFAULTS, { seed, founders: 120, play: 'random', playStage: 'adult' }));
+      Pl.begin(w); while (w.player.waiting) w.step();
+      for (let d = 0; d < 40; d++) w.step();
+      const p = Pl.person(w);
+      if (!p || !p.alive || p.inst || p.manages >= 0 || P.age(w, p) > 45) return null;
+      w.player.played = true;
+      return { w, p };
+    };
+    let o = null; for (let i = 0; i < 8 && !o; i++) o = mk(`scity-${i}`);
+    if (!o) { check('A played adult for the city coach tests was found', false); return; }
+    const { w, p } = o;
+    // A sport with no coach in town, and one with a coach who has a free place.
+    const none = SP.SPORTS.find(s => !SP.coaches(w, s.id).some(c => c !== p)), some = SP.SPORTS.find(s => SP.coaches(w, s.id).some(c => c !== p && SP.studentsOf(w, c).length < SP.STUDENTS_MAX));
+    if (!none || !some) { check('This town has a sport without a coach and one with a coach', false, `${!!none} ${!!some}`); return; }
+    w.ledger.pay('GENESIS', p, 'cash', 60 * Pl.sportCityFee(w));
+    SP.start(w, p, some, 20);
+    const has = Pl.check(w, 'TRAIN_IN_CITY', {});
+    check('With a free coach in town, the city is not offered ("ask them first")', !has.ok && has.code === 'town_has' && !Pl.sportCard(w, p).cityOpen && Pl.sportCard(w, p).coaches.length > 0, has.code);
+    SP.start(w, p, none, 20); p.sport.load = 'normal';
+    const card0 = Pl.sportCard(w, p), why = I.t(card0.noCoach.key, card0.noCoach.params);
+    check('No coach in town: the card says why and offers the city', card0.cityOpen && card0.coaches.length === 0 && card0.noCoach.key === 'sport.noCoachWhy' && /well enough to coach/.test(why) && !/\{\w+\}/.test(why), why);
+    const ok = Pl.check(w, 'TRAIN_IN_CITY', {});
+    Pl.plan(w, 'TRAIN_IN_CITY', {}); w.step();
+    const s0 = p.sport.skill, base = SP.gain(w, p, -1);
+    let m = 0; for (; m < 3; m++) { for (let d = 0; d < 30; d++) w.step(); if (SP.injured(w, p)) break; }
+    check('Training in the city: started and faster than training alone', ok.ok && !!p.sport.outside && p.sport.skill - s0 > base * 1.2 * Math.max(1, m - 1) && w.checkInvariants().length === 0, `${ok.code || ''} +${(p.sport.skill - s0).toFixed(2)} vs ${base.toFixed(2)}/month, ${m} months`);
+    check('The card shows the city coach and no town coaches', !!Pl.sportCard(w, p).city && !Pl.sportCard(w, p).cityOpen);
+    Pl.plan(w, 'LEAVE_COACH', {}); w.step();
+    check('"Leave" ends the city training', !p.sport.outside);
+    // Unpaid: it stops, with a line in the journal.
+    p.sport.outside = w.day; const spend = Math.max(0, p.cash - 10); w.ledger.spend(p, 'cash', 'MERCHANT', spend);
+    for (let d = 0; d < 31 && p.sport.outside; d++) { if (p.cash > p.mcost) w.ledger.spend(p, 'cash', 'MERCHANT', p.cash - 10); w.step(); }
+    check('When it cannot be paid, the city training stops and the journal says so', !p.sport.outside && (w.player.journal || []).some(j => j.key === 'sport.cityEnd'));
+    // The town is untouched: a townsperson is never charged for the city.
+    check('Only the played person trains in the city', w.living.every(q => q === p || !q.sport || !q.sport.outside));
+    // Texts.
+    const texts = [];
+    for (const lang of ['en', 'zh-Hans', 'ja', 'ko', 'es']) { await new Promise(r => I.set(lang, r)); texts.push(I.t('cat.passion'), I.t('sport.city', { fee: 'RM1' }), I.t('sport.noCoachWhy', { sport: { key: 'sport.basketball' }, count: 3 }), I.t('cmd.TRAIN_IN_CITY.ok', { fee: 'RM1' }), I.t('act.TRAIN_IN_CITY'), I.t('tile.passion.none'), I.t('passion.young')); }
+    await new Promise(r => I.set('en', r));
+    check('The sports and arts texts read in all five languages', texts.every(x => x && !/\{\w+\}|^(cat|sport|cmd|act|tile|passion)\./.test(x)) && new Set(texts).size >= 30, texts.find(x => /\{\w+\}|^(cat|sport|cmd|act|tile|passion)\./.test(x)) || '');
+  }
+
+  // Play a Life: moving away (Dec 2026): asked first, staying with a relative, coming back, more ways to pick the next life.
+  async function playMoveTests() {
+    print('--- Play a Life: moving away (Dec 2026) ---', 'info');
+    const Pl = LES.Player, P = LES.P, I = LES.I18n, Mi = LES.Migration, why = 'better job prospects elsewhere';
+    const ids = ['MV-001', 'MV-002', 'MV-003'];
+    check('3 moving-away questions with 3 choices each and texts in English', ids.every(id => { const e = Pl.eventById(id); return e && e.choices.length === 3 && Pl.isImportant({ ev: id }) && I.has(`ev.${id}.title`) && e.choices.every(c => I.has(`ev.${id}.${c.id}`) && I.has(`ev.${id}.${c.id}.res`)); }));
+    // A played person and the head of the household they would leave with.
+    const mk = (seed, stage, ok) => {
+      for (let i = 0; i < 12; i++) {
+        const w = new LES.World(Object.assign({}, LES.DEFAULTS, { seed: `${seed}-${i}`, founders: 150, play: 'random', playStage: stage }));
+        Pl.begin(w); while (w.player.waiting) w.step();
+        for (let d = 0; d < 40; d++) w.step();
+        const p = Pl.person(w);
+        if (!p || !p.alive || p.away || p.inst) continue;
+        const head = P.isAdult(w, p) ? (p.isHead ? p : p.partnerId !== null && w.people[p.partnerId].isHead ? w.people[p.partnerId] : null) : p.caregivers.map(id => w.people[id]).find(g => g.isHead && g.alive && !g.away) || null;
+        if (!head || head.inst || (ok && !ok(w, p, head))) continue;
+        return { w, p, head };
+      }
+      return null;
+    };
+    const ask = o => { o.w.player.stopOn = { important: true, minor: true, moments: true }; return Pl.holdMove(o.w, o.head, why); };
+    const item = o => (o.w.player.inbox || []).find(x => x.ev.startsWith('MV-'));
+    // 1. No player on screen (no stop asked for): nothing is held, the town moves them as before.
+    const a = mk('move-a', 'adult');
+    check('Without a player on screen the town is not held (moving works exactly as before)', !!a && Pl.holdMove(a.w, a.head, why) === false && !item(a));
+    // 2. An adult is asked; staying keeps the household in town and later moves are ignored for two years.
+    const held = ask(a), it = item(a);
+    check('An adult is asked first (MV-001, important); the household is still in town', held && !!it && it.ev === 'MV-001' && !a.p.away && !a.head.away && /job/.test(I.t(`ev.${it.ev}.body`, it.params)));
+    Pl.choose(a.w, it.uid, 'b'); a.w.step(); a.w.step();
+    check('"Stay here": the household stays, and the next move the town picks is held without asking', !a.p.away && !a.w.player.move && a.w.player.moveStay > a.w.day && Pl.holdMove(a.w, a.head, why) === true && !item(a) && (a.w.player.moments || []).some(m => m.kind === 'moveStay'));
+    // 3. Wait a year: asked again a year later.
+    const b = mk('move-b', 'adult'); ask(b); Pl.choose(b.w, item(b).uid, 'c'); b.w.step();
+    const waitDay = b.w.player.moveWait && b.w.player.moveWait.day;
+    for (let d = 0; d < 370 && !item(b); d++) b.w.step();
+    check('"Wait a year": the question comes back about a year later', !!waitDay && !!item(b) && b.w.day >= waitDay && !b.p.away);
+    // 4. Go: the household leaves and the life ends, keeping why.
+    const c = mk('move-c', 'adult'); ask(c); Pl.choose(c.w, item(c).uid, 'a'); c.w.step(); c.w.step();
+    check('"Move with the family": they leave and the life ends with the reason kept', !!c.p.away && !!c.w.player.ended && c.w.player.ended.why === 'away' && c.w.player.ended.reason === 'jobs' && c.w.checkInvariants().length === 0, c.w.checkInvariants().slice(0, 2).join(' '));
+    // 5. Left unanswered: the family goes, as the town would have it. "Let them decide" goes too.
+    const d = mk('move-d', 'adult'); ask(d);
+    for (let k = 0; k < 25 && !d.p.away; k++) d.w.step();
+    const e = mk('move-e', 'adult'); ask(e); Pl.autoDecide(e.w, item(e).uid); e.w.step();
+    check('Unanswered, or decided by the character: the family moves', !!d.p.away && !!e.p.away);
+    // 6. Coming back: the same life carries on.
+    Mi.returnHome(c.w, c.w.people[c.head.id].away ? c.head : c.p);
+    const back = Pl.backHome(c.w), err = back ? Pl.succeed(c.w, back.id, 'back') : 'none';
+    check('Coming back to town: you can carry on the same life', back === c.p && !err && !c.w.player.ended && Pl.person(c.w) === c.p && c.w.player.chain[c.w.player.chain.length - 1].how === 'back', err);
+    // 7. A child under 13 just goes; a teen is asked (MV-002 with a relative to stay with, else MV-003).
+    const k = mk('move-k', 'child', (w, p) => P.age(w, p) < 13);
+    check('A child under 13 is not asked (the family just moves)', !!k && ask(k) === false && !item(k));
+    // An older town (three generations) for the rest: a teen with a grandparent, aunt or uncle in town; an adult with a parent here.
+    const old = new LES.World(Object.assign({}, LES.DEFAULTS, { seed: 'move-old', founders: 100 }));
+    for (let dd = 0; dd < 365 * 34; dd++) { old.step(); if (dd % 365 === 0) await yieldUI(); }
+    const play = (w, q) => { w.player = { id: q.id, how: 'random', since: w.day, chain: [{ id: q.id, day: w.day, how: 'random' }], pending: [], nextId: 1, journal: [], apps: [], inbox: [], played: false }; };
+    const headOf = (w, q) => q.caregivers.map(id => w.people[id]).find(g => g.isHead && g.alive && !g.away && !g.inst) || null;
+    let t = null;
+    for (const q of old.living) {
+      const age = P.age(old, q), h = !P.isAdult(old, q) && age >= 13 && !q.away && !q.inst ? headOf(old, q) : null;
+      if (!h) continue;
+      play(old, q); old.player.stopOn = { important: true };
+      if (Pl.holdMove(old, h, why) && item({ w: old }) && item({ w: old }).ev === 'MV-002') { t = { w: old, p: q, head: h }; break; }
+      delete old.player;
+    }
+    if (t) {
+      const ti = item(t), rel = t.w.people[ti.params.pid], parents = t.p.caregivers.slice();
+      Pl.choose(t.w, ti.uid, 'b'); t.w.step(); t.w.step();
+      check('A teen can stay with a relative: they stay in town in the relative\'s care and home, the parents leave', !t.p.away && t.p.caregivers.includes(rel.id) && rel.careOf.includes(t.p.id) && t.p.homeId === rel.homeId && parents.every(id => t.w.people[id].away || !t.w.people[id].alive || t.w.people[id] === rel) && t.w.checkInvariants().length === 0, t.w.checkInvariants().slice(0, 2).join(' '));
+    } else check('A teen with a relative in town was found to test staying behind', false);
+    // 8. The next life: family in town, and someone about the same age.
+    if (t) for (let dd = 0; dd < 30; dd++) old.step();
+    const fp = old.living.find(q => P.isAdult(old, q) && !q.away && !q.inst && (q.isHead || (q.partnerId !== null && old.people[q.partnerId].isHead)) && q.parents.some(id => old.people[id].alive && !old.people[id].away && old.people[id].homeId !== q.homeId));
+    if (fp) play(old, fp);
+    const f = fp ? { w: old, p: fp, head: fp.isHead ? fp : old.people[fp.partnerId] } : null;
+    w8: {
+      if (!f) { check('A played adult with a parent in town was found', false); break w8; }
+      LES.Migration.leave(f.w, f.head, why); f.w.step();
+      const fam = Pl.family(f.w), same = Pl.sameAge(f.w), endAge = f.w.player.ended && f.w.player.ended.age;
+      check('After moving away: family still in town is offered (a parent here), and someone about the same age', fam.some(x => x.rel === 'parent') && !!same && Math.abs(P.age(f.w, same) - endAge) <= 7);
+      const err2 = Pl.succeed(f.w, fam[0].q.id, 'family');
+      check('Taking over a family member works and is remembered as "family"', !err2 && f.w.player.chain[f.w.player.chain.length - 1].how === 'family' && Pl.person(f.w) === fam[0].q, err2);
+    }
+    // 9. The texts in every language.
+    const texts = [];
+    for (const lang of ['zh-Hans', 'ja', 'ko', 'es']) { await new Promise(r => I.set(lang, r)); for (const id of ids) texts.push(I.t(`ev.${id}.body`, { why: { key: 'mv.why.jobs' }, other: 'A' }), I.t(`ev.${id}.b`, { other: 'A' })); texts.push(I.t('succ.back', { name: 'A' }), I.t('succ.leftWhy', { why: I.t('mv.why.cost') })); }
+    await new Promise(r => I.set('en', r));
+    check('The moving-away texts read in all five languages (no leftover {names})', texts.every(x => x && !/\{\w+\}|mv\.why|ev\.MV/.test(x)), texts.find(x => /\{\w+\}|mv\.why/.test(x)) || '');
+  }
+
+  // Playtest fixes (Dec 2026): getting back with an ex is a small moment; the flood news in Chinese.
+  async function playtestFixTests() {
+    print('--- Playtest fixes (Dec 2026): back together, flood news in Chinese ---', 'info');
+    const Pl = LES.Player, P = LES.P;
+    const w = new LES.World(Object.assign({}, LES.DEFAULTS, { seed: 'ptfix-1', founders: 80, play: 'random' }));
+    Pl.begin(w); w.step();
+    const p = Pl.person(w), q = w.living.find(o => o !== p && o.alive && o.adult && o.partnerId === null && !p.parents.includes(o.id) && !p.children.includes(o.id));
+    const kinds = [];
+    const link = () => { if (p.partnerId !== null) { const o = w.people[p.partnerId]; o.partnerId = null; } p.partnerId = q.id; q.partnerId = p.id; };
+    const daily = () => { for (const f of Pl.DAILY) f(w, p); };
+    const real = Pl.moment; Pl.moment = (ww, kind, params) => { kinds.push(kind); return real(ww, kind, params); };
+    try {
+      daily();
+      link(); daily();
+      p.partnerId = null; q.partnerId = null; p.exPartners.push(q.id); daily();
+      link(); daily();
+    } finally { Pl.moment = real; }
+    check('A new partner is the big "together" moment; getting back with the same ex is a small "back together" one', kinds.filter(k => /ogether$/.test(k)).join(' ') === 'together backTogether' && !Pl.MOMENTS.backTogether.big, kinds.join(' '));
+    const line = 'Monsoon floods: 12 households hit; RM1,000 relief each from the treasury';
+    const lang = LES.I18n.lang;
+    await new Promise(r => LES.I18n.set('zh-Hans', r));
+    let zh = '';
+    let sold = '';
+    try { zh = LES.I18n.sentence(line); sold = LES.I18n.sentence('Embong Labs was sold for RM39.9k (the owner sold it)'); } finally { await new Promise(r => LES.I18n.set(lang || 'en', r)); }
+    check('The flood news reads fully in Chinese (the four countries\' flood names are in the glossary)', /^季风水灾：12 户受灾/.test(zh), zh);
+    check('A business the played person sells reads fully in Chinese (round 2)', sold === 'Embong Labs以 RM39.9k 卖出（店主出售）', sold);
+  }
+
   async function playMatrixTests() {
     print('--- Play a Life: final integration matrix (PL-15) ---', 'info');
     const Pl = LES.Player, D = LES.DEFAULTS, P = LES.P, K = LES.Countries;
@@ -3248,7 +3562,7 @@
   async function momentTests() {
     print('--- Life moments: effects, traits, memories and callbacks ---', 'info');
     const Pl = LES.Player, I = LES.I18n;
-    const orig = Pl.EVENTS.filter(e => !e.callback && !e.fresh && !e.id.startsWith('FR-') && !e.id.startsWith('CP-')), cbs = Pl.EVENTS.filter(e => e.callback && !e.fresh), fresh = Pl.EVENTS.filter(e => e.fresh);
+    const orig = Pl.EVENTS.filter(e => !e.callback && !e.fresh && !e.inside && !e.move && !e.path && !e.id.startsWith('FR-') && !e.id.startsWith('CP-')), cbs = Pl.EVENTS.filter(e => e.callback && !e.fresh), fresh = Pl.EVENTS.filter(e => e.fresh);
     let noFx = [], noText = [];
     for (const e of Pl.EVENTS) {
       e.choices.forEach(c => { if (!Pl.effectsOf(e.id, c.id)) noFx.push(`${e.id}.${c.id}`); for (const k of [`ev.${e.id}.${c.id}`, `ev.${e.id}.${c.id}.res`]) if (I.t(k) === k) noText.push(k); });
@@ -4825,7 +5139,7 @@
     CR.admit(wp, me, 'prison', 12, 'test');
     for (let d = 0; d < 300; d++) wp.step();
     const evs = (wp.player.journal || []).slice(j0).filter(j => j.kind === 'event');
-    check('Play a Life: no life events are offered while your character is in prison', me.inst && !evs.length && !(wp.player.inbox || []).length, evs.map(j => j.ev).join(', '));
+    check('Play a Life: in prison only the moments inside are offered (Dec 2026: player-inside.js)', me.inst && evs.every(j => (Pl.eventById(j.ev) || {}).inside) && (wp.player.inbox || []).every(it => (Pl.eventById(it.ev) || {}).inside), evs.map(j => j.ev).join(', '));
     const worked = Object.assign(Object.create(Object.getPrototypeOf(me)), me, { job: null, enrol: null, retired: false, manages: -1, inst: null, earned: Object.assign({}, me.earned, { wages: 1000 }) });
     check('"Your first full-time job" is only for someone who never worked', !Pl.CONDITIONS.seekingWork(wp, worked));
   }
@@ -4890,6 +5204,63 @@
     await new Promise(r => I.set('en', r));
     check(`Every language in the picker (${langs.join(', ')}) is complete, keeps English's placeholders and translates jobs and composed sentences`, langs.length >= 3 && langRes.every(x => x.ok), langRes.filter(x => !x.ok).map(x => x.why).join(' | '));
     check('Showing records in Chinese changes nothing in the simulation (hash, stable fingerprint, the stored English)', w.hash() === h0 && w.stableHash() === s0 && [...w.people.flatMap(p => p.log.map(e => e.text)), ...w.feed.map(e => e.text)].join('~') === texts.join('~'));
+  }
+
+  // "Real town" street layout (js/data/town-real.js): an option beside Varied and Classic grid, never the default.
+  async function realTownTests() {
+    print('--- Real town layout ---', 'info');
+    const need = ['kampung', 'flat', 'terrace', 'condo', 'bungalow', 'office', 'bank', 'mall', 'shoplot', 'mamak', 'hawker', 'university', 'library',
+      'hall', 'hospital', 'school', 'park', 'factory', 'warehouse', 'station', 'cinema', 'golf'];
+    const probs = { missing: [], overlap: [], unreach: [], offStreet: [], noLow: 0 };
+    let shapes = new Set(), lows = 0;
+    for (const size of LES.MAP_ORDER) for (const seed of ['r1', 'r2', 'r3', 'r4']) {
+      const t = LES.buildTown(size, seed, 'real'), tag = `${size}/${seed}`;
+      shapes.add(t.real.shape); lows += t.blocks.filter(b => b.low).length;
+      const miss = need.filter(k => !t.kinds[k] || !t.kinds[k].length);
+      if (miss.length) probs.missing.push(`${tag}: ${miss.join(',')}`);
+      const occ = new Int32Array(t.W * t.H).fill(-1);
+      for (const b of t.buildings) {
+        if (b.decor || b.kind === 'rail') continue;
+        for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) {
+          if (x < 0 || y < 0 || x >= t.W || y >= t.H || occ[y * t.W + x] >= 0) { probs.overlap.push(`${tag}: ${b.kind} ${b.id}`); y = 1e9; break; }
+          occ[y * t.W + x] = b.id;
+        }
+      }
+      const st = t.buildings[t.byKind.station];
+      for (const b of t.buildings) {
+        if (b.id === st.id) continue;
+        const path = LES.townPath(t, st, b);
+        if (path.length === 2) { probs.unreach.push(`${tag}: ${b.kind} ${b.id}`); continue; }
+        for (let i = 1; i < path.length; i++) if (path[i].x !== path[i - 1].x && path[i].y !== path[i - 1].y) { probs.offStreet.push(`${tag}: ${b.kind} ${b.id}`); break; }
+      }
+    }
+    check('Every size builds a Real town with all its kinds of buildings (5 sizes x 4 seeds)', probs.missing.length === 0, probs.missing.slice(0, 3).join(' | '));
+    check('No two buildings overlap and none leaves the map', probs.overlap.length === 0, probs.overlap.slice(0, 3).join(' | '));
+    check('Every building can be reached from the station by road', probs.unreach.length === 0, probs.unreach.slice(0, 3).join(' | '));
+    check('Routes run along the streets (straight pieces only)', probs.offStreet.length === 0, probs.offStreet.slice(0, 3).join(' | '));
+    check('Towns differ: rivers, coasts and hills; low-lying plots near the water', shapes.size >= 3 && lows > 0, `${[...shapes].join(',')}, ${lows} low plots`);
+    const key = t => JSON.stringify([t.W, t.H, t.real.segs, t.buildings.map(b => [b.kind, b.x, b.y, b.w, b.h])]);
+    check('The same seed gives the same town; another seed a different one', key(LES.buildTown('pekan', 'same', 'real')) === key(LES.buildTown('pekan', 'same', 'real'))
+      && key(LES.buildTown('pekan', 'same', 'real')) !== key(LES.buildTown('pekan', 'other', 'real')));
+    const t = LES.buildTown('bandar', 'r1', 'real'), j = LES.junctions(t), rp = LES.roadPieces(t);
+    check('Junctions, road pieces and bus lines exist (the trunk road and the main street)', j.length > 20 && j.some(n => n.type === 'roundabout') && j.some(n => n.type === 'lights')
+      && rp.pieces.some(p => p.rw === 4) && rp.pieces.some(p => p.rw === 3) && t.busLines.length === 2 && t.busLines.every(l => l.len > 0 && l.stops.length > 1),
+      `${j.length} junctions, ${t.busLines.length} lines`);
+    check('Classic grid and Varied are still the choices they were, and Varied stays the default', LES.DEFAULTS.layout === 'varied' && !LES.buildTown('pekan', 'r1', 'varied').real && !LES.buildTown('pekan', 'r1', 'grid').real);
+    check('The setting accepts Real town', LES.validateConfig(Object.assign({}, LES.DEFAULTS, { layout: 'real' })).blockers.length === 0);
+    // A town lives in it: two years, consistency checks, then save, load and carry on identically.
+    const D = Object.assign({}, LES.DEFAULTS, { seed: 'real-run', founders: 120, layout: 'real' });
+    const a = new LES.World(D);
+    await runDays(a, 2 * 365);
+    check('A Real town runs for two years and passes its consistency checks', a.checkInvariants().length === 0 && a.counts.living > 80, a.checkInvariants().slice(0, 3).join(' | '));
+    const b = LES.Save.fromJSON(LES.Save.toJSON(a));
+    check('A saved Real town loads as the same town', b.town.real && b.hash() === a.hash() && key(b.town) === key(a.town));
+    await runDays(a, 200); await runDays(b, 200);
+    check('...and continues with identical history', a.hash() === b.hash());
+    const uk = new LES.World(Object.assign({}, LES.DEFAULTS, LES.Countries.get('uk').defaults, { country: 'uk', seed: 'real-uk', founders: 60, layout: 'real' }));
+    await runDays(uk, 300);
+    check('A Real town works in another country (UK)', uk.checkInvariants().length === 0, uk.checkInvariants().slice(0, 3).join(' | '));
+    LES.Countries.ensure(LES.DEFAULTS);
   }
 
   async function runAll() {
@@ -4982,9 +5353,16 @@
       await playCatalogTests();
       await playPacingTests();
       await playMatrixTests();
+      await playtestFixTests();
+      await playInsideTests();
+      await playMoveTests();
+      await playTalentPathTests();
+      await playPressureTests();
+      await playSportCityTests();
       await heldTests();
       await i18nSentenceTests();
       await tileTests();
+      await realTownTests();
       await determinism();
       await invariantSweep(3, 60);
     } catch (err) {
@@ -4995,6 +5373,6 @@
     document.title = failed ? `FAILED ${failed}` : `PASSED ${passed}`;
   }
 
-  window.LES_TESTS = { runAll, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
+  window.LES_TESTS = { runAll, realTownTests, playtestFixTests, playInsideTests, playMoveTests, playTalentPathTests, playPressureTests, playSportCityTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
   if (/[?&]autorun\b/.test(location.search)) runAll(); // e.g. headless: tests.html?autorun
 })(globalThis.LES);

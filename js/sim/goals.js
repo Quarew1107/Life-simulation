@@ -298,6 +298,8 @@
     t += 8 * U.clamp(rel, -1, 1);
     if (!p.job && p.manages < 0 && !p.retired && !p.enrol && age < 60) t -= 10;
     if (p.goalsDone.length && w.day - p.goalsDone[p.goalsDone.length - 1].day < 730) t += 4;
+    if (p.lifeMod) t += p.lifeMod; // Play a Life only: the played person's worries and marks (player-pressure.js)
+    if (p.lifeStress) p.stress = Math.min(100, p.stress + p.lifeStress);
     p.happy = U.clamp(p.happy * 0.97 + U.clamp(t, 0, 100) * 0.03, 0, 100);
     p.joyEma *= 0.985;
     if (p.happy < 30) p.stress = Math.min(100, p.stress + 0.3);

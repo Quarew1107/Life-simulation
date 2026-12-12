@@ -76,11 +76,10 @@
   TA.teachF = q => 1.3 + 0.6 * q;
   TA.fee = (w, q) => Math.round(w.px(100 + 250 * q) / 100) * 100;
   // Skill gained in a month of practice.
-  TA.gain = function (w, p, teachQ) {
-    const f = TA.fieldOf(p), a = P.age(w, p);
-    return 0.8 * TA.ageGain(a) * (0.5 + TA.gift(p, f) / 10) * (0.7 + 0.6 * p.pers.dis / 100) * (teachQ >= 0 ? TA.teachF(teachQ) : 1) * Math.max(0, 1 - p.talent.skill / 105)
-      * (p.talent.load === 'hard' ? 1.4 : p.talent.load === 'light' ? 0.6 : 1) * (p.talent.group ? 1.15 : 1); // (Play a Life: how hard you practise, and your band or group)
-  };
+  TA.gain = (w, p, teachQ) => TA.gainAt(p, TA.fieldOf(p), P.age(w, p), p.talent.skill, teachQ, p.talent.load, p.talent.group);
+  // (the same, for any age, skill, teacher, load and group: Play a Life's time estimate uses it)
+  TA.gainAt = (p, f, a, skill, teachQ, load, group) => 0.8 * TA.ageGain(a) * (0.5 + TA.gift(p, f) / 10) * (0.7 + 0.6 * p.pers.dis / 100) * (teachQ >= 0 ? TA.teachF(teachQ) : 1) * Math.max(0, 1 - skill / 105)
+    * (load === 'hard' ? 1.4 : load === 'light' ? 0.6 : 1) * (group ? 1.15 : 1); // (Play a Life: how hard you practise, and your band or group)
   // How likely a field is for this person at this age (the country's taste, their gift; e-sports for the young).
   const ageTaste = (f, a) => (f.id !== 'esports' ? 1 : a < 10 ? 0.2 : a < 30 ? 1.3 : a < 40 ? 0.4 : 0.05);
   TA.pick = function (w, p, R) {
@@ -205,7 +204,8 @@
         if (f) { t.teacher = f.c.id; tc = f.c; counts.set(f.c.id, (counts.get(f.c.id) || 0) + 1); f.c.talent.taught = (f.c.talent.taught || 0) + 1; s.taught++; }
       }
       // A month of practice.
-      t.skill = Math.round(Math.min(100, t.skill + TA.gain(w, p, tc ? TA.teachQ(w, tc) : TA.isPro(p) ? 0.5 : -1)) * 10) / 10;
+      const oq = !tc && t.outside && p.id === me && TA.outsideLesson ? TA.outsideLesson(w, p) : -1; // (Play a Life: paid lessons in the city)
+      t.skill = Math.round(Math.min(100, t.skill + TA.gain(w, p, tc ? TA.teachQ(w, tc) : oq >= 0 ? oq : TA.isPro(p) ? 0.5 : -1)) * 10) / 10;
       if (t.id === 'esports' && a > 28) t.skill = Math.max(0, Math.round((t.skill - 0.3) * 10) / 10); // reflexes fade
       t.best = Math.max(t.best, t.skill); t.last = w.day;
       if (!TA.isPro(p)) p.stress = Math.max(0, p.stress - 1); // a hobby eases stress a little

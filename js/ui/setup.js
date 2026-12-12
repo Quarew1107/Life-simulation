@@ -111,6 +111,7 @@
     return `<div class="field" data-key="${m.key}"${m.showIf ? ' data-showif="1"' : ''}><label for="set-${m.key}">${esc(G(m.label))}</label>${input}${m.help ? `<div class="help">${esc(G(m.help))}</div>` : ''}</div>`;
   }
 
+  let step = 1; // the setup page shown (1 how to play, 2 the world, 3 your town)
   LES.Setup = {
     // over: settings to show instead of the last world's (used when the country changes).
     open(app, first, over) {
@@ -124,32 +125,54 @@
       const F = LES.Countries.fill;
       let chosen = base.scenario && base.scenario !== 'none' ? base.scenario : (LES.presetOf(base) === 'classic' ? 'classic' : 'national');
       const adv = META.filter(m => !m.essential && m.group !== 'Scenario');
+      // Three short steps, one page each (Dec 2026 redesign): how to play, the world, your town. Every field stays in
+      // the form on every page, so reading the form is unchanged; a language or country change keeps the step.
+      if (!over) step = 1;
+      const playOn = LES.Player.on(base);
       card.innerHTML = `
         <div class="set-head"><h1>${esc(first ? T('app.title') : T('setup.newWorld'))}</h1>
           <label class="set-lang" title="${esc(T('setup.langNote'))}">🌐 <select id="set-lang" aria-label="${esc(T('common.language'))}">${LES.I18n.LANGS.map(([k, l]) => `<option value="${k}"${k === LES.I18n.lang() ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label></div>
-        <p class="lead">${first
-          ? esc(FTL('su.lead', 'A town of strangers, each born different, each chasing {goal}. Pick a world, set up your town, then watch who makes it, and why.'))
-          : esc(T('setup.replace'))}</p>
-        ${playCard(base)}
-        <h2 class="set-step"><span>1</span> ${esc(T('setup.chooseWorld'))}</h2>
-        <div class="scn-grid" role="radiogroup" aria-label="${esc(G('World'))}">${CARDS.map(c => `<button type="button" class="scn-card${c.key === 'classic' ? ' mini' : ''}" role="radio" data-card="${c.key}">${LES.icon(c.icon, 22)}<b>${esc(G(c.name))}</b><small>${esc(G(c.short))}</small></button>`).join('')}</div>
-        <div class="scn-detail" id="scn-detail"></div>
-        ${META.filter(m => m.hidden).map(m => field(m, base[m.key])).join('')}
-        <h2 class="set-step"><span>2</span> ${esc(T('setup.yourTown'))}</h2>
-        <div class="form-grid">${META.filter(m => m.essential).map(m => field(m, base[m.key])).join('')}</div>
-        ${castPicker(base)}
-        <details class="set-adv"><summary>${LES.icon('sliders', 16)} ${esc(T('setup.advanced'))} <span class="muted">· ${esc(T('setup.advancedMore', { count: adv.length }))}</span></summary>
-          ${LES.SETTINGS_GROUPS.map(g => { const ms = adv.filter(m => m.group === g); return ms.length ? `<h3 class="set-group">${esc(G(g))}</h3><div class="form-grid">${ms.map(m => field(m, base[m.key])).join('')}</div>` : ''; }).join('')}
-          <p class="note">${esc(G("The engine's deeper constants (decision randomness, success curves, hiring weights) stay at the values from the design documents."))}</p>
-        </details>
+        <ol class="set-steps">${['setup.step1', 'setup.step2', 'setup.step3'].map((k, i) => `<li data-p="${i + 1}">${i + 1} ${esc(T(k))}</li>`).join('')}</ol>
+        <section class="set-page" data-p="1">
+          <p class="lead">${first
+            ? esc(FTL('su.lead', 'A town of strangers, each born different, each chasing {goal}. Pick a world, set up your town, then watch who makes it, and why.'))
+            : esc(T('setup.replace'))}</p>
+          <h2 class="set-q">${esc(T('setup.s1'))}</h2>
+          <div class="how-grid" role="radiogroup" aria-label="${esc(T('setup.step1'))}">
+            <button type="button" class="how-card watch${playOn ? '' : ' on'}" role="radio" aria-checked="${!playOn}" data-how="watch">${LES.icon('globe', 36)}<b>${esc(T('setup.watch.t'))}</b><span class="d">${esc(T('setup.watch.d', { goal: LES.Countries.fill('{goal}') }))}</span></button>
+            <button type="button" class="how-card play${playOn ? ' on' : ''}" role="radio" aria-checked="${playOn}" data-how="play">${LES.icon('human', 36)}<b>${esc(T('play.title'))} <span class="play-new">${esc(T('play.new'))}</span></b><span class="d">${esc(T('play.tagline'))}</span></button>
+          </div>
+          ${playCard(base)}
+        </section>
+        <section class="set-page" data-p="2">
+          <h2 class="set-q">${esc(T('setup.chooseWorld'))}</h2>
+          <div class="scn-grid" role="radiogroup" aria-label="${esc(G('World'))}">${CARDS.map(c => `<button type="button" class="scn-card${c.key === 'classic' ? ' mini' : ''}" role="radio" data-card="${c.key}">${LES.icon(c.icon, 22)}<b>${esc(G(c.name))}</b><small>${esc(G(c.short))}</small></button>`).join('')}</div>
+          <div class="scn-detail" id="scn-detail"></div>
+          ${META.filter(m => m.hidden).map(m => field(m, base[m.key])).join('')}
+        </section>
+        <section class="set-page" data-p="3">
+          <h2 class="set-q">${esc(T('setup.yourTown'))}</h2>
+          <div class="form-grid">${META.filter(m => m.essential).map(m => field(m, base[m.key])).join('')}</div>
+          ${castPicker(base)}
+          <details class="set-adv"><summary>${LES.icon('sliders', 16)} ${esc(T('setup.advanced'))} <span class="muted">· ${esc(T('setup.advancedMore', { count: adv.length }))}</span></summary>
+            ${LES.SETTINGS_GROUPS.map(g => { const ms = adv.filter(m => m.group === g); return ms.length ? `<h3 class="set-group">${esc(G(g))}</h3><div class="form-grid">${ms.map(m => field(m, base[m.key])).join('')}</div>` : ''; }).join('')}
+            <p class="note">${esc(G("The engine's deeper constants (decision randomness, success curves, hiring weights) stay at the values from the design documents."))}</p>
+          </details>
+        </section>
         <div class="msgs" id="set-msgs"></div>
-        <div class="modal-actions">
-          <button class="ghost" id="set-load" title="${esc(G('Open a world saved with 💾 Save'))}">${esc(T('setup.load'))}</button>
-          <input type="file" id="set-load-file" accept=".json,.gz,application/json,application/gzip" hidden>
-          <button class="ghost" id="btn-sound-setup" title="${esc(G('Music & sound effects'))}">${LES.Audio.on ? `🔊 ${esc(G('Sound on'))}` : `🔇 ${esc(G('Sound off'))}`}</button>
-          <span class="spacer"></span>
-          ${first ? '' : `<button class="ghost" id="set-cancel">${esc(T('setup.cancel'))}</button>`}
-          <button class="primary" id="set-start">${esc(T('setup.start'))}</button>
+        <div class="set-nav">
+          <div class="r" style="justify-content:flex-start">
+            <button class="ghost" id="set-back" type="button">${esc(T('setup.back'))}</button>
+            <button class="ghost" id="set-load" type="button" title="${esc(G('Open a world saved with 💾 Save'))}">${esc(T('setup.load'))}</button>
+            <input type="file" id="set-load-file" accept=".json,.gz,application/json,application/gzip" hidden>
+            <button class="ghost" id="btn-sound-setup" type="button" title="${esc(G('Music & sound effects'))}">${LES.Audio.on ? `🔊 ${esc(G('Sound on'))}` : `🔇 ${esc(G('Sound off'))}`}</button>
+          </div>
+          <div class="r">
+            ${first ? '' : `<button class="ghost" id="set-cancel" type="button">${esc(T('setup.cancel'))}</button>`}
+            <span class="muted set-or" id="set-or">${esc(T('setup.or'))}</span><button class="ghost" id="set-quick" type="button">${esc(T('setup.quick'))}</button>
+            <button class="primary" id="set-next" type="button">${esc(T('setup.next'))}</button>
+            <button class="primary" id="set-start" type="button">${esc(T('setup.start'))}</button>
+          </div>
         </div>`;
       $('modal').classList.remove('hidden');
       LES.Audio.setScene('setup');
@@ -272,6 +295,29 @@
         card.oninput = card.onchange = null;
         LES.Setup.open(app, first, cfg);
       };
+      // The steps: one page at a time; Next and Back, Start on the last page (or straight away from the first).
+      const go = n => {
+        step = Math.max(1, Math.min(3, n));
+        for (const el of card.querySelectorAll('.set-page')) el.classList.toggle('on', Number(el.dataset.p) === step);
+        for (const el of card.querySelectorAll('.set-steps li')) { const p = Number(el.dataset.p); el.classList.toggle('on', p === step); el.classList.toggle('done', p < step); }
+        $('set-back').classList.toggle('hidden', step === 1);
+        $('set-load').classList.toggle('hidden', step !== 1);
+        $('set-next').classList.toggle('hidden', step === 3);
+        $('set-start').classList.toggle('hidden', step !== 3);
+        $('set-quick').classList.toggle('hidden', step !== 1); $('set-or').classList.toggle('hidden', step !== 1);
+        card.scrollTop = 0;
+      };
+      $('set-next').onclick = () => go(step + 1);
+      $('set-back').onclick = () => go(step - 1);
+      $('set-quick').onclick = () => $('set-start').click();
+      for (const el of card.querySelectorAll('.set-steps li')) el.onclick = () => go(Number(el.dataset.p));
+      for (const el of card.querySelectorAll('[data-how]')) el.onclick = () => {
+        const play = el.dataset.how === 'play';
+        $('set-play').checked = play;
+        for (const x of card.querySelectorAll('[data-how]')) { const on = x === el; x.classList.toggle('on', on); x.setAttribute('aria-checked', on); }
+        playSync(); refresh();
+      };
+      go(step);
       $('set-load').onclick = () => $('set-load-file').click();
       $('set-load-file').onchange = e => { const f = e.target.files[0]; if (f) app.loadWorld(f); e.target.value = ''; };
       renderDetail();
@@ -286,7 +332,7 @@
         if (app.newWorld(cfg)) LES.Setup.close();
       };
       card.scrollTop = 0;
-      setTimeout(() => $('set-start').focus({ preventScroll: true }), 0);
+      setTimeout(() => $(step === 3 ? 'set-start' : 'set-next').focus({ preventScroll: true }), 0);
     },
     close() {
       $('modal').classList.add('hidden');
