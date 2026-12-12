@@ -307,14 +307,16 @@
 
   // Best leisure venue for this person and slot (deterministic; small daily variety).
   // Venues are flattened once into same-shaped records so this hot loop stays fast.
-  let VLIST = null;
-  const venueList = () => VLIST || (VLIST = Object.keys(C.VENUES).map((k, i) => {
+  // Rebuilt when the country changes (each country has its own prices; before Dec 2026 the first country used in the
+  // page kept its prices for every later town: playtest round 3).
+  let VLIST = null, VFOR = null;
+  const venueList = () => (VLIST && VFOR === LES.Countries.active ? VLIST : (VFOR = LES.Countries.active, VLIST = Object.keys(C.VENUES).map((k, i) => {
     const v = C.VENUES[k], tags = v.tags || [];
     return {
       k, i, v, tier: v.tier, cost: v.cost, joy: v.joy, member: v.member || 0, slot: v.slot === undefined ? -1 : v.slot,
       sport: tags.includes('sport'), social: tags.includes('social'), outdoor: tags.includes('outdoor'),
     };
-  }));
+  })));
   // Which venue kinds exist in this town (rechecked whenever buildings are added).
   const avail = { town: null, nb: -1, ok: [] };
   const venueAvail = town => {

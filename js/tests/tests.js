@@ -5255,6 +5255,16 @@
     check('A second move between towns keeps the link to a parent left in the first town', k2.xlinks.some(x => x.town === 0 && x.id === other && x.rel === 'parent') && X.towns[2].checkInvariants().length === 0,
       JSON.stringify(k2.xlinks));
     LES.Countries.ensure(LES.DEFAULTS);
+    // 2. Venue prices follow the country: a China town is the same whichever country ran first in the page (here
+    // Malaysia did). 559c9c12... is this town's history with China's own prices (owner approved the fix, Dec 12 2026).
+    const my = new LES.World(Object.assign({}, LES.DEFAULTS, { seed: 'leak-my', founders: 40 }));
+    my.step(); my.step();
+    const cnCfg = Object.assign({}, LES.DEFAULTS, LES.Countries.get('cn').defaults || {}, { country: 'cn', seed: 'leak', founders: 150, layout: 'varied' });
+    LES.Countries.ensure(cnCfg);
+    const cn = new LES.World(cnCfg);
+    for (let d = 0; d < 400; d++) cn.step();
+    check('A China town uses China\'s leisure prices even after a Malaysian town ran first', cn.stableHash() === '559c9c12ead5c9329a4f2471cd652f72', cn.stableHash());
+    LES.Countries.ensure(LES.DEFAULTS);
   }
 
   // "Real town" street layout (js/data/town-real.js): an option beside Varied and Classic grid, never the default.

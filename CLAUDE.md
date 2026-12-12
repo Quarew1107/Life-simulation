@@ -58,8 +58,7 @@ those first.
 - **Dec 12 2026:** new games default to 500 founders (owner; the street layout default stays Varied). The test page keeps
   100 founders so the stored fingerprints stay valid (`SHIPPED` in `tests.js`). Later the same day: a sport "road to pro" card,
   playtest round 3 (`docs/playtest/report-2026-12-12-r3.md`) with two bugs fixed; full suite 994/994; committed locally,
-  not pushed (ask the owner). Waiting on the owner: approval to fix the venue-price leak between countries (changes the
-  UK/US/China fingerprints).
+  not pushed (ask the owner). The venue-price leak between countries is fixed too (owner approved; no fingerprint moved).
 - **Dec 11 2026:** all 13 short sound effects made by code and in the game (`tools/make-sfx.py`, compare on
   `tools/sound-board.html`); every sound is now commercially usable (music: Gemini, see `Sound effects/CREDITS.md`).
 - **Waiting on the owner:** listening to the new sounds and music in game, publishing (`docs/WEBSITE.md`), and a
