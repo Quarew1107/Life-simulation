@@ -59,6 +59,8 @@ More setup detail: `docs/NEW_LAPTOP.md`.
 2. **Stored fingerprints.** `foundationTests` and others check hashes of whole simulated histories (Classic,
    Malaysia, the report). Never change a stored fingerprint without the owner's approval. If your change moves one,
    you changed how the town behaves: find out why.
+   Note: the game's default is 500 founders (Dec 12 2026), but the test page keeps the 100 founders the fingerprints
+   were recorded with (`SHIPPED` at the top of `tests.js`).
 3. **The town stays the same unless the player acts.** Play a Life features only change things for the played
    person, and only once they have taken part (`w.player.played`). That is how new player features leave the
    fingerprints alone. Engine hooks for the player are one line, guarded by the player's id (see `sport.js`,

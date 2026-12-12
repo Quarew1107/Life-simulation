@@ -17,6 +17,12 @@
     else { failed++; print(`FAIL  ${name}${detail ? ' -> ' + detail : ''}`, 'fail'); }
   };
   const yieldUI = () => new Promise(r => setTimeout(r, 0));
+  // Dec 12 2026: the game's default population became 500 founders (owner; the street layout stays Varied). The stored
+  // fingerprints are recordings of towns made with 100 founders, and most tests were sized for about 100 people, so this
+  // test page keeps the earlier defaults. realTownTests checks the shipped ones (SHIPPED).
+  const SHIPPED = { layout: LES.DEFAULTS.layout, founders: LES.DEFAULTS.founders, national: LES.PRESETS.national.values.layout };
+  Object.assign(LES.DEFAULTS, { layout: 'varied', founders: 100 });
+  LES.PRESETS.national.values.layout = 'varied';
 
   async function runDays(w, days, perMonth) {
     for (let i = 0; i < days && !w.ended; i++) {
@@ -5246,7 +5252,7 @@
     check('Junctions, road pieces and bus lines exist (the trunk road and the main street)', j.length > 20 && j.some(n => n.type === 'roundabout') && j.some(n => n.type === 'lights')
       && rp.pieces.some(p => p.rw === 4) && rp.pieces.some(p => p.rw === 3) && t.busLines.length === 2 && t.busLines.every(l => l.len > 0 && l.stops.length > 1),
       `${j.length} junctions, ${t.busLines.length} lines`);
-    check('Classic grid and Varied are still the choices they were, and Varied stays the default', LES.DEFAULTS.layout === 'varied' && !LES.buildTown('pekan', 'r1', 'varied').real && !LES.buildTown('pekan', 'r1', 'grid').real);
+    check('500 founders and Varied streets are the game\'s defaults (owner, Dec 12 2026); Real town and Classic grid are choices', SHIPPED.layout === 'varied' && SHIPPED.national === 'varied' && SHIPPED.founders === 500 && !LES.buildTown('pekan', 'r1', 'varied').real && !LES.buildTown('pekan', 'r1', 'grid').real);
     check('The setting accepts Real town', LES.validateConfig(Object.assign({}, LES.DEFAULTS, { layout: 'real' })).blockers.length === 0);
     // A town lives in it: two years, consistency checks, then save, load and carry on identically.
     const D = Object.assign({}, LES.DEFAULTS, { seed: 'real-run', founders: 120, layout: 'real' });
@@ -5261,6 +5267,12 @@
     await runDays(uk, 300);
     check('A Real town works in another country (UK)', uk.checkInvariants().length === 0, uk.checkInvariants().slice(0, 3).join(' | '));
     LES.Countries.ensure(LES.DEFAULTS);
+    // 500 founders (the default) in a Real town: a bandar map, no blockers and no size warning.
+    const shipped = Object.assign({}, LES.DEFAULTS, { layout: 'real', founders: SHIPPED.founders, seed: 'shipped-1' }), v = LES.validateConfig(shipped);
+    const big = new LES.World(shipped);
+    await runDays(big, 180);
+    check('A 500-founder Real town (the default population) runs cleanly (no blockers, no size warning)', v.blockers.length === 0 && !v.warnings.some(x => /Large populations|map is small/.test(x))
+      && big.town.real && big.town.size === 'bandar' && big.checkInvariants().length === 0 && big.counts.living > 400, `${big.counts.living} people, ${big.town.size}, ${big.checkInvariants().length} errors`);
   }
 
   async function runAll() {

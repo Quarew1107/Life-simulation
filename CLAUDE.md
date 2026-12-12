@@ -54,8 +54,10 @@ those first.
 - **Dec 11 2026 (later):** colour themes pushed (974/974). **"Real town" street layout built** (`docs/TOWN_LAYOUT_PLAN.md`):
   Setup -> Advanced -> Street layout -> Real town (not the default). Code in `js/data/town-real.js`; `town.js` only
   hands Real towns to it, so Classic and Varied (and their fingerprints) are untouched. Tests: `realTownTests`.
-  Next: the owner tries it and says what to change (e.g. more irregular streets, other countries' details, or making it
-  the default).
+  Next: the owner tries it and says what to change (e.g. more irregular streets, other countries' details).
+- **Dec 12 2026:** new games default to 500 founders (owner; the street layout default stays Varied). The test page keeps
+  100 founders so the stored fingerprints stay valid (`SHIPPED` in `tests.js`). Committed locally, not pushed, full suite
+  not run (owner's choice): run it before the next push.
 - **Dec 11 2026:** all 13 short sound effects made by code and in the game (`tools/make-sfx.py`, compare on
   `tools/sound-board.html`); every sound is now commercially usable (music: Gemini, see `Sound effects/CREDITS.md`).
 - **Waiting on the owner:** listening to the new sounds and music in game, publishing (`docs/WEBSITE.md`), and a
