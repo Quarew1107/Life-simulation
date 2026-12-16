@@ -193,7 +193,7 @@
     // 7. Economy & migration
     const rec = w.regimeHist.filter(x => x.regime === 'recession').length;
     const infl = w.inflHist.length ? U.sum(w.inflHist.map(x => x.rate)) / w.inflHist.length : 0;
-    out.paras.push(`${T('rp.econ', { count: rec, booms: w.regimeHist.filter(x => x.regime === 'growth').length, infl: (infl * 100).toFixed(1), x: w.price.toFixed(2), name: LES.Countries.pack.names.exchangeShort, idx: w.mkt.idx.toFixed(0), panic: st.panicSells, started: st.bizStarted, failed: st.bizFailed })}${st.immigrants + st.emigrants ? T('rp.econ.mig', { inn: st.immigrants, out: st.emigrants, back: st.returns }) : ''}`);
+    out.paras.push(`${T('rp.econ', { count: rec, booms: w.regimeHist.filter(x => x.regime === 'growth').length, infl: (infl * 100).toFixed(1), x: w.price.toFixed(2), name: LES.Countries.pack.names.exchangeShort, idx: w.mkt.idx.toFixed(0), panic: st.panicSells, started: st.bizStarted, failed: st.bizFailed })}${st.immigrants + st.emigrants ? T('rp.econ.mig', { inn: st.immigrants, out: st.emigrants, back: st.returns }) : ''}${((here) => (here.length ? T('rp.econ.roots', { n: here.length, f: here.filter(p => p.came === undefined && p.birthDay <= 0).length, b: here.filter(p => p.came === undefined && p.birthDay > 0).length, m: here.filter(p => p.came !== undefined).length }) : ''))(w.living.filter(p => p.alive && !p.away))}`); // (born here vs moved here: owner's decision, evening retest)
     const mig = rows.filter(r => r.p.migrant), loc = rows.filter(r => !r.p.migrant);
     if (mig.length >= 5) out.paras.push(T('rp.mig', { m: U.fmtMoney(median(mig.map(r => r.peakReal))), mn: mig.length, l: U.fmtMoney(median(loc.map(r => r.peakReal))), ln: loc.length }));
 
@@ -474,7 +474,7 @@ button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--li
 <div class="sub">${T('rp.sub', { seed: esc(cfg.seed), founders: cfg.founders, map: esc(G(LES.MAP_SIZES[w.mapSize].name)), date: esc(U.fmtDate(Math.max(0, w.lastDay))) })} ${T(w.ended ? 'rp.finished' : 'rp.inProgress')}</div>
 `;
     const tools = `<p><button onclick="(function(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([document.documentElement.outerHTML],{type:'text/html'}));a.download='les-report-${esc(cfg.seed).replace(/[^a-z0-9-]/gi, '_')}.html';a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},1000);})()">${T('rp.download')}</button> <button onclick="print()">${T('rp.print')}</button></p>`;
-    const body = `${LES.God && LES.God.intervened(w) ? `<p class="disc" style="border-style:solid;color:inherit">${T('rp.sandbox', { n: w.intervention.applied || w.intervention.events.filter(e => e.status === 'applied').length })}</p>` : ''}
+    const body = `${LES.God && LES.God.intervened(w) ? `<p class="disc" style="border-style:solid;color:inherit">${T('rp.sandbox', { n: w.intervention.applied || w.intervention.events.filter(e => e.status === 'applied').length })}</p>` : ''}${LES.God && LES.God.richStart(w.cfg) ? `<p class="disc" style="border-style:solid;color:inherit">${T('rp.sandboxRich', { amt: U.fmtMoney(LES.God.RICH_SHARE * w.goal) })}</p>` : ''}
 <div class="kpis">
 <div class="kpi"><b>${w.winner ? '🏆 ' + esc(P.name(w.people[w.winner.pid])) : T('rp.k.noWinner')}</b><span>${w.winner ? T('rp.k.reached', { amt: U.fmtMoney(w.goal), year: U.dayToDate(w.winner.day).year }) : T('rp.k.goal', { amt: U.fmtMoney(w.goal) })}</span></div>
 <div class="kpi"><b>${a.top[0] ? U.fmtMoney(a.top[0].peakReal) : '—'}</b><span>${T('rp.k.richest')}</span></div>

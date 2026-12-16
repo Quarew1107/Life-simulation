@@ -8,6 +8,14 @@
   'use strict';
   const U = LES.U, C = LES.C, P = LES.P;
   const SC = LES.Scenarios = { LIST: [], BY_ID: {} };
+  // Eternal Life: who still died, and of what (owner's decision, evening retest: the scenario promises no deaths from old age,
+  // so the report says what the deaths were). Display only.
+  function deathsLine(w) {
+    const dead = w.people.filter(p => !p.alive && p.deathDay !== null && p.deathDay >= 0), by = new Map();
+    for (const p of dead) { const c = String(p.causeOfDeath || 'unknown').replace(/\s*\(.*\)$/, ''); by.set(c, (by.get(c) || 0) + 1); }
+    const causes = [...by].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([c, n]) => `${LES.I18n.g(c)} ${n}`).join(', ');
+    return `<p class="note">${U.esc(LES.I18n.t('sc.eternal.deaths', { n: dead.length, causes: causes || '-' }))}</p>`;
+  }
   // Scenario texts were written for Malaysia (EPF, the MCO); in another country's game they use its own words (overnight
   // report, Dec 2026; moved here from the setup screen so the report uses it too: evening retest 3.3). Works on the
   // translated text too: the brackets around MCO go, EPF becomes the pack's pension. Display only.
@@ -164,7 +172,7 @@
       return `${o ? `Oldest: ${LES.UI && LES.UI.plink ? LES.UI.plink(w, o.id) : P.name(o)}, aged ${Math.floor(P.age(w, o))}. ` : ''}${a.filter(p => P.age(w, p) >= 100).length} people over 100. Median wealth under 35: <b>${U.fmtMoney(median(young.map(p => p.nw)))}</b> vs 60+: <b>${U.fmtMoney(median(old.map(p => p.nw)))}</b>.`;
     },
     series: h => [{ label: 'Population', color: '#5aa9e6', data: h.map(r => [r.day / 365, r.pop]) }, { label: 'Mean age', color: '#b892ff', data: h.map(r => [r.day / 365, r.scn ? r.scn.mean : 0]) }, { label: 'Oldest', color: '#f2c14e', data: h.map(r => [r.day / 365, r.scn ? r.scn.oldest : 0]) }],
-    report(w) { const groups = [[18, 35], [35, 60], [60, 100], [100, 1e9]]; return `<table><tr><th>Age</th><th>People</th><th>Median net worth</th></tr>${groups.map(([a, b]) => { const g = adults(w).filter(p => P.age(w, p) >= a && P.age(w, p) < b); return `<tr><td>${b > 1e8 ? `${a}+` : `${a}-${b - 1}`}</td><td>${g.length}</td><td>${U.fmtMoney(median(g.map(p => p.nw)))}</td></tr>`; }).join('')}</table>`; },
+    report(w) { const groups = [[18, 35], [35, 60], [60, 100], [100, 1e9]]; return `${deathsLine(w)}<table><tr><th>Age</th><th>People</th><th>Median net worth</th></tr>${groups.map(([a, b]) => { const g = adults(w).filter(p => P.age(w, p) >= a && P.age(w, p) < b); return `<tr><td>${b > 1e8 ? `${a}+` : `${a}-${b - 1}`}</td><td>${g.length}</td><td>${U.fmtMoney(median(g.map(p => p.nw)))}</td></tr>`; }).join('')}</table>`; },
   });
 
   // =====================================================================

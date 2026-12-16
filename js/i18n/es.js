@@ -1926,6 +1926,8 @@ LES.I18n.add('es', {
   "rp.sm.origin": "; {n} personas que no se criaron en la localidad",
   "rp.econ": { one: "<b>Economía.</b> {count} recesión y {booms} expansiones; inflación media del {infl}% anual, por lo que los precios se multiplicaron por {x}. El índice {name} terminó en {idx} (partiendo de 100), con {panic} ventas por pánico de residentes. Se crearon {started} empresas y fracasaron {failed}.", other: "<b>Economía.</b> {count} recesiones y {booms} expansiones; inflación media del {infl}% anual, por lo que los precios se multiplicaron por {x}. El índice {name} terminó en {idx} (partiendo de 100), con {panic} ventas por pánico de residentes. Se crearon {started} empresas y fracasaron {failed}." },
   "rp.econ.mig": " {inn} personas llegaron, {out} se fueron y {back} regresaron.",
+  "rp.econ.roots": " De las {n} personas que viven aquí ahora, {f} están desde el principio, {b} nacieron aquí y {m} llegaron después.",
+  "sc.eternal.deaths": "Muertes desde el inicio: {n} ({causes}). Aquí nadie muere de vejez, pero la enfermedad, los accidentes y el crimen aún pueden matar.",
   "rp.mig": "<b>Migrantes frente a habitantes locales.</b> Patrimonio máximo mediano: migrantes {m} (n={mn}), locales {l} (n={ln}). Los migrantes suelen llegar a una edad más avanzada y pasar menos tiempo en la localidad; compara con cautela.",
   "rp.goals": "<b>Objetivos de vida.</b> Los habitantes cumplieron {total} objetivos personales; los más habituales fueron {top}. {never} personas cumplieron al menos uno sin llegar a ser millonarias. Entre los adultos actuales, la asociación entre riqueza y felicidad es {cw} (correlación de rangos {r}): {verdict}.",
   "rp.goals.notHappier": "aquí los adultos más ricos no eran mucho más felices",
@@ -2087,6 +2089,7 @@ LES.I18n.add('es', {
 // translations/Spanish/es-16.js
 LES.I18n.add('es', {
   "rp.sandbox": "<b>Mundo de pruebas.</b> {n} intervenciones tuyas (Destino): esto no es un experimento controlado; compáralo con una ejecución sin cambios usando la misma semilla. Las muertes causadas por Destino no cuentan para la esperanza de vida.",
+  "rp.sandboxRich": "<b>Inicio de sandbox.</b> Alguien de tu reparto empezó con {amt} o más (una décima parte de la meta), así que ganar en este pueblo no cuenta como una victoria normal.",
   "rp.k.noWinner": "Sin ganador",
   "rp.k.reached": "alcanzó {amt} en el año {year}",
   "rp.k.goal": "objetivo {amt}",

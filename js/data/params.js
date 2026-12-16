@@ -300,6 +300,7 @@
       if (cfg.fertility === 'custom' && cfg.tfr > 3) warnings.push(`${cfg.tfr} children per woman is very high: the population will grow fast, homes will be crowded and the game will slow down.`);
       if (cfg.safetyNet === 'off') warnings.push('Harsh rules: abandoned children and people who cannot afford food can die.');
       if (cfg.horizonYears > 200) warnings.push('Very long runs use more memory for life histories.');
+      if (LES.God && LES.God.richStart(cfg)) warnings.push(`Someone in your cast starts with ${LES.U.sym()}${Math.round(LES.God.RICH_SHARE * cfg.goalRM / 1e6)} million or more (a tenth of the goal): this town is a sandbox start, and a win here is not counted as a normal one.`);
       if (Array.isArray(cfg.cast) && cfg.cast.length > 100) warnings.push(`A cast of ${cfg.cast.length} people is large: they may outnumber the other founders and change the whole town.`); // (evening retest 3.7)
       const msz = LES.MAP_SIZES[LES.MAP_ALIASES[cfg.mapSize] || cfg.mapSize];
       if (cfg.mapSize !== 'auto' && msz && cfg.founders > msz.maxFounders) warnings.push(`${msz.name} map is small for ${cfg.founders} founders; homes will be crowded and rents high.`);

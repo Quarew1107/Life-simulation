@@ -174,7 +174,7 @@
       if (hosts.has(s)) { c.last = s.last || c.last; c.first = s.first || c.first; P.log(w, c, `Joined the ${ps[0].last} family`, 'life', 1); } // your own name, a town family
       made.set(s, c);
     }
-    for (const p of made.values()) if (p.adult) { p.mcost = F.monthlyCost(w, p); p.nw = P.netWorth(w, p); p.peakNw = p.nw; }
+    for (const p of made.values()) { if (p.adult) { p.mcost = F.monthlyCost(w, p); p.nw = P.netWorth(w, p); p.peakNw = p.nw; } if (!founder) p.came = w.day; }
     const people = specs.map(s => made.get(s)), lead = people.find(p => p.adult) || people[0], n = people.length;
     const others = n > 1 ? ` with ${n - 1} family member${n > 2 ? 's' : ''}` : '';
     if (founder) P.log(w, lead, `One of the founders of ${LES.townName(w)} (your cast)${others}`, 'life', 1);

@@ -42,7 +42,7 @@
     const m = LES.Calibration.measure(w), h = w.history, last = h[h.length - 1] || {}, a = LES.Report ? LES.Report.analyse(w) : null;
     return {
       seed: w.cfg.seed, years: Math.floor(w.day / 365), winner: w.winner ? P.name(w.people[w.winner.pid]) : null, ended: !!w.ended,
-      country: LES.Countries.pack.name, rules: CMP.rulesName(w.cfg), rev: w.cfg.rulesRev || 1, adults: last.adults || 0, sandbox: !!(LES.God && LES.God.intervened(w)), richest: a && a.top[0] ? a.top[0].peakReal : 0,
+      country: LES.Countries.pack.name, rules: CMP.rulesName(w.cfg), rev: w.cfg.rulesRev || 1, adults: last.adults || 0, sandbox: !!(LES.God && LES.God.sandbox(w)), richest: a && a.top[0] ? a.top[0].peakReal : 0,
       median: last.median || 0, pop: last.pop || 0, gini: m.hhGini, unemp: m.unemp, wage: m.medWage, tfr: m.tfr, e0: w.day >= 3650 ? m.e0 : NaN, crime: w.crime ? m.crimeIdx : null, prison: w.crime ? m.prison : null,
       revenue: m.revenue, started: w.stats.bizStarted, failed: w.stats.bizFailed, happy: last.happy, millionaires: last.millionaires || 0, sym: U.sym(), k: LES.Countries.scale(),
     };

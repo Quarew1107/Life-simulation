@@ -260,6 +260,7 @@ LES.I18n.sentences('ja', [
   [/^High birth rate over a long horizon may produce a very large population\.$/, '長期間にわたる高い出生率で、人口が非常に多くなる可能性があります。'],
   [/^Harsh rules: abandoned children and people who cannot afford food can die\.$/, '厳しいルール：遺棄された子どもや食料を買えない人は死亡する可能性があります。'],
   [/^Very long runs use more memory for life histories\.$/, '非常に長い実行では、人生履歴のためにメモリを多く使います。'],
+  [/^Someone in your cast starts with (\D*)([\d,]+) million or more \(a tenth of the goal\): this town is a sandbox start, and a win here is not counted as a normal one\.$/, 'キャストの誰かが{1}{2}百万以上（目標の10分の1）で始まります。この町はサンドボックス開始で、ここでの勝利は通常の勝利とはみなされません。'],
   [/^A cast of (\d+) people is large: they may outnumber the other founders and change the whole town\.$/, '{1}人のキャストは大人数です。ほかの創設住民より多くなり、町全体が変わるかもしれません。'],
   [/^Founder ages: min must be <= max\.$/, '創設住民の年齢：最小値は最大値以下にしてください。'],
   [/^(.+) map is small for (\d+) founders; homes will be crowded and rents high\.$/, '{1}の地図は創設住民{2}人には狭すぎます。住宅が混雑し、家賃が高くなります。'],

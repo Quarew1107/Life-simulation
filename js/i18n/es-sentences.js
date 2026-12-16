@@ -260,6 +260,7 @@ LES.I18n.sentences('es', [
   [/^High birth rate over a long horizon may produce a very large population\.$/, 'Una natalidad alta durante muchos años puede crear una población enorme.'],
   [/^Harsh rules: abandoned children and people who cannot afford food can die\.$/, 'Reglas duras: los niños abandonados y quienes no puedan comprar comida pueden morir.'],
   [/^Very long runs use more memory for life histories\.$/, 'Las simulaciones muy largas usan más memoria para guardar las historias de vida.'],
+  [/^Someone in your cast starts with (\D*)([\d,]+) million or more \(a tenth of the goal\): this town is a sandbox start, and a win here is not counted as a normal one\.$/, 'Alguien de tu reparto empieza con {1}{2} millones o más (una décima parte de la meta): este pueblo es un inicio de sandbox y ganar aquí no cuenta como una victoria normal.'],
   [/^A cast of (\d+) people is large: they may outnumber the other founders and change the whole town\.$/, 'Un reparto de {1} personas es grande: puede superar en número al resto de fundadores y cambiar todo el pueblo.'],
   [/^Founder ages: min must be <= max\.$/, 'Edades de los fundadores: el mínimo debe ser menor o igual que el máximo.'],
   [/^(.+) map is small for (\d+) founders; homes will be crowded and rents high\.$/, 'El mapa {1} es pequeño para {2} fundadores; habrá hacinamiento y alquileres altos.'],

@@ -211,7 +211,7 @@
       if (m.adult) { m.tiers.housing = head.tiers.housing; F.setHome(w, m, head.homeId); F.reviewTiers(w, m); }
       else F.setHome(w, m, head.homeId);
     }
-    for (const m of members) if (m.adult) m.mcost = F.monthlyCost(w, m);
+    for (const m of members) { if (m.adult) m.mcost = F.monthlyCost(w, m); m.came = w.day; } // (came: the day they moved here; the report's born-here line)
     const extra = members.length - 1;
     P.log(w, head, `Moved to ${LES.townName(w)} aged ${Math.floor(P.age(w, head))}${extra ? ` with ${extra} family member${extra > 1 ? 's' : ''}` : ''}, bringing ${U.fmtMoney(members.reduce((s, m) => s + m.cash + m.trust, 0))}`, 'migration', 1);
     w.stats.immigrants += members.length;

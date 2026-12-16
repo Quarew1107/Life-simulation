@@ -287,7 +287,7 @@
         if (c === head) continue;
         if (c.adult) { c.tiers.housing = head.tiers.housing; F.setHome(B, c, head.homeId); F.reviewTiers(B, c); } else F.setHome(B, c, head.homeId);
       }
-      for (const [, c] of made) { if (c.adult) c.mcost = F.monthlyCost(B, c); c.nw = P.netWorth(B, c); c.peakNw = c.nw; }
+      for (const [, c] of made) { if (c.adult) c.mcost = F.monthlyCost(B, c); c.nw = P.netWorth(B, c); c.peakNw = c.nw; c.came = B.day; }
       const n = made.length;
       P.log(B, head, `Moved here from ${LES.townName(A)}${n > 1 ? ` with ${n - 1} family member${n > 2 ? 's' : ''}` : ''} (${mv.reason})`, 'migration', 1);
       P.log(A, made[0][0], `Settled in ${LES.townName(B)}`, 'migration', 0);
