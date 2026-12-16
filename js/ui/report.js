@@ -284,7 +284,7 @@
 <div class="card"><b>${T('so.mob')}</b> <span class="note">${T('so.mobSub')}</span><table><tr><th>${T('so.grewUp')}</th>${S.CLASSES.map(c => `<th>${S.shortT(c)}</th>`).join('')}<th>n</th></tr>${rows}</table>
 <p class="note">${T('rp.so.lines', { b: S.shortT('B40'), cut40: U.fmtMoney(st.cut40), t: S.shortT('T20'), cut80: U.fmtMoney(st.cut80), office: SO.statsOffice, year: SO.cutsYear, b40: U.cur(S.DOSM_B40_MAX), t20: U.cur(S.DOSM_T20_MIN), share: pc(st.t20share) })}</p></div>
 <div class="card"><b>${T('so.rel')}</b><table><tr><th></th><th>${T('so.adults')}</th><th>${T('nw.median')}</th><th>${S.shortT('B40')}</th></tr>${S.REL_KEYS.filter(k => rel[k]).map(k => `<tr><td>${esc(G(S.RELIGIONS[k].name))}</td><td>${rel[k].n}</td><td>${U.fmtMoney(rel[k].medNw)}</td><td>${pc(rel[k].b40 / rel[k].n)}</td></tr>`).join('')}</table>
-<p class="note">${T('rp.so.rel', { zakat: U.fmtMoney(st.zakatTotal), aid: U.fmtMoney(st.aidTotal), fest: U.fmtMoney(st.festivalSpend), conv: st.conversions })}</p></div>
+<p class="note">${((r) => (st.zakatTotal > 0 ? r : ((x) => x.charAt(0).toUpperCase() + x.slice(1))(r.slice(r.indexOf(' · ') + 3))))(T('rp.so.rel', { zakat: U.fmtMoney(st.zakatTotal), aid: U.fmtMoney(st.aidTotal), fest: U.fmtMoney(st.festivalSpend), conv: st.conversions }))}</p></div>
 </div></section>`;
   }
 
@@ -328,7 +328,7 @@
     const s = LES.Scenarios.current(w);
     if (!s) return '';
     const h = w.history, chart = svgChart(s.series(h).map(x => ({ label: x.label, color: x.color, data: x.data.map(([d, v]) => [d, v]) })), { log: !!s.logY });
-    return `<section><h2>${esc(T('pn.st.scenario', { name: G(s.name) }))}</h2><p>${esc(G(s.desc))}</p><div class="grid"><div class="card"><b>${T('rp.sc.what')}</b><p>${s.status(w)}</p>${s.report ? s.report(w) : ''}</div><div class="card"><b>${T('rp.sc.time')}</b>${chart}</div></div>
+    return `<section><h2>${esc(T('pn.st.scenario', { name: G(s.name) }))}</h2><p>${esc(LES.localTerms ? LES.localTerms(G(s.desc)) : G(s.desc))}</p><div class="grid"><div class="card"><b>${T('rp.sc.what')}</b><p>${s.status(w)}</p>${s.report ? s.report(w) : ''}</div><div class="card"><b>${T('rp.sc.time')}</b>${chart}</div></div>
 <p class="note">${T('rp.sc.note', { name: esc(G(LES.PRESETS.national.name)) })}</p></section>`;
   }
 

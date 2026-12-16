@@ -171,7 +171,7 @@
 
     // Colour key in the bottom-right corner, in as many columns as fit.
     drawLegend(g) {
-      const r = this.r, rows = [...RM.LEGEND.map(([col, label]) => [col, label, 'box']), ...LEGEND_EXTRA];
+      const r = this.r, rows = [...RM.legend().map(([col, label]) => [col, label, 'box']), ...LEGEND_EXTRA].map(([c, l, k]) => [c, LES.I18n.g(l), k]); // (labels translated: evening retest 3.5)
       g.font = SMALL_FONT;
       const cw = Math.max(...rows.map(x => g.measureText(x[1]).width)) + 26, cols = Math.max(1, Math.min(5, Math.floor((r.vw * 0.62) / cw)));
       const nr = Math.ceil(rows.length / cols), w = cols * cw + 10, h = nr * 15 + 10, x0 = r.vw - w - 8, y0 = r.vh - h - 30;

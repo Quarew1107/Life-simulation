@@ -8,6 +8,14 @@
   'use strict';
   const U = LES.U, C = LES.C, P = LES.P;
   const SC = LES.Scenarios = { LIST: [], BY_ID: {} };
+  // Scenario texts were written for Malaysia (EPF, the MCO); in another country's game they use its own words (overnight
+  // report, Dec 2026; moved here from the setup screen so the report uses it too: evening retest 3.3). Works on the
+  // translated text too: the brackets around MCO go, EPF becomes the pack's pension. Display only.
+  LES.localTerms = txt => {
+    const K = LES.Countries, n = K.pack && K.pack.names, G = s => LES.I18n.g(s);
+    if (!n || K.active === 'my') return txt;
+    return txt.replace(/EPF retirement savings/g, `${n.retirement} savings`).replace(/\s*[（(]\s*(?:an\s+)?MCO\s*[）)]/g, '').replace(/（行动管制令）/g, '').replace(/\bMCO\b/g, G(n.lockdown)).replace(/\bEPF\b/g, G(n.retirement));
+  };
   const R = w => w.rng.scenario;
   const alive = w => w.living.filter(p => p.alive && !p.away);
   const adults = w => w.living.filter(p => p.alive && p.adult && !p.away);
@@ -86,7 +94,7 @@
     const q = Math.max(2, Math.floor(f.length / 4)), top = f.slice(0, q), bot = f.slice(-q);
     const avg = (xs, fn) => U.sum(xs.map(fn)) / xs.length;
     const rows = [['Discipline', p => p.pers.dis], ['Patience', p => p.pers.pat], ['Risk tolerance', p => p.pers.risk], ['Responsibility', p => p.pers.resp], ['Resilience', p => p.pers.res],
-      ['Windfalls (luck, Year-1 RM)', p => p.earned.luck / 100], ['Business booms', p => w.biz.filter(b => b.founderId === p.id).reduce((s, b) => s + b.booms, 0)], ['Degrees earned', p => p.quals.filter(P.isBachelor).length]];
+      ['Windfalls (luck, Year-1 money)', p => p.earned.luck / 100], ['Business booms', p => w.biz.filter(b => b.founderId === p.id).reduce((s, b) => s + b.booms, 0)], ['Degrees earned', p => p.quals.filter(P.isBachelor).length]];
     return `<table><tr><th>Founders</th><th>Richest quarter</th><th>Poorest quarter</th></tr>${rows.map(([n, fn]) => `<tr><td>${n}</td><td>${avg(top, fn).toFixed(1)}</td><td>${avg(bot, fn).toFixed(1)}</td></tr>`).join('')}</table>
       <p class="note">Founders ranked by the highest net worth they ever reached.</p>`;
   }

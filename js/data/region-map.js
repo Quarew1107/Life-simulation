@@ -27,6 +27,9 @@
     ['#4a78a8', 'Town centre'], ['#f4a261', 'Shops, food & leisure'], ['#9aa3b0', 'Industry'], ['#b5838d', 'Schools & college'],
     ['#ef6f8b', 'Health'], ['#5fb36b', 'Parks'], ['#4ea8de', 'Water'],
   ];
+  // The legend in the active country's words (evening retest 3.5): the cheapest homes are not kampung houses abroad.
+  const CHEAP = { uk: 'Shared houses', us: 'Mobile homes', cn: 'Village houses' };
+  RM.legend = () => RM.LEGEND.map(([col, label], i) => [col, i === 0 ? CHEAP[LES.Countries.active] || label : label]);
 
   // Where each town sits, in one of two arrangements (whichever is drawn bigger in a view
   // of the given width/height ratio): a row, or a staircase where each town is below and

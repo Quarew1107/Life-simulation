@@ -10,6 +10,18 @@
     shoplot: 'Shoplot', builtlot: 'New estate', lot: 'Empty lot', depot: 'Bus depot', memorial: 'Memorial garden',
     townhall: 'Town hall', privhosp: 'Private hospital', privschool: 'Private school', techhub: 'Tech hub', researchcentre: 'Research centre', hq: 'Head office',
   };
+  // Outside Malaysia the homes and shop rows have the country's own names (evening retest 3.4): the cheapest homes by
+  // country, the others from the pack's housing tiers.
+  const LOCAL = { kampung: { uk: 'Shared houses', us: 'Mobile homes', cn: 'Village houses' }, shoplot: { uk: 'Shop units', us: 'Storefronts', cn: 'Shopfronts' } };
+  const TIER = { flat: 1, terrace: 2, condo: 3, bungalow: 4 };
+  const kindName = kind => {
+    const c = LES.Countries.active, tiers = LES.C.TIERS && LES.C.TIERS.housing;
+    if (c && c !== 'my') {
+      if (LOCAL[kind] && LOCAL[kind][c]) return LOCAL[kind][c];
+      if (TIER[kind] && tiers && tiers[TIER[kind]]) return tiers[TIER[kind]].name;
+    }
+    return KIND_NAMES[kind];
+  };
 
   // With no building selected: the town's key buildings, grouped, each one click away.
   const KEY_GROUPS = [
@@ -30,7 +42,7 @@
         const ids = tw.kinds[k] || [];
         ids.slice(0, 6).forEach((id, i) => {
           const b = tw.buildings[id], n = ids.length;
-          const nm = G(b.label || KIND_NAMES[b.kind] || (b.kind[0].toUpperCase() + b.kind.slice(1)));
+          const nm = G(b.label || kindName(b.kind) || (b.kind[0].toUpperCase() + b.kind.slice(1)));
           const staff = staffAt.get(id) || 0;
           rows.push(`<li class="clickable" data-bid="${id}" tabindex="0" role="button" title="${t('pl.select')}"><span>${esc(nm)}${n > 1 && !b.label ? ` <span class="muted">${i + 1}</span>` : ''}</span><span class="muted">${staff ? t('gv.staff', { count: staff }) : ''}</span></li>`);
         });
@@ -59,12 +71,12 @@
     const id = app.renderer.selectedBuilding;
     const b = id >= 0 ? w.town.buildings[id] : null;
     if (!b) { el.innerHTML = UI.keyPlacesHtml(w); return; }
-    const title = G(b.label || KIND_NAMES[b.kind] || b.kind);
+    const title = G(b.label || kindName(b.kind) || b.kind);
     const tm = app.dayFrac * 1440, slot = tm < LES.SLOT_B ? 0 : 1;
     const here = w.living.filter(p => p.alive && p.plan && p.plan[slot] && p.plan[slot].loc === b.id && !(p.plan[slot].act === 'REST' && tm > LES.SLOT_END));
     const cards = [];
     cards.push(`<div class="tab-tools"><button class="ghost" data-ui="places" title="${t('pl.back.tip')}">← ${t('pl.back')}</button></div>`);
-    cards.push(`<div class="card"><h3>${esc(title)} <small class="muted">${esc(G(KIND_NAMES[b.kind] || b.kind[0].toUpperCase() + b.kind.slice(1)))}</small></h3>
+    cards.push(`<div class="card"><h3>${esc(title)} <small class="muted">${esc(G(kindName(b.kind) || b.kind[0].toUpperCase() + b.kind.slice(1)))}</small></h3>
       <p style="margin:0 0 6px">${esc(G(LES.KIND_INFO[b.kind] || ''))}</p>
       ${b.kind === 'bursa' ? `<button class="primary" data-act="bursa">${t('pl.openMarket')}</button>` : ''}</div>`);
 
