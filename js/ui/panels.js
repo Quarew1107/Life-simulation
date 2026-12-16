@@ -221,6 +221,7 @@
       goalEl.className = 'goal';
       goalEl.innerHTML = `<div class="row"><span>${esc(T(w.cfg.goalMode === 'real' ? 'pn.goalReal' : 'pn.goal', { amt: U.fmtMoney(w.goal) }))}</span><span class="muted">${rich ? `${esc(rich.first)} ${U.fmtMoney(gw)} · ${UI.goalShare(w, gw)}` : ''}</span></div><div class="bar" title="${esc(T('pn.goal.tip', { amt: U.fmtMoney(nx.th), pct: Math.round(nx.frac * 100), share: UI.goalShare(w, gw) }))}"><i style="width:${(nx.frac * 100).toFixed(1)}%"></i></div><div class="goal-next">${esc(T('pn.goal.next', { pct: Math.round(nx.frac * 100), amt: U.fmtMoney(nx.th) }))}</div>`; // (the bar is the way to the next milestone, not to the goal: said on it, overnight report)
     }
+    { const h = $('map-hint'); if (h && goalEl.offsetParent === h.offsetParent) h.style.top = `${goalEl.offsetTop + goalEl.offsetHeight + 6}px`; } // (the hint sits just under the goal box, however tall its caption is)
     goalEl.onclick = e => { const l = e.target.closest('[data-pid]'); if (l) app.select(Number(l.dataset.pid), true); else if (rich) app.select(rich.id, true); };
   };
 
