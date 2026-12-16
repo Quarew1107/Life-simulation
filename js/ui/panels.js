@@ -143,6 +143,7 @@
     if (!app || !app.world) return;
     const due = (k, ms) => { if (force || !UI.last[k] || now - UI.last[k] > ms) { UI.last[k] = now; return true; } return false; };
     if (due('top', 200)) UI.renderTop();
+    if (due('records', 500) && LES.RecordsUI) LES.RecordsUI.check(app); // a new town record: celebrate it
     const fastRun = !app.paused;
     if (UI.tab === 'life' && due('life', fastRun ? 500 : 200)) UI.renderLife();
     if (due('lifeWatch', 300)) UI.watchLife();
@@ -217,12 +218,17 @@
       goalEl.className = 'goal won';
       goalEl.innerHTML = `<div class="row"><span>🏆 ${T('pn.goalWon', { name: `<a class="plink" data-pid="${win.id}">${esc(P.name(win))}</a>` })}</span><span class="muted">${esc(T('pn.yearAge', { year: U.dayToDate(w.winner.day).year, age: w.winner.age }))}</span></div><div class="bar"><i style="width:100%"></i></div>`;
     } else {
-      const gw = rich ? P.goalWorth(w, rich) : 0, nx = UI.nextMilestone(w, gw);
-      goalEl.className = 'goal';
-      goalEl.innerHTML = `<div class="row"><span>${esc(T(w.cfg.goalMode === 'real' ? 'pn.goalReal' : 'pn.goal', { amt: U.fmtMoney(w.goal) }))}</span><span class="muted">${rich ? `${esc(rich.first)} ${U.fmtMoney(gw)} · ${UI.goalShare(w, gw)}` : ''}</span></div><div class="bar" title="${esc(T('pn.goal.tip', { amt: U.fmtMoney(nx.th), pct: Math.round(nx.frac * 100), share: UI.goalShare(w, gw) }))}"><i style="width:${(nx.frac * 100).toFixed(1)}%"></i></div><div class="goal-next">${esc(T('pn.goal.next', { pct: Math.round(nx.frac * 100), amt: U.fmtMoney(nx.th) }))}</div>`; // (the bar is the way to the next milestone, not to the goal: said on it, overnight report)
+      // The race box (milestone race, Dec 2026): the next money record nobody holds yet, the three closest, and the legend.
+      const R = LES.Records, race = R.race(w), cnt = R.count(w), top = race.top, ld = top[0], yr = U.dayToDate(Math.max(0, w.day)).year;
+      const who = x => `<a class="plink" data-pid="${x.p.id}">${esc(P.name(x.p))}</a>`;
+      goalEl.className = 'goal race';
+      goalEl.innerHTML = `<div class="row"><span>🏁 ${esc(T(race.legend ? 'pn.race.legendTitle' : 'pn.race.title', { amt: U.fmtMoney(race.th) }))}${w.cfg.goalMode === 'real' ? ` <small class="muted">${esc(T('pn.st.y1'))}</small>` : ''}</span><span class="muted">${esc(T('pn.race.year', { year: yr }))}</span></div>`
+        + (ld ? `<div class="row race-lead"><span>1 ${who(ld)} <span class="muted">${Math.floor(P.age(w, ld.p))}</span></span><span>${U.fmtMoney(ld.gw)} · ${Math.round(ld.frac * 100)}%</span></div><div class="bar" title="${esc(T('pn.race.tip', { pct: Math.round(ld.frac * 100), amt: U.fmtMoney(race.th) }))}"><i style="width:${(ld.frac * 100).toFixed(1)}%"></i></div>` : '')
+        + (top.length > 1 ? `<div class="race-rest">${top.slice(1).map((x, k) => `${k + 2} ${who(x)} ${U.fmtMoney(x.gw)}`).join(' · ')}</div>` : '')
+        + `<div class="goal-next">🏆 ${esc(T('pn.race.legend', { amt: U.fmtMoney(w.goal), taken: cnt.taken, of: cnt.of }))}</div>`; // (the full list: Town -> Town records)
     }
     { const h = $('map-hint'); if (h && goalEl.offsetParent === h.offsetParent) h.style.top = `${goalEl.offsetTop + goalEl.offsetHeight + 6}px`; } // (the hint sits just under the goal box, however tall its caption is)
-    goalEl.onclick = e => { const l = e.target.closest('[data-pid]'); if (l) app.select(Number(l.dataset.pid), true); else if (rich) app.select(rich.id, true); };
+    goalEl.onclick = e => { const l = e.target.closest('[data-pid]'); if (l) app.select(Number(l.dataset.pid), true); else if (e.target.closest('.goal-next') && UI.setTab) UI.setTab('stats'); else if (rich) app.select(rich.id, true); }; // (the legend line opens the Town records)
   };
 
   // ---------------- Person ----------------
@@ -703,6 +709,7 @@
     const scn = LES.Scenarios.current(w);
     el.innerHTML = `${UI.app.region ? '' : `<div class="tab-tools"><button class="ghost" data-act="compare">${LES.icon('compare', 16)} ${esc(T('end.compare', { label: G(LES.Compare.label(w.cfg)) }))}</button></div>`}${UI.regionCard(w)}
       ${scn ? `<div class="card"><h3><span>${LES.icon(scn.icon, 14)} ${esc(T('pn.st.scenario', { name: G(scn.name) }))}</span></h3><div class="note">${U.esc(G(scn.short))}</div><div class="scn-status">${scn.status(w)}</div><canvas class="chart" id="st-scn"></canvas></div>` : ''}
+      ${UI.recordsHtml ? UI.recordsHtml(w) : ''}
       <div class="stat-grid">
         <div class="stat"><div class="v">${last.pop}</div><div class="l">${esc(T('pn.st.alive', { kids: last.children }))}</div></div>
         <div class="stat"><div class="v">${U.fmtMoney(last.median)}</div><div class="l">${esc(T('pn.st.median'))}</div></div>

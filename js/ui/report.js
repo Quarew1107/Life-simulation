@@ -125,6 +125,7 @@
     if (LES.Finance.wealthRev(w)) { // rules revision 9: the town's milestone race on the way to the goal
       const ms = (w.milestoneList || []).filter((x, i) => i >= 1 && x < w.goal), f = w.firsts || {};
       if (ms.length) out.paras.push(`<b>${T('rp.ms.title')}</b> ${ms.map(th => { const r = f[th]; return r ? T('rp.ms.first', { amt: U.fmtMoney(th), name: `<b>${esc(P.name(w.people[r.pid]))}</b>`, year: U.dayToDate(r.day).year, age: r.age }) : T('rp.ms.nobody', { amt: U.fmtMoney(th) }); }).join('; ')}.${w.cfg.goalMode === 'real' ? T('rp.ms.y1') : ''}`);
+      if (LES.RecordsUI) out.paras.push(LES.RecordsUI.reportLine(w)); // the town records (milestone race, Dec 2026)
     }
 
     // How to read this section (C10): one simulated town, associations not causes, and its sample size.

@@ -282,5 +282,6 @@
         g.globalAlpha = 1;
       }
     }
+    if (LES.RecordsUI) LES.RecordsUI.draw(g, r, now || 0); // a town record's firework over the winner's home (js/ui/records-ui.js)
   };
 })(globalThis.LES = globalThis.LES || {});
