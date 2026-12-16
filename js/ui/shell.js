@@ -135,7 +135,7 @@
     let opener = null;
     const CLOSERS = '#look-done, #album-close, #c-cancel, #cmp-close, #np-close, [data-close], .modal-close';
     const isOpen = () => !modal.classList.contains('hidden');
-    new MutationObserver(() => {
+    const syncModal = () => {
       const open = isOpen();
       if (open && !appRoot.inert) {
         opener = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
@@ -148,13 +148,23 @@
         if (opener && opener.isConnected && !opener.closest('[inert]')) opener.focus({ preventScroll: true });
         opener = null;
       }
-    }).observe(modal, { attributes: true, attributeFilter: ['class'] });
+    };
+    new MutationObserver(syncModal).observe(modal, { attributes: true, attributeFilter: ['class'] });
+    syncModal(); // the setup is already open at page load, so no change would ever fire for it (evening retest 3.1)
+    // Tab and Shift+Tab go round the dialog's own controls (the page itself was a stop on every loop: evening retest 3.14).
+    window.addEventListener('keydown', e => {
+      if (e.key !== 'Tab' || !isOpen()) return;
+      const f = [...modal.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')].filter(el => !el.disabled && el.getClientRects().length && !el.closest('[inert], .hidden'));
+      if (!f.length) return;
+      const i = f.indexOf(document.activeElement);
+      if (i < 0 || (e.shiftKey && i === 0) || (!e.shiftKey && i === f.length - 1)) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); }
+    }, true);
     window.addEventListener('keydown', e => {
       if (e.key !== 'Escape' || !isOpen()) return;
       e.preventDefault(); e.stopImmediatePropagation();
       const close = modal.querySelector(CLOSERS);
       if (close) close.click();
-      else if (LES.Setup && LES.Setup.isOpen()) { if (LES_APP.world) LES.Setup.close(); }
+      else if (LES.Setup && LES.Setup.isOpen()) { if (LES_APP.world && !LES.Setup.boot) LES.Setup.close(); } // (Setup.boot: the setup shown at page load stays open: evening retest 3.1)
       else modal.classList.add('hidden');
     }, true);
     // A menu item that opens something closes the menu first.

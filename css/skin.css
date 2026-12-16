@@ -202,6 +202,8 @@ input[type=search], input[type=text], input[type=number], select { background: v
 .scn-detail, .set-adv, .set-cast { border: 0 !important; border-radius: 0 !important; clip-path: var(--cut); background: var(--panel-2); }
 .set-nav { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
 .set-nav .r { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+/* Phones and portrait tablets: Back / Next / Start stay on screen at the bottom of the setup (evening retest 3.12) */
+@media (max-width: 760px), (max-width: 1100px) and (orientation: portrait) { .modal-card.setup .set-nav { position: sticky; bottom: -22px; z-index: 3; background: var(--panel); margin: 12px -24px -22px; padding: 8px 16px 12px; box-shadow: 0 -2px 0 var(--line); gap: 6px; } .modal-card.setup .set-nav .r { width: 100%; flex-wrap: nowrap; gap: 6px; } .modal-card.setup .set-nav button { flex: 1 1 0; min-width: 0; padding: 8px 6px; font-size: 13px; white-space: normal; line-height: 1.2; } .modal-card.setup .set-or { display: none; } }
 .set-lang { border-radius: 0; border: 0; clip-path: var(--cut-s); background: var(--raised); }
 .msg { border-radius: 0; clip-path: var(--cut-s); }
 

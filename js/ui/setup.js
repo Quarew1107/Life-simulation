@@ -10,13 +10,7 @@
   'use strict';
   const U = LES.U, C = LES.C, esc = U.esc;
   const T = (k, p) => LES.I18n.t(k, p), G = s => LES.I18n.g(s); // PL-17: data names through the glossary
-  // Scenario texts were written for Malaysia (EPF, the MCO); in another country's game they use its own words (overnight
-  // report, Dec 2026). Works on the translated text too: the brackets around MCO go, EPF becomes the pack's pension.
-  const localTerms = txt => {
-    const K = LES.Countries, n = K.pack && K.pack.names;
-    if (!n || K.active === 'my') return txt;
-    return txt.replace(/EPF retirement savings/g, `${n.retirement} savings`).replace(/\s*[（(]\s*(?:an\s+)?MCO\s*[）)]/g, '').replace(/（行动管制令）/g, '').replace(/\bMCO\b/g, G(n.lockdown)).replace(/\bEPF\b/g, G(n.retirement));
-  };
+  const localTerms = txt => LES.localTerms(txt); // (js/sim/scenarios.js)
   const FTL = (key, en) => (LES.I18n.lang() === 'en' ? LES.Countries.fill(en) : T(key, { goal: LES.Countries.fill('{goal}') }));
   const $ = id => document.getElementById(id);
 
@@ -97,7 +91,7 @@
     const on = new Set((base.cast || []).map(s => s.id)), town = id => ((base.cast || []).find(s => s.id === id) || {}).town || 0;
     const rows = roster.map(s => {
       const fam = LES.Cast.householdOf(roster, s).filter(o => o !== s).map(o => o.first);
-      return `<label class="cast-pick"><input type="checkbox" data-id="${esc(s.id)}" ${on.has(s.id) ? 'checked' : ''}> <b>${esc(s.first)} ${esc(s.last)}</b> <span class="muted">${s.age} · ${esc(G(C.ETHNIC_NAMES[s.eth] || s.eth))}${fam.length ? ` · ${esc(T('su.c.with', { names: fam.join(', ') }))}` : ''}</span>
+      return `<label class="cast-pick"><input type="checkbox" data-id="${esc(s.id)}" ${on.has(s.id) ? 'checked' : ''}> <b>${esc(s.first)} ${esc(s.last)}</b> <span class="muted">${Number(s.age) || 0} · ${esc(G(C.ETHNIC_NAMES[s.eth] || s.eth))}${fam.length ? ` · ${esc(T('su.c.with', { names: fam.join(', ') }))}` : ''}</span>
         <select id="set-cast-town-${esc(s.id)}" class="cast-town" title="${esc(T('su.c.town.tip'))}">${[0, 1, 2].map(i => `<option value="${i}" ${town(s.id) === i ? 'selected' : ''}>${esc(T('su.c.town', { n: i + 1 }))}</option>`).join('')}</select>
         <button type="button" class="ghost small cast-del" data-del="${esc(s.id)}" title="${esc(T('su.c.del.tip', { name: `${s.first} ${s.last}` }))}" aria-label="${esc(T('su.c.del.tip', { name: `${s.first} ${s.last}` }))}">✕</button></label>`;
     }).join('');
@@ -122,6 +116,7 @@
   LES.Setup = {
     // over: settings to show instead of the last world's (used when the country changes).
     open(app, first, over) {
+      this.boot = !!first; // the setup shown at page load: Esc does not close it (evening retest 3.1)
       const base = Object.assign({}, LES.DEFAULTS, app.lastCfg || {}, over || {});
       LES.Countries.ensure(base); // labels, prices and names of the chosen country
       const card = $('modal-card'), META = LES.SETTINGS_META, CARDS = cards();
