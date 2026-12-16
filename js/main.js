@@ -226,6 +226,7 @@
     if (!w || !w.people[id]) return;
     if (app.view === 'region') { app.view = 'town'; $('map-hint').textContent = MAP_HINT(); } // a person is shown on their town's map
     app.selected = id;
+    if (UI.sheet) UI.sheet.atLeast('half'); // (phone and tablet: show who you picked)
     app.renderer.selectedId = id;
     if (center && w.people[id].alive) {
       const r = app.renderer;

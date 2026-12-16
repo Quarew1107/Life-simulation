@@ -304,11 +304,11 @@ html:lang(ko) #side, html:lang(ko) .modal-card, html:lang(ko) .toast { word-brea
   .kpis { display: none; }
   #side { width: var(--side-w, 360px); }
 }
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-width: 1100px) and (orientation: portrait) {
   main { flex-direction: column; position: relative; }
   #map-wrap { flex: 1; min-height: 0; }
   /* PL-14: the side panel is a sheet over the map (js/ui/sheet.js): min / half / full */
-  #side { position: absolute; left: 0; right: 0; bottom: 0; z-index: 30; width: 100%; max-width: none; height: 48%; border-left: 0; border-top: 1px solid var(--line);
+  #side { position: absolute; left: 0; right: 0; bottom: 0; z-index: 30; width: 100%; max-width: none; height: 38%; border-left: 0; border-top: 1px solid var(--line);
     border-radius: 16px 16px 0 0; box-shadow: 0 -10px 30px rgba(0,0,0,.55); transition: height .2s ease; }
   body.sheet-full #side { height: calc(100% - 8px); }
   body.sheet-min #side { height: 112px; }
@@ -700,7 +700,7 @@ button.teal { border-color: var(--teal); color: var(--teal); }
 .sheet-grip:focus-visible { outline: 2px solid var(--focus, #ffd166); outline-offset: -2px; }
 /* A compact top bar: logo, date and your character on one line; the speeds (scrolling sideways) and +1 day on
    the next; the economy badge and the buttons on the last. */
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-width: 1100px) and (orientation: portrait) {
   #topbar { gap: 6px 8px; padding: 6px 10px; min-height: 0; }
   #topbar .title, #topbar .sub, #mood, #scn-badge, #btn-cast { display: none; }
   .brand { order: 1; margin: 0; } .logo { padding: 5px 5px 4px; font-size: 11px; }
