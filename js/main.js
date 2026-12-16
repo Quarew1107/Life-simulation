@@ -593,8 +593,11 @@
     const sub = $('town-sub');
     if (sub) { sub.title = T('ui.rename.tip'); sub.style.cursor = 'pointer'; sub.addEventListener('click', () => app.renameTown()); }
     window.addEventListener('keydown', e => {
-      if (LES.Setup.isOpen() || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
-      if (e.code === 'Space') { e.preventDefault(); app.togglePause(); }
+      if (LES.Setup.isOpen() || !$('modal').classList.contains('hidden') || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+      // Space pauses, unless the keyboard is on a button or link: then Space presses it, as everywhere else (overnight
+      // report B3). After a mouse click the button is not keyboard-focused (:focus-visible), so Space still pauses.
+      const ae = document.activeElement, keyFocus = ae && ae !== document.body && ae.matches(':focus-visible') && ae.closest('button, a[href], summary, [role=button], [role=tab], [role=menuitem], [role=checkbox], [role=switch], [role=radio]');
+      if (e.code === 'Space') { if (keyFocus) return; e.preventDefault(); app.togglePause(); }
       else if (e.key >= '1' && e.key <= '8') app.setSpeed(Number(e.key) - 1);
       else if (e.key === 's' || e.key === 'S') stepDay();
       else if (e.key === 'f' || e.key === 'F') app.action('follow');

@@ -2619,7 +2619,7 @@ LES.I18n.add('es', {
   "pn.held": "Acciones en cartera: {list}",
   "pn.help.tip": "Cómo observar: ayuda breve",
   "pn.help1": "{count} personas desconocidas intentan alcanzar {goal}. Nadie es controlado: cada decisión es una tirada de dados ponderada por personalidad, estrategia, necesidades y dinero.",
-  "pn.help2Html": "Haz clic en alguien del mapa o elígelo de una lista. Teclas: <b>Espacio</b> reproducir/pausar, <b>1–7</b> velocidad, <b>S</b> avanzar un día, <b>F</b> seguir a la persona elegida, <b>T</b> turbo, <b>P</b> añadir una persona, <b>Esc</b> cerrar.",
+  "pn.help2Html": "Haz clic en alguien del mapa o elígelo de una lista. Teclas: <b>Espacio</b> reproducir/pausar, <b>1–8</b> velocidad, <b>S</b> avanzar un día, <b>F</b> seguir a la persona elegida, <b>T</b> turbo, <b>P</b> añadir una persona, <b>Esc</b> cerrar.",
   "pn.hunger": "Hambre",
   "pn.idx": "Fondo indexado",
   "pn.job": "Trabajo",

@@ -119,7 +119,43 @@
       if (e.target.closest('#speed')) { closeAll('speed'); return; }
       closeAll();
     });
-    window.addEventListener('keydown', e => { if (e.key === 'Escape' && document.querySelector('.pop:not(.hidden)')) { closeAll(); } }, true);
+    // Esc closes an open menu and puts focus back on its button; tabbing out of a menu closes it (overnight report B8).
+    window.addEventListener('keydown', e => {
+      if (e.key !== 'Escape' || !document.querySelector('.pop:not(.hidden)')) return;
+      const open = POPS.find(([b]) => $(b).getAttribute('aria-expanded') === 'true');
+      closeAll(); e.stopImmediatePropagation();
+      if (open) $(open[0]).focus();
+    }, true);
+    document.addEventListener('focusin', e => {
+      for (const [b, p] of POPS) if ($(b).getAttribute('aria-expanded') === 'true' && !$(b).parentElement.contains(e.target) && !$(p).contains(e.target)) setPop(b, false);
+    });
+    // Dialogs (overnight report B4, B8): while #modal is open the page behind is inert (no Tab, no clicks), Esc closes it
+    // with its own close button, and focus goes back to whatever opened it.
+    const modal = $('modal'), appRoot = $('app');
+    let opener = null;
+    const CLOSERS = '#look-done, #album-close, #c-cancel, #cmp-close, #np-close, [data-close], .modal-close';
+    const isOpen = () => !modal.classList.contains('hidden');
+    new MutationObserver(() => {
+      const open = isOpen();
+      if (open && !appRoot.inert) {
+        opener = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
+        appRoot.inert = true;
+        if (!modal.contains(document.activeElement)) { const f = modal.querySelector('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'); if (f) f.focus({ preventScroll: true }); }
+      } else if (!open && appRoot.inert) {
+        appRoot.inert = false;
+        if (opener && opener.isConnected && !opener.getClientRects().length) { const pp = POPS.find(([, p]) => $(p).contains(opener)); opener = pp ? $(pp[0]) : null; } // (opened from a menu that has closed: its button)
+        if (opener && opener.isConnected && !opener.closest('[inert]')) opener.focus({ preventScroll: true });
+        opener = null;
+      }
+    }).observe(modal, { attributes: true, attributeFilter: ['class'] });
+    window.addEventListener('keydown', e => {
+      if (e.key !== 'Escape' || !isOpen()) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      const close = modal.querySelector(CLOSERS);
+      if (close) close.click();
+      else if (LES.Setup && LES.Setup.isOpen()) { if (LES_APP.world) LES.Setup.close(); }
+      else modal.classList.add('hidden');
+    }, true);
     // A menu item that opens something closes the menu first.
     for (const id of ['btn-new', 'btn-save', 'btn-cast', 'btn-tour']) $(id).addEventListener('click', () => setPop('btn-menu', false));
     $('btn-tour').addEventListener('click', () => UI.tourStart());

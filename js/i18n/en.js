@@ -2588,7 +2588,7 @@ LES.I18n.add('en', {
   'pn.held': "Shares held: {list}",
   'pn.help.tip': "How to watch: a short help",
   'pn.help1': "{count} strangers each try to reach {goal}. Nobody is controlled: every choice is a weighted dice roll from their personality, strategy, needs and money.",
-  'pn.help2Html': "Click anyone on the map, or pick someone from a list. Keys: <b>Space</b> play/pause, <b>1–7</b> speed, <b>S</b> step one day, <b>F</b> follow the selected person, <b>T</b> turbo, <b>P</b> add a person, <b>Esc</b> close.",
+  'pn.help2Html': "Click anyone on the map, or pick someone from a list. Keys: <b>Space</b> play/pause, <b>1–8</b> speed, <b>S</b> step one day, <b>F</b> follow the selected person, <b>T</b> turbo, <b>P</b> add a person, <b>Esc</b> close.",
   'pn.hunger': "Hunger",
   'pn.idx': "Index fund",
   'pn.job': "Job",
