@@ -125,9 +125,12 @@
 
     worldSize() { return { W: this.town.W * this.town.T, H: this.town.H * this.town.T }; }
     fitZoom() { const { W, H } = this.worldSize(); return Math.min(this.vw / W, this.vh / H); }
+    // "Fit" fills the map area (overnight report, Dec 2026: the whole-town view left empty bands of grass above and below
+    // a wide town, worst on phones). Zooming out still shows the whole town (the lowest zoom is still fitZoom).
+    coverZoom() { const { W, H } = this.worldSize(); return Math.max(this.vw / W, this.vh / H); }
     fit() {
       const { W, H } = this.worldSize();
-      this.z = this.fitZoom();
+      this.z = this.coverZoom();
       this.cx = W / 2 - this.vw / this.z / 2;
       this.cy = H / 2 - this.vh / this.z / 2;
     }
@@ -459,8 +462,9 @@
           const sel = this.selectedId >= 0 ? w.people[this.selectedId] : null;
           const oc = this.overlay && this.overlay !== 'none' ? LES.Extras.overlayColour(w, it.p, this.overlay, sel) : null;
           const c = oc || (it.mode > 0 ? '#f4f1e8' : it.p.look.shirt);
-          if (it.moving && it.mode > 0) rect(g, it.x - 3, it.y - 2, 6, 3, c);
-          else rect(g, it.x - 2, it.y - 4, 4, 4, c); // a little bigger than before (3 px)
+          const d = Math.max(4, 3.2 / this.z); // at least about 3 screen pixels, however far out (overnight report: people were invisible at fit zoom)
+          if (it.moving && it.mode > 0) rect(g, it.x - d * 0.75, it.y - d / 2, d * 1.5, d * 0.75, c);
+          else rect(g, it.x - d / 2, it.y - d, d, d, c);
           if (it.p.custom) star(g, it.x, it.y - 9); // your cast
           this.screenPos.push({ id: it.p.id, x: (it.x - this.cx) * this.z, y: (it.y - 2 - this.cy) * this.z });
           continue;
@@ -679,7 +683,16 @@
     // Day/night: a warm tint at dawn and dusk, then a blue multiply so lit windows and
     // street lamps (added on top in Ambience.drawScreen) glow against the dark.
     drawNight(g, t, fast) {
-      if (fast) { this.nightLevel = 0; return; }
+      if (fast) { // hours fly by: no day-night flicker, but a festival day keeps a steady evening glow (overnight report, Dec 2026)
+        const fest = LES.Ambience.festival(this.w.lastDay < 0 ? 0 : this.w.lastDay);
+        this.nightLevel = fest ? 0.55 : 0;
+        if (!fest) return;
+        const k = 0.62 * this.nightLevel, mix = (a, b) => Math.round(a + (b - a) * k);
+        g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'multiply';
+        g.fillStyle = `rgb(${mix(255, 40)},${mix(255, 52)},${mix(255, 110)})`; g.fillRect(0, 0, this.cv.width, this.cv.height);
+        g.globalCompositeOperation = 'source-over';
+        return;
+      }
       const hr = (t * 24 + 6) % 24, sun = LES.Ambience.sun(this.w.lastDay < 0 ? 0 : this.w.lastDay), rise = sun.rise, set = sun.set; // Malaysia: dusk 19:00-20:30, dawn 06:00-07:00
       let night = hr >= set + 0.75 || hr < rise - 0.5 ? 1 : hr >= set - 0.75 ? (hr - (set - 0.75)) / 1.5 : hr < rise + 0.5 ? 1 - (hr - (rise - 0.5)) : 0;
       this.nightLevel = night;

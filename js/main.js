@@ -21,7 +21,7 @@
   };
   window.LES_APP = app;
 
-  app.speedLabel = () => SPEEDS[app.speedIdx].label;
+  app.speedLabel = () => (SPEEDS[app.speedIdx].label === 'Story' ? T('speed.story') : SPEEDS[app.speedIdx].label); // (the one label that is a word)
 
   app.richIds = function () {
     const now = performance.now();
@@ -138,15 +138,17 @@
     app.paused = wasPaused; renderSpeed();
   };
   app.loadWorld = async function (file) {
+    const prevCountry = LES.Countries.active; // decoding switches to the save's country: switch back if it fails
     try {
       let bytes = new Uint8Array(await file.arrayBuffer());
       if (bytes[0] === 0x1f && bytes[1] === 0x8b) {
         if (typeof DecompressionStream !== 'function') throw new Error(T('err.noDecompress'));
         bytes = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
       }
-      const loaded = LES.Save.fromJSON(new TextDecoder().decode(bytes));
+      const text = new TextDecoder().decode(bytes), loaded = LES.Save.fromJSON(text);
       const errs = loaded.checkInvariants();
       if (errs.length) throw new Error(`the saved world failed its consistency checks (${errs[0]})`);
+      { const trial = LES.Save.fromJSON(text); for (let d = 0; d < 2; d++) trial.step(); } // a copy must run before the running town is replaced
       app.prevSummary = null;
       app.region = loaded instanceof LES.Region ? loaded : null;
       const w = app.region ? app.region.towns[0] : loaded;
@@ -156,7 +158,12 @@
       LES.Setup.close();
       UI.toast(`📂 Loaded ${U.esc(file.name)} (${U.fmtDate(w.day)})`);
       return true;
-    } catch (e) { console.error(e); showError(`Could not load ${file.name}: ${e.message}`); return false; }
+    } catch (e) {
+      console.error(e);
+      try { if (prevCountry && LES.Countries.active !== prevCountry) LES.Countries.use(prevCountry); } catch (e2) { console.error(e2); }
+      showError(T('err.load', { file: file.name, msg: e.friendly ? e.message : T('err.loadDamaged') }));
+      return false;
+    }
   };
 
   // Sandbox Fate (C09b): explain who is affected, offer to save a copy first, then queue the command.
@@ -219,6 +226,7 @@
     if (!w || !w.people[id]) return;
     if (app.view === 'region') { app.view = 'town'; $('map-hint').textContent = MAP_HINT(); } // a person is shown on their town's map
     app.selected = id;
+    if (UI.sheet) UI.sheet.atLeast('half'); // (phone and tablet: show who you picked)
     app.renderer.selectedId = id;
     if (center && w.people[id].alive) {
       const r = app.renderer;
@@ -379,7 +387,8 @@
         kickPump(); // fast speeds step in the pump
       } else {
         if (w.lastDay < 0) safeStep();
-        const ff = app.skipNights && sp.dps < 1 && LES.isNight(app.dayFrac) ? NIGHT_FF : 1;
+        const festNight = LES.Ambience && app.world && LES.Ambience.festival(Math.max(0, app.world.lastDay)); // (festival nights are not skipped: lanterns and fireworks, overnight report)
+        const ff = app.skipNights && sp.dps < 1 && LES.isNight(app.dayFrac) && !festNight ? NIGHT_FF : 1;
         app.dayFrac += dt * sp.dps * ff;
         let n = 0;
         while (app.dayFrac >= 1 && n < 40 && !app.paused && !w.ended) { safeStep(); app.dayFrac -= 1; n++; }
@@ -586,8 +595,11 @@
     const sub = $('town-sub');
     if (sub) { sub.title = T('ui.rename.tip'); sub.style.cursor = 'pointer'; sub.addEventListener('click', () => app.renameTown()); }
     window.addEventListener('keydown', e => {
-      if (LES.Setup.isOpen() || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
-      if (e.code === 'Space') { e.preventDefault(); app.togglePause(); }
+      if (LES.Setup.isOpen() || !$('modal').classList.contains('hidden') || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+      // Space pauses, unless the keyboard is on a button or link: then Space presses it, as everywhere else (overnight
+      // report B3). After a mouse click the button is not keyboard-focused (:focus-visible), so Space still pauses.
+      const ae = document.activeElement, keyFocus = ae && ae !== document.body && ae.matches(':focus-visible') && ae.closest('button, a[href], summary, [role=button], [role=tab], [role=menuitem], [role=checkbox], [role=switch], [role=radio]');
+      if (e.code === 'Space') { if (keyFocus) return; e.preventDefault(); app.togglePause(); }
       else if (e.key >= '1' && e.key <= '8') app.setSpeed(Number(e.key) - 1);
       else if (e.key === 's' || e.key === 'S') stepDay();
       else if (e.key === 'f' || e.key === 'F') app.action('follow');

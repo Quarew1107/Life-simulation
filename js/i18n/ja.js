@@ -2619,7 +2619,7 @@ LES.I18n.add('ja', {
   'pn.held': "保有株式：{list}",
   'pn.help.tip': "見守り方の簡単な説明",
   'pn.help1': "{count}人の見知らぬ人がそれぞれ{goal}を目指します。誰も操作されず、選択は性格、戦略、必要性、お金に基づく重み付きの確率で決まります。",
-  'pn.help2Html': "地図上の人物をクリックするか、一覧から選択してください。キー操作：<b>Space</b> 再生／一時停止、<b>1–7</b> 速度、<b>S</b> 1日進める、<b>F</b> 選択した人物を追跡、<b>T</b> ターボ、<b>P</b> 人物を追加、<b>Esc</b> 閉じる。",
+  'pn.help2Html': "地図上の人物をクリックするか、一覧から選択してください。キー操作：<b>Space</b> 再生／一時停止、<b>1–8</b> 速度、<b>S</b> 1日進める、<b>F</b> 選択した人物を追跡、<b>T</b> ターボ、<b>P</b> 人物を追加、<b>Esc</b> 閉じる。",
   'pn.hunger': "空腹",
   'pn.idx': "インデックスファンド",
   'pn.job': "仕事",
@@ -3940,3 +3940,10 @@ LES.I18n.add("ja", {"ui.cast.tip": "自分で人物を作成し、今すぐ町�
 LES.I18n.add("ja", {"ui.aria.sections": "セクション"});
 // Appearance: colour themes, text size, colour-blind colours (Dec 2026)
 LES.I18n.add("ja", {"menu.look": "外観", "look.title": "外観", "look.lead": "このパソコンでの色と文字サイズ。ゲームの見た目だけが変わり、ゲームの中の出来事は変わりません。", "look.theme": "カラーテーマ", "look.t.dusk": "夕暮れ", "look.t.daylight": "昼間", "look.t.kampung": "カンポン", "look.t.pasar": "パサール・マラム", "look.t.contrast": "ハイコントラスト", "look.d.dusk": "町の温かな夜の色（いつもの見た目）", "look.d.daylight": "クリーム色の紙と濃いインク。明るい部屋向け", "look.d.kampung": "濃い木目、田んぼの緑、灯りの色", "look.d.pasar": "夜市：ちょうちんのピンクとティール", "look.d.contrast": "黒・白・黄色。いちばん読みやすい", "look.size": "文字サイズ", "look.normal": "標準", "look.large": "大きい", "look.cb": "色覚に配慮した色", "look.cbNote": "意味のある色（生活の分野、良い・悪い、グラフ）を、誰でも見分けやすい色に変えます。", "look.off": "オフ", "look.on": "オン", "look.done": "完了"});
+// Play a Life: the road to a sport career (player-sport-path.js, Dec 2026).
+LES.I18n.add("ja", {"sp.path.academy": "評価 {rating}（アカデミー入りには約 {need} が必要、入団テストは13歳から）", "sp.path.club": "評価 {rating}（町のクラブ入りには {need} が必要）", "sp.path.ready.academy": "評価 {rating}：アカデミーの入団テストを受けられる（約 {need}）", "sp.path.ready.club": "評価 {rating}：クラブの入団テストを受けられる（{need} から）", "sp.path.noClub": "町にはまだスポーツクラブがない（約450人必要）ので、町にプロ契約はない。", "sp.path.otherClub": "町のクラブの競技は{club}。自分の競技でプロになるには、その競技のクラブが必要。", "sp.tip.ceiling": "生まれ持った能力の上限は約 {n} で、目標に届かない。", "sp.tip.coach": "コーチがいれば約 {time} で届く。", "sp.tip.hard": "ハードな練習は上達が速いが、けがをしやすい。", "sp.tip.scouts": "学校の大会に来るスカウトも、優秀な10代をアカデミーに選ぶ。"});
+// Loading a save (Dec 2026 playtest fixes).
+LES.I18n.add("ja", {"err.load": "{file} を読み込めませんでした：{msg}", "err.loadDamaged": "ファイルが壊れているか、手で書き換えられています。今の町はそのままです。"});
+// Overnight report (Dec 2026): the Story speed name; other countries' new housing names in the growth news.
+LES.I18n.add("ja", {"speed.story": "ストーリー", "g:cottages": "コテージ", "g:council flats": "公営住宅", "g:a terrace estate": "テラスハウス街", "g:apartment blocks": "アパート棟", "g:houses on the hill": "丘の上の家々", "g:a new parade of shops": "新しい商店の並び", "g:small frame houses": "小さな木造住宅", "g:public housing apartments": "公営アパート", "g:a row of townhouses": "タウンハウスの並び", "g:condo towers": "コンドミニアムの塔", "g:homes on the hill": "丘の上の住宅", "g:a new strip of shops": "新しい商店の列", "g:village houses": "村の家", "g:affordable housing blocks": "保障性住宅", "g:high-rise apartment towers": "高層マンション", "g:villas on the hill": "丘の上の別荘", "g:a new row of shopfronts": "新しい店舗の並び"});
+LES.I18n.add("ja", {"pn.goal.next": "バー：次の目標 {amt} まで {pct}%"});

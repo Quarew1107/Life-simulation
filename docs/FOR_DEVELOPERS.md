@@ -59,6 +59,8 @@ More setup detail: `docs/NEW_LAPTOP.md`.
 2. **Stored fingerprints.** `foundationTests` and others check hashes of whole simulated histories (Classic,
    Malaysia, the report). Never change a stored fingerprint without the owner's approval. If your change moves one,
    you changed how the town behaves: find out why.
+   Note: the game's default is 500 founders (Dec 12 2026), but the test page keeps the 100 founders the fingerprints
+   were recorded with (`SHIPPED` at the top of `tests.js`).
 3. **The town stays the same unless the player acts.** Play a Life features only change things for the played
    person, and only once they have taken part (`w.player.played`). That is how new player features leave the
    fingerprints alone. Engine hooks for the player are one line, guarded by the player's id (see `sport.js`,
@@ -88,8 +90,8 @@ More setup detail: `docs/NEW_LAPTOP.md`.
 - **Balance of Play a Life lives:** careful, gambling and hands-off lives now end apart (average happiness 77, 66 and 69;
   `docs/playtest/scripts/risk-spread.js`). Is that the right size? Health and stress still barely differ between
   styles.
-- **Sport:** the arts have a "road to pro" display (target rating, time estimate, tips; `player-talent-path.js`);
-  sport has no such display yet.
+- **Sport:** the arts and (since Dec 12 2026) sport have a "road to pro" card (`player-talent-path.js`,
+  `player-sport-path.js`). A played person can only turn pro in sport through try-outs (academy, town club).
 - **Small sports:** a town of 150 often has no basketball, tennis or swimming coach
   (`docs/playtest/scripts/coach-count.js`). The player can now train in the city; the town itself is unchanged.
 - **Languages:** Play a Life and the setup screen are in all five languages; the rest of the game's panels and the report

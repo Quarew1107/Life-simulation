@@ -66,8 +66,18 @@ if (mode === 'hash') {
 } else if (mode === 'tests') {
   // The browser test suite (js/tests/tests.js) with a minimal stand-in for the page.
   const out = { textContent: '', appendChild(el) { this.textContent += el.textContent; process.stdout.write(el.textContent); } };
-  globalThis.document = { getElementById: () => out, createElement: () => ({ className: '', textContent: '' }), title: '' };
+  // The language files: English as the page loads it; the others when a test switches language. I18n.set adds a
+  // <script> tag to document.head, so this stand-in runs the file at once and calls its onload (before Dec 2026 the
+  // stand-in had no head, and i18nTests crashed on the first language switch).
+  const runFile = rel => vm.runInThisContext(fs.readFileSync(path.join(__dirname, '..', rel), 'utf8'), { filename: rel });
+  const head = { appendChild(el) { try { runFile(el.src); } catch (e) { if (el.onerror) { el.onerror(e); return; } throw e; } if (el.onload) el.onload(); } };
+  globalThis.document = {
+    getElementById: () => out, createElement: () => ({ className: '', textContent: '', setAttribute() {} }), title: '',
+    head, body: head, documentElement: {}, querySelectorAll: () => [], hidden: true,
+  };
   globalThis.window = globalThis; globalThis.location = { search: '' };
+  if (typeof globalThis.dispatchEvent !== 'function') globalThis.dispatchEvent = () => true;
+  for (const m of html.matchAll(/<script src="(js\/i18n\/[^"]+)"/g)) runFile(m[1]);
   vm.runInThisContext(fs.readFileSync(path.join(ROOT, 'tests', 'fixtures.js'), 'utf8'), { filename: 'fixtures.js' });
   vm.runInThisContext(fs.readFileSync(path.join(ROOT, 'tests', 'tests.js'), 'utf8'), { filename: 'tests.js' });
   const which = args.only ? args.only.split(',') : null;

@@ -65,10 +65,13 @@
     return { app: 'LES', version: S.VERSION, saved: new Date().toISOString(), day: world.day, seed: (world.cfg || world.base).seed, country: LES.Countries.of(world.cfg || world.base), root, table };
   };
 
+  // Errors a player can act on carry friendly = true; anything else means a damaged file (the game shows one plain
+  // message and keeps the details in the console).
+  const bad = msg => Object.assign(new Error(msg), { friendly: true });
   S.decode = function (data) {
-    if (!data || data.app !== 'LES' || !Array.isArray(data.table)) throw new Error('Not a Life Evolution Simulator save file.');
-    if (data.version !== S.VERSION) throw new Error(`Save file version ${data.version} is not supported (expected ${S.VERSION}).`);
-    if (!LES.Countries.get(data.country || LES.Countries.DEFAULT)) throw new Error(`This save is from a country this version does not have (${data.country}).`);
+    if (!data || data.app !== 'LES' || !Array.isArray(data.table)) throw bad('Not a Life Evolution Simulator save file.');
+    if (Number(data.version) !== S.VERSION) throw bad(`This save comes from another version of the game (file version ${data.version}, this game reads ${S.VERSION}).`);
+    if (!LES.Countries.get(data.country || LES.Countries.DEFAULT)) throw bad(`This save is from a country this version does not have (${data.country}).`);
     LES.Countries.use(data.country || LES.Countries.DEFAULT); // content tables of the save's country
     const ci = contentIndex(), K = classes(), T = data.table, out = new Array(T.length);
     const fns = [];
@@ -106,12 +109,28 @@
     const w = val(data.root);
     if (LES.Region && w instanceof LES.Region) { // a region of towns: reconnect each town to it
       LES.upgradeConfig(w.base);
+      w.towns.forEach(t => S.checkShape(t, data.country || LES.Countries.DEFAULT));
       w.towns.forEach((t, i) => { t.afterLoad(); LES.Region.attach(t, w, i, t.townName); });
       return w;
     }
     if (!(w instanceof LES.World)) throw new Error('Save: file does not contain a world.');
+    S.checkShape(w, data.country || LES.Countries.DEFAULT);
     w.afterLoad();
     return w;
+  };
+  // A save edited by hand (or damaged) can miss parts the consistency checks never look at; it would load and then
+  // crash on the first day, after the running town was already replaced (playtest Dec 2026). Check the parts every
+  // day needs before anything else touches the world.
+  const RNG_KEYS = ['init', 'decide', 'outcome', 'jobs', 'market', 'biz', 'family', 'luck', 'mortality', 'migration', 'goals', 'society', 'crime', 'gov'];
+  S.checkShape = function (w, country) {
+    const fail = what => { throw new Error(`Save: damaged world (${what})`); };
+    if (!Number.isInteger(w.day) || w.day < 0 || w.day > 365 * 400) fail(`day ${w.day}`);
+    if (!w.cfg || typeof w.cfg !== 'object') fail('settings');
+    if (LES.Countries.of(w.cfg) !== country) fail(`country ${LES.Countries.of(w.cfg)} in a ${country} file`);
+    if (!w.rng || RNG_KEYS.some(k => !w.rng[k] || typeof w.rng[k].next !== 'function')) fail('random streams');
+    if (!w.counts || ['adults', 'children', 'living'].some(k => !Number.isFinite(w.counts[k]))) fail('counts');
+    if (!Array.isArray(w.people) || !w.people.length || !w.town || !Array.isArray(w.town.buildings)) fail('people or town');
+    if (w.people.some(p => !p || !Number.isFinite(p.birthDay) || p.birthDay > w.day)) fail('a birthday');
   };
 
   S.toJSON = world => JSON.stringify(S.encode(world));

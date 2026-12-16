@@ -295,6 +295,7 @@
     if (!cands.length) return;
     const top = Math.max(...cands.map(e => e.imp || 1)), pool = cands.filter(e => (e.imp || 1) === top), e = pool[Math.floor(R.next() * pool.length)];
     const item = { uid: `${w.day}-${e.id}`, ev: e.id, day: w.day, expires: w.day + e.expires, params: e.params && Pl.PARAMS[e.params] ? Pl.PARAMS[e.params](w, p) : {} };
+    if (Pl.VARIANTS && Pl.VARIANTS[e.id]) { const seen = s.evSeen = s.evSeen || {}; seen[e.id] = (seen[e.id] || 0) + 1; item.params.vr = (seen[e.id] - 1) % (Pl.VARIANTS[e.id] + 1); } // (a moment that keeps coming back reads differently each time: 0 = the usual words)
     if ((e.imp || 1) >= 2 && Pl.overBudget && Pl.overBudget(w, p, e)) item.quiet = true; // over this stage's stop budget: decided like an everyday moment
     s.inbox.push(item);
     s.evCool[e.id] = w.day + e.cooldown;

@@ -530,7 +530,9 @@
       let homes = 0;
       for (const p of w.living) {
         if (!p.alive || !p.adult || !p.isHead || p.homeId < 0) continue;
-        const hb = t.buildings[p.homeId], bl = LES.townBlockAt(t, hb.x, hb.y);
+        const hb = t.buildings[p.homeId];
+        if (!hb) continue; // (an older save may hold a person with no valid home)
+        const bl = LES.townBlockAt(t, hb.x, hb.y);
         if (!hit.includes(t.blocks.indexOf(bl))) continue;
         homes++;
         let loss = Math.min(p.cash, Math.round(w.px(R.range(300, 6000)) * (w.boost ? w.boost.flood : 1))); // drains and flood barriers help
@@ -555,7 +557,9 @@
       let homes = 0;
       for (const p of w.living) {
         if (!p.alive || !p.adult || !p.isHead || p.homeId < 0) continue;
-        const hb = t.buildings[p.homeId], bl = LES.townBlockAt(t, hb.x, hb.y);
+        const hb = t.buildings[p.homeId];
+        if (!hb) continue; // (an older save may hold a person with no valid home)
+        const bl = LES.townBlockAt(t, hb.x, hb.y);
         if (!hit.includes(t.blocks.indexOf(bl))) continue;
         homes++;
         const loss = Math.min(p.cash, Math.round(w.px(R.range(TN.damage[0], TN.damage[1]))));

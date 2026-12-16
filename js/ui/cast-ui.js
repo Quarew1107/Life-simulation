@@ -11,7 +11,8 @@
     let x = [];
     try { x = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; }
     if (!Array.isArray(x)) return [];
-    for (const s of x) { if (!s.id) s.id = uid(); if (!Array.isArray(s.parents)) s.parents = []; if (s.partner === undefined) s.partner = ''; }
+    x = x.map(LES.Cast.clean).filter(Boolean); // every field made safe before it is shown (a stored list may come from an import)
+    for (const s of x) if (!s.id) s.id = uid();
     return x;
   };
   const save = list => { try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) { /* storage unavailable */ } };
@@ -33,7 +34,7 @@
   const HATS = [[0, 'None'], [1, 'Songkok'], [2, 'Kopiah (white cap)'], [3, 'Cap'], [4, 'Turban'], [5, 'Beanie']];
   const T = (k, p) => LES.I18n.t(k, p), G = s => LES.I18n.g(s), t = (k, p) => esc(T(k, p)); // PL-17: option and slider labels go through the glossary
   const slider = (id, label, v, max) => `<label class="cast-sl"><span>${esc(G(label))}</span><input type="range" id="${id}" min="0" max="${max}" step="${max > 10 ? 1 : 0.1}" value="${v}"><b id="${id}-v">${v}</b></label>`;
-  const sel = (id, opts, v) => `<select id="${id}">${opts.map(([k, l]) => `<option value="${k}" ${String(k) === String(v) ? 'selected' : ''}>${esc(G(l))}</option>`).join('')}</select>`;
+  const sel = (id, opts, v) => `<select id="${id}">${opts.map(([k, l]) => `<option value="${esc(String(k))}" ${String(k) === String(v) ? 'selected' : ''}>${esc(G(l))}</option>`).join('')}</select>`;
   const colour = (id, v) => `<input type="color" id="${id}" value="${v}">`;
 
   // back(spec | null): called instead of closing (the setup screen reopens itself).
@@ -41,7 +42,7 @@
     const roster = load(), spec = idx >= 0 && roster[idx] ? JSON.parse(JSON.stringify(roster[idx])) : Object.assign(LES.Cast.blank(), { id: uid() });
     const others = roster.filter(o => o.id !== spec.id);
     const card = $('modal-card');
-    card.classList.add('wide');
+    card.classList.add('wide', 'cast-card'); card.scrollTop = 0; // (cast-card: the title and buttons stay in view, overnight report)
     const f = (k, html) => `<div class="field"><label>${t(`ca.${k}`)}</label>${html}</div>`, lk = (k, html) => `<label>${t(`ca.${k}`)} ${html}</label>`;
     card.innerHTML = `<h1>${t(idx >= 0 ? 'ca.edit' : 'ca.create')}</h1><p class="lead">${t('ca.lead')}</p>
       <div class="cast-grid">
@@ -49,7 +50,7 @@
           ${f('first', `<input id="c-first" type="text" maxlength="30" value="${esc(spec.first)}">`)}
           ${f('last', `<input id="c-last" type="text" maxlength="30" value="${esc(spec.last)}">`)}
           ${f('sex', sel('c-sex', [['F', 'Female'], ['M', 'Male']], spec.sex))}
-          ${f('age', `<input id="c-age" type="number" min="0" max="90" value="${spec.age}">`)}
+          ${f('age', `<input id="c-age" type="number" min="0" max="90" value="${esc(String(spec.age))}">`)}
           ${f('eth', sel('c-eth', C.ETHNICITIES.map(e => [e, C.ETHNIC_NAMES[e]]), spec.eth))}
           ${f('rel', sel('c-rel', RELS, spec.rel))}
           ${f('qual', sel('c-qual', LES.Cast.QUALS, spec.qual))}
@@ -179,7 +180,7 @@
         <span><div class="nm">${esc(P.name(p))}${p.alive ? '' : ' <span class="muted">†</span>'}</div><div class="sub">${t('pl.yrs', { age: Math.floor(P.age(w, p)) })} · ${esc(status(p))} · 😊 ${Math.round(p.happy)} · ❤️ ${Math.round(p.health)}</div></span><span class="val">${U.fmtMoney(p.nw)}</span></div>`).join('') : `<p class="note">${t('ca.nobody')}</p>`}
       </div>
       <div class="card"><h3>${t('ca.saved')} <small class="muted">${t('ca.kept')}</small></h3>
-        ${roster.length ? `<ul class="list-plain">${roster.map((s, i) => `<li><span><b>${esc(s.first)} ${esc(s.last)}</b> <span class="muted">${s.age} · ${esc(G(C.ETHNIC_NAMES[s.eth] || s.eth))} · ${esc(G(C.STRATEGY_NAMES[s.strategy] || ''))}</span></span><span><button class="ghost" data-cast="add" data-i="${i}">${t('ca.addTown')}</button> <button class="ghost" data-cast="edit" data-i="${i}">${t('ca.editBtn')}</button> <button class="ghost" data-cast="del" data-i="${i}" title="${t('ca.remove')}">✕</button></span></li>`).join('')}</ul>` : `<p class="note">${t('ca.noSaved')}</p>`}
+        ${roster.length ? `<ul class="list-plain">${roster.map((s, i) => `<li><span><b>${esc(s.first)} ${esc(s.last)}</b> <span class="muted">${esc(String(s.age))} · ${esc(G(C.ETHNIC_NAMES[s.eth] || s.eth))} · ${esc(G(C.STRATEGY_NAMES[s.strategy] || ''))}</span></span><span><button class="ghost" data-cast="add" data-i="${i}">${t('ca.addTown')}</button> <button class="ghost" data-cast="edit" data-i="${i}">${t('ca.editBtn')}</button> <button class="ghost" data-cast="del" data-i="${i}" title="${t('ca.remove')}">✕</button></span></li>`).join('')}</ul>` : `<p class="note">${t('ca.noSaved')}</p>`}
         <div class="modal-actions"><button class="primary" data-cast="new">＋ ${t('ca.create')}</button><span class="spacer"></span><button class="ghost" data-cast="export">${t('ca.export')}</button><button class="ghost" data-cast="import">${t('ca.import')}</button><input type="file" id="cast-file" accept=".json,application/json" hidden></div>
         <div class="note">${t('ca.note')}</div></div>`;
     el.onchange = e => { if (e.target.id === 'cast-alert') { try { localStorage.setItem(ALERT_KEY, e.target.value); } catch (err) { /* storage unavailable */ } } };
@@ -193,7 +194,7 @@
       else if (b.dataset.cast === 'add' && list[i]) UI.addCast(list[i]);
       else if (b.dataset.cast === 'del' && list[i]) { UI.castDelete(list[i].id); UI.renderCast(true); }
       else if (b.dataset.cast === 'export') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(list, null, 1)], { type: 'application/json' })); a.download = 'my-cast.json'; a.click(); }
-      else if (b.dataset.cast === 'import') { const f = $('cast-file'); f.onchange = async () => { try { const x = JSON.parse(await f.files[0].text()); if (Array.isArray(x)) { save(list.concat(x.filter(s => s && s.att && s.pers))); UI.renderCast(true); } } catch (err) { UI.toast(t('ca.badFile')); } }; f.click(); }
+      else if (b.dataset.cast === 'import') { const f = $('cast-file'); f.onchange = async () => { try { const x = JSON.parse(await f.files[0].text()); if (!Array.isArray(x)) throw new Error('not a list'); const ids = new Set(list.map(s => s.id)), add = x.filter(s => s && s.att && s.pers).map(LES.Cast.clean).filter(Boolean); for (const s of add) { if (!s.id || ids.has(s.id)) s.id = uid(); ids.add(s.id); } save(list.concat(add)); UI.renderCast(true); } catch (err) { UI.toast(t('ca.badFile')); } }; f.click(); }
     };
   };
 })(globalThis.LES = globalThis.LES || {});

@@ -196,7 +196,10 @@
   };
 
   F.pickHome = function (w, tier) {
-    const ids = w.town.homesByTier[tier];
+    let ids = w.town.homesByTier[tier];
+    // A small town of some types has no homes at a level (a kampung-sized capital or resort has no cheapest homes):
+    // take the nearest level that has some, the cheaper one first (before Dec 2026 this gave no home at all).
+    for (let d = 1; !ids.length && d < w.town.homesByTier.length; d++) ids = (w.town.homesByTier[tier - d] || []).length ? w.town.homesByTier[tier - d] : w.town.homesByTier[tier + d] || [];
     let best = ids[0], bestFill = Infinity;
     for (const id of ids) {
       const b = w.town.buildings[id];

@@ -9,7 +9,7 @@
     country: 'my',            // country pack (js/data/countries/): my
     seed: 'rezeki-1',
     townName: '', // optional display name of the (first) town; '' = the country's default (C08)
-    founders: 100,
+    founders: 500, // the default since Dec 12 2026 (owner; was 100)
     founderAges: 'mixed',     // rules revision 10: 'mixed' households of all ages (the country's age mix) | 'young' strangers 18-35
     startAgeMin: 18,
     startAgeMax: 35,
@@ -26,7 +26,7 @@
     goalRM: 100000000,
     goalMode: 'real',         // real (Year-1 money) | nominal
     mapSize: 'auto',          // auto | kampung | pekan | bandar | bandaraya | metropolis
-    layout: 'varied',         // varied (seeded avenues, river, superblocks) | grid (original equal blocks)
+    layout: 'varied',         // varied (seeded avenues, river, superblocks) | real (streets that jog, a main street; town-real.js) | grid (original equal blocks)
     society: 'on',            // social class + religion systems (off = original engine)
     ethnicMix: 'national',    // national (DOSM 2025 shares, 5 groups) | classic (original 3 groups)
     interfaith: 'national',   // national (a non-Muslim converts to marry a Muslim) | free
@@ -283,7 +283,7 @@
       }
       if (cfg.towns !== '1' && totalFounders > 800) warnings.push(`Several towns with ${totalFounders} founders in all will run noticeably slower.`);
       if (cfg.founders > 1500) warnings.push('Very large populations run slower (120 years can take 10-15 minutes at MAX); people are drawn as dots when zoomed out.');
-      else if (cfg.founders > 300) warnings.push('Large populations can grow past 1,000 people and slow down the visual mode.');
+      else if (cfg.founders > 800) warnings.push('Large populations can grow past 1,000 people and slow down the visual mode.');
       if (cfg.fertility === 'high' && cfg.horizonYears > 150) warnings.push('High birth rate over a long horizon may produce a very large population.');
       if (cfg.fertility === 'custom' && cfg.tfr < 1.3) warnings.push(`${cfg.tfr} children per woman is very low: the town will age and shrink, and may empty out over a few generations.`);
       if (cfg.fertility === 'custom' && cfg.tfr > 3) warnings.push(`${cfg.tfr} children per woman is very high: the population will grow fast, homes will be crowded and the game will slow down.`);

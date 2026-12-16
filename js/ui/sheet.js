@@ -6,8 +6,8 @@
   'use strict';
   const UI = LES.UI = LES.UI || {};
   const KEY = 'les-sheet', STATES = ['min', 'half', 'full'];
-  const phone = () => window.matchMedia('(max-width: 760px)').matches;
-  let state = 'half';
+  const phone = () => window.matchMedia('(max-width: 760px), (max-width: 1100px) and (orientation: portrait)').matches; // (portrait tablets too: overnight report)
+  let state = 'min'; // (first visit: the map gets the screen; a tab or a person raises the sheet)
   try { const s = localStorage.getItem(KEY); if (STATES.includes(s)) state = s; } catch (e) { /* private window: default */ }
 
   function apply() {

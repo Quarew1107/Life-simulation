@@ -239,15 +239,17 @@ input[type=search], input[type=text], input[type=number], select { background: v
   #map-hint { display: none; }
   #side { width: var(--side-w, 400px); }
 }
-/* ---------- Phones: the panel is a sheet over the map, the section buttons along its bottom ---------- */
-@media (max-width: 760px) {
+/* ---------- Phones and portrait tablets (overnight report, Dec 2026): the panel is a sheet over the map, the section buttons along its bottom ---------- */
+@media (max-width: 760px), (max-width: 1100px) and (orientation: portrait) {
   #topbar { padding: 6px 8px; gap: 6px; }
   .tb-left { gap: 8px; } .brand-txt, .clock #time-text { display: none; }
   .clock { min-width: 0; padding: 4px 8px; } #date-text { font-size: 12px; }
   .tb-mid { flex: 1 1 auto; } .spd-now { min-width: 0; flex: 1; } .spd-step { flex: 1; min-width: 0; } .spd-now b { white-space: normal; font-size: 12px; }
   #btn-step, #btn-report { display: none; }
   #btn-menu span { display: none; }
-  #side { flex-direction: column; }
+  #side { flex-direction: column; width: 100%; } /* (full width on portrait tablets too, not the 400 px side panel) */
+  body.sheet-min #side { height: 92px; } body.sheet-min #side-main { display: none; } /* lowered: the grip and the section buttons only */
+  body.sheet-min .zoom-wrap, body.sheet-min #minimap { bottom: 104px; } /* (the zoom buttons and minimap stay above the lowered sheet) */
   #tabs { order: 3; flex-direction: row; width: 100%; padding: 4px; gap: 4px; overflow-x: auto; }
   #tabs button { flex: 1 0 64px; width: auto; padding: 6px 2px; font-size: 11px; }
   #tabs button .px-icon { width: 18px; height: 18px; }
@@ -287,7 +289,7 @@ html:lang(es) .spd-now b { font-size: 13px; }
 #menu-pop .menu-item { font-size: 14px !important; gap: 1px !important; }
 #speed .pause { flex: none !important; }
 .spd-step > button:not(.spd-now) { flex: none !important; }
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-width: 1100px) and (orientation: portrait) {
   #speed { flex: 1 1 auto; min-width: 0; }
   .spd-now { flex: 1 1 auto !important; }
   #toasts { top: 64px; bottom: auto; width: calc(100% - 24px); }
@@ -318,3 +320,18 @@ html:lang(es) .spd-now b { font-size: 13px; }
 .plan-grip { border-radius: 0; clip-path: var(--cut-s); box-shadow: inset 0 -3px 0 var(--gold-dk); }
 /* Not possible right now: still a raised key, only faded (it says why when clicked or hovered). */
 button.off { opacity: .55; filter: grayscale(.4); }
+
+/* Overnight report (Dec 2026). The tour steps aside while a dialog or the report is open (B5). */
+body:has(#modal:not(.hidden)) #tour, body:has(#report-overlay:not(.hidden)) #tour { display: none !important; }
+/* Less motion when the player's system asks for it (B7): no CSS animations or transitions; the map's rain, fireworks,
+   blinking and decorations hold still too (js/render/ambience.js, portrait.js: LES.U.reducedMotion). */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+}
+/* The goal chip says what its bar measures (overnight report). */
+.goal .goal-next { font-size: 11px; color: var(--muted); margin-top: 3px; }
+/* The cast creator (overnight report LES-03): its title and buttons stay in view while the form scrolls. */
+.cast-card > h1 { position: sticky; top: -22px; z-index: 3; background: var(--panel); margin: -22px -24px 6px; padding: 18px 24px 8px; box-shadow: 0 2px 0 var(--line); }
+.cast-card > .modal-actions { position: sticky; bottom: -22px; z-index: 3; background: var(--panel); margin: 12px -24px -22px; padding: 12px 24px 16px; box-shadow: 0 -2px 0 var(--line); }
+.cast-card .field:has(#c-rel) { grid-column: 1 / -1; }
+@media (max-width: 760px) { .cast-card > .modal-actions { flex-wrap: wrap; gap: 6px; } .cast-card > .modal-actions .spacer { display: none; } .cast-card > .modal-actions button { flex: 1 1 40%; } }

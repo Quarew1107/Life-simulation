@@ -215,7 +215,7 @@
     status(w) {
       const s = SC.state(w);
       if (w.day < s.start) return `The virus arrives ${yr(s.start)}.`;
-      return `${s.over ? 'Over.' : s.lock ? '<b class="neg">Lockdown (MCO) in force.</b>' : 'Spreading.'} Ill now: <b>${s.infected}</b> · cases ${s.cases} · deaths <b>${s.deaths}</b> · ${s.locks} lockdown${s.locks === 1 ? '' : 's'} (${Math.round(s.lockDays / 30)} months) · vaccinated ${s.vaxed}`;
+      return `${s.over ? 'Over.' : s.lock ? `<b class="neg">${LES.Countries.pack.names.lockdown} in force.</b>` : 'Spreading.'} Ill now: <b>${s.infected}</b> · cases ${s.cases} · deaths <b>${s.deaths}</b> · ${s.locks} lockdown${s.locks === 1 ? '' : 's'} (${Math.round(s.lockDays / 30)} months) · vaccinated ${s.vaxed}`;
     },
     series: h => [{ label: 'Ill now (% of town)', color: '#e63946', data: h.map(r => [r.day / 365, r.scn ? r.scn.inf : 0]) }, { label: 'Deaths so far', color: '#9aa5b1', data: h.map(r => [r.day / 365, r.scn ? r.scn.deaths : 0]) }, { label: 'Lockdown on', color: '#f2c14e', data: h.map(r => [r.day / 365, r.scn ? r.scn.lock : 0]) }],
     report(w) {
@@ -312,10 +312,10 @@
     status(w) {
       const s = SC.state(w), h = w.history[w.history.length - 1];
       if (w.day < s.start) return `Automation begins ${yr(s.start)}.`;
-      return `Automation <b>${Math.round(s.a * 100)}%</b> · jobs automated ${s.lost} · new tech jobs posted ${s.created} · unemployment ${h ? (h.unemployed / Math.max(1, h.unemployed + h.employed + h.owners) * 100).toFixed(1) : 0}%${w.gov ? ` · basic income: ${w.gov.laws.ubi === '0' ? 'none' : `RM${w.gov.laws.ubi}`}` : ''}`;
+      return `Automation <b>${Math.round(s.a * 100)}%</b> · jobs automated ${s.lost} · new tech jobs posted ${s.created} · unemployment ${h ? (h.unemployed / Math.max(1, h.unemployed + h.employed + h.owners) * 100).toFixed(1) : 0}%${w.gov ? ` · basic income: ${w.gov.laws.ubi === '0' ? 'none' : `${LES.Countries.pack.money.symbol}${w.gov.laws.ubi}`}` : ''}`;
     },
     series: h => [{ label: 'Automation %', color: '#5aa9e6', data: h.map(r => [r.day / 365, (r.scn ? r.scn.auto : 0) * 100]) }, { label: 'Unemployment % ×5', color: '#e76f51', data: h.map(r => [r.day / 365, r.unemployed / Math.max(1, r.unemployed + r.employed + r.owners) * 500]) }, { label: 'Wealth Gini ×100', color: '#f2c14e', data: h.map(r => [r.day / 365, r.gini * 100]) }],
-    report(w) { const s = SC.state(w); return `<p>Automation reached ${Math.round(s.a * 100)}%. ${s.lost} jobs were automated and ${s.created} new tech jobs were posted.${w.gov ? ` Basic income at the end: ${w.gov.laws.ubi === '0' ? 'none' : `RM${w.gov.laws.ubi}/month`}.` : ''}</p>`; },
+    report(w) { const s = SC.state(w); return `<p>Automation reached ${Math.round(s.a * 100)}%. ${s.lost} jobs were automated and ${s.created} new tech jobs were posted.${w.gov ? ` Basic income at the end: ${w.gov.laws.ubi === '0' ? 'none' : `${LES.Countries.pack.money.symbol}${w.gov.laws.ubi}/month`}.` : ''}</p>`; },
   });
 
   // =====================================================================
@@ -326,7 +326,8 @@
     watch: ['Whether voters elect a tough-on-crime leader and more police', 'Gangs, turf and protection money', 'Businesses, migration and unemployment under high crime'],
     cfg: { crime: 'lawless' },
     hooks: {
-      init(w) { if (w.gov) { w.gov.laws.police = '2'; LES.Gov.applyLaws(w); } SC.state(w).firstTerm = Number(w.cfg.termYears) * 365; },
+      // The pack's lowest police level ('2' in Malaysia; before Dec 2026 '2' everywhere, which is not a legal level abroad).
+      init(w) { if (w.gov) { const o = LES.Gov.LAW_BY_KEY.police.options.map(x => x[0]).sort((a, b) => Number(a) - Number(b)); w.gov.laws.police = o[0]; LES.Gov.applyLaws(w); } SC.state(w).firstTerm = Number(w.cfg.termYears) * 365; },
       month(w) { const o = w.gov && w.gov.officials && w.gov.officials.police; if (o && w.day < SC.state(w).firstTerm && o.integrity >= 0.35) o.integrity = 0.25; },
     },
     snap: w => ({ idx: w.crime ? LES.Crime.rates(w).index : 0 }),

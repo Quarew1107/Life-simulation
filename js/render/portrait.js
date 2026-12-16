@@ -217,7 +217,7 @@
     if (blinkTimer || typeof document === 'undefined') return;
     blinkTimer = setInterval(() => {
       const w = getWorld();
-      if (!w || document.hidden) return;
+      if (!w || document.hidden || LES.U.reducedMotion()) return; // (no blinking when the player asked for less motion)
       for (const c of document.querySelectorAll('canvas')) {
         if (!c._por || !c.isConnected || Math.random() < 0.4) continue; // drawing only: Math.random, never the world's dice
         const p = w.people[c._por.pid], expr = c._por.expr;

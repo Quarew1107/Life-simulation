@@ -30,7 +30,30 @@
   // Values that carry a data name from the game (a job, a course, a home...) are looked up in the glossary too,
   // so "Moved into {home}" reads in the language even when the engine stored the English name (PL-17).
   const DATA = new Set(['job', 'title', 'course', 'home', 'type', 'goal', 'office', 'festival', 'cls', 'level', 'strat', 'biz', 'what', 'club', 'trip', 'item', 'role', 'kind', 'place', 'reason', 'why', 'qual', 'sector', 'act', 'ret', 'k', 'name', 'map', 'size', 'fund', 'cause']);
-  const fill = (s, params) => s.replace(/\{(\w+)\}/g, (m, k) => (params && params[k] !== undefined ? (DATA.has(k) && typeof params[k] === 'string' ? I.g(params[k]) : val(params[k])) : m));
+  const fill = (s, params) => {
+    const one = k => (params && params[k] !== undefined ? (DATA.has(k) && typeof params[k] === 'string' ? I.g(params[k]) : val(params[k])) : null);
+    return lang === 'ko' ? koFill(s, one) : s.replace(/\{(\w+)\}/g, (m, k) => { const v = one(k); return v === null ? m : v; });
+  };
+  // Korean particles depend on the word before them (가/이, 는/은, 를/을, 와/과, 로/으로): whether its last sound ends in a
+  // consonant. Texts write a placeholder form ("이(가)") or one form after a name ("{name}는"); the right one is chosen
+  // here, when the name is known (overnight playtest report, Dec 2026). Hangul by its last syllable; Latin letters and
+  // digits by how they are read in Korean (n, m, l, ng end in a consonant). Display only: the engine's records are English.
+  const KO_PAIR = { 가: ['가', '이'], 이: ['가', '이'], 는: ['는', '은'], 은: ['는', '은'], 를: ['를', '을'], 을: ['를', '을'], 와: ['와', '과'], 과: ['와', '과'], 로: ['로', '으로'], 으로: ['로', '으로'] };
+  const KO_PAREN = { '이(가)': '가', '은(는)': '는', '을(를)': '를', '와(과)': '와', '과(와)': '와', '(으)로': '로' };
+  function koEnd(word) {
+    const w = String(word).replace(/[\s)\]'"”’」』.,!?…]+$/, ''), ch = w.slice(-1), c = ch.charCodeAt(0);
+    if (c >= 0xAC00 && c <= 0xD7A3) { const j = (c - 0xAC00) % 28; return { con: j > 0, l: j === 8 }; }
+    if (/[0-9]/.test(ch)) return { con: '013678'.includes(ch), l: '178'.includes(ch) };
+    if (/[A-Za-z]/.test(ch)) { const x = ch.toLowerCase(); return { con: 'lmn'.includes(x) || /ng$/i.test(w), l: x === 'l' }; }
+    return null;
+  }
+  const koPick = (word, part) => { const e = koEnd(word), pair = KO_PAIR[part]; if (!e || !pair) return part; return pair[0] === '로' ? (e.con && !e.l ? '으로' : '로') : (e.con ? pair[1] : pair[0]); };
+  const KO_AFTER = /\{(\w+)\}(이\(가\)|은\(는\)|을\(를\)|와\(과\)|과\(와\)|\(으\)로|(?:으로|로|[가이는은를을와과])(?=[\s,.!?)'"…」』]|$))?/g;
+  function koFill(tpl, valueOf) {
+    const out = tpl.replace(KO_AFTER, (m, k, part) => { const v = valueOf(k); if (v === null) return m; return part ? v + koPick(v, KO_PAREN[part] || part) : v; });
+    return out.replace(/(\S)(이\(가\)|은\(는\)|을\(를\)|와\(과\)|과\(와\)|\(으\)로)/g, (m, ch, part) => ch + koPick(ch, KO_PAREN[part]));
+  }
+  I.koFill = koFill;
   function pick(v, params, code) {
     if (typeof v === 'string') return v;
     if (!v || typeof v !== 'object') return null;
@@ -42,6 +65,7 @@
 
   // Translate a key. Falls back to English, then to the key (recorded once in I.missing()).
   I.t = function (key, params) {
+    if (params && params.vr && /^ev\.[^.]+\.(title|body)$/.test(key) && (I.has(`${key}.v${params.vr}`) || I.has(`${key}.v${params.vr}`, 'en'))) key = `${key}.v${params.vr}`; // (another wording of a moment that comes back: Player.VARIANTS)
     let s = pick((dict[lang] || {})[key], params, lang);
     if (s === null) {
       s = pick(dict.en[key], params, 'en');
@@ -78,7 +102,7 @@
     for (const pass of [false, true]) for (const [re, tpl, last] of sentences[lang] || []) {
       if ((last === 'last') !== pass) continue;
       const r = re.exec(s);
-      if (r) return tpl.replace(/\{(\d)\}/g, (y, n) => (r[n] === undefined ? '' : tr(r[n], depth + 1)));
+      if (r) return lang === 'ko' ? koFill(tpl, n => (r[n] === undefined ? '' : tr(r[n], depth + 1))) : tpl.replace(/\{(\d)\}/g, (y, n) => (r[n] === undefined ? '' : tr(r[n], depth + 1)));
     }
     // A sentence in lower case after a name (the newspaper writes "Aina Rahman welcomed baby..."): the name
     // as it is, then the sentence with a capital, as the engine first wrote it.

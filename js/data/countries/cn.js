@@ -369,7 +369,7 @@
     },
     names: {
       centralBank: "People's Bank of China", policyRate: 'loan prime rate', fund: 'Qiaoyun State Assets Fund', fundReturns: 'state asset returns',
-      exchange: 'Jade River Exchange', exchangeShort: 'Jade River', retirement: 'Housing Provident Fund', antiCorruption: 'discipline inspection commission', lockdown: 'Lockdown', newspaper: 'Qiaoyun Daily',
+      exchange: 'Jade River Exchange', exchangeShort: 'Jade River', retirement: 'Housing Provident Fund', antiCorruption: 'discipline inspection commission', growth: { K: 'village houses', F: 'affordable housing blocks', T: 'a row of townhouses', C: 'high-rise apartment towers', B: 'villas on the hill', S: 'a new row of shopfronts' }, lockdown: 'Lockdown', newspaper: 'Qiaoyun Daily',
     },
     // Taxes (Year-1 yuan a year). Individual income tax: 3-45% above ¥60,000 a year, social insurance and
     // the provident fund pre-tax, ¥24,000 a year per child. Social insurance from the worker (pension 8%,

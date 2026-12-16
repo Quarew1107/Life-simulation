@@ -1,0 +1,98 @@
+// Play a Life: more life moments (Dec 2026, from the overnight playtest report, section 5; docs/OVERNIGHT_FIX_PLAN.md).
+// The playtest found a cliff at ages 3-4 (9 to 11 possible moments, against 57 at 2 and 107 at 8) and a thin senior
+// life (48 different moments in 13 years, the same cards 7-8 times). These are added in the data format of
+// player-moments-data.js (Pl.NEW_MOMENTS: each choice's real effects, see player-moments.js), with their own
+// situations below; loaded before player-moments.js, which turns them into moments. The player's own dice only.
+// Extra fields this file uses (read by player-moments.js): chance, cooldown (days; moments otherwise happen once in a
+// life), imp (2 = important), health (a few points, capped 1-100).
+// Also: Pl.VARIANTS, how many extra wordings a often-repeated moment has (the festival, the check-up, the promotion
+// and the market moments): each time it comes back it reads differently (ev.<id>.title.v1, .body.v1, ...).
+(function (LES) {
+  'use strict';
+  const P = LES.P, Pl = LES.Player;
+  const st = w => w.player;
+  const near = q => !!q && q.alive && !q.away && !q.inst;
+
+  // ---- Situations ----
+  const deadFriend = (w, p) => { // someone you were close to, about your age, who died in the last three months
+    const s = st(w), bonds = s.bonds || {}, friends = new Set((s.friends || []).map(x => x.id));
+    let best = null;
+    for (const id of new Set([...friends, ...Object.keys(bonds).map(Number)])) {
+      const q = w.people[id];
+      if (!q || q.alive || q === p || q.id === p.partnerId || !(q.deathDay > w.day - 90)) continue;
+      if (!friends.has(q.id) && (bonds[q.id] || 0) < 45) continue;
+      if (!best || q.deathDay > best.deathDay) best = q;
+    }
+    return best;
+  };
+  const adultChild = (w, p) => { const l = p.children.map(id => w.people[id]).filter(q => near(q) && P.isAdult(w, q)); return l.length ? l[(w.day / 30 | 0) % l.length] : null; };
+  // Someone to talk to about care later: an adult child here, or the partner, or the closest friend (few founders have
+  // their children in town).
+  const carePerson = (w, p) => {
+    const c = adultChild(w, p); if (c) return c;
+    const q = p.partnerId !== null ? w.people[p.partnerId] : null; if (near(q)) return q;
+    const s = st(w), f = (s.friends || []).map(x => w.people[x.id]).filter(near); return f.length ? f[0] : null;
+  };
+  const grandchild = (w, p) => { const l = p.children.flatMap(id => w.people[id].children).map(id => w.people[id]).filter(q => near(q) && P.age(w, q) >= 5 && P.age(w, q) < 24); return l.length ? l[(w.day / 30 | 0) % l.length] : null; };
+  Object.assign(Pl.CONDITIONS, {
+    seniorCheck: (w, p) => P.age(w, p) >= 62 && !p.inst, // (health in this engine stays high until illness, so the clinic visit comes with age)
+    friendDied: (w, p) => !!deadFriend(w, p),
+    careTalk: (w, p) => P.age(w, p) >= 68 && !!carePerson(w, p),
+    grandchildNear: (w, p) => !!grandchild(w, p),
+    bigHouseAlone: (w, p) => !!p.own && p.isHead && p.partnerId === null && p.tiers.housing > 0,
+  });
+  Object.assign(Pl.PARAMS, {
+    deadFriend: (w, p) => { const q = deadFriend(w, p); return { other: q ? P.name(q) : '' }; },
+    carePerson: (w, p) => { const q = carePerson(w, p); return { other: q ? P.name(q) : '' }; },
+    grandchild: (w, p) => { const q = grandchild(w, p); return { other: q ? P.name(q) : '' }; },
+  });
+
+  const M = (id, stage, minAge, maxAge, when, params, fx, o) => Object.assign({ id, stage, minAge, maxAge, mature: false, needs: null, when, params, fx, targets: fx.map(f => f.target || null) }, o || {});
+  Pl.NEW_MOMENTS = (Pl.NEW_MOMENTS || []).concat([
+    // ---- Ages 3-5: the years between babyhood and school ----
+    M('CH-301', 'child', 3, 4.99, 'wellCared', 'carer', [ // the first day at kindergarten (tadika / nursery / pre-K)
+      { bond: [['carer', 4]], stress: -2, mem: 'tadika_cling' },
+      { grow: 'CHA', happy: 2, trait: ['brave'] },
+      { happy: 1, stress: 1, trait: ['sociable'] }], { imp: 2, chance: 0.5 }),
+    M('CH-302', 'child', 3, 5.99, 'wellCared', 'carer', [ // the night market lights
+      { req: 'ASK_CARE', target: 'care', happy: 2 },
+      { happy: 1, trait: ['kind'] },
+      { stress: -2, trait: ['careful'] }], { chance: 0.25, cooldown: 300 }),
+    M('CH-303', 'child', 3, 5.99, 'grandparent', 'grandparent', [ // Grandma's story, again
+      { grow: 'INT', stress: 1, mem: 'grandma_story' },
+      { grow: 'CHA', happy: 2 },
+      { energy: 4, bond: [['other', 3]] }], { chance: 0.3, cooldown: 240 }),
+    M('CH-304', 'child', 3, 5.99, 'rainy', 'carer', [ // rain boots and a puddle
+      { happy: 3, energy: -2, trait: ['brave'] },
+      { grow: 'PER', happy: 1 },
+      { stress: -1, trait: ['careful'] }], { chance: 0.3, cooldown: 300 }),
+    M('CH-305', 'child', 3, 5.99, 'festival', 'festival', [ // the first festival money (duit raya, angpow, a birthday card)
+      { trait: ['careful'], mem: 'first_savings' },
+      { happy: 3, mem: 'spent_first_money' },
+      { happy: 1, rep: 1, trait: ['kind'] }], { chance: 0.4, cooldown: 330 }),
+    // ---- Seniors: light as well as decline ----
+    M('SE-301', 'senior', 62, 120, 'seniorCheck', null, [ // the clinic queue and a new diagnosis
+      { cost: 0.05, health: 6, energy: -1 },
+      { happy: 2, stress: -1, mem: 'traditional_remedy' },
+      { happy: 1, health: -3, mem: 'ignored_doctor' }], { imp: 2, chance: 0.12, cooldown: 900 }),
+    M('SE-302', 'senior', 60, 120, 'friendDied', 'deadFriend', [ // an old friend has died
+      { energy: -3, happy: -3, rep: 1, mem: 'lost_friend' },
+      { happy: -2, stress: 1, mem: 'sent_condolences' },
+      { happy: -4, stress: 2, mem: 'missed_funeral' }], { chance: 0.8, cooldown: 365 }),
+    M('SE-303', 'senior', 68, 120, 'careTalk', 'carePerson', [ // who will look after me?
+      { bond: [['other', 4]], stress: -3, mem: 'care_plan' },
+      { cost: 0.4, happy: 2 },
+      { stress: 2, trait: ['brave'] }], { imp: 2, chance: 0.3 }),
+    M('SE-304', 'senior', 60, 120, 'grandchildNear', 'grandchild', [ // a grandchild's big day
+      { cost: 0.1, bond: [['other', 6]], happy: 4 },
+      { bond: [['other', 2]], happy: 2 },
+      { happy: -2, mem: 'missed_grandchild_day' }], { chance: 0.25, cooldown: 540 }),
+    M('SE-305', 'senior', 60, 120, 'bigHouseAlone', null, [ // the house is too big now
+      { req: 'MOVE_HOME', target: 'homeDown', happy: -1 },
+      { stress: -1, happy: 1, mem: 'stayed_in_family_home' },
+      { cost: 0.2, happy: 2 }], { chance: 0.25, cooldown: 720 }),
+  ]);
+
+  // Often-repeated moments read differently each time they come back (the playtest saw them 10-14 times a life).
+  Pl.VARIANTS = { 'AD-077': 3, 'AD-051': 3, 'AD-003': 2, 'AD-026': 3 };
+})(globalThis.LES = globalThis.LES || {});

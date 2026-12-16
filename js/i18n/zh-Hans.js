@@ -2588,7 +2588,7 @@ LES.I18n.add('zh-Hans', {
   'pn.held': "持有股票：{list}",
   'pn.help.tip': "如何观看：简短说明",
   'pn.help1': "{count} 个陌生人各自努力达到 {goal}。没有人受操控：每个选择都是根据性格、策略、需求和金钱加权掷骰决定的。",
-  'pn.help2Html': "点击地图上的任何人，或从列表中选一个人。按键：<b>空格</b> 播放/暂停，<b>1–7</b> 速度，<b>S</b> 前进一天，<b>F</b> 跟随选中的人，<b>T</b> 加速视图，<b>P</b> 添加人物，<b>Esc</b> 关闭。",
+  'pn.help2Html': "点击地图上的任何人，或从列表中选一个人。按键：<b>空格</b> 播放/暂停，<b>1–8</b> 速度，<b>S</b> 前进一天，<b>F</b> 跟随选中的人，<b>T</b> 加速视图，<b>P</b> 添加人物，<b>Esc</b> 关闭。",
   'pn.hunger': "饥饿",
   'pn.idx': "指数基金",
   'pn.job': "工作",
@@ -3891,3 +3891,10 @@ LES.I18n.add("zh-Hans", {"ui.cast.tip": "现在创建你自己的人物并加入
 LES.I18n.add("zh-Hans", {"ui.aria.sections": "分区"});
 // Appearance: colour themes, text size, colour-blind colours (Dec 2026)
 LES.I18n.add("zh-Hans", {"menu.look": "外观", "look.title": "外观", "look.lead": "这台电脑上的颜色和文字大小。它们只改变游戏的外观，不会改变游戏中发生的事。", "look.theme": "颜色主题", "look.t.dusk": "黄昏", "look.t.daylight": "白天", "look.t.kampung": "甘榜", "look.t.pasar": "夜市", "look.t.contrast": "高对比度", "look.d.dusk": "来自小镇的温暖夜色（默认外观）", "look.d.daylight": "米色纸张配深色墨字，适合明亮的房间", "look.d.kampung": "深色木头、稻田绿和灯光", "look.d.pasar": "夜市：灯笼粉和青绿", "look.d.contrast": "黑、白和黄色，最容易阅读", "look.size": "文字大小", "look.normal": "正常", "look.large": "大", "look.cb": "色盲友好颜色", "look.cbNote": "有含义的颜色（生活各方面、好坏、图表）换成人人都能分辨的颜色。", "look.off": "关", "look.on": "开", "look.done": "完成"});
+// Play a Life: the road to a sport career (player-sport-path.js, Dec 2026).
+LES.I18n.add("zh-Hans", {"sp.path.academy": "评分 {rating}，进入青训营约需 {need}（13 岁起可试训）", "sp.path.club": "评分 {rating}，进入本镇俱乐部需要 {need}", "sp.path.ready.academy": "评分 {rating}：已可参加青训营试训（约 {need}）", "sp.path.ready.club": "评分 {rating}：已可参加俱乐部试训（{need} 起）", "sp.path.noClub": "本镇还没有体育俱乐部（约需 450 人），所以镇上没有职业合约。", "sp.path.otherClub": "本镇俱乐部的项目是{club}。你的项目要走职业道路，需要同项目的俱乐部。", "sp.tip.ceiling": "你的天赋上限约为 {n}，低于目标。", "sp.tip.coach": "有教练的话，大约 {time} 就能达到。", "sp.tip.hard": "刻苦训练进步更快，但更容易受伤。", "sp.tip.scouts": "校际比赛中的球探也会挑选最优秀的青少年进入青训营。"});
+// Loading a save (Dec 2026 playtest fixes).
+LES.I18n.add("zh-Hans", {"err.load": "无法载入 {file}：{msg}", "err.loadDamaged": "文件已损坏或被手动修改过。当前的城镇没有改变。"});
+// Overnight report (Dec 2026): the Story speed name; other countries' new housing names in the growth news.
+LES.I18n.add("zh-Hans", {"speed.story": "故事", "g:cottages": "小屋", "g:council flats": "市建公寓", "g:a terrace estate": "一排联排住宅", "g:apartment blocks": "公寓楼", "g:houses on the hill": "山上的房子", "g:a new parade of shops": "一排新商铺", "g:small frame houses": "小木屋", "g:public housing apartments": "公共住房公寓", "g:a row of townhouses": "一排联排别墅", "g:condo towers": "公寓大楼", "g:homes on the hill": "山上的住宅", "g:a new strip of shops": "一排新商店", "g:village houses": "村屋", "g:affordable housing blocks": "保障性住房楼", "g:high-rise apartment towers": "高层公寓楼", "g:villas on the hill": "山上的别墅", "g:a new row of shopfronts": "一排新店面"});
+LES.I18n.add("zh-Hans", {"pn.goal.next": "进度条：距下一个里程碑 {amt} 已完成 {pct}%"});

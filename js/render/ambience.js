@@ -120,7 +120,7 @@
 
   // ---- Per-frame ambient effects in world coordinates ----
   A.drawWorld = function (r, g, w, t, now, fast) {
-    const town = w.town, T = town.T, sec = (now || 0) / 1000;
+    const town = w.town, T = town.T, sec = LES.U.reducedMotion() ? 0 : (now || 0) / 1000; // (reduced motion: smoke, lights and decorations hold still)
     // Factory chimney smoke
     for (const id of town.kinds.factory || []) {
       const b = town.buildings[id];
@@ -229,7 +229,7 @@
   A.drawScreen = function (r, g, w, t, now, fast, night) {
     if (fast) return;
     const day = w.lastDay < 0 ? 0 : w.lastDay;
-    const wx = A.weather(day), cw = r.cv.width, ch = r.cv.height, sec = (now || 0) / 1000;
+    const wx = A.weather(day), cw = r.cv.width, ch = r.cv.height, sec = LES.U.reducedMotion() ? 0 : (now || 0) / 1000; // (reduced motion: rain and fireworks hold still)
     if (night > 0 && r.tiles) {
       const s = r.z * r.dpr;
       g.setTransform(s, 0, 0, s, -r.cx * s, -r.cy * s);

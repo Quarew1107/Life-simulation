@@ -54,8 +54,20 @@ those first.
 - **Dec 11 2026 (later):** colour themes pushed (974/974). **"Real town" street layout built** (`docs/TOWN_LAYOUT_PLAN.md`):
   Setup -> Advanced -> Street layout -> Real town (not the default). Code in `js/data/town-real.js`; `town.js` only
   hands Real towns to it, so Classic and Varied (and their fingerprints) are untouched. Tests: `realTownTests`.
-  Next: the owner tries it and says what to change (e.g. more irregular streets, other countries' details, or making it
-  the default).
+  Next: the owner tries it and says what to change (e.g. more irregular streets, other countries' details).
+- **Dec 12 2026:** new games default to 500 founders (owner; the street layout default stays Varied). The test page keeps
+  100 founders so the stored fingerprints stay valid (`SHIPPED` in `tests.js`). Later the same day: a sport "road to pro" card,
+  playtest round 3 (`docs/playtest/report-2026-12-12-r3.md`) with two bugs fixed; full suite 994/994; committed locally,
+  not pushed (ask the owner). The venue-price leak between countries is fixed too (owner approved; no fingerprint moved).
+- **Dec 16 2026: the owner's overnight playtest report, all three batches done and pushed** (plan `docs/OVERNIGHT_FIX_PLAN.md`;
+  HANDOFF has one entry per batch; full suite 1001/1001, no stored value moved): (1) save safety, cast import cleaning,
+  keyboard and dialogs (`inert`, Esc, Space), tour, reduced motion, country and language leaks (incl. Korean particles,
+  `I.koFill`); (2) Fit fills the map, people as dots, festival glow at fast speeds, goal-bar caption, phone/tablet sheet
+  layout, cast creator; (3) 10 new life moments (`js/sim/player-moments-more.js`: ages 3-5 and seniors) and other wordings
+  for 4 repeated moments (`Pl.VARIANTS`). Not done: the report's other 27 events (5B-5D, 5F); `tools/headless.js` fix is
+  untested (no Node here). The owner asks before every push.
+- **Waiting on the owner (Dec 16):** installing Node; the skip-nights default; the Zakat fund outside Malaysia; four balance
+  questions (RM100M goal reachability, RM1bn cast founders, prisoners 2-3x target, towns shrinking in long runs).
 - **Dec 11 2026:** all 13 short sound effects made by code and in the game (`tools/make-sfx.py`, compare on
   `tools/sound-board.html`); every sound is now commercially usable (music: Gemini, see `Sound effects/CREDITS.md`).
 - **Waiting on the owner:** listening to the new sounds and music in game, publishing (`docs/WEBSITE.md`), and a

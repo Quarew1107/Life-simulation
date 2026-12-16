@@ -20,6 +20,28 @@
   Cast.blank = () => ({ id: '', first: CD().first, last: CD().last, sex: 'F', age: 25, eth: CD().eth, country: LES.Countries.active, rel: '', relig: 50, att: [5, 5, 5, 5, 5, 5],
     pers: { dis: 50, pat: 50, risk: 50, resp: 50, res: 50 }, famDesire: 55, strategy: 'BAL', qual: '', cash: 10000, partner: '', parents: [],
     look: { skin: CD().skin, hair: '#1b1b1b', shirt: '#2a9d8f', pants: '#1d3557', style: 1, scarf: '#c9184a', glasses: 0, beard: 0, hat: 0, hatColour: '#1d3557' } });
+  // A saved or imported person, made safe and well-typed (a file can hold anything: overnight report, Dec 2026). Known
+  // fields only; numbers clamped to the creator's ranges; names plain text; colours #rrggbb; ids letters, digits, - and _.
+  // A valid entry comes out unchanged. Returns null for something that is not a person at all.
+  Cast.clean = function (s) {
+    if (!s || typeof s !== 'object' || Array.isArray(s)) return null;
+    const b = Cast.blank(), num = (x, lo, hi, d) => (Number.isFinite(Number(x)) && x !== '' && x !== null ? Math.min(hi, Math.max(lo, Number(x))) : d);
+    const str = (x, n) => String(x === undefined || x === null ? '' : x).replace(/[\u0000-\u001f<>"'`]/g, '').slice(0, n);
+    const word = (x, d) => (typeof x === 'string' && /^[A-Za-z0-9_-]{0,40}$/.test(x) ? x : d);
+    const colour = (x, d) => (typeof x === 'string' && /^#[0-9a-fA-F]{6}$/.test(x) ? x : d);
+    const o = {
+      id: word(s.id, ''), first: str(s.first, 30) || b.first, last: str(s.last, 30), sex: s.sex === 'M' ? 'M' : 'F',
+      age: Math.round(num(s.age, 0, 90, b.age)), eth: word(s.eth, b.eth) || b.eth, country: LES.Countries.get(s.country) ? s.country : b.country,
+      rel: word(s.rel, ''), relig: num(s.relig, 0, 100, b.relig), famDesire: num(s.famDesire, 0, 100, b.famDesire),
+      strategy: word(s.strategy, b.strategy) || b.strategy, qual: word(s.qual, ''), cash: num(s.cash, 0, 1e9, b.cash),
+      att: b.att.map((d, i) => num(Array.isArray(s.att) ? s.att[i] : undefined, 0, 10, d)),
+      pers: Object.fromEntries(Object.entries(b.pers).map(([k, d]) => [k, num(s.pers && s.pers[k], 0, 100, d)])),
+      partner: word(s.partner, ''), parents: (Array.isArray(s.parents) ? s.parents : []).map(x => word(x, '')).filter(Boolean).slice(0, 2),
+      look: Object.fromEntries(Object.entries(b.look).map(([k, d]) => [k, typeof d === 'number' ? Math.round(num(s.look && s.look[k], 0, 20, d)) : colour(s.look && s.look[k], d)])),
+    };
+    if (s.town !== undefined) o.town = Math.round(num(s.town, 0, 2, 0));
+    return o;
+  };
   const ADULT = 18;
 
   // Group specs into households (connected by partner or parent links), in list order.

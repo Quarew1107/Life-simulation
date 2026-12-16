@@ -63,8 +63,9 @@
     if (n.needs) Pl.CONDITIONS[cond] = (w, p) => !!(st(w).memories && st(w).memories[n.needs]) && (!Pl.CONDITIONS[base] || Pl.CONDITIONS[base](w, p));
     if (n.only) { const inner = cond; cond = `only:${n.id}`; Pl.CONDITIONS[cond] = (w, p) => (!Pl.CONDITIONS[inner] || Pl.CONDITIONS[inner](w, p)) && !!Pl.festIdNow && n.only.includes(Pl.festIdNow(w, p)); } // (festival moments: only for these festivals)
     if (n.field) { const inner2 = cond; cond = `field:${n.id}`; Pl.CONDITIONS[cond] = (w, p) => (!Pl.CONDITIONS[inner2] || Pl.CONDITIONS[inner2](w, p)) && (Pl.talentFieldOf ? Pl.talentFieldOf(w, p, n.when) : p.talent && p.talent.id) === n.field; } // (talent moments: only for this talent; a parent's moment: the child's)
-    Pl.EVENTS.push({ id: n.id, stages: n.stages || [n.stage], minAge: n.minAge, maxAge: n.maxAge, when: cond, chance: t ? Math.min(0.3, t.chance) : 0.3, cooldown: 99999, expires: t ? t.expires : 20,
-      imp: n.when === 'affairFound' ? 2 : 1, params: t ? t.params : n.params, mature: n.mature || (t && t.mature), fresh: true, callback: n.needs || undefined,
+    // (chance, cooldown and imp may be the moment's own: player-moments-more.js)
+    Pl.EVENTS.push({ id: n.id, stages: n.stages || [n.stage], minAge: n.minAge, maxAge: n.maxAge, when: cond, chance: n.chance || (t ? Math.min(0.3, t.chance) : 0.3), cooldown: n.cooldown || 99999, expires: t ? t.expires : 20,
+      imp: n.imp || (n.when === 'affairFound' ? 2 : 1), params: t ? t.params : n.params, mature: n.mature || (t && t.mature), fresh: true, callback: n.needs || undefined,
       choices: n.fx.map((f, i) => (f.req ? { id: 'abcd'[i], cmd: f.req, target: n.targets[i] } : { id: 'abcd'[i], story: true })) });
   }
   Pl.effectsOf = (evId, chId) => {
@@ -125,6 +126,7 @@
       if (s.affair.susp !== was) out.push(['susp', s.affair.susp - was]);
       if (s.affair.susp >= 100 && Pl.affairComesOut) Pl.affairComesOut(w, p, 'found');
     }
+    if (e.health) { const was = p.health; p.health = U.clamp(p.health + e.health, 1, 100); const d = Math.round(p.health - was); if (d) out.push(['health', d]); } // (a few points: player-moments-more.js)
     if (e.rep) { const was = s.rep === undefined ? 50 : s.rep; s.rep = U.clamp(was + e.rep, 0, 100); if (s.rep !== was) out.push(['rep', s.rep - was]); }
     // Sport moments (SP-xxx): skill in your sport (0-100), form for the next matches (-10..10), fame (0-100), a small
     // injury (one to three weeks out). Only while you play a sport (js/sim/sport.js).
@@ -192,7 +194,7 @@
   const sign = v => (v > 0 ? `+${v}` : `${v}`);
   Pl.fxText = function (list) {
     const items = list.slice(0, 8).map(([c, v, x, k]) => {
-      if (c === 'happy' || c === 'stress' || c === 'energy' || c === 'rep' || c === 'susp') return { key: `fx.${c}`, params: { n: sign(v) } };
+      if (c === 'happy' || c === 'stress' || c === 'energy' || c === 'rep' || c === 'susp' || c === 'health') return { key: `fx.${c}`, params: { n: sign(v) } };
       if (c === 'their') return { key: `fx.their.${k}`, params: { name: v, n: sign(x) } };
       if (c === 'grow') return { key: 'fx.grow', params: { ability: { key: `fx.ab.${v}` } } };
       if (c === 'trait') return { key: x === 'up' ? 'fx.traitUp' : 'fx.trait', params: { trait: { key: `trait.${v}` } } };

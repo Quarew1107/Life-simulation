@@ -2619,7 +2619,7 @@ LES.I18n.add('ko', {
   "pn.held": "보유 주식: {list}",
   "pn.help.tip": "관찰 방법: 간단한 도움말",
   "pn.help1": "낯선 사람 {count}명이 각자 {goal}에 도전합니다. 누구도 직접 조종되지 않으며, 모든 선택은 성격, 전략, 필요, 자금에 따른 가중 확률로 결정됩니다.",
-  "pn.help2Html": "지도에서 인물을 클릭하거나 목록에서 선택하세요. 키: <b>Space</b> 재생/일시정지, <b>1–7</b> 속도, <b>S</b> 하루 진행, <b>F</b> 선택 인물 추적, <b>T</b> 터보, <b>P</b> 인물 추가, <b>Esc</b> 닫기.",
+  "pn.help2Html": "지도에서 인물을 클릭하거나 목록에서 선택하세요. 키: <b>Space</b> 재생/일시정지, <b>1–8</b> 속도, <b>S</b> 하루 진행, <b>F</b> 선택 인물 추적, <b>T</b> 터보, <b>P</b> 인물 추가, <b>Esc</b> 닫기.",
   "pn.hunger": "배고픔",
   "pn.idx": "인덱스 펀드",
   "pn.job": "직업",
@@ -3940,3 +3940,10 @@ LES.I18n.add("ko", {"ui.cast.tip": "직접 인물을 만들어 지금 마을에 
 LES.I18n.add("ko", {"ui.aria.sections": "섹션"});
 // Appearance: colour themes, text size, colour-blind colours (Dec 2026)
 LES.I18n.add("ko", {"menu.look": "화면 모양", "look.title": "화면 모양", "look.lead": "이 컴퓨터에서 쓰는 색과 글자 크기입니다. 게임의 겉모습만 바뀌고, 게임 속 일은 바뀌지 않습니다.", "look.theme": "색 테마", "look.t.dusk": "해질녘", "look.t.daylight": "낮", "look.t.kampung": "캄풍", "look.t.pasar": "야시장", "look.t.contrast": "고대비", "look.d.dusk": "마을의 따뜻한 밤 색 (기본 모양)", "look.d.daylight": "크림색 종이와 진한 잉크, 밝은 방에 알맞음", "look.d.kampung": "짙은 나무, 논의 초록, 등불 빛", "look.d.pasar": "야시장: 등불 분홍과 청록", "look.d.contrast": "검정, 흰색, 노랑: 가장 읽기 쉬움", "look.size": "글자 크기", "look.normal": "보통", "look.large": "크게", "look.cb": "색각 이상자를 위한 색", "look.cbNote": "의미가 있는 색(삶의 분야, 좋음과 나쁨, 그래프)을 누구나 구별할 수 있는 색으로 바꿉니다.", "look.off": "끄기", "look.on": "켜기", "look.done": "완료"});
+// Play a Life: the road to a sport career (player-sport-path.js, Dec 2026).
+LES.I18n.add("ko", {"sp.path.academy": "평점 {rating} (아카데미 입단에는 약 {need} 필요, 입단 테스트는 13세부터)", "sp.path.club": "평점 {rating} (마을 클럽 입단에는 {need} 필요)", "sp.path.ready.academy": "평점 {rating}: 아카데미 입단 테스트를 볼 수 있다 (약 {need})", "sp.path.ready.club": "평점 {rating}: 클럽 입단 테스트를 볼 수 있다 ({need}부터)", "sp.path.noClub": "마을에 아직 스포츠 클럽이 없어서(약 450명 필요) 마을에는 프로 계약이 없다.", "sp.path.otherClub": "마을 클럽의 종목은 {club}이다. 자기 종목으로 프로가 되려면 그 종목의 클럽이 필요하다.", "sp.tip.ceiling": "타고난 능력의 한계는 약 {n}으로 목표보다 낮다.", "sp.tip.coach": "코치가 있으면 약 {time} 만에 도달한다.", "sp.tip.hard": "강도 높은 훈련은 실력이 빨리 늘지만 더 자주 다친다.", "sp.tip.scouts": "학교 대회의 스카우트도 가장 뛰어난 10대를 아카데미로 뽑는다."});
+// Loading a save (Dec 2026 playtest fixes).
+LES.I18n.add("ko", {"err.load": "{file} 파일을 불러올 수 없습니다: {msg}", "err.loadDamaged": "파일이 손상되었거나 직접 수정되었습니다. 지금의 마을은 그대로입니다."});
+// Overnight report (Dec 2026): the Story speed name; other countries' new housing names in the growth news.
+LES.I18n.add("ko", {"speed.story": "스토리", "g:cottages": "작은 집들", "g:council flats": "공공 임대 아파트", "g:a terrace estate": "테라스 주택 단지", "g:apartment blocks": "아파트 동", "g:houses on the hill": "언덕 위의 집들", "g:a new parade of shops": "새 상가 거리", "g:small frame houses": "작은 목조 주택", "g:public housing apartments": "공공 임대 아파트", "g:a row of townhouses": "타운하우스 단지", "g:condo towers": "콘도 타워", "g:homes on the hill": "언덕 위의 주택", "g:a new strip of shops": "새 상가 줄", "g:village houses": "마을 주택", "g:affordable housing blocks": "보장성 주택 단지", "g:high-rise apartment towers": "고층 아파트", "g:villas on the hill": "언덕 위의 별장", "g:a new row of shopfronts": "새 상점가"});
+LES.I18n.add("ko", {"pn.goal.next": "막대: 다음 목표 {amt}까지 {pct}%"});

@@ -10,6 +10,13 @@
   'use strict';
   const U = LES.U, C = LES.C, esc = U.esc;
   const T = (k, p) => LES.I18n.t(k, p), G = s => LES.I18n.g(s); // PL-17: data names through the glossary
+  // Scenario texts were written for Malaysia (EPF, the MCO); in another country's game they use its own words (overnight
+  // report, Dec 2026). Works on the translated text too: the brackets around MCO go, EPF becomes the pack's pension.
+  const localTerms = txt => {
+    const K = LES.Countries, n = K.pack && K.pack.names;
+    if (!n || K.active === 'my') return txt;
+    return txt.replace(/EPF retirement savings/g, `${n.retirement} savings`).replace(/\s*[（(]\s*(?:an\s+)?MCO\s*[）)]/g, '').replace(/（行动管制令）/g, '').replace(/\bMCO\b/g, G(n.lockdown)).replace(/\bEPF\b/g, G(n.retirement));
+  };
   const FTL = (key, en) => (LES.I18n.lang() === 'en' ? LES.Countries.fill(en) : T(key, { goal: LES.Countries.fill('{goal}') }));
   const $ = id => document.getElementById(id);
 
@@ -185,7 +192,7 @@
         const keep = {};
         for (const el of $('scn-detail').querySelectorAll('select')) keep[el.id] = el.value;
         const opts = optsHtml(chosen);
-        $('scn-detail').innerHTML = `<div class="scn-head">${LES.icon(c.icon, 28)}<div><b>${esc(G(c.name))}</b><p>${esc(G(c.desc))}</p></div></div>
+        $('scn-detail').innerHTML = `<div class="scn-head">${LES.icon(c.icon, 28)}<div><b>${esc(G(c.name))}</b><p>${esc(localTerms(G(c.desc)))}</p></div></div>
           <div class="scn-cols"><div><h4>${esc(T('su.watch'))}</h4><ul>${c.watch.map(x => `<li>${esc(G(x))}</li>`).join('')}</ul></div>
           ${opts ? `<div><h4>${esc(T('su.options'))}</h4><div class="scn-opts">${opts}</div></div>` : ''}</div>
           ${c.cfg ? `<p class="note">${esc(T('su.sets', { list: Object.entries(c.cfg).map(([k, v]) => { const m = META.find(x => x.key === k); return m ? `${G(m.label)} → ${G(m.options ? (m.options.find(o => o[0] === v) || [, v])[1] : v)}` : ''; }).filter(Boolean).join(' · ') }))}</p>` : ''}`;

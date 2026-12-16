@@ -17,6 +17,12 @@
     else { failed++; print(`FAIL  ${name}${detail ? ' -> ' + detail : ''}`, 'fail'); }
   };
   const yieldUI = () => new Promise(r => setTimeout(r, 0));
+  // Dec 12 2026: the game's default population became 500 founders (owner; the street layout stays Varied). The stored
+  // fingerprints are recordings of towns made with 100 founders, and most tests were sized for about 100 people, so this
+  // test page keeps the earlier defaults. realTownTests checks the shipped ones (SHIPPED).
+  const SHIPPED = { layout: LES.DEFAULTS.layout, founders: LES.DEFAULTS.founders, national: LES.PRESETS.national.values.layout };
+  Object.assign(LES.DEFAULTS, { layout: 'varied', founders: 100 });
+  LES.PRESETS.national.values.layout = 'varied';
 
   async function runDays(w, days, perMonth) {
     for (let i = 0; i < days && !w.ended; i++) {
@@ -3014,6 +3020,21 @@
     for (const lang of ['en', 'zh-Hans', 'ja', 'ko', 'es']) { await new Promise(r => I.set(lang, r)); texts.push(I.t('cat.passion'), I.t('sport.city', { fee: 'RM1' }), I.t('sport.noCoachWhy', { sport: { key: 'sport.basketball' }, count: 3 }), I.t('cmd.TRAIN_IN_CITY.ok', { fee: 'RM1' }), I.t('act.TRAIN_IN_CITY'), I.t('tile.passion.none'), I.t('passion.young')); }
     await new Promise(r => I.set('en', r));
     check('The sports and arts texts read in all five languages', texts.every(x => x && !/\{\w+\}|^(cat|sport|cmd|act|tile|passion)\./.test(x)) && new Set(texts).size >= 30, texts.find(x => /\{\w+\}|^(cat|sport|cmd|act|tile|passion)\./.test(x)) || '');
+    // The road to a sport career (player-sport-path.js): the next try-out's target, time, ceiling and tips; reading only.
+    const sw = new LES.World(Object.assign({}, LES.DEFAULTS, { seed: 'spath-t', founders: 500 }));
+    for (let d = 0; d < 400; d++) sw.step();
+    const h0 = sw.hash(), paths = sw.living.filter(q => q.sport && LES.Sport.active(q)).map(q => [q, Pl.sportPath(sw, q)]).filter(x => x[1]);
+    const pathOk = paths.every(([q, r]) => r.noClub ? (r.goal === 'club' && (!sw.sport.club || sw.sport.club.sport !== q.sport.id))
+      : Number.isInteger(r.need) && r.need > 0 && r.ceiling >= r.rating - 1 && (r.months === null || (Number.isInteger(r.months) && r.months >= 0)) && r.tips.length <= 2
+        && (r.goal === 'academy') === (P.age(sw, q) < 20 && !q.sport.academy) && (!r.reached || r.months === null || r.months === 0));
+    check('The sport path gives a target, a time estimate, a ceiling and at most two tips for everyone in a sport', paths.length > 20 && pathOk, `${paths.length} paths`);
+    check('...it only reads: the town is unchanged', sw.hash() === h0);
+    const pro = sw.living.find(q => q.job && LES.SportCareer.isPro(q));
+    check('...and a professional has no path to show', !pro || Pl.sportPath(sw, pro) === null);
+    const ptx = [];
+    for (const lang of ['en', 'zh-Hans', 'ja', 'ko', 'es']) { await new Promise(r => I.set(lang, r)); for (const k of ['sp.path.academy', 'sp.path.club', 'sp.path.ready.academy', 'sp.path.ready.club', 'sp.path.noClub', 'sp.path.otherClub', 'sp.tip.ceiling', 'sp.tip.coach', 'sp.tip.hard', 'sp.tip.scouts']) ptx.push(I.t(k, { rating: 40, need: 55, club: 'X', n: 50, time: 'T' })); }
+    await new Promise(r => I.set('en', r));
+    check('The sport path texts read in all five languages', ptx.every(x => x && !/\{\w+\}|^sp\./.test(x)) && new Set(ptx).size === ptx.length, ptx.find(x => /\{\w+\}|^sp\./.test(x)));
   }
 
   // Play a Life: moving away (Dec 2026): asked first, staying with a relative, coming back, more ways to pick the next life.
@@ -3570,7 +3591,7 @@
     }
     check('All 320 moments and 40 callbacks have effects and English texts (title, situation, choices, results)', orig.length === 320 && cbs.length === 40 && !noFx.length && !noText.length, `${noFx.slice(0, 5)} ${noText.slice(0, 5)}`);
     const per = {}; for (const e of fresh) { const k = e.id.slice(0, 2); per[k] = (per[k] || 0) + 1; }
-    const weak = fresh.filter(e => e.choices.some(c => { const f = Pl.effectsOf(e.id, c.id) || {}; return !(c.cmd || f.trait || f.bond || f.rep || f.grow || f.their || f.susp || f.cost || f.mem || f.skill || f.form || f.fame || f.inj || f.feud || f.ally || f.tskill || f.tfame); })).map(e => e.id); // (skill, form, fame, injury: the sport moments; feud, ally: the feud moments; tskill, tfame: the talent moments)
+    const weak = fresh.filter(e => e.choices.some(c => { const f = Pl.effectsOf(e.id, c.id) || {}; return !(c.cmd || f.trait || f.bond || f.rep || f.grow || f.their || f.susp || f.cost || f.mem || f.skill || f.form || f.fame || f.inj || f.feud || f.ally || f.tskill || f.tfame || f.health); })).map(e => e.id); // (skill, form, fame, injury: the sport moments; feud, ally: the feud moments; tskill, tfame: the talent moments)
     check('The new moments: at least 10 for each stage, 20 for adults and 10 about affairs (mature stories only), each choice with a real effect besides mood', per.BA >= 10 && per.CH >= 10 && per.TE >= 10 && per.AD >= 20 && per.SE >= 10 && per.AF >= 10 && fresh.filter(e => e.id.startsWith('AF')).every(e => e.mature) && fresh.every(e => Pl.CONDITIONS[e.when] || !e.when) && !weak.length, JSON.stringify(per) + weak.join(','));
     check('Every callback borrows a real situation and needs its memory', cbs.every(e => Pl.CONDITIONS[e.when] && (Pl.CALLBACKS.find(c => c.id === e.id) || {}).mem === e.callback));
     // Balance: the mood the reactions add stays close to the old reactions, stage by stage (per choice, on average).
@@ -5206,6 +5227,84 @@
     check('Showing records in Chinese changes nothing in the simulation (hash, stable fingerprint, the stored English)', w.hash() === h0 && w.stableHash() === s0 && [...w.people.flatMap(p => p.log.map(e => e.text)), ...w.feed.map(e => e.text)].join('~') === texts.join('~'));
   }
 
+  // Fixes from the overnight playtest report of Dec 16 2026 (docs/OVERNIGHT_FIX_PLAN.md).
+  async function overnightFixTests() {
+    print('--- Overnight playtest fixes ---', 'info');
+    // B1/B16: a damaged save is refused before it can replace the running town; a string version number still loads.
+    LES.Countries.ensure(LES.DEFAULTS);
+    const sw = new LES.World(Object.assign({}, LES.DEFAULTS, { seed: 'sv-on', founders: 40 }));
+    await runDays(sw, 60);
+    const base = JSON.parse(LES.Save.toJSON(sw)), res = {};
+    const tryLoad = (name, mut) => { const d = JSON.parse(JSON.stringify(base)); mut(d.table[0].v, d); try { LES.Save.decode(d); res[name] = 'loaded'; } catch (e) { res[name] = 'refused'; } };
+    tryLoad('rng', v => delete v.rng); tryLoad('counts', v => delete v.counts); tryLoad('day', v => delete v.day);
+    tryLoad('day1e9', v => { v.day = 1e9; }); tryLoad('dayNeg', v => { v.day = -500; }); tryLoad('version', (v, d) => { d.version = String(d.version); }); tryLoad('ok', () => {});
+    check('Damaged saves (no random streams, counts or day; impossible days) are refused; good ones and a text version number load',
+      ['rng', 'counts', 'day', 'day1e9', 'dayNeg'].every(k => res[k] === 'refused') && res.version === 'loaded' && res.ok === 'loaded', JSON.stringify(res));
+    LES.Countries.ensure(LES.DEFAULTS);
+    // Cast import: anything in a file is made safe and well-typed; a valid entry is unchanged.
+    const sorted = o => JSON.stringify(o, (k, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map(x => [x, v[x]])) : v));
+    const good = Object.assign(LES.Cast.blank(), { id: 'c1', first: 'Siti', last: 'Aminah', age: 30, cash: 25000 });
+    const evil = LES.Cast.clean({ id: 'x"><img>', first: '<img src=x onerror=alert(1)>', age: '25"><img>', att: [5, 5, 5, 5, 5, '<b>'], pers: { dis: '1e9' }, look: { hair: 'red;x' }, parents: ['"><i>', 'c1', 'c2', 'c3'], cash: 1e12 });
+    check('Imported cast entries are made safe: plain names, numbers in range, safe ids and colours; a valid entry is unchanged',
+      sorted(LES.Cast.clean(good)) === sorted(good) && ![evil.first, evil.last, evil.id, ...evil.parents].some(x => /[<>"']/.test(x)) && evil.age === 25 && evil.att[5] === 5 && evil.pers.dis === 100
+        && evil.look.hair === LES.Cast.blank().look.hair && evil.id === '' && evil.cash === 1e9 && evil.parents.join() === 'c1,c2' && LES.Cast.clean('nope') === null, JSON.stringify(evil));
+    // Batch 3: more life moments (player-moments-more.js): ages 3-5 and seniors, and other wordings of the four
+    // moments a long life saw 10-14 times.
+    const Pl = LES.Player, NEWM = ['CH-301', 'CH-302', 'CH-303', 'CH-304', 'CH-305', 'SE-301', 'SE-302', 'SE-303', 'SE-304', 'SE-305'];
+    const count = a => Pl.EVENTS.filter(e => e.stages.includes(Pl.stageOf(a)) && a >= e.minAge && a <= e.maxAge).length;
+    check('Ten new moments are in the catalogue, and ages 3 and 4 have more to happen (were 9 and 11)', NEWM.every(id => Pl.eventById(id)) && count(3) >= 14 && count(4) >= 16
+      && Pl.eventById('CH-301').imp === 2 && Pl.eventById('CH-302').cooldown === 300, `${count(3)} / ${count(4)}`);
+    const I = LES.I18n, keysOf = id => ['title', 'body', 'a', 'a.res', 'b', 'b.res', 'c', 'c.res'].map(k => `ev.${id}.${k}`), vkeys = Object.entries(Pl.VARIANTS).flatMap(([id, n]) => Array.from({ length: n }, (_, i) => [`ev.${id}.title.v${i + 1}`, `ev.${id}.body.v${i + 1}`]).flat());
+    const missing = [];
+    for (const lang of ['en', 'zh-Hans', 'ja', 'ko', 'es']) { await new Promise(r => I.set(lang, r)); for (const k of NEWM.flatMap(keysOf).concat(vkeys, ['fx.health'])) if (!I.has(k)) missing.push(`${lang}:${k}`); }
+    await new Promise(r => I.set('en', r));
+    check('Their texts, the other wordings and the health line exist in all five languages', missing.length === 0, missing.slice(0, 5).join(', '));
+    check('A moment that comes back reads differently each time (the festival: usual, then three others)', [0, 1, 2, 3, 4].map(v => I.t('ev.AD-077.title', { vr: v % 4 })).join('|') === 'The town festival|Open house|The festival at work|Festival preparations|The town festival');
+    const hw = new LES.World(Object.assign({}, LES.DEFAULTS, { seed: 'fx-health', founders: 40, play: 'random' })); Pl.begin(hw); const hp = Pl.person(hw); hp.health = 80;
+    const ch = Pl.applyEffects(hw, hp, { health: 6 }, {});
+    check('A moment can change health a little (capped), and says so', hp.health === 86 && ch.some(x => x[0] === 'health' && x[1] === 6));
+  }
+
+  // Bugs found by the AI playtest of Dec 12 2026 (docs/playtest/scripts/r3-*.js).
+  async function r3FixTests() {
+    print('--- Playtest round 3 fixes ---', 'info');
+    // 1. A kampung-sized capital or resort has no cheapest homes: people got no home at all and the first flood crashed.
+    const bad = [];
+    for (const [country, type] of [['my', 'capital'], ['my', 'resort'], ['uk', 'industrial'], ['us', 'capital']]) {
+      const cfg = Object.assign({}, LES.DEFAULTS, country !== 'my' ? LES.Countries.get(country).defaults : {}, { country, seed: 'kc', founders: 40, town1Type: type });
+      const w = new LES.World(cfg);
+      try { await runDays(w, 3 * 365); } catch (e) { bad.push(`${country}/${type}: ${e.message}`); continue; }
+      const homeless = w.living.filter(p => !p.away && !(p.homeId === -1 || (p.homeId >= 0 && w.town.buildings[p.homeId]))).length;
+      if (homeless || w.checkInvariants().length) bad.push(`${country}/${type}: ${homeless} without a valid home, ${w.checkInvariants().length} errors`);
+    }
+    LES.Countries.ensure(LES.DEFAULTS);
+    check('Tiny towns with no homes at some price level give everyone a real home and survive floods (3 years)', bad.length === 0, bad.join(' | '));
+    // 3. A household that moves town twice keeps its links to family left in the first town.
+    const X = LES.makeRegion(Object.assign({}, LES.DEFAULTS, { seed: 'reloc', founders: 120, towns: '3' }));
+    for (let d = 0; d < 3; d++) X.step();
+    const A = X.towns[0], B = X.towns[1];
+    const kid = A.living.find(c => c.parents.length === 2 && !c.away && c.parents.every(id => A.people[id].alive && !A.people[id].away));
+    const par = A.people[kid.parents[0]], other = kid.parents[1];
+    const leave = (w, ids) => { for (const id of ids) w.people[id].away = { since: w.day, wealth: 0, reason: 'test' }; };
+    leave(A, [kid.id, par.id]); X.relocate({ from: 0, to: 1, ids: [kid.id, par.id], reason: 'test', gangs: [-1, -1] });
+    const k1 = B.people[kid.away.id], p1 = B.people[par.away.id];
+    leave(B, [k1.id, p1.id]); X.relocate({ from: 1, to: 2, ids: [k1.id, p1.id], reason: 'test', gangs: [-1, -1] });
+    const k2 = X.towns[2].people[k1.away.id];
+    check('A second move between towns keeps the link to a parent left in the first town', k2.xlinks.some(x => x.town === 0 && x.id === other && x.rel === 'parent') && X.towns[2].checkInvariants().length === 0,
+      JSON.stringify(k2.xlinks));
+    LES.Countries.ensure(LES.DEFAULTS);
+    // 2. Venue prices follow the country: a China town is the same whichever country ran first in the page (here
+    // Malaysia did). 559c9c12... is this town's history with China's own prices (owner approved the fix, Dec 12 2026).
+    const my = new LES.World(Object.assign({}, LES.DEFAULTS, { seed: 'leak-my', founders: 40 }));
+    my.step(); my.step();
+    const cnCfg = Object.assign({}, LES.DEFAULTS, LES.Countries.get('cn').defaults || {}, { country: 'cn', seed: 'leak', founders: 150, layout: 'varied' });
+    LES.Countries.ensure(cnCfg);
+    const cn = new LES.World(cnCfg);
+    for (let d = 0; d < 400; d++) cn.step();
+    check('A China town uses China\'s leisure prices even after a Malaysian town ran first', cn.stableHash() === '559c9c12ead5c9329a4f2471cd652f72', cn.stableHash());
+    LES.Countries.ensure(LES.DEFAULTS);
+  }
+
   // "Real town" street layout (js/data/town-real.js): an option beside Varied and Classic grid, never the default.
   async function realTownTests() {
     print('--- Real town layout ---', 'info');
@@ -5246,7 +5345,7 @@
     check('Junctions, road pieces and bus lines exist (the trunk road and the main street)', j.length > 20 && j.some(n => n.type === 'roundabout') && j.some(n => n.type === 'lights')
       && rp.pieces.some(p => p.rw === 4) && rp.pieces.some(p => p.rw === 3) && t.busLines.length === 2 && t.busLines.every(l => l.len > 0 && l.stops.length > 1),
       `${j.length} junctions, ${t.busLines.length} lines`);
-    check('Classic grid and Varied are still the choices they were, and Varied stays the default', LES.DEFAULTS.layout === 'varied' && !LES.buildTown('pekan', 'r1', 'varied').real && !LES.buildTown('pekan', 'r1', 'grid').real);
+    check('500 founders and Varied streets are the game\'s defaults (owner, Dec 12 2026); Real town and Classic grid are choices', SHIPPED.layout === 'varied' && SHIPPED.national === 'varied' && SHIPPED.founders === 500 && !LES.buildTown('pekan', 'r1', 'varied').real && !LES.buildTown('pekan', 'r1', 'grid').real);
     check('The setting accepts Real town', LES.validateConfig(Object.assign({}, LES.DEFAULTS, { layout: 'real' })).blockers.length === 0);
     // A town lives in it: two years, consistency checks, then save, load and carry on identically.
     const D = Object.assign({}, LES.DEFAULTS, { seed: 'real-run', founders: 120, layout: 'real' });
@@ -5261,6 +5360,12 @@
     await runDays(uk, 300);
     check('A Real town works in another country (UK)', uk.checkInvariants().length === 0, uk.checkInvariants().slice(0, 3).join(' | '));
     LES.Countries.ensure(LES.DEFAULTS);
+    // 500 founders (the default) in a Real town: a bandar map, no blockers and no size warning.
+    const shipped = Object.assign({}, LES.DEFAULTS, { layout: 'real', founders: SHIPPED.founders, seed: 'shipped-1' }), v = LES.validateConfig(shipped);
+    const big = new LES.World(shipped);
+    await runDays(big, 180);
+    check('A 500-founder Real town (the default population) runs cleanly (no blockers, no size warning)', v.blockers.length === 0 && !v.warnings.some(x => /Large populations|map is small/.test(x))
+      && big.town.real && big.town.size === 'bandar' && big.checkInvariants().length === 0 && big.counts.living > 400, `${big.counts.living} people, ${big.town.size}, ${big.checkInvariants().length} errors`);
   }
 
   async function runAll() {
@@ -5363,6 +5468,8 @@
       await i18nSentenceTests();
       await tileTests();
       await realTownTests();
+      await r3FixTests();
+      await overnightFixTests();
       await determinism();
       await invariantSweep(3, 60);
     } catch (err) {
@@ -5373,6 +5480,6 @@
     document.title = failed ? `FAILED ${failed}` : `PASSED ${passed}`;
   }
 
-  window.LES_TESTS = { runAll, realTownTests, playtestFixTests, playInsideTests, playMoveTests, playTalentPathTests, playPressureTests, playSportCityTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
+  window.LES_TESTS = { runAll, realTownTests, r3FixTests, overnightFixTests, playtestFixTests, playInsideTests, playMoveTests, playTalentPathTests, playPressureTests, playSportCityTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
   if (/[?&]autorun\b/.test(location.search)) runAll(); // e.g. headless: tests.html?autorun
 })(globalThis.LES);
