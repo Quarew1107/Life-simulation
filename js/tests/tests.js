@@ -5227,6 +5227,22 @@
     check('Showing records in Chinese changes nothing in the simulation (hash, stable fingerprint, the stored English)', w.hash() === h0 && w.stableHash() === s0 && [...w.people.flatMap(p => p.log.map(e => e.text)), ...w.feed.map(e => e.text)].join('~') === texts.join('~'));
   }
 
+  // Fixes from the overnight playtest report of Dec 16 2026 (docs/OVERNIGHT_FIX_PLAN.md).
+  async function overnightFixTests() {
+    print('--- Overnight playtest fixes ---', 'info');
+    // B1/B16: a damaged save is refused before it can replace the running town; a string version number still loads.
+    LES.Countries.ensure(LES.DEFAULTS);
+    const sw = new LES.World(Object.assign({}, LES.DEFAULTS, { seed: 'sv-on', founders: 40 }));
+    await runDays(sw, 60);
+    const base = JSON.parse(LES.Save.toJSON(sw)), res = {};
+    const tryLoad = (name, mut) => { const d = JSON.parse(JSON.stringify(base)); mut(d.table[0].v, d); try { LES.Save.decode(d); res[name] = 'loaded'; } catch (e) { res[name] = 'refused'; } };
+    tryLoad('rng', v => delete v.rng); tryLoad('counts', v => delete v.counts); tryLoad('day', v => delete v.day);
+    tryLoad('day1e9', v => { v.day = 1e9; }); tryLoad('dayNeg', v => { v.day = -500; }); tryLoad('version', (v, d) => { d.version = String(d.version); }); tryLoad('ok', () => {});
+    check('Damaged saves (no random streams, counts or day; impossible days) are refused; good ones and a text version number load',
+      ['rng', 'counts', 'day', 'day1e9', 'dayNeg'].every(k => res[k] === 'refused') && res.version === 'loaded' && res.ok === 'loaded', JSON.stringify(res));
+    LES.Countries.ensure(LES.DEFAULTS);
+  }
+
   // Bugs found by the AI playtest of Dec 12 2026 (docs/playtest/scripts/r3-*.js).
   async function r3FixTests() {
     print('--- Playtest round 3 fixes ---', 'info');
@@ -5431,6 +5447,7 @@
       await tileTests();
       await realTownTests();
       await r3FixTests();
+      await overnightFixTests();
       await determinism();
       await invariantSweep(3, 60);
     } catch (err) {
@@ -5441,6 +5458,6 @@
     document.title = failed ? `FAILED ${failed}` : `PASSED ${passed}`;
   }
 
-  window.LES_TESTS = { runAll, realTownTests, r3FixTests, playtestFixTests, playInsideTests, playMoveTests, playTalentPathTests, playPressureTests, playSportCityTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
+  window.LES_TESTS = { runAll, realTownTests, r3FixTests, overnightFixTests, playtestFixTests, playInsideTests, playMoveTests, playTalentPathTests, playPressureTests, playSportCityTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
   if (/[?&]autorun\b/.test(location.search)) runAll(); // e.g. headless: tests.html?autorun
 })(globalThis.LES);

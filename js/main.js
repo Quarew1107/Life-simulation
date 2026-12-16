@@ -138,15 +138,17 @@
     app.paused = wasPaused; renderSpeed();
   };
   app.loadWorld = async function (file) {
+    const prevCountry = LES.Countries.active; // decoding switches to the save's country: switch back if it fails
     try {
       let bytes = new Uint8Array(await file.arrayBuffer());
       if (bytes[0] === 0x1f && bytes[1] === 0x8b) {
         if (typeof DecompressionStream !== 'function') throw new Error(T('err.noDecompress'));
         bytes = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
       }
-      const loaded = LES.Save.fromJSON(new TextDecoder().decode(bytes));
+      const text = new TextDecoder().decode(bytes), loaded = LES.Save.fromJSON(text);
       const errs = loaded.checkInvariants();
       if (errs.length) throw new Error(`the saved world failed its consistency checks (${errs[0]})`);
+      { const trial = LES.Save.fromJSON(text); for (let d = 0; d < 2; d++) trial.step(); } // a copy must run before the running town is replaced
       app.prevSummary = null;
       app.region = loaded instanceof LES.Region ? loaded : null;
       const w = app.region ? app.region.towns[0] : loaded;
@@ -156,7 +158,12 @@
       LES.Setup.close();
       UI.toast(`📂 Loaded ${U.esc(file.name)} (${U.fmtDate(w.day)})`);
       return true;
-    } catch (e) { console.error(e); showError(`Could not load ${file.name}: ${e.message}`); return false; }
+    } catch (e) {
+      console.error(e);
+      try { if (prevCountry && LES.Countries.active !== prevCountry) LES.Countries.use(prevCountry); } catch (e2) { console.error(e2); }
+      showError(T('err.load', { file: file.name, msg: e.friendly ? e.message : T('err.loadDamaged') }));
+      return false;
+    }
   };
 
   // Sandbox Fate (C09b): explain who is affected, offer to save a copy first, then queue the command.
