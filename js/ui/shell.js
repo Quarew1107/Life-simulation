@@ -59,7 +59,7 @@
     // Beside the part it explains, inside the window.
     const r = el.getBoundingClientRect(), bw = Math.min(320, window.innerWidth - 24), bh = box.offsetHeight || 160;
     let x, y;
-    if (id === 'map-wrap') { x = r.left + 24; y = r.top + 70; }
+    if (id === 'map-wrap') { x = r.left + (r.width - bw) / 2; y = r.top + Math.max(110, (r.height - bh) / 2); } // (the middle of the map, clear of the goal chip)
     else if (r.bottom + bh + 12 < window.innerHeight && id !== 'tabs' && id !== 'menu-wrap') { x = r.left; y = r.bottom + 10; }
     else { x = r.left - bw - 12; y = r.top; }
     box.style.width = `${bw}px`;

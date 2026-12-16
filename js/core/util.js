@@ -81,6 +81,8 @@
   U.fmtPrice = sen => `${SYM}${(sen * MK / 100).toFixed(sen * MK < 1000 ? 3 : 2)}`; // share prices
   U.fmtPct = x => `${Math.round(x * 100)}%`;
 
+  // The player's system asks for less motion (drawing only; never used by the simulation).
+  U.reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   U.esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   // ---- Statistics ----

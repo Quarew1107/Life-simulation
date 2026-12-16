@@ -318,3 +318,11 @@ html:lang(es) .spd-now b { font-size: 13px; }
 .plan-grip { border-radius: 0; clip-path: var(--cut-s); box-shadow: inset 0 -3px 0 var(--gold-dk); }
 /* Not possible right now: still a raised key, only faded (it says why when clicked or hovered). */
 button.off { opacity: .55; filter: grayscale(.4); }
+
+/* Overnight report (Dec 2026). The tour steps aside while a dialog or the report is open (B5). */
+body:has(#modal:not(.hidden)) #tour, body:has(#report-overlay:not(.hidden)) #tour { display: none !important; }
+/* Less motion when the player's system asks for it (B7): no CSS animations or transitions; the map's rain, fireworks,
+   blinking and decorations hold still too (js/render/ambience.js, portrait.js: LES.U.reducedMotion). */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+}
