@@ -5266,6 +5266,30 @@
   }
 
   // Bugs found by the AI playtest of Dec 12 2026 (docs/playtest/scripts/r3-*.js).
+  async function recordsTests() {
+    print('--- Town records: the milestone race (Dec 2026) ---', 'info');
+    const D = LES.DEFAULTS, R = LES.Records;
+    // Reading only: a town with the records is the same town without them.
+    const run = async (on) => { const keep = LES.Records; if (!on) LES.Records = undefined; try { const w = new LES.World(Object.assign({}, D, { seed: 'rec-same', founders: 120 })); for (let d = 0; d < 2 * 365; d++) { w.step(); if (d % 365 === 0) await yieldUI(); } return w; } finally { LES.Records = keep; } };
+    const a = await run(true), b = await run(false);
+    check('Town records change nothing in the town (same history with and without them)', a.hash() === b.hash() && a.feed.length === b.feed.length && !!a.records && !b.records);
+    // Records go to someone who got there while the town ran, not to whoever qualified on day one.
+    const w = new LES.World(Object.assign({}, D, { seed: 'rec-run', founders: 300 }));
+    for (let d = 0; d < 6 * 365; d++) { w.step(); if (d % 365 === 0) await yieldUI(); }
+    const taken = R.LIST.filter(r => r.money === undefined && w.records[r.key]), base = w.records.base || {};
+    const fair = taken.every(r => { const h = w.records[r.key]; return h.day >= 30 && !(base[r.key] || []).includes(r.key === 'family' ? `h${w.people[h.pid].homeId}` : h.pid); });
+    check('Records are won while the town runs (never by someone who already qualified at the start)', taken.length > 0 && fair, taken.map(r => `${r.key} d${w.records[r.key].day}`).join(', '));
+    // The race: the smallest money milestone from 1 million that nobody has passed yet, the three closest first.
+    const race = R.race(w), open = (w.milestoneList || []).filter((t, i) => i >= 1 && !(w.firsts || {})[t]);
+    check('The race box races to the next untaken money milestone, leaders in order', race.th === (open[0] || w.goal) && race.top.length === 3 && race.top[0].gw >= race.top[1].gw && race.top[1].gw >= race.top[2].gw);
+    // Saved and loaded with the town.
+    const w2 = LES.Save.decode(LES.Save.encode(w));
+    check('Records survive a save and load', JSON.stringify(w2.records) === JSON.stringify(w.records));
+    // On screen: the Town records card (7 records and the legend) and the report line.
+    const html = LES.UI && LES.UI.recordsHtml ? LES.UI.recordsHtml(w) : '', line = LES.RecordsUI ? LES.RecordsUI.reportLine(w) : '';
+    check('The Town records card lists the records and the legend; the report names the records taken', (html.match(/<li>/g) || []).length === R.active(w).length + 1 && line.includes(LES.I18n.t('rec.title')), `${(html.match(/<li>/g) || []).length} rows`);
+  }
+
   async function eveningDecisionTests() {
     print('--- Evening retest: the owner\'s decisions (Dec 16 2026) ---', 'info');
     const D = LES.DEFAULTS, G = LES.God, C = LES.Cast, Pl = LES.Player, P = LES.P;
@@ -5591,6 +5615,7 @@
       await grp(eveningFixTests);
       await grp(eveningPlayTests);
       await grp(eveningDecisionTests);
+      await grp(recordsTests);
       await grp(overnightFixTests);
       await grp(determinism);
       await grp(invariantSweep, 3, 60);
@@ -5602,6 +5627,6 @@
     document.title = failed ? `FAILED ${failed}` : `PASSED ${passed}`;
   }
 
-  window.LES_TESTS = { runAll, realTownTests, r3FixTests, eveningFixTests, eveningPlayTests, eveningDecisionTests, overnightFixTests, playtestFixTests, playInsideTests, playMoveTests, playTalentPathTests, playPressureTests, playSportCityTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
+  window.LES_TESTS = { runAll, realTownTests, r3FixTests, eveningFixTests, eveningPlayTests, eveningDecisionTests, recordsTests, overnightFixTests, playtestFixTests, playInsideTests, playMoveTests, playTalentPathTests, playPressureTests, playSportCityTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
   if (/[?&]autorun\b/.test(location.search)) runAll(); // e.g. headless: tests.html?autorun
 })(globalThis.LES);
