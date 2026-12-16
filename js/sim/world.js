@@ -503,6 +503,7 @@
         p.nwHist.push([this.day, p.nw]);
       }
       this.snapshotMonth();
+      if (LES.Records) LES.Records.monthly(this); // town records (reading only: js/sim/records.js)
     }
 
     strategyReview(p) {
