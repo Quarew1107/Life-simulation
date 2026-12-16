@@ -504,6 +504,7 @@
       }
       this.snapshotMonth();
       if (LES.Records) LES.Records.monthly(this); // town records (reading only: js/sim/records.js)
+      if (LES.Yearbook && this.date.month === 11) LES.Yearbook.yearEnd(this); // the year in review (reading only: js/sim/yearbook.js)
     }
 
     strategyReview(p) {

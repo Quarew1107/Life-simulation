@@ -73,6 +73,7 @@
             <label class="menu-row"><span data-i18n="view.overlay">Map colours</span><select id="overlay" title="Map overlay" aria-label="Map overlay" data-i18n-title="ui.overlay" data-i18n-aria="ui.overlay"></select></label>
             <button data-z="director" id="btn-director" class="menu-item toggle" type="button" title="Director mode: the camera jumps to the most interesting moments" data-i18n-title="ui.director.tip"><span data-i18n="view.director">Camera follows the action</span></button>
             <button data-z="room" id="btn-room" class="menu-item toggle" type="button" title="Inside view: while you follow someone who is at home, see inside their home" data-i18n-title="ui.room.tip"><span data-i18n="view.room">Inside view (homes)</span></button>
+            <button id="btn-yearcard" class="menu-item toggle" type="button" title="A short card each New Year about the year that ended" data-i18n-title="view.yearcard.tip"><span data-i18n="view.yearcard">Year in review</span></button>
           </div>
         </div>
         <div class="zoom-wrap" role="group" aria-label="Zoom" data-i18n-aria="view.zoom">
@@ -111,7 +112,7 @@
         <div id="lb-list"></div>
       </div>
       <div id="tab-feed" class="tab">
-        <div class="tab-tools"><div class="seg wrap" id="feed-filter"></div><button class="ghost" id="btn-news" data-icon="news" title="The town newspaper: a front page every month" data-i18n-title="ui.news.tip"><span data-i18n="ui.news">Newspaper</span></button></div>
+        <div class="tab-tools"><div class="seg wrap" id="feed-filter"></div><button class="ghost" id="btn-news" data-icon="news" title="The town newspaper: a front page every month" data-i18n-title="ui.news.tip"><span data-i18n="ui.news">Newspaper</span></button><button class="ghost" id="btn-years" title="Every year in review again" data-i18n-title="ui.years.tip"><span data-i18n="ui.years">Years</span></button></div>
         <div id="feed-list"></div>
       </div>
       <div id="tab-place" class="tab"></div>
@@ -169,6 +170,7 @@
 <script src="js/sim/news.js"></script>
 <script src="js/sim/god.js"></script>
 <script src="js/sim/records.js"></script>
+<script src="js/sim/yearbook.js"></script>
 <script src="js/sim/services.js"></script>
 <script src="js/sim/fiscal.js"></script>
 <script src="js/sim/council.js"></script>
@@ -237,6 +239,7 @@
 <script src="js/ui/panels.js"></script>
 <script src="js/ui/toasts.js"></script>
 <script src="js/ui/records-ui.js"></script>
+<script src="js/ui/yearbook-ui.js"></script>
 <script src="js/ui/places.js"></script>
 <script src="js/ui/report.js"></script>
 <script src="js/ui/news-ui.js"></script>
