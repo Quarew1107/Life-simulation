@@ -3591,7 +3591,7 @@
     }
     check('All 320 moments and 40 callbacks have effects and English texts (title, situation, choices, results)', orig.length === 320 && cbs.length === 40 && !noFx.length && !noText.length, `${noFx.slice(0, 5)} ${noText.slice(0, 5)}`);
     const per = {}; for (const e of fresh) { const k = e.id.slice(0, 2); per[k] = (per[k] || 0) + 1; }
-    const weak = fresh.filter(e => e.choices.some(c => { const f = Pl.effectsOf(e.id, c.id) || {}; return !(c.cmd || f.trait || f.bond || f.rep || f.grow || f.their || f.susp || f.cost || f.mem || f.skill || f.form || f.fame || f.inj || f.feud || f.ally || f.tskill || f.tfame); })).map(e => e.id); // (skill, form, fame, injury: the sport moments; feud, ally: the feud moments; tskill, tfame: the talent moments)
+    const weak = fresh.filter(e => e.choices.some(c => { const f = Pl.effectsOf(e.id, c.id) || {}; return !(c.cmd || f.trait || f.bond || f.rep || f.grow || f.their || f.susp || f.cost || f.mem || f.skill || f.form || f.fame || f.inj || f.feud || f.ally || f.tskill || f.tfame || f.health); })).map(e => e.id); // (skill, form, fame, injury: the sport moments; feud, ally: the feud moments; tskill, tfame: the talent moments)
     check('The new moments: at least 10 for each stage, 20 for adults and 10 about affairs (mature stories only), each choice with a real effect besides mood', per.BA >= 10 && per.CH >= 10 && per.TE >= 10 && per.AD >= 20 && per.SE >= 10 && per.AF >= 10 && fresh.filter(e => e.id.startsWith('AF')).every(e => e.mature) && fresh.every(e => Pl.CONDITIONS[e.when] || !e.when) && !weak.length, JSON.stringify(per) + weak.join(','));
     check('Every callback borrows a real situation and needs its memory', cbs.every(e => Pl.CONDITIONS[e.when] && (Pl.CALLBACKS.find(c => c.id === e.id) || {}).mem === e.callback));
     // Balance: the mood the reactions add stays close to the old reactions, stage by stage (per choice, on average).
@@ -5248,6 +5248,21 @@
     check('Imported cast entries are made safe: plain names, numbers in range, safe ids and colours; a valid entry is unchanged',
       sorted(LES.Cast.clean(good)) === sorted(good) && ![evil.first, evil.last, evil.id, ...evil.parents].some(x => /[<>"']/.test(x)) && evil.age === 25 && evil.att[5] === 5 && evil.pers.dis === 100
         && evil.look.hair === LES.Cast.blank().look.hair && evil.id === '' && evil.cash === 1e9 && evil.parents.join() === 'c1,c2' && LES.Cast.clean('nope') === null, JSON.stringify(evil));
+    // Batch 3: more life moments (player-moments-more.js): ages 3-5 and seniors, and other wordings of the four
+    // moments a long life saw 10-14 times.
+    const Pl = LES.Player, NEWM = ['CH-301', 'CH-302', 'CH-303', 'CH-304', 'CH-305', 'SE-301', 'SE-302', 'SE-303', 'SE-304', 'SE-305'];
+    const count = a => Pl.EVENTS.filter(e => e.stages.includes(Pl.stageOf(a)) && a >= e.minAge && a <= e.maxAge).length;
+    check('Ten new moments are in the catalogue, and ages 3 and 4 have more to happen (were 9 and 11)', NEWM.every(id => Pl.eventById(id)) && count(3) >= 14 && count(4) >= 16
+      && Pl.eventById('CH-301').imp === 2 && Pl.eventById('CH-302').cooldown === 300, `${count(3)} / ${count(4)}`);
+    const I = LES.I18n, keysOf = id => ['title', 'body', 'a', 'a.res', 'b', 'b.res', 'c', 'c.res'].map(k => `ev.${id}.${k}`), vkeys = Object.entries(Pl.VARIANTS).flatMap(([id, n]) => Array.from({ length: n }, (_, i) => [`ev.${id}.title.v${i + 1}`, `ev.${id}.body.v${i + 1}`]).flat());
+    const missing = [];
+    for (const lang of ['en', 'zh-Hans', 'ja', 'ko', 'es']) { await new Promise(r => I.set(lang, r)); for (const k of NEWM.flatMap(keysOf).concat(vkeys, ['fx.health'])) if (!I.has(k)) missing.push(`${lang}:${k}`); }
+    await new Promise(r => I.set('en', r));
+    check('Their texts, the other wordings and the health line exist in all five languages', missing.length === 0, missing.slice(0, 5).join(', '));
+    check('A moment that comes back reads differently each time (the festival: usual, then three others)', [0, 1, 2, 3, 4].map(v => I.t('ev.AD-077.title', { vr: v % 4 })).join('|') === 'The town festival|Open house|The festival at work|Festival preparations|The town festival');
+    const hw = new LES.World(Object.assign({}, LES.DEFAULTS, { seed: 'fx-health', founders: 40, play: 'random' })); Pl.begin(hw); const hp = Pl.person(hw); hp.health = 80;
+    const ch = Pl.applyEffects(hw, hp, { health: 6 }, {});
+    check('A moment can change health a little (capped), and says so', hp.health === 86 && ch.some(x => x[0] === 'health' && x[1] === 6));
   }
 
   // Bugs found by the AI playtest of Dec 12 2026 (docs/playtest/scripts/r3-*.js).
