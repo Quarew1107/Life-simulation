@@ -21,7 +21,7 @@
   };
   window.LES_APP = app;
 
-  app.speedLabel = () => SPEEDS[app.speedIdx].label;
+  app.speedLabel = () => (SPEEDS[app.speedIdx].label === 'Story' ? T('speed.story') : SPEEDS[app.speedIdx].label); // (the one label that is a word)
 
   app.richIds = function () {
     const now = performance.now();

@@ -351,7 +351,7 @@
     },
     names: {
       centralBank: 'The Fed', policyRate: 'federal funds rate', fund: 'Brightwater Rainy Day Fund', fundReturns: 'rainy-day fund returns',
-      exchange: 'Liberty Exchange', exchangeShort: 'Liberty', retirement: '401(k)', antiCorruption: 'FBI', lockdown: 'Stay-at-home order', newspaper: 'The Brightwater Gazette',
+      exchange: 'Liberty Exchange', exchangeShort: 'Liberty', retirement: '401(k)', antiCorruption: 'FBI', growth: { K: 'small frame houses', F: 'public housing apartments', T: 'a row of townhouses', C: 'condo towers', B: 'homes on the hill', S: 'a new strip of shops' }, lockdown: 'Stay-at-home order', newspaper: 'The Brightwater Gazette',
     },
     // Taxes (Year-1 USD a year). Federal 2026 brackets for a single filer on taxable income, $16,100 standard
     // deduction, 401(k) contributions pre-tax; FICA 7.65% (6.2% Social Security up to $184,500 + 1.45%

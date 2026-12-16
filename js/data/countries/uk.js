@@ -431,7 +431,7 @@
       exchangeShort: 'Albion',
       retirement: 'workplace pension',
       antiCorruption: 'Serious Fraud Office',
-      newspaper: 'The Rexbury Chronicle', lockdown: 'Lockdown',
+      newspaper: 'The Rexbury Chronicle', growth: { K: 'cottages', F: 'council flats', T: 'a terrace estate', C: 'apartment blocks', B: 'houses on the hill', S: 'a new parade of shops' }, lockdown: 'Lockdown',
     },
     // Taxes (Year-1 GBP a year). HMRC 2026/27, England: personal allowance GBP12,570 (lost GBP1 per GBP2
     // above GBP100k); 20% / 40% / 45%; National Insurance 8% (2% above GBP50,270) for workers and 15% above

@@ -575,7 +575,7 @@
       if (!block) return;
       this.townVersion++;
       this.townGrowth = (this.townGrowth || 0) + 1;
-      const names = { K: 'kampung houses', F: 'PPR flats', T: 'a terrace estate', C: 'condominium towers', B: 'hillside bungalows', S: 'a new row of shoplots' };
+      const names = Object.assign({ K: 'kampung houses', F: 'PPR flats', T: 'a terrace estate', C: 'condominium towers', B: 'hillside bungalows', S: 'a new row of shoplots' }, LES.Countries.pack.names.growth || {}); // (other countries' own words: overnight report, Dec 2026)
       this.pushFeed({ day: this.day, pid: -1, text: `${LES.townName(this)} is growing: ${names[code]} built on empty land`, cat: 'economy', imp: 2 });
     }
 
