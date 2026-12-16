@@ -386,7 +386,8 @@
         kickPump(); // fast speeds step in the pump
       } else {
         if (w.lastDay < 0) safeStep();
-        const ff = app.skipNights && sp.dps < 1 && LES.isNight(app.dayFrac) ? NIGHT_FF : 1;
+        const festNight = LES.Ambience && app.world && LES.Ambience.festival(Math.max(0, app.world.lastDay)); // (festival nights are not skipped: lanterns and fireworks, overnight report)
+        const ff = app.skipNights && sp.dps < 1 && LES.isNight(app.dayFrac) && !festNight ? NIGHT_FF : 1;
         app.dayFrac += dt * sp.dps * ff;
         let n = 0;
         while (app.dayFrac >= 1 && n < 40 && !app.paused && !w.ended) { safeStep(); app.dayFrac -= 1; n++; }
