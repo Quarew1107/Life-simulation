@@ -45,6 +45,7 @@
     if (!b) return;
     for (const t of b.children) clearTimeout(t._timer);
     b.textContent = '';
+    if (LES.YearbookUI) LES.YearbookUI.reset(); // (the year card belongs to its world too)
   };
 
   // html: the message (already escaped); when: a date label; pid: person to select on click (-1: none);

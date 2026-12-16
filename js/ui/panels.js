@@ -14,6 +14,7 @@
 
   UI.init = function (app) {
     UI.app = app;
+    if (LES.YearbookUI) LES.YearbookUI.wire(app); // News -> Years, View -> Year in review
     // The side panel's sections (Dec 2026 redesign): a click opens the section on the page last seen there.
     document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => { const sec = b.dataset.sec; UI.setTab(sec && UI.secLast[sec] ? UI.secLast[sec] : b.dataset.tab); }));
     $('subtabs').addEventListener('click', e => { const b = e.target.closest('[data-sub]'); if (b) UI.setTab(b.dataset.sub); });
@@ -144,6 +145,7 @@
     const due = (k, ms) => { if (force || !UI.last[k] || now - UI.last[k] > ms) { UI.last[k] = now; return true; } return false; };
     if (due('top', 200)) UI.renderTop();
     if (due('records', 500) && LES.RecordsUI) LES.RecordsUI.check(app); // a new town record: celebrate it
+    if (due('yearbook', 500) && LES.YearbookUI) LES.YearbookUI.check(app); // New Year: the year in review
     const fastRun = !app.paused;
     if (UI.tab === 'life' && due('life', fastRun ? 500 : 200)) UI.renderLife();
     if (due('lifeWatch', 300)) UI.watchLife();

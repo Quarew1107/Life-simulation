@@ -338,3 +338,22 @@ body:has(#modal:not(.hidden)) #tour, body:has(#report-overlay:not(.hidden)) #tou
 .cast-card > .modal-actions { position: sticky; bottom: -22px; z-index: 3; background: var(--panel); margin: 12px -24px -22px; padding: 12px 24px 16px; box-shadow: 0 -2px 0 var(--line); }
 .cast-card .field:has(#c-rel) { grid-column: 1 / -1; }
 @media (max-width: 760px) { .cast-card > .modal-actions { flex-wrap: wrap; gap: 6px; } .cast-card > .modal-actions .spacer { display: none; } .cast-card > .modal-actions button { flex: 1 1 40%; } }
+/* Year in review (js/ui/yearbook-ui.js): a card at the top middle of the map on New Year, and the same card in the archive */
+.year-card { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); z-index: 6; width: min(380px, calc(100% - 24px)); background: rgb(var(--overlay-rgb) / .95); clip-path: var(--cut-s); padding: 10px 14px 12px; font-size: 13px; }
+.year-card.in-modal { position: static; transform: none; width: auto; background: var(--panel-2); }
+.year-card .yr-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.year-card .yr-top .x { min-width: 28px; min-height: 28px; padding: 0; }
+.year-card .yr-head { margin: 6px 0 8px; font-weight: 600; line-height: 1.4; }
+.year-card .yr-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.year-card .yr-kpis div { background: var(--ink); padding: 6px 8px; display: flex; flex-direction: column; min-width: 0; }
+.year-card .yr-kpis span { font-size: 11px; color: var(--muted); }
+.year-card .yr-kpis b { font-size: 15px; }
+.year-card i { font-style: normal; font-size: 11px; }
+.year-card .up { color: var(--green, #6fcf97); } .year-card .down { color: var(--red, #ef6f6c); }
+.year-card .yr-who, .year-card .yr-mine { margin-top: 8px; line-height: 1.6; }
+.year-card .yr-brief { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+.year-card .yr-story { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--line); }
+.year-card .yr-line { display: flex; align-items: center; gap: 8px; font-size: 12px; margin-top: 4px; }
+.year-card .yr-spark { width: 90px; height: 20px; flex: none; }
+.year-card .plink { color: inherit; text-decoration: underline; cursor: pointer; }
+.year-card .yr-story ul { margin: 6px 0 0; } .year-card .yr-story li { display: block; margin-top: 3px; line-height: 1.45; } .year-card .yr-story li .muted { margin-right: 4px; }
