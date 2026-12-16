@@ -1548,7 +1548,7 @@
     if (away) {
       const there = R.towns[1].people[away.away.id], out = G.requestFate(R.towns[0], away.id);
       for (let k = 0; k < 40; k++) R.step();
-      check('Someone living in the sister town is reached there (no ghost left at home); both towns stay in order', out.w === R.towns[1] && !there.alive && !away.alive && R.towns[0].checkInvariants().length === 0 && R.towns[1].checkInvariants().length === 0, R.towns[0].checkInvariants().concat(R.towns[1].checkInvariants()).slice(0, 3).join('; '));
+      check('Someone living in the sister town is reached there (no ghost left at home); both towns stay in order', out.townIdx === 1 && !there.alive && !away.alive && R.towns[0].checkInvariants().length === 0 && R.towns[1].checkInvariants().length === 0, R.towns[0].checkInvariants().concat(R.towns[1].checkInvariants()).slice(0, 3).join('; '));
     } else check('Test needs someone who moved to the sister town', false);
   }
 
@@ -5266,6 +5266,42 @@
   }
 
   // Bugs found by the AI playtest of Dec 12 2026 (docs/playtest/scripts/r3-*.js).
+  async function eveningFixTests() {
+    print('--- Evening retest fixes (Dec 16 2026) ---', 'info');
+    // 3.13: advanced numbers have limits; the defaults and both presets still pass.
+    const V = c => LES.validateConfig(Object.assign({}, LES.DEFAULTS, c)).blockers;
+    const odd = [{ startAgeMax: 500 }, { adultAge: 5 }, { twinProb: 2 }, { gestationDays: 0 }, { rulesRev: 999 }, { startAgeMin: 40, startAgeMax: 30 }];
+    check('Nonsense advanced values are refused (founders aged 500, adults at 5, twins 200%, no pregnancy, unknown rules)', odd.every(c => V(c).length > 0), odd.filter(c => !V(c).length).map(c => JSON.stringify(c)).join(' '));
+    check('The defaults and both presets have no blockers', !V({}).length && !V(LES.PRESETS.national.values).length && !V(LES.PRESETS.classic.values).length, [...V({}), ...V(LES.PRESETS.classic.values)].join(' | '));
+    // 3.7: the engine cleans cast lists itself.
+    const C = LES.Cast, good = Object.assign(C.blank(), { id: 'a1', first: 'Aina', age: 30 });
+    const clean = C.list([null, 'x', good, { first: 'Evil', age: '<svg onload=alert(1)>', att: 'junk', look: 'junk' }]);
+    check('Cast.list keeps people, drops junk, leaves a valid entry unchanged and makes a bad one safe', C.list('junk').length === 0 && clean.length === 2 && JSON.stringify(clean[0]) === JSON.stringify(C.clean(good)) && typeof clean[1].age === 'number' && Array.isArray(clean[1].att), JSON.stringify(clean));
+    const crash = [];
+    for (const extra of [{ cast: 'junk' }, { cast: [null] }, { cast: [{ first: 'X', att: 'junk', age: '<svg>' }] }, { castArrivals: 'junk' }, { castArrivals: [null, { day: 1, specs: 'junk' }] }]) {
+      try { const w = new LES.World(Object.assign({}, LES.DEFAULTS, { seed: 'castjunk', founders: 30 }, extra)); for (let d = 0; d < 3; d++) w.step(); if (w.checkInvariants().length) crash.push(`${JSON.stringify(extra)}: invariants`); } catch (e) { crash.push(`${JSON.stringify(extra)}: ${e.message}`); }
+    }
+    check('A broken cast list in the settings (edited save) does not crash the town', !crash.length, crash.join(' | '));
+    check('A cast of more than 100 people gets a warning', LES.validateConfig(Object.assign({}, LES.DEFAULTS, { cast: Array.from({ length: 101 }, () => C.blank()) })).warnings.some(x => /cast of 101/.test(x)));
+    // 3.14: asking for Fate answers with the command and town, not the whole world.
+    const fw = new LES.World(Object.assign({}, LES.DEFAULTS, { seed: 'fate-small', founders: 30 })); fw.step();
+    const fq = LES.God.requestFate(fw, fw.living.find(p => p.adult).id);
+    check('A Fate request answers with the command and the town only', fq.command && fq.townIdx === 0 && JSON.stringify(fq).length < 500, String(JSON.stringify(fq)).length);
+    // 3.3-3.5: Malaysian words abroad.
+    const sc = LES.Scenarios.LIST.find(x => x.id === 'reset');
+    LES.Countries.ensure(Object.assign({}, LES.DEFAULTS, { country: 'cn' }));
+    const cnText = LES.localTerms ? LES.localTerms(sc.desc) : sc.desc, legend = LES.RegionMap.legend().map(x => x[1]).join(', ');
+    LES.Countries.ensure(Object.assign({}, LES.DEFAULTS, { country: 'uk' }));
+    const ukLegend = LES.RegionMap.legend()[0][1];
+    LES.Countries.ensure(LES.DEFAULTS);
+    check('Abroad, the Great Reset text and the region legend use the country\'s own words (no EPF, no Kampung)', !/EPF/.test(cnText) && !/Kampung/.test(legend) && ukLegend === 'Shared houses' && LES.RegionMap.legend()[0][1] === 'Kampung', `${cnText} | ${legend} | ${ukLegend}`);
+    const eq = LES.Scenarios.LIST.find(x => x.id === 'equal'), ew = new LES.World(Object.assign({}, LES.DEFAULTS, LES.Countries.get('uk').defaults, { country: 'uk', seed: 'eq-uk', founders: 40, scenario: 'equal' }));
+    ew.step();
+    const eqHtml = eq && eq.report ? eq.report(ew) : '';
+    LES.Countries.ensure(LES.DEFAULTS);
+    check('The Born Equal report table says "Year-1 money", not RM', eqHtml && !/\bRM\b/.test(eqHtml) && /Year-1 money/.test(eqHtml), eqHtml.slice(0, 200));
+  }
+
   async function r3FixTests() {
     print('--- Playtest round 3 fixes ---', 'info');
     // 1. A kampung-sized capital or resort has no cheapest homes: people got no home at all and the first flood crashed.
@@ -5372,106 +5408,109 @@
     out.textContent = '';
     passed = 0; failed = 0;
     const t0 = performance.now();
+    // One crashing group fails on its own; the rest still run (evening retest 3.8: a crash in Node stopped ~70 groups).
+    const grp = async (f, ...a) => { try { await f(...a); } catch (err) { failed++; print(`CRASH in ${f.name}: ${err.stack || err}`, 'fail'); } };
     try {
-      await unitTests();
-      await townTests();
-      await goalTests();
-      await foundationTests();
-      await societyTests();
-      await crimeTests();
-      await govTests();
-      await fiscalTests();
-      await scenarioTests();
-      await regionTests();
-      await castTests();
-      await countryTests();
-      await ukTests();
-      await usTests();
-      await cnTests();
-      await marketTests();
-      await phase6Tests();
-      await reportStatsTests();
-      await eduLevelTests();
-      await catCapTests();
-      await estateTests();
-      await statsDefTests();
-      await eduPlacesTests();
-      await townNameTests();
-      await spectatorTests();
-      await fateTests();
-      await explainTests();
-      await mobilityTests();
-      await expansionTests();
-      await payTests();
-      await nameTests();
-      await compareTests();
-      await peopleArtTests();
-      await roomTests();
-      await memoryTests();
-      await homeKindTests();
-      await publicRoomTests();
-      await townArtTests();
-      await momentTests();
-      await friendTests();
-      await coupleTests();
-      await councilVoteTests();
-      await housingTests();
-      await playHomeTests();
-      await bizStaffTests();
-      await playStaffTests();
-      await sportTests();
-      await sportCareerTests();
-      await sportCompTests();
-      await playSportTests();
-      await sportArtTests();
-      await playSportMomentTests();
-      await seasonsTests();
-      await festivalTests();
-      await floodTests();
-      await playFestivalTests();
-      await festivalArtTests();
-      await tiesTests();
-      await playTiesTests();
-      await talentTests();
-      await playTalentTests();
-      await playTalentMomentTests();
-      await talentArtTests();
-      await buildingArtTests();
-      await crimeRevTests();
-      await wealthRevTests();
-      await founderTests();
-      await populationTests();
-      await i18nTests();
-      await playerTests();
-      await playCommandTests();
-      await playUiTests();
-      await playBabyTests();
-      await playChildTests();
-      await playTeenTests();
-      await playAdultTests();
-      await playFamilyTests();
-      await playSocietyTests();
-      await playWellbeingTests();
-      await playSeniorTests();
-      await playControlsTests();
-      await playFlowTests();
-      await playCatalogTests();
-      await playPacingTests();
-      await playMatrixTests();
-      await playtestFixTests();
-      await playInsideTests();
-      await playMoveTests();
-      await playTalentPathTests();
-      await playPressureTests();
-      await playSportCityTests();
-      await heldTests();
-      await i18nSentenceTests();
-      await tileTests();
-      await realTownTests();
-      await r3FixTests();
-      await overnightFixTests();
-      await determinism();
-      await invariantSweep(3, 60);
+      await grp(unitTests);
+      await grp(townTests);
+      await grp(goalTests);
+      await grp(foundationTests);
+      await grp(societyTests);
+      await grp(crimeTests);
+      await grp(govTests);
+      await grp(fiscalTests);
+      await grp(scenarioTests);
+      await grp(regionTests);
+      await grp(castTests);
+      await grp(countryTests);
+      await grp(ukTests);
+      await grp(usTests);
+      await grp(cnTests);
+      await grp(marketTests);
+      await grp(phase6Tests);
+      await grp(reportStatsTests);
+      await grp(eduLevelTests);
+      await grp(catCapTests);
+      await grp(estateTests);
+      await grp(statsDefTests);
+      await grp(eduPlacesTests);
+      await grp(townNameTests);
+      await grp(spectatorTests);
+      await grp(fateTests);
+      await grp(explainTests);
+      await grp(mobilityTests);
+      await grp(expansionTests);
+      await grp(payTests);
+      await grp(nameTests);
+      await grp(compareTests);
+      await grp(peopleArtTests);
+      await grp(roomTests);
+      await grp(memoryTests);
+      await grp(homeKindTests);
+      await grp(publicRoomTests);
+      await grp(townArtTests);
+      await grp(momentTests);
+      await grp(friendTests);
+      await grp(coupleTests);
+      await grp(councilVoteTests);
+      await grp(housingTests);
+      await grp(playHomeTests);
+      await grp(bizStaffTests);
+      await grp(playStaffTests);
+      await grp(sportTests);
+      await grp(sportCareerTests);
+      await grp(sportCompTests);
+      await grp(playSportTests);
+      await grp(sportArtTests);
+      await grp(playSportMomentTests);
+      await grp(seasonsTests);
+      await grp(festivalTests);
+      await grp(floodTests);
+      await grp(playFestivalTests);
+      await grp(festivalArtTests);
+      await grp(tiesTests);
+      await grp(playTiesTests);
+      await grp(talentTests);
+      await grp(playTalentTests);
+      await grp(playTalentMomentTests);
+      await grp(talentArtTests);
+      await grp(buildingArtTests);
+      await grp(crimeRevTests);
+      await grp(wealthRevTests);
+      await grp(founderTests);
+      await grp(populationTests);
+      await grp(i18nTests);
+      await grp(playerTests);
+      await grp(playCommandTests);
+      await grp(playUiTests);
+      await grp(playBabyTests);
+      await grp(playChildTests);
+      await grp(playTeenTests);
+      await grp(playAdultTests);
+      await grp(playFamilyTests);
+      await grp(playSocietyTests);
+      await grp(playWellbeingTests);
+      await grp(playSeniorTests);
+      await grp(playControlsTests);
+      await grp(playFlowTests);
+      await grp(playCatalogTests);
+      await grp(playPacingTests);
+      await grp(playMatrixTests);
+      await grp(playtestFixTests);
+      await grp(playInsideTests);
+      await grp(playMoveTests);
+      await grp(playTalentPathTests);
+      await grp(playPressureTests);
+      await grp(playSportCityTests);
+      await grp(heldTests);
+      await grp(i18nSentenceTests);
+      await grp(tileTests);
+      await grp(realTownTests);
+      await grp(r3FixTests);
+      await grp(eveningFixTests);
+      await grp(overnightFixTests);
+      await grp(determinism);
+      await grp(invariantSweep, 3, 60);
     } catch (err) {
       failed++;
       print(`CRASH: ${err.stack || err}`, 'fail');
@@ -5480,6 +5519,6 @@
     document.title = failed ? `FAILED ${failed}` : `PASSED ${passed}`;
   }
 
-  window.LES_TESTS = { runAll, realTownTests, r3FixTests, overnightFixTests, playtestFixTests, playInsideTests, playMoveTests, playTalentPathTests, playPressureTests, playSportCityTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
+  window.LES_TESTS = { runAll, realTownTests, r3FixTests, eveningFixTests, overnightFixTests, playtestFixTests, playInsideTests, playMoveTests, playTalentPathTests, playPressureTests, playSportCityTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
   if (/[?&]autorun\b/.test(location.search)) runAll(); // e.g. headless: tests.html?autorun
 })(globalThis.LES);
