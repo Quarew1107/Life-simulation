@@ -39,6 +39,7 @@
     if (e.rose || e.fell) h += `<div class="yr-who">${e.rose ? `<div>▲ ${esc(T('yr.rose'))} ${name(w, e.rose.pid)} <span class="up">+${U.fmtMoney(e.rose.d)}</span></div>` : ''}${e.fell ? `<div>▼ ${esc(T('yr.fell'))} ${name(w, e.fell.pid)} <span class="down">−${U.fmtMoney(-e.fell.d)}</span></div>` : ''}</div>`;
     if (e.mine && e.mine.moments.length && w.people[e.mine.pid]) h += `<div class="yr-mine">${esc(T('yr.mine', { name: w.people[e.mine.pid].first, age: e.mine.age }))} ${esc(e.mine.moments.map(m => T(`moment.${m.kind}`, m.params)).join(' · '))}</div>`;
     h += `<div class="yr-brief">${esc(T('yr.brief', { born: e.born, died: e.died, biz: e.biz, rec: e.records }))}</div>`;
+    if (e.health && LES.Health) h += `<div class="yr-brief">${esc(Object.entries(e.health).map(([k, b]) => `${T(`hl.k.${k}`)}: ${T(`hl.w.${LES.Health.WORDS[k][b]}`)}`).join(' · '))}</div>`; // (the town-health words that year)
     // Every 5 years: the story so far.
     if (e.year % 5 === 0) {
       const rows = w.history.filter(r => r.day <= e.day), step = Math.max(1, Math.floor(rows.length / 24)), pick = rows.filter((r, k) => k % step === 0 || k === rows.length - 1);

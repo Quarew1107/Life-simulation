@@ -72,6 +72,7 @@
     // Play a Life: your character's big moments this year.
     const s = w.player, me = s && LES.Player && LES.Player.person && LES.Player.person(w);
     if (me && s.moments) e.mine = { pid: me.id, age: Math.floor(P.age(w, me)), moments: s.moments.filter(m => m.day >= start && m.day <= end && m.big).slice(-3).map(m => ({ kind: m.kind, params: m.params })) };
+    if (LES.Health) e.health = Object.fromEntries(LES.Health.measure(w).map(m => [m.key, m.band])); // the town-health words that year (screen module; absent in Node)
     yb.push(e);
   };
   // The biggest stories of the last n years (for "The story so far").

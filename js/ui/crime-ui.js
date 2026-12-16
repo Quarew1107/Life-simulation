@@ -33,7 +33,7 @@
     const vic = st.victimsByClass, vicTotal = Object.values(vic).reduce((a, b) => a + b, 0) || 1;
     el.innerHTML = `
       <div class="stat-grid">
-        <div class="stat"><div class="v">${f0(rates.index)}</div><div class="l">${t('cr.s.index', { country: G(LES.Countries.pack.name), ref: CR.REF.index })}${k !== 1 ? ` ×${k}` : ''})</div></div>
+        ${((hm) => (hm ? `<div class="stat hl-${hm.band === 0 ? 'good' : hm.band === 1 ? 'mid' : 'bad'}"><div class="v">${esc(LES.Health.word(hm))}</div><div class="l">${esc(hm.num)} · ${t('cr.s.index', { country: G(LES.Countries.pack.name), ref: CR.REF.index })}${k !== 1 ? ` ×${k}` : ''}): ${f0(rates.index)}</div></div>` : `<div class="stat"><div class="v">${f0(rates.index)}</div><div class="l">${t('cr.s.index', { country: G(LES.Countries.pack.name), ref: CR.REF.index })}${k !== 1 ? ` ×${k}` : ''})</div></div>`))(LES.Health && LES.Health.measure(w).find(m => m.key === 'safety'))}
         <div class="stat"><div class="v">${prisoners.length}</div><div class="l">${t('cr.s.prison', { n: inRehab.length })}</div></div>
         <div class="stat"><div class="v">${users}</div><div class="l">${t('cr.s.users')}</div></div>
         <div class="stat"><div class="v">${st.total.murder || 0}</div><div class="l">${t('cr.s.murders')}</div></div>
