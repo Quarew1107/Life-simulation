@@ -5241,6 +5241,13 @@
     check('Damaged saves (no random streams, counts or day; impossible days) are refused; good ones and a text version number load',
       ['rng', 'counts', 'day', 'day1e9', 'dayNeg'].every(k => res[k] === 'refused') && res.version === 'loaded' && res.ok === 'loaded', JSON.stringify(res));
     LES.Countries.ensure(LES.DEFAULTS);
+    // Cast import: anything in a file is made safe and well-typed; a valid entry is unchanged.
+    const sorted = o => JSON.stringify(o, (k, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map(x => [x, v[x]])) : v));
+    const good = Object.assign(LES.Cast.blank(), { id: 'c1', first: 'Siti', last: 'Aminah', age: 30, cash: 25000 });
+    const evil = LES.Cast.clean({ id: 'x"><img>', first: '<img src=x onerror=alert(1)>', age: '25"><img>', att: [5, 5, 5, 5, 5, '<b>'], pers: { dis: '1e9' }, look: { hair: 'red;x' }, parents: ['"><i>', 'c1', 'c2', 'c3'], cash: 1e12 });
+    check('Imported cast entries are made safe: plain names, numbers in range, safe ids and colours; a valid entry is unchanged',
+      sorted(LES.Cast.clean(good)) === sorted(good) && ![evil.first, evil.last, evil.id, ...evil.parents].some(x => /[<>"']/.test(x)) && evil.age === 25 && evil.att[5] === 5 && evil.pers.dis === 100
+        && evil.look.hair === LES.Cast.blank().look.hair && evil.id === '' && evil.cash === 1e9 && evil.parents.join() === 'c1,c2' && LES.Cast.clean('nope') === null, JSON.stringify(evil));
   }
 
   // Bugs found by the AI playtest of Dec 12 2026 (docs/playtest/scripts/r3-*.js).
