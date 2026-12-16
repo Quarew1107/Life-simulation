@@ -65,6 +65,7 @@
 
   // Translate a key. Falls back to English, then to the key (recorded once in I.missing()).
   I.t = function (key, params) {
+    if (params && params.vr && /^ev\.[^.]+\.(title|body)$/.test(key) && (I.has(`${key}.v${params.vr}`) || I.has(`${key}.v${params.vr}`, 'en'))) key = `${key}.v${params.vr}`; // (another wording of a moment that comes back: Player.VARIANTS)
     let s = pick((dict[lang] || {})[key], params, lang);
     if (s === null) {
       s = pick(dict.en[key], params, 'en');
