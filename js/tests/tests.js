@@ -5266,6 +5266,24 @@
   }
 
   // Bugs found by the AI playtest of Dec 12 2026 (docs/playtest/scripts/r3-*.js).
+  async function healthTests() {
+    print('--- Town health strip (Dec 2026) ---', 'info');
+    const D = LES.DEFAULTS, H = LES.Health;
+    check('Bands: below the first limit is good, below the second middling, else bad', H.band(0.5, 0.8, 1.5) === 0 && H.band(1, 0.8, 1.5) === 1 && H.band(2, 0.8, 1.5) === 2 && H.band(0.8, 0.8, 1.5) === 1);
+    // Reading only: the town is the same with or without the strip (the yearbook stores its words each year).
+    const run = async (on, extra) => { const keep = LES.Health; if (!on) LES.Health = undefined; try { const w = new LES.World(Object.assign({ seed: 'hl-same', founders: 120 }, extra || D)); for (let d = 0; d < 2 * 365; d++) { w.step(); if (d % 365 === 0) await yieldUI(); } return w; } finally { LES.Health = keep; } };
+    const a = await run(true), b = await run(false);
+    check('The health strip changes nothing in the town', a.hash() === b.hash() && a.feed.length === b.feed.length && !!a.yearbook[1].health && !b.yearbook[1].health);
+    const ms = H.measure(a), keys = ms.map(m => m.key).join();
+    check('A town today has all five chips, each with a word and a number', keys === 'safety,prison,jobs,money,mood' && ms.every(m => H.WORDS[m.key][m.band] && m.num && !/hl\./.test(H.word(m) + m.num)), keys);
+    const html = LES.UI.healthHtml(a);
+    check('The strip draws five chips that open their tabs', (html.match(/class="hl-chip/g) || []).length === 5 && /data-tab="crime"/.test(html) && /data-tab="gov"/.test(html));
+    // Classic rules (no crime, no government): those chips are left out.
+    const c = await run(true, Object.assign({}, D, LES.PRESETS.classic.values));
+    const ck = H.measure(c).map(m => m.key);
+    check('Classic rules: no safety, prison or finances chips', !ck.includes('safety') && !ck.includes('prison') && !ck.includes('money') && ck.includes('mood'), ck.join());
+  }
+
   async function yearbookTests() {
     print('--- Year in review (Dec 2026) ---', 'info');
     const D = LES.DEFAULTS;
@@ -5637,6 +5655,7 @@
       await grp(eveningDecisionTests);
       await grp(recordsTests);
       await grp(yearbookTests);
+      await grp(healthTests);
       await grp(overnightFixTests);
       await grp(determinism);
       await grp(invariantSweep, 3, 60);
@@ -5648,6 +5667,6 @@
     document.title = failed ? `FAILED ${failed}` : `PASSED ${passed}`;
   }
 
-  window.LES_TESTS = { runAll, realTownTests, r3FixTests, eveningFixTests, eveningPlayTests, eveningDecisionTests, recordsTests, yearbookTests, overnightFixTests, playtestFixTests, playInsideTests, playMoveTests, playTalentPathTests, playPressureTests, playSportCityTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
+  window.LES_TESTS = { runAll, realTownTests, r3FixTests, eveningFixTests, eveningPlayTests, eveningDecisionTests, recordsTests, yearbookTests, healthTests, overnightFixTests, playtestFixTests, playInsideTests, playMoveTests, playTalentPathTests, playPressureTests, playSportCityTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
   if (/[?&]autorun\b/.test(location.search)) runAll(); // e.g. headless: tests.html?autorun
 })(globalThis.LES);
