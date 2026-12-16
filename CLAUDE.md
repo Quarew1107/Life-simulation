@@ -66,6 +66,12 @@ those first.
   layout, cast creator; (3) 10 new life moments (`js/sim/player-moments-more.js`: ages 3-5 and seniors) and other wordings
   for 4 repeated moments (`Pl.VARIANTS`). Not done: the report's other 27 events (5B-5D, 5F); `tools/headless.js` fix is
   untested (no Node here). The owner asks before every push.
+- **Dec 16 2026 (evening): the owner's evening retest report, Batches 1-3 done** (plan `docs/EVENING_FIX_PLAN.md`; the owner approved
+  all my recommendations for its 7 decisions; full suite 1013/1013, no stored value moved): (1) first-load setup inert, country words abroad,
+  engine-side cast cleaning, settings ranges, phone setup bar, test groups isolated; (2) Play a Life repeats back off, clinic/grandchild gated,
+  elderly-neighbour storyteller; (3) dead `ev.*` copies removed: **edit moment texts only in `js/i18n/<lang>-moments.js`**. Next in the plan:
+  the approved decisions (cast RM1bn = sandbox, born-here vs moved-here line, death causes in news, child players' families stay / adults
+  asked before moving), then the "do soon" ideas one at a time with a demo. Prison calibration only with the owner's yes (moves fingerprints).
 - **Waiting on the owner (Dec 16):** installing Node; the skip-nights default; the Zakat fund outside Malaysia; four balance
   questions (RM100M goal reachability, RM1bn cast founders, prisoners 2-3x target, towns shrinking in long runs).
 - **Dec 11 2026:** all 13 short sound effects made by code and in the game (`tools/make-sfx.py`, compare on
