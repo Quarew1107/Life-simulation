@@ -43,6 +43,9 @@
     return o;
   };
   const ADULT = 18;
+  // A cast list as the engine uses it: cleaned here too, not only on the screens, so an edited save or stored settings
+  // cannot crash the town (evening retest 3.7). Valid entries come out unchanged.
+  Cast.list = x => (Array.isArray(x) ? x.map(Cast.clean).filter(Boolean) : []);
 
   // Group specs into households (connected by partner or parent links), in list order.
   Cast.households = function (specs) {
@@ -186,14 +189,14 @@
 
   // Founders chosen on the setup screen (called while the world is built).
   Cast.founders = function (w) {
-    for (const g of Cast.households(w.cfg.cast || [])) {
+    for (const g of Cast.households(Cast.list(w.cfg.cast))) {
       const people = Cast.addGroup(w, g, true);
       if (w.cfg.playCast) g.forEach((s, i) => { if (s.id === w.cfg.playCast && people[i]) w.playCastPid = people[i].id; }); // Play a Life: who you play
     }
   };
   // Where arrivals are recorded: the region's shared settings (with the town) or the world's.
   const owner = w => (w.region ? w.region.base : w.cfg), townOf = w => w.townIdx || 0;
-  const mine = w => (owner(w).castArrivals || []).filter(a => (a.town || 0) === townOf(w));
+  const mine = w => (Array.isArray(owner(w).castArrivals) ? owner(w).castArrivals : []).filter(a => a && typeof a === 'object' && (a.town || 0) === townOf(w));
   // Add a household during a run: they arrive now and are recorded in the settings.
   Cast.arrive = function (w, specs) {
     const o = owner(w);
@@ -207,7 +210,8 @@
     while ((w.castDone || 0) < list.length && list[w.castDone || 0].day <= w.day) {
       const a = list[w.castDone || 0];
       w.castDone = (w.castDone || 0) + 1;
-      Cast.addGroup(w, a.specs, false);
+      const g = Cast.list(a.specs);
+      if (g.length) Cast.addGroup(w, g, false);
     }
   };
   // One person on their own (kept for older callers).

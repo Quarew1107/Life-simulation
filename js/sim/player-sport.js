@@ -61,7 +61,7 @@
     TAKE_UP_SPORT: {
       hours: 1, cooldown: 30, minAge: 7, maxAge: 60, key: a => `sport:${a.sport}`,
       check(w, p, a) { return !on(w) ? 'off' : !SP.BY_ID[a.sport] ? 'bad_args' : active(p) && p.sport.id === a.sport ? 'already' : null; },
-      params(w, p, a) { return { sport: { key: `sport.${a.sport}` } }; },
+      params(w, p, a) { return SP.BY_ID[a.sport] ? { sport: { key: `sport.${a.sport}` } } : {}; }, // (no 'sport.undefined' when the sport is missing: evening retest)
       run(w, p, a) {
         const old = p.sport, same = old && old.id === a.sport;
         if (active(p)) SP.stop(w, p);

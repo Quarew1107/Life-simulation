@@ -39,7 +39,7 @@
     if (st.pending.some(c => c.kind === 'FATE' && c.target === r.p.id)) return { error: 'Fate is already on its way for this person.' };
     const command = { id: `${r.w.townIdx || 0}-${st.nextId++}`, kind: 'FATE', target: r.p.id, requestedDay: r.w.day, status: 'pending' };
     st.pending.push(command);
-    return { command, w: r.w };
+    return { command, townIdx: r.w.townIdx || 0 }; // (not the whole world: saving the answer dumped megabytes, evening retest 3.14)
   };
   // Called at the start of World.step: carry out queued commands once, re-checking each target.
   G.apply = function (w) {

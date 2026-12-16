@@ -981,6 +981,8 @@ LES.I18n.sentences('zh-Hans', [
   [/^High birth rate over a long horizon may produce a very large population\.$/, '长时间的高出生率可能产生非常庞大的人口。'],
   [/^Harsh rules: abandoned children and people who cannot afford food can die\.$/, '严酷规则：被遗弃的孩子和买不起食物的人可能会死。'],
   [/^Very long runs use more memory for life histories\.$/, '很长的运行会为人生记录占用更多内存。'],
+  [/^A cast of (\d+) people is large: they may outnumber the other founders and change the whole town\.$/, '{1} 人的角色阵容很大：他们可能多过其他创始居民，改变整个城镇。'],
+  [/^Founder ages: min must be <= max\.$/, '创始居民年龄：最小值必须小于或等于最大值。'],
   [/^(.+) map is small for (\d+) founders; homes will be crowded and rents high\.$/, '{1}地图对 {2} 名创始居民来说太小；住房会拥挤，租金会很高。'],
   [/^Inflation above 10%\/yr erodes savings fast; wages only partly keep up\.$/, '每年超过 10% 的通胀会迅速侵蚀储蓄；工资只能部分跟上。'],
   [/^Nominal goal \+ inflation: the goal gets much easier in later generations\.$/, '名义目标 + 通胀：目标在后代会容易得多。'],

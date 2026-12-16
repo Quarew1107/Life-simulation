@@ -41,7 +41,7 @@
   LES.makeRegion = function (cfg) {
     const n = LES.regionFounders(cfg);
     return new Region(cfg, n.map((f, i) => ({ name: LES.TOWN_NAMES[i], townName: LES.TOWN_NAMES[i], founders: f, seed: i ? `${cfg.seed}~${i + 1}` : cfg.seed, townType: cfg[`town${i + 1}Type`] || 'mixed',
-      cast: (cfg.cast || []).filter(s => (s.town || 0) === i) })));
+      cast: (Array.isArray(cfg.cast) ? cfg.cast : []).filter(s => s && (s.town || 0) === i) })));
   };
 
   class Region {

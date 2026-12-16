@@ -260,6 +260,8 @@ LES.I18n.sentences('ko', [
   [/^High birth rate over a long horizon may produce a very large population\.$/, '장기간 높은 출산율은 매우 큰 인구를 만들 수 있습니다.'],
   [/^Harsh rules: abandoned children and people who cannot afford food can die\.$/, '가혹한 규칙에서는 버려진 아이와 음식을 살 수 없는 주민이 사망할 수 있습니다.'],
   [/^Very long runs use more memory for life histories\.$/, '아주 긴 시뮬레이션은 인생 기록에 메모리를 더 많이 사용합니다.'],
+  [/^A cast of (\d+) people is large: they may outnumber the other founders and change the whole town\.$/, '{1}명의 캐스트는 많습니다. 다른 창립 주민보다 많아져 마을 전체가 달라질 수 있습니다.'],
+  [/^Founder ages: min must be <= max\.$/, '창립 주민 나이: 최솟값은 최댓값 이하여야 합니다.'],
   [/^(.+) map is small for (\d+) founders; homes will be crowded and rents high\.$/, '{1} 지도는 창립 주민 {2}명에 비해 작습니다. 주택이 과밀해지고 월세가 높아집니다.'],
   [/^Inflation above 10%\/yr erodes savings fast; wages only partly keep up\.$/, '연 10% 넘는 물가상승률은 저축을 빠르게 잠식하며 임금은 일부만 따라갑니다.'],
   [/^Nominal goal \+ inflation: the goal gets much easier in later generations\.$/, '명목 목표와 인플레이션을 함께 적용하면 후대가 목표를 달성하기 훨씬 쉬워집니다.'],

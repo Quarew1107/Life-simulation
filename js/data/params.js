@@ -262,6 +262,17 @@
     const numeric = ['softmaxT', 'successSlope', 'xpBonus', 'successMin', 'successMax', 'catBase', 'catGap', 'catCap', 'shiftsPerMonth', 'vacancyRate', 'twinProb', 'adultAge'];
     for (const k of numeric) if (!isNum(cfg[k])) blockers.push(`${k}: must be a finite number.`);
     if (isNum(cfg.softmaxT) && (cfg.softmaxT < 0.05 || cfg.softmaxT > 3)) blockers.push('Decision randomness (softmaxT) must be 0.05-3.');
+    // Advanced numbers that are not on the setup screen get sensible limits too (evening retest 3.13: founders aged 500,
+    // adults at 5 or twins 200% were accepted). A missing value (older saves) is left to the defaults.
+    const RANGES = { startAgeMin: [16, 90], startAgeMax: [16, 90], successSlope: [0, 5], xpBonus: [0, 2], successMin: [0, 1], successMax: [0, 1], shiftsPerMonth: [1, 28],
+      vacancyRate: [0, 20], vacancyDaysMin: [0, 365], vacancyDaysMax: [0, 365], twinProb: [0, 0.2], adultAge: [14, 25], birthSpacingDays: [60, 2000], gestationDays: [150, 320], rulesRev: [1, LES.DEFAULTS.rulesRev] };
+    for (const [k, [lo, hi]] of Object.entries(RANGES)) {
+      const v = cfg[k];
+      if (v === undefined || (numeric.includes(k) && !isNum(v))) continue;
+      if (!isNum(v)) blockers.push(`${k}: must be a finite number.`);
+      else if (v < lo || v > hi) blockers.push(`${k}: must be between ${lo.toLocaleString()} and ${hi.toLocaleString()}.`);
+    }
+    if (isNum(cfg.startAgeMin) && isNum(cfg.startAgeMax) && cfg.startAgeMin > cfg.startAgeMax) blockers.push('Founder ages: min must be <= max.');
     if (cfg.successMin >= cfg.successMax) blockers.push('Minimum success chance must be below maximum.');
     if (isNum(cfg.catCap) && (cfg.catCap < 0 || cfg.catCap > 1)) blockers.push('Catastrophe cap (catCap) must be 0-1.');
     if (isNum(cfg.catBase) && isNum(cfg.catCap) && (cfg.catBase < 0 || cfg.catBase > cfg.catCap)) blockers.push('Catastrophe base chance (catBase) must be 0 up to the cap.');
@@ -289,6 +300,7 @@
       if (cfg.fertility === 'custom' && cfg.tfr > 3) warnings.push(`${cfg.tfr} children per woman is very high: the population will grow fast, homes will be crowded and the game will slow down.`);
       if (cfg.safetyNet === 'off') warnings.push('Harsh rules: abandoned children and people who cannot afford food can die.');
       if (cfg.horizonYears > 200) warnings.push('Very long runs use more memory for life histories.');
+      if (Array.isArray(cfg.cast) && cfg.cast.length > 100) warnings.push(`A cast of ${cfg.cast.length} people is large: they may outnumber the other founders and change the whole town.`); // (evening retest 3.7)
       const msz = LES.MAP_SIZES[LES.MAP_ALIASES[cfg.mapSize] || cfg.mapSize];
       if (cfg.mapSize !== 'auto' && msz && cfg.founders > msz.maxFounders) warnings.push(`${msz.name} map is small for ${cfg.founders} founders; homes will be crowded and rents high.`);
       if (cfg.inflMax > 10) warnings.push('Inflation above 10%/yr erodes savings fast; wages only partly keep up.');
