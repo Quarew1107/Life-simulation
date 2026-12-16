@@ -143,6 +143,7 @@
         if (!modal.contains(document.activeElement)) { const f = modal.querySelector('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'); if (f) f.focus({ preventScroll: true }); }
       } else if (!open && appRoot.inert) {
         appRoot.inert = false;
+        $('modal-card').classList.remove('cast-card');
         if (opener && opener.isConnected && !opener.getClientRects().length) { const pp = POPS.find(([, p]) => $(p).contains(opener)); opener = pp ? $(pp[0]) : null; } // (opened from a menu that has closed: its button)
         if (opener && opener.isConnected && !opener.closest('[inert]')) opener.focus({ preventScroll: true });
         opener = null;

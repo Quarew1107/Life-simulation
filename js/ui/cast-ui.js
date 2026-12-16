@@ -42,7 +42,7 @@
     const roster = load(), spec = idx >= 0 && roster[idx] ? JSON.parse(JSON.stringify(roster[idx])) : Object.assign(LES.Cast.blank(), { id: uid() });
     const others = roster.filter(o => o.id !== spec.id);
     const card = $('modal-card');
-    card.classList.add('wide');
+    card.classList.add('wide', 'cast-card'); card.scrollTop = 0; // (cast-card: the title and buttons stay in view, overnight report)
     const f = (k, html) => `<div class="field"><label>${t(`ca.${k}`)}</label>${html}</div>`, lk = (k, html) => `<label>${t(`ca.${k}`)} ${html}</label>`;
     card.innerHTML = `<h1>${t(idx >= 0 ? 'ca.edit' : 'ca.create')}</h1><p class="lead">${t('ca.lead')}</p>
       <div class="cast-grid">

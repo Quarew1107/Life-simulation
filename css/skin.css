@@ -328,3 +328,10 @@ body:has(#modal:not(.hidden)) #tour, body:has(#report-overlay:not(.hidden)) #tou
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
 }
+/* The goal chip says what its bar measures (overnight report). */
+.goal .goal-next { font-size: 11px; color: var(--muted); margin-top: 3px; }
+/* The cast creator (overnight report LES-03): its title and buttons stay in view while the form scrolls. */
+.cast-card > h1 { position: sticky; top: -22px; z-index: 3; background: var(--panel); margin: -22px -24px 6px; padding: 18px 24px 8px; box-shadow: 0 2px 0 var(--line); }
+.cast-card > .modal-actions { position: sticky; bottom: -22px; z-index: 3; background: var(--panel); margin: 12px -24px -22px; padding: 12px 24px 16px; box-shadow: 0 -2px 0 var(--line); }
+.cast-card .field:has(#c-rel) { grid-column: 1 / -1; }
+@media (max-width: 760px) { .cast-card > .modal-actions { flex-wrap: wrap; gap: 6px; } .cast-card > .modal-actions .spacer { display: none; } .cast-card > .modal-actions button { flex: 1 1 40%; } }
