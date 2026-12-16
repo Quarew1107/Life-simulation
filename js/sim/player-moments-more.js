@@ -33,8 +33,26 @@
     const q = p.partnerId !== null ? w.people[p.partnerId] : null; if (near(q)) return q;
     const s = st(w), f = (s.friends || []).map(x => w.people[x.id]).filter(near); return f.length ? f[0] : null;
   };
-  const grandchild = (w, p) => { const l = p.children.flatMap(id => w.people[id].children).map(id => w.people[id]).filter(q => near(q) && P.age(w, q) >= 5 && P.age(w, q) < 24); return l.length ? l[(w.day / 30 | 0) % l.length] : null; };
+  // A grandchild at a milestone: starting school (6), finishing primary (12) or secondary school (17); a window of about
+  // two months each (evening retest: 'a grandchild's day' fired 14 times in one life when any grandchild aged 5-23 would do).
+  const MILESTONES = [6, 12, 17];
+  const grandchild = (w, p) => { const l = p.children.flatMap(id => w.people[id].children).map(id => w.people[id]).filter(q => near(q) && MILESTONES.some(a => P.age(w, q) >= a && P.age(w, q) < a + 0.17)); return l.length ? l[(w.day / 30 | 0) % l.length] : null; };
+  // Who tells the old story (CH-303): a grandparent in town, else an elderly neighbour (60+) from the same building or the
+  // next homes along. Founders' children have no grandparents in town, so Grandma's story never came (evening retest 3.10).
+  const storyteller = (w, p) => {
+    const g = p.parents.flatMap(id => w.people[id].parents).map(id => w.people[id]).filter(q => q && q.alive && !q.away);
+    if (g.length) return { q: g[(w.day / 30 | 0) % g.length], kin: true };
+    if (p.homeId < 0) return null;
+    let best = null, bd = 3;
+    for (const q of w.living) {
+      if (!near(q) || q.homeId < 0 || P.age(w, q) < 60 || p.parents.includes(q.id)) continue;
+      const d = Math.abs(q.homeId - p.homeId);
+      if (d < bd || (d === bd && best && q.id < best.id)) { best = q; bd = d; }
+    }
+    return best ? { q: best, kin: false } : null;
+  };
   Object.assign(Pl.CONDITIONS, {
+    storyteller: (w, p) => !!storyteller(w, p),
     seniorCheck: (w, p) => P.age(w, p) >= 62 && !p.inst, // (health in this engine stays high until illness, so the clinic visit comes with age)
     friendDied: (w, p) => !!deadFriend(w, p),
     careTalk: (w, p) => P.age(w, p) >= 68 && !!carePerson(w, p),
@@ -42,6 +60,7 @@
     bigHouseAlone: (w, p) => !!p.own && p.isHead && p.partnerId === null && p.tiers.housing > 0,
   });
   Object.assign(Pl.PARAMS, {
+    storyteller: (w, p) => { const t = storyteller(w, p); return t ? { other: P.name(t.q), vr: t.kin ? 0 : 1 } : { other: '' }; }, // (vr 1: the neighbour's wording of the title)
     deadFriend: (w, p) => { const q = deadFriend(w, p); return { other: q ? P.name(q) : '' }; },
     carePerson: (w, p) => { const q = carePerson(w, p); return { other: q ? P.name(q) : '' }; },
     grandchild: (w, p) => { const q = grandchild(w, p); return { other: q ? P.name(q) : '' }; },
@@ -58,7 +77,7 @@
       { req: 'ASK_CARE', target: 'care', happy: 2 },
       { happy: 1, trait: ['kind'] },
       { stress: -2, trait: ['careful'] }], { chance: 0.25, cooldown: 300 }),
-    M('CH-303', 'child', 3, 5.99, 'grandparent', 'grandparent', [ // Grandma's story, again
+    M('CH-303', 'child', 3, 5.99, 'storyteller', 'storyteller', [ // Grandma's story, again
       { grow: 'INT', stress: 1, mem: 'grandma_story' },
       { grow: 'CHA', happy: 2 },
       { energy: 4, bond: [['other', 3]] }], { chance: 0.3, cooldown: 240 }),
@@ -74,7 +93,7 @@
     M('SE-301', 'senior', 62, 120, 'seniorCheck', null, [ // the clinic queue and a new diagnosis
       { cost: 0.05, health: 6, energy: -1 },
       { happy: 2, stress: -1, mem: 'traditional_remedy' },
-      { happy: 1, health: -3, mem: 'ignored_doctor' }], { imp: 2, chance: 0.12, cooldown: 900 }),
+      { happy: 1, health: -3, mem: 'ignored_doctor' }], { imp: 2, chance: 0.2, cooldown: 1825 }), // (about once in five years, then less: evening retest saw it 12 times in a life)
     M('SE-302', 'senior', 60, 120, 'friendDied', 'deadFriend', [ // an old friend has died
       { energy: -3, happy: -3, rep: 1, mem: 'lost_friend' },
       { happy: -2, stress: 1, mem: 'sent_condolences' },
