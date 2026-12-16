@@ -797,7 +797,7 @@
       'my-save': '93a0eff009e13bbf0631071fc098447a',
     };
     // 4a.6: the report names the drug policy instead of printing its key; 4b.1: a Country row in the settings table and "Today's rules".
-    const REPORT = { 'my-default': 'e04ed130', 'my-pandemic-lawless': 'd3e7b5fb', 'my-region': 'ff70afd8' }; // Dec 11 2026, owner approved: the last tip says Town -> Overview, not the Stats tab (before: 3dd8644c, 3a0930ad, 20db8eae). Earlier: Nov 2026 review task 3 (styling only: pixel headings, the app's dark colours, font link, download link freed; before: ab1b27f1, f1c1593e, b2dad035). Nov 2026: 'Town name' moved up the settings table (main setup page). Before that, C07 (report text only): sustained-mobility status and the four wealth origins (before: 6d4336bf, 53df8f5a, 1373d1e7). // C10 (report text only, engine fingerprints unchanged): 'How to read this', softer cause wording (before: caaeab0d, b9679882, 5a42d376). C08: a 'Town name' row in the settings table (before: 552b2b16, bca4204f, 821ba9a8). C06: new histories (rules revision 4). // C01 (report text only, engine fingerprints unchanged): tie-aware Spearman, n/a values, inheritance wording. Before C01: f66c05b8, 62c7b2a, cb8afa3d. Phase 6.2: official figures, work and business, the paper; // 4b.3: a 'Starting wealth by group' row; Phase 6: new histories and a 'Business and job markets' row
+    const REPORT = { 'my-default': '8aac3560', 'my-pandemic-lawless': '2374f363', 'my-region': '91a09e72' }; // Dec 16 2026, owner approved: the economy paragraph adds the born-here vs moved-here line (before: e04ed130, d3e7b5fb, ff70afd8). Dec 11 2026, owner approved: the last tip says Town -> Overview, not the Stats tab (before: 3dd8644c, 3a0930ad, 20db8eae). Earlier: Nov 2026 review task 3 (styling only: pixel headings, the app's dark colours, font link, download link freed; before: ab1b27f1, f1c1593e, b2dad035). Nov 2026: 'Town name' moved up the settings table (main setup page). Before that, C07 (report text only): sustained-mobility status and the four wealth origins (before: 6d4336bf, 53df8f5a, 1373d1e7). // C10 (report text only, engine fingerprints unchanged): 'How to read this', softer cause wording (before: caaeab0d, b9679882, 5a42d376). C08: a 'Town name' row in the settings table (before: 552b2b16, bca4204f, 821ba9a8). C06: new histories (rules revision 4). // C01 (report text only, engine fingerprints unchanged): tie-aware Spearman, n/a values, inheritance wording. Before C01: f66c05b8, 62c7b2a, cb8afa3d. Phase 6.2: official figures, work and business, the paper; // 4b.3: a 'Starting wealth by group' row; Phase 6: new histories and a 'Business and job markets' row
     // Expansion 1 (rules revision 5) adds jobs, degrees and goals, so these stored fingerprints are pinned to
     // revision 4, which must keep reproducing them exactly (revision 5 is checked in expansionTests).
     const D = LES.DEFAULTS, base = { founders: 80, migration: 'normal', rulesRev: 4 };
@@ -3084,9 +3084,9 @@
     Mi.returnHome(c.w, c.w.people[c.head.id].away ? c.head : c.p);
     const back = Pl.backHome(c.w), err = back ? Pl.succeed(c.w, back.id, 'back') : 'none';
     check('Coming back to town: you can carry on the same life', back === c.p && !err && !c.w.player.ended && Pl.person(c.w) === c.p && c.w.player.chain[c.w.player.chain.length - 1].how === 'back', err);
-    // 7. A child under 13 just goes; a teen is asked (MV-002 with a relative to stay with, else MV-003).
+    // 7. A child under 13 is not asked and the family stays in town (owner's decision, evening retest Dec 2026); a teen is asked (MV-002 with a relative to stay with, else MV-003).
     const k = mk('move-k', 'child', (w, p) => P.age(w, p) < 13);
-    check('A child under 13 is not asked (the family just moves)', !!k && ask(k) === false && !item(k));
+    check('A child under 13 is not asked: the family stays in town', !!k && ask(k) === true && !item(k));
     // An older town (three generations) for the rest: a teen with a grandparent, aunt or uncle in town; an adult with a parent here.
     const old = new LES.World(Object.assign({}, LES.DEFAULTS, { seed: 'move-old', founders: 100 }));
     for (let dd = 0; dd < 365 * 34; dd++) { old.step(); if (dd % 365 === 0) await yieldUI(); }
@@ -5266,6 +5266,41 @@
   }
 
   // Bugs found by the AI playtest of Dec 12 2026 (docs/playtest/scripts/r3-*.js).
+  async function eveningDecisionTests() {
+    print('--- Evening retest: the owner\'s decisions (Dec 16 2026) ---', 'info');
+    const D = LES.DEFAULTS, G = LES.God, C = LES.Cast, Pl = LES.Player, P = LES.P;
+    // Decision 2: a cast member starting with a tenth of the goal or more makes a "sandbox start".
+    const rich = Object.assign(C.blank(), { id: 'r1', first: 'Rich', age: 40, cash: 1e9 }), poor = Object.assign(C.blank(), { id: 'p1', first: 'Plain', age: 40, cash: 50000 });
+    const cR = Object.assign({}, D, { seed: 'rich-start', founders: 40, cast: [rich] }), cP = Object.assign({}, D, { seed: 'rich-start', founders: 40, cast: [poor] });
+    const wR = new LES.World(cR), wP = new LES.World(cP);
+    check('A cast member with RM1bn makes a sandbox start (report, Compare, setup warning); an ordinary cast does not', G.richStart(cR) && G.sandbox(wR) && !G.richStart(cP) && !G.sandbox(wP) && LES.validateConfig(cR).warnings.some(x => /sandbox start/.test(x)) && !LES.validateConfig(cP).warnings.some(x => /sandbox start/.test(x)));
+    // Decision 5: everyone who moves in carries the day they came; founders and children born here do not.
+    const w = new LES.World(Object.assign({}, D, { seed: 'roots', founders: 80, migration: 'high' }));
+    for (let d = 0; d < 3 * 365; d++) { w.step(); if (d % 365 === 0) await yieldUI(); }
+    const here = w.living.filter(p => p.alive && !p.away), came = here.filter(p => p.came !== undefined), born = here.filter(p => p.came === undefined && p.birthDay > 0), start = here.filter(p => p.came === undefined && p.birthDay <= 0);
+    check('Born here vs moved here: newcomers carry their arrival day, and the three groups add up', came.length > 0 && start.length > 0 && came.every(p => p.came > 0) && came.length + born.length + start.length === here.length, `${start.length} from the start, ${born.length} born, ${came.length} came`);
+    // Decision 6: Eternal Life's report says how many died, and of what.
+    const we = new LES.World(Object.assign({}, D, { seed: 'eternal-d', founders: 60, scenario: 'eternal' }));
+    for (let d = 0; d < 2 * 365; d++) we.step();
+    const html = LES.Scenarios.BY_ID.eternal.report(we), nDead = we.people.filter(p => !p.alive && p.deathDay >= 0).length;
+    check('The Eternal Life report counts the deaths and names their causes', html.includes(`Deaths since the start: ${nDead} (`), html.slice(0, 200));
+    // Decision 7: while you play a child, the family's move is held (also with stops off); an adult with stops off is not held.
+    let kidW = null, adW = null;
+    for (let k = 0; k < 30 && (!kidW || !adW); k++) {
+      for (const stage of ['child', 'adult']) {
+        if ((stage === 'child' ? kidW : adW)) continue;
+        const pw = new LES.World(Object.assign({}, D, { seed: `mvhold-${stage}-${k}`, founders: 200, play: 'random', playStage: stage })); Pl.begin(pw); pw.step();
+        const p = Pl.person(pw);
+        if (!p) continue;
+        const head = p.isHead && P.isAdult(pw, p) ? p : pw.people[(p.caregivers || [])[0]];
+        if (head && head.alive && !head.away) { if (stage === 'child' && P.age(pw, p) < 13) kidW = [pw, head]; if (stage === 'adult' && p === head) adW = [pw, head]; }
+      }
+    }
+    if (kidW) { kidW[0].player.stopOn = { important: false }; }
+    if (adW) { adW[0].player.stopOn = { important: false }; }
+    check('A child player\'s family stays in town; an adult with stops off is not held', !!kidW && !!adW && Pl.holdMove(kidW[0], kidW[1], 'better job prospects elsewhere') === true && Pl.holdMove(adW[0], adW[1], 'better job prospects elsewhere') === false);
+  }
+
   async function eveningPlayTests() {
     print('--- Evening retest: Play a Life pacing (Dec 16 2026) ---', 'info');
     const Pl = LES.Player, P = LES.P, D = LES.DEFAULTS;
@@ -5555,6 +5590,7 @@
       await grp(r3FixTests);
       await grp(eveningFixTests);
       await grp(eveningPlayTests);
+      await grp(eveningDecisionTests);
       await grp(overnightFixTests);
       await grp(determinism);
       await grp(invariantSweep, 3, 60);
@@ -5566,6 +5602,6 @@
     document.title = failed ? `FAILED ${failed}` : `PASSED ${passed}`;
   }
 
-  window.LES_TESTS = { runAll, realTownTests, r3FixTests, eveningFixTests, eveningPlayTests, overnightFixTests, playtestFixTests, playInsideTests, playMoveTests, playTalentPathTests, playPressureTests, playSportCityTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
+  window.LES_TESTS = { runAll, realTownTests, r3FixTests, eveningFixTests, eveningPlayTests, eveningDecisionTests, overnightFixTests, playtestFixTests, playInsideTests, playMoveTests, playTalentPathTests, playPressureTests, playSportCityTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
   if (/[?&]autorun\b/.test(location.search)) runAll(); // e.g. headless: tests.html?autorun
 })(globalThis.LES);
