@@ -5266,6 +5266,52 @@
   }
 
   // Bugs found by the AI playtest of Dec 12 2026 (docs/playtest/scripts/r3-*.js).
+  async function eveningPlayTests() {
+    print('--- Evening retest: Play a Life pacing (Dec 16 2026) ---', 'info');
+    const Pl = LES.Player, P = LES.P, D = LES.DEFAULTS;
+    const played = (seed, stage, founders) => { for (let k = 0; k < 30; k++) { const w = new LES.World(Object.assign({}, D, { seed: `${seed}-${k}`, founders: founders || 120, play: 'random', playStage: stage })); Pl.begin(w); for (let d = 0; d < 3; d++) w.step(); if (Pl.person(w)) return w; } return null; };
+    // Every choice shown as available (the same test as the screen's) can be chosen without an error.
+    let tries = 0; const errs = [];
+    for (const stage of ['baby', 'child', 'teen', 'adult', 'senior']) {
+      const w = played(`ev-ch-${stage}`, stage);
+      if (!w) { errs.push(`${stage}: no player`); continue; }
+      for (let d = 0; d < 3 * 365 && Pl.person(w) && Pl.person(w).alive && !w.player.ended; d++) {
+        w.step();
+        const p = Pl.person(w);
+        if (!p || !p.alive || p.away) break;
+        for (const item of (w.player.inbox || []).slice()) {
+          const e = Pl.eventById(item.ev);
+          const ok = e.choices.filter(c => { if (c.story) return true; const args = c.target ? Pl.TARGETS[c.target](w, p, item) : {}; return !!args && Pl.check(w, c.cmd, args).ok; });
+          if (!ok.length) continue;
+          const c = ok[(w.day + tries) % ok.length], r = Pl.choose(w, item.uid, c.id);
+          tries++;
+          if (r && r.error) errs.push(`${stage} ${e.id}.${c.id}: ${r.error}`);
+        }
+        if (d % 120 === 0) await yieldUI();
+      }
+    }
+    check('Every choice shown as available can be chosen (5 lives, 3 years each)', tries > 20 && !errs.length, `${tries} choices; ${errs.slice(0, 6).join(' | ')}`);
+    // Repeats: a moment asks at most REPEAT_ASK times, then the character settles it; the clinic comes a few times a life.
+    const counts = {};
+    for (const stage of ['adult', 'senior']) {
+      const w = played(`ev-rep-${stage}`, stage);
+      for (let d = 0; d < 20 * 365 && w && Pl.person(w) && Pl.person(w).alive && !w.player.ended; d++) { w.step(); if (d % 365 === 0) await yieldUI(); }
+      if (w) for (const [id, n] of Object.entries(w.player.evNum || {})) counts[`${stage}:${id}`] = n;
+    }
+    const top = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+    const clinic = Math.max(0, ...Object.entries(counts).filter(([k]) => k.endsWith('SE-301')).map(x => x[1]));
+    check('Over 20 years no single moment comes back more than 10 times; the senior clinic at most 5 times', top.length > 0 && top[0][1] <= 10 && clinic <= 5, top.slice(0, 5).map(([k, n]) => `${k} ${n}`).join(', '));
+    // Grandma's story: with no grandparent in town, an elderly neighbour tells it (the neighbour's title).
+    const w = new LES.World(Object.assign({}, D, { seed: 'story-n', founders: 300 })); w.step();
+    const gp = q => q.parents.flatMap(id => w.people[id].parents).some(id => w.people[id] && w.people[id].alive && !w.people[id].away);
+    const kids = w.living.filter(q => P.age(w, q) >= 3 && P.age(w, q) < 6 && !gp(q) && q.homeId >= 0);
+    const told = kids.filter(q => Pl.CONDITIONS.storyteller(w, q)), prm = told.length ? Pl.PARAMS.storyteller(w, told[0]) : {};
+    check('Children with no grandparent in town hear the story from an elderly neighbour', kids.length > 0 && told.length > 0 && prm.vr === 1 && !!prm.other && LES.I18n.t('ev.CH-303.title', prm) !== LES.I18n.t('ev.CH-303.title', {}), `${kids.length} kids, ${told.length} with a storyteller`);
+    // A grandchild's day only at a milestone (starting school, end of primary, end of secondary).
+    const bad = w.living.filter(q => P.age(w, q) >= 60 && Pl.CONDITIONS.grandchildNear(w, q)).filter(q => !q.children.flatMap(id => w.people[id].children).some(id => [6, 12, 17].some(a => P.age(w, w.people[id]) >= a && P.age(w, w.people[id]) < a + 0.17)));
+    check('A grandchild\'s big day only comes at a milestone age', !bad.length, bad.length);
+  }
+
   async function eveningFixTests() {
     print('--- Evening retest fixes (Dec 16 2026) ---', 'info');
     // 3.13: advanced numbers have limits; the defaults and both presets still pass.
@@ -5508,6 +5554,7 @@
       await grp(realTownTests);
       await grp(r3FixTests);
       await grp(eveningFixTests);
+      await grp(eveningPlayTests);
       await grp(overnightFixTests);
       await grp(determinism);
       await grp(invariantSweep, 3, 60);
@@ -5519,6 +5566,6 @@
     document.title = failed ? `FAILED ${failed}` : `PASSED ${passed}`;
   }
 
-  window.LES_TESTS = { runAll, realTownTests, r3FixTests, eveningFixTests, overnightFixTests, playtestFixTests, playInsideTests, playMoveTests, playTalentPathTests, playPressureTests, playSportCityTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
+  window.LES_TESTS = { runAll, realTownTests, r3FixTests, eveningFixTests, eveningPlayTests, overnightFixTests, playtestFixTests, playInsideTests, playMoveTests, playTalentPathTests, playPressureTests, playSportCityTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
   if (/[?&]autorun\b/.test(location.search)) runAll(); // e.g. headless: tests.html?autorun
 })(globalThis.LES);
