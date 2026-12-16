@@ -5266,6 +5266,26 @@
   }
 
   // Bugs found by the AI playtest of Dec 12 2026 (docs/playtest/scripts/r3-*.js).
+  async function yearbookTests() {
+    print('--- Year in review (Dec 2026) ---', 'info');
+    const D = LES.DEFAULTS;
+    // Reading only: a town with the yearbook is the same town without it.
+    const run = async (on, years, extra) => { const keep = LES.Yearbook; if (!on) LES.Yearbook = undefined; try { const w = new LES.World(Object.assign({}, D, { seed: 'yb-same', founders: 120 }, extra || {})); if (extra && extra.play) LES.Player.begin(w); for (let d = 0; d < years * 365; d++) { w.step(); if (d % 365 === 0) await yieldUI(); } return w; } finally { LES.Yearbook = keep; } };
+    const a = await run(true, 5), b = await run(false, 5);
+    check('The year in review changes nothing in the town (same history with and without it)', a.hash() === b.hash() && a.feed.length === b.feed.length && !b.yearbook);
+    const yb = a.yearbook || [], last = yb[yb.length - 1] || {}, row = a.history[a.history.length - 1];
+    const born = a.people.filter(p => p.birthDay >= last.day - 364 && p.birthDay <= last.day && p.came === undefined).length;
+    check('One summary per year, at the end of December, matching the town\'s own numbers', yb.length === 5 && yb.map(e => e.year).join() === '1,2,3,4,5' && yb.every(e => LES.U.dayToDate(e.day).lastOfYear) && last.pop === row.pop && last.born === born, `${yb.length} entries; pop ${last.pop}/${row.pop}; born ${last.born}/${born}`);
+    const w2 = LES.Save.decode(LES.Save.encode(a));
+    check('The yearbook is saved with the town', JSON.stringify(w2.yearbook) === JSON.stringify(a.yearbook));
+    let ok = true, story = false;
+    try { yb.forEach((e, i) => { const h = LES.YearbookUI.html(a, e, i); if (!h.includes(LES.I18n.t('yr.people'))) ok = false; if (e.year === 5 && h.includes('yr-story')) story = true; }); } catch (err) { ok = false; }
+    check('Every year\'s card can be drawn; year 5 adds "The story so far"', ok && story);
+    // Play a Life: your character's year is in it.
+    const pw = await run(true, 2, { founders: 150, play: 'random', playStage: 'child' });
+    check('In Play a Life the year includes your character', !!pw.yearbook && pw.yearbook.length === 2 && pw.yearbook.every(e => e.mine && e.mine.pid === LES.Player.person(pw).id));
+  }
+
   async function recordsTests() {
     print('--- Town records: the milestone race (Dec 2026) ---', 'info');
     const D = LES.DEFAULTS, R = LES.Records;
@@ -5616,6 +5636,7 @@
       await grp(eveningPlayTests);
       await grp(eveningDecisionTests);
       await grp(recordsTests);
+      await grp(yearbookTests);
       await grp(overnightFixTests);
       await grp(determinism);
       await grp(invariantSweep, 3, 60);
@@ -5627,6 +5648,6 @@
     document.title = failed ? `FAILED ${failed}` : `PASSED ${passed}`;
   }
 
-  window.LES_TESTS = { runAll, realTownTests, r3FixTests, eveningFixTests, eveningPlayTests, eveningDecisionTests, recordsTests, overnightFixTests, playtestFixTests, playInsideTests, playMoveTests, playTalentPathTests, playPressureTests, playSportCityTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
+  window.LES_TESTS = { runAll, realTownTests, r3FixTests, eveningFixTests, eveningPlayTests, eveningDecisionTests, recordsTests, yearbookTests, overnightFixTests, playtestFixTests, playInsideTests, playMoveTests, playTalentPathTests, playPressureTests, playSportCityTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
   if (/[?&]autorun\b/.test(location.search)) runAll(); // e.g. headless: tests.html?autorun
 })(globalThis.LES);
