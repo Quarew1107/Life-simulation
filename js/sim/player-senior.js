@@ -60,6 +60,18 @@
     const kids = p.children.map(id => w.people[id]), grand = kids.flatMap(c => (c ? c.children : [])).map(id => w.people[id]);
     return kids.concat(grand).filter((q, i, a) => here(q) && a.indexOf(q) === i);
   };
+  // The heir offered first when a life ends (Dec 2026, "continue as your child"): the oldest child in town aged 16 or more,
+  // else the oldest grandchild in town, else the oldest child in town. { q, rel: 'child' | 'grandchild' } or null.
+  Pl.bestHeir = function (w) {
+    const s = st(w), p = s && w.people[s.ended ? s.ended.id : s.id];
+    if (!p) return null;
+    const ok = q => here(q) && !q.inst, oldest = l => l.sort((a, b) => (a.birthDay - b.birthDay) || (a.id - b.id))[0];
+    const kids = p.children.map(id => w.people[id]).filter(ok), grand = p.children.flatMap(id => w.people[id].children).map(id => w.people[id]).filter(ok);
+    const grown = kids.filter(q => P.age(w, q) >= 16);
+    if (grown.length) return { q: oldest(grown), rel: 'child' };
+    if (grand.length) return { q: oldest(grand), rel: 'grandchild' };
+    return kids.length ? { q: oldest(kids), rel: 'child' } : null;
+  };
   Pl.randomHeir = function (w) {
     const s = st(w), pool = w.living.filter(q => here(q) && !q.inst && q.id !== (s.ended && s.ended.id));
     if (!pool.length) return null;
