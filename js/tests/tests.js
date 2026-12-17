@@ -5266,6 +5266,27 @@
   }
 
   // Bugs found by the AI playtest of Dec 12 2026 (docs/playtest/scripts/r3-*.js).
+  async function restATests() {
+    print('--- Play a Life: legacy, the planner, the childhood rival (Dec 2026) ---', 'info');
+    const D = LES.DEFAULTS, Pl = LES.Player, P = LES.P;
+    // Life goal + legacy: a score of 1-5 stars with the goal's progress, written when the life ends.
+    const w = new LES.World(Object.assign({}, D, { seed: 'legacy', founders: 150, play: 'random', playStage: 'adult' })); Pl.begin(w); w.step();
+    const me = Pl.person(w), gs = Pl.goals(w, me);
+    if (gs.length) me.goal = LES.Goals.make ? LES.Goals.make(w, me, gs[0]) : me.goal;
+    const L = Pl.legacy(w, me);
+    check('A life\'s legacy: 1-5 stars, the life goal and how far it got', L.stars >= 1 && L.stars <= 5 && L.prog >= 0 && L.prog <= 100 && typeof L.done === 'number', JSON.stringify(L));
+    Pl.endLife(w, me);
+    check('The legacy is kept when the life ends', !!w.player.ended && !!w.player.ended.legacy && w.player.ended.legacy.stars === L.stars);
+    // The childhood rival: picked at 6, about the same age, not family; changes nothing in the town.
+    const run = async on => { const f = LES.Player.MONTHLY.find(x => x.name === 'month' && String(x).includes('pickRival')); const keep = Pl.MONTHLY.slice(); if (!on) Pl.MONTHLY.splice(Pl.MONTHLY.indexOf(f), 1); try { const cw = new LES.World(Object.assign({}, D, { seed: 'rival', founders: 200, play: 'random', playStage: 'child' })); Pl.begin(cw); for (let d = 0; d < 3 * 365; d++) { cw.step(); if (d % 365 === 0) await yieldUI(); } return cw; } finally { Pl.MONTHLY.length = 0; Pl.MONTHLY.push(...keep); } };
+    const a = await run(true), b = await run(false), kid = Pl.person(a), r = Pl.rival(a);
+    const fam = r && (kid.parents.includes(r.id) || r.parents.includes(kid.id) || kid.parents.some(id => r.parents.includes(id)));
+    check('A rival is picked from about 6: someone of about the same age who is not family', P.age(a, kid) < 6 || (!!r && !fam && Math.abs(P.age(a, r) - P.age(a, kid)) <= 1.5 + 3), r ? `${P.name(r)} ${P.age(a, r).toFixed(1)} vs ${P.age(a, kid).toFixed(1)}` : 'none');
+    check('The rival changes nothing in the town', a.hash() === b.hash() && !b.player.rival);
+    const sc = Pl.rivalScore(a);
+    check('The rival score counts milestones reached first', !r || (sc && sc.mine >= 0 && sc.theirs >= 0 && sc.q === r));
+  }
+
   async function lastThreeTests() {
     print('--- Continue as your child, memory callbacks, the Lab (Dec 2026) ---', 'info');
     const D = LES.DEFAULTS, Pl = LES.Player, P = LES.P;
@@ -5689,6 +5710,7 @@
       await grp(yearbookTests);
       await grp(healthTests);
       await grp(lastThreeTests);
+      await grp(restATests);
       await grp(overnightFixTests);
       await grp(determinism);
       await grp(invariantSweep, 3, 60);
@@ -5700,6 +5722,6 @@
     document.title = failed ? `FAILED ${failed}` : `PASSED ${passed}`;
   }
 
-  window.LES_TESTS = { runAll, realTownTests, r3FixTests, eveningFixTests, eveningPlayTests, eveningDecisionTests, recordsTests, yearbookTests, healthTests, lastThreeTests, overnightFixTests, playtestFixTests, playInsideTests, playMoveTests, playTalentPathTests, playPressureTests, playSportCityTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
+  window.LES_TESTS = { runAll, realTownTests, r3FixTests, eveningFixTests, eveningPlayTests, eveningDecisionTests, recordsTests, yearbookTests, healthTests, lastThreeTests, restATests, overnightFixTests, playtestFixTests, playInsideTests, playMoveTests, playTalentPathTests, playPressureTests, playSportCityTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
   if (/[?&]autorun\b/.test(location.search)) runAll(); // e.g. headless: tests.html?autorun
 })(globalThis.LES);
