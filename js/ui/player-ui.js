@@ -266,7 +266,14 @@
     return `<div class="card life-remember"><canvas id="life-remember-pic" width="72" height="96" aria-hidden="true"></canvas><div><h3>${esc(T('remember.title'))}</h3><div class="life-name">${esc(P.name(p))}</div>
       <div class="muted">${esc(T('remember.years', { from: U.fmtDate(p.birthDay), to: U.fmtDate(e.day), age: e.age }))}${e.why === 'died' && p.causeOfDeath ? ` · ${esc(G(p.causeOfDeath))}` : ''}</div>
       <ul class="list-plain small">${partner ? `<li>❤️ ${esc(T('remember.partner', { other: P.name(partner) }))}</li>` : ''}<li>👪 ${esc(T('remember.family', { kids: { key: 'remember.kids', params: { count: kids } }, grand: { key: 'remember.grand', params: { count: grand } } }))}</li>${qual ? `<li>🎓 ${esc(G(qual))}</li>` : ''}<li>💰 ${esc(e.nw > 0 ? T('remember.worth', { worth: U.fmtMoney(e.nw) }) : T('remember.peak', { worth: U.fmtMoney(p.peakNw || 0) }))}</li></ul>
-      ${big.length ? `<div class="life-chips">${big.map(m => `<span class="life-chip">${esc(T(`moment.${m.kind}`, m.params))}</span>`).join('')}</div>` : ''}</div></div>`;
+      ${big.length ? `<div class="life-chips">${big.map(m => `<span class="life-chip">${esc(T(`moment.${m.kind}`, m.params))}</span>`).join('')}</div>` : ''}${legacyHtml(e)}</div></div>`;
+  }
+  // The legacy line on the remembrance card (Dec 2026): stars, the life goal and how far it got, goals reached.
+  function legacyHtml(e) {
+    const L = e && e.legacy;
+    if (!L) return '';
+    return `<div class="life-legacy"><b>${esc(T('legacy.title'))}</b> <span class="stars" aria-label="${esc(T('legacy.stars', { n: L.stars }))}">${'★'.repeat(L.stars)}${'☆'.repeat(5 - L.stars)}</span>
+      <div class="small">${L.goal ? esc(T('legacy.goal', { goal: G(L.goalText), pct: L.prog })) : esc(T('legacy.noGoal'))} · ${esc(T('legacy.done', { n: L.done }))} · ${esc(T('legacy.happy', { n: L.happy }))}</div></div>`;
   }
   function successionHtml(w) {
     const s = w.player, e = s.ended, who = w.people[e.id], heirs = Pl.heirs(w);
@@ -530,11 +537,12 @@
           <div class="muted">${esc(T('life.ageStage', { age: sm.age, stage: T(`life.${sm.stage}`) }))}${UI.app.region ? ` · ${esc(LES.townName(w))}` : ''}</div>
           <div>${esc(status(w, p))}</div>${insideHtml(w, p)}${pressureHtml(w, p)}
           ${p.alive ? `<div class="life-mood">“${esc(LES.I18n.render(Pl.mood(w, p)))}”</div>` : ''}
+          ${((rv) => (rv && rv.q ? `<div class="life-rival small">🏁 ${esc(T('rival.line', { name: P.name(rv.q), mine: rv.mine, theirs: rv.theirs }))}</div>` : ''))(Pl.rivalScore ? Pl.rivalScore(w) : null)}
           ${p.adult || p.nw > 0 ? `<div class="life-money">${esc(T('life.cash'))} <b>${U.fmtMoney(p.cash)}</b> · ${esc(T('life.worth'))} <b>${U.fmtMoney(p.nw)}</b></div>` : ''}</div>
         ${p.alive ? `<div class="life-rings">${ring(p.health, T('life.health'), 'var(--green)')}${ring(p.happy, T('life.happy'), 'var(--teal)')}${ring(p.stress, T('life.stress'), 'var(--red)')}</div>` : ''}
         ${p.alive && Pl.character ? charHtml(w, p) : ''}
       </div>
-      ${goals.length && p.alive ? `<details class="card life-goal" ${keep('goal')}><summary>${goal ? `${goal.icon} <b>${esc(G(LES.Goals.text(p.goal)))}</b><span class="life-goalbar"><i style="width:${Math.round(prog * 100)}%"></i></span>` : esc(T('goal.none'))} <small class="muted">${esc(T('goal.change'))}</small></summary>
+      ${goals.length && p.alive ? `<details class="card life-goal${goal ? '' : ' nudge'}" ${goal ? keep('goal') : 'open data-keep="goal"'}>${goal ? '' : `<p class="life-goal-ask">🎯 ${esc(T('legacy.ask'))}</p>`}<summary>${goal ? `${goal.icon} <b>${esc(G(LES.Goals.text(p.goal)))}</b><span class="life-goalbar"><i style="width:${Math.round(prog * 100)}%"></i></span>` : esc(T('goal.none'))} <small class="muted">${esc(T('goal.change'))}</small></summary>
         <div class="life-cats">${goals.map(id => { const d = LES.Goals.DEFS[id]; return `<button data-goal="${id}" class="${goal && p.goal.id === id ? 'on' : ''}">${d.icon} ${esc(G(d.name))}</button>`; }).join('')}</div><p class="note">${esc(T('goal.note'))}</p></details>` : ''}`;
   }
 

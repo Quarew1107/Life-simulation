@@ -385,3 +385,5 @@ a.plink { display: inline-block; padding: 4px 0; margin: -4px 0; }
 .minimap-key.hidden { display: none; }
 .minimap-key span { display: flex; align-items: center; gap: 5px; min-width: 0; }
 .minimap-key i { width: 9px; height: 9px; flex: none; }
+/* Life goal + legacy (Dec 2026) */
+.life-legacy { margin-top: 8px; } .life-legacy .stars { color: var(--gold); letter-spacing: 1px; } .life-goal.nudge { box-shadow: inset 0 0 0 2px var(--gold); } .life-goal-ask { margin: 0 0 6px; font-weight: 600; }

@@ -9,7 +9,7 @@
   const U = LES.U, P = LES.P, UI = LES.UI, Pl = LES.Player, esc = U.esc;
   const T = (k, p) => LES.I18n.t(k, p), G = s => LES.I18n.g(s); // G: data names in the reader's language (PL-17)
   const $ = id => document.getElementById(id);
-  UI.planCat = 'all'; UI.planOpen = true; UI._planSearch = '';
+  UI.planCat = null; UI.planOpen = true; UI._planSearch = ''; // (planCat null: open on the first area, not on everything at once: evening retest, Remove 1)
   // Who decides, for requests another person or an institution answers.
   const DECIDER = { ASK_DATE: 'other', ASK_PARTNER: 'other', PROPOSE: 'partner', COUNSEL: 'partner', ASK_RAISE: 'boss', APPLY_JOB: 'employer', ENROLL: 'college', ASK_CARE: 'carer', ASK_CLUB: 'carer', ASK_ALLOWANCE: 'carer', ASK_SCHOOL: 'carer', MAKE_FRIEND: 'other', AFFAIR: 'other', STAND: 'voters', CHOOSE_SCHOOL: 'carer2', DATE_NIGHT: 'partner', MEET_ONLINE: 'other', HANG_OUT: 'other', ASK_HELP: 'other', INTRODUCE: 'other', CONFESS: 'partner', PROPOSE_LAW: 'council', MEET_OFFICIAL: 'other' };
 
@@ -114,7 +114,7 @@
   }
   function pickerHtml(w, p) {
     const L = UI._life, items = catalogue(w, p), cats = ['all'].concat(L.catsFor(Pl.stageOf(Math.floor(P.age(w, p))))).filter(k => k === 'all' || items.some(i => i.cat === k));
-    if (!cats.includes(UI.planCat)) UI.planCat = 'all';
+    if (!cats.includes(UI.planCat)) UI.planCat = cats.find(k => k !== 'all') || 'all';
     const shown = items.filter(i => UI.planCat === 'all' || i.cat === UI.planCat), can = shown.filter(i => i.check.ok), cannot = shown.filter(i => !i.check.ok);
     const card = i => { const d = DECIDER[i.kind], why = i.check.ok ? '' : LES.I18n.render(Pl.whyNot(w, i.kind, i.args, i.check));
       return `<li class="plan-act ${i.check.ok ? '' : 'off'}" data-text="${esc(i.label.toLowerCase())}"><div><b>${L.ICON[L.groupOf(i.kind)] || ''} ${esc(G(i.label))}</b><div class="plan-tags"><span>⏱ ${esc(T('queue.hours', { count: i.hours }))}</span>${i.cost ? `<span class="c">${U.fmtMoney(i.cost)}</span>` : ''}${i.note ? `<span>${esc(G(i.note))}</span>` : ''}${i.odds !== undefined ? `<span class="o">${esc(T('learn.chance', { pct: Math.round(i.odds * 100) }))}</span>` : ''}${d ? `<span class="o">${esc(T(`plan.who.${d}`))}</span>` : ''}</div>${why ? `<small class="neg">${esc(why)}</small>` : ''}</div>${i.check.ok ? `<button class="ghost small teal" data-${i.attr}="${esc(i.val)}" aria-label="${esc(T('plan.addBtn'))}: ${esc(G(i.label))}">＋</button>` : ''}</li>`; };
