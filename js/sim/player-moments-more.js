@@ -112,6 +112,9 @@
       { cost: 0.2, happy: 2 }], { chance: 0.25, cooldown: 720 }),
   ]);
 
+  // Callbacks for these moments' memories (Dec 2026: the last "do soon" ideas, docs/LAST_THREE_PLAN.md): years later the
+  // memory comes back in the situation of another moment (player-moments.js adds them in a second pass, after the new moments).
+  Pl.CALLBACKS = (Pl.CALLBACKS || []).concat([{"id": "TE-301", "from": "TE-042", "mem": "grandma_story", "minAge": 14, "maxAge": 17.99, "fx": [{"happy": 2, "trait": ["kind"]}, {"grow": "CHA", "happy": 1}, {"stress": -1, "trait": ["careful"]}]}, {"id": "AD-301", "from": "AD-002", "mem": "first_savings", "minAge": 18, "maxAge": 30.99, "fx": [{"trait": ["careful"], "happy": 1}, {"happy": 3, "stress": -1}, {"rep": 1, "happy": 1, "trait": ["kind"]}]}, {"id": "AD-302", "from": "AD-041", "mem": "tadika_cling", "minAge": 25, "maxAge": 45.99, "fx": [{"happy": 2, "stress": -1}, {"stress": 1, "trait": ["careful"]}, {"happy": 1, "trait": ["brave"]}]}, {"id": "SE-401", "from": "SE-304", "mem": "lost_friend", "minAge": 61, "maxAge": 120, "fx": [{"bond": [["other", 3]], "happy": 1}, {"happy": -1, "stress": -1}, {"happy": 2, "energy": -2}]}, {"id": "SE-402", "from": "SE-303", "mem": "care_plan", "minAge": 75, "maxAge": 120, "fx": [{"bond": [["other", 3]], "stress": -2}, {"happy": 1, "stress": -1}, {"happy": -1, "trait": ["brave"]}]}, {"id": "SE-403", "from": "SE-301", "mem": "ignored_doctor", "minAge": 64, "maxAge": 120, "fx": [{"cost": 0.05, "health": 4, "mem": "listened_this_time"}, {"happy": 1, "stress": 1}, {"health": -2, "happy": 1}]}]);
   // Often-repeated moments read differently each time they come back (the playtest saw them 10-14 times a life).
   Pl.VARIANTS = { 'AD-077': 3, 'AD-051': 3, 'AD-003': 2, 'AD-026': 3 };
 })(globalThis.LES = globalThis.LES || {});
