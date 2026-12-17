@@ -14,6 +14,7 @@
   // country, the others from the pack's housing tiers.
   const LOCAL = { kampung: { uk: 'Shared houses', us: 'Mobile homes', cn: 'Village houses' }, shoplot: { uk: 'Shop units', us: 'Storefronts', cn: 'Shopfronts' } };
   const TIER = { flat: 1, terrace: 2, condo: 3, bungalow: 4 };
+  LES.UI.placeName = b => G(b.label || kindName(b.kind) || (b.kind[0].toUpperCase() + b.kind.slice(1))); // (the map's building tip, Dec 2026)
   const kindName = kind => {
     const c = LES.Countries.active, tiers = LES.C.TIERS && LES.C.TIERS.housing;
     if (c && c !== 'my') {

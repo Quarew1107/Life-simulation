@@ -54,6 +54,7 @@
       const name = `<a class="plink" data-pid="${p.id}">${esc(P.name(p))}</a>`;
       if (UI.toast) UI.toast(`🏆 ${T('rec.toast', { name, what: esc(label(w, r)), town: esc(LES.townName(w)) })}`, U.fmtDate ? U.fmtDate(h.day) : '', p.id, true);
       if (LES.Audio && LES.Audio.play) LES.Audio.play('chime');
+      if (UI.director && UI.director.story) UI.director.story.push({ pid: p.id, day: h.day, imp: 3, seq: 1e9 + h.day, text: { key: 'rec.capt', params: { what: label(w, r) } } }); // a story shot of the moment
       const b = p.homeId >= 0 && w.town.buildings[p.homeId], Tl = w.town.T;
       if (b) RU.bursts.push({ x: (b.x + b.w / 2) * Tl, y: (b.y + b.h / 2) * Tl, t0: performance.now(), w });
     }
