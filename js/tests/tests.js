@@ -3589,7 +3589,7 @@
       e.choices.forEach(c => { if (!Pl.effectsOf(e.id, c.id)) noFx.push(`${e.id}.${c.id}`); for (const k of [`ev.${e.id}.${c.id}`, `ev.${e.id}.${c.id}.res`]) if (I.t(k) === k) noText.push(k); });
       for (const k of [`ev.${e.id}.title`, `ev.${e.id}.body`]) if (I.t(k) === k) noText.push(k);
     }
-    check('All 320 moments and 40 callbacks have effects and English texts (title, situation, choices, results)', orig.length === 320 && cbs.length === 40 && !noFx.length && !noText.length, `${noFx.slice(0, 5)} ${noText.slice(0, 5)}`);
+    check('All 320 moments and 46 callbacks have effects and English texts (title, situation, choices, results)', orig.length === 320 && cbs.length === 46 && !noFx.length && !noText.length, `${noFx.slice(0, 5)} ${noText.slice(0, 5)}`);
     const per = {}; for (const e of fresh) { const k = e.id.slice(0, 2); per[k] = (per[k] || 0) + 1; }
     const weak = fresh.filter(e => e.choices.some(c => { const f = Pl.effectsOf(e.id, c.id) || {}; return !(c.cmd || f.trait || f.bond || f.rep || f.grow || f.their || f.susp || f.cost || f.mem || f.skill || f.form || f.fame || f.inj || f.feud || f.ally || f.tskill || f.tfame || f.health); })).map(e => e.id); // (skill, form, fame, injury: the sport moments; feud, ally: the feud moments; tskill, tfame: the talent moments)
     check('The new moments: at least 10 for each stage, 20 for adults and 10 about affairs (mature stories only), each choice with a real effect besides mood', per.BA >= 10 && per.CH >= 10 && per.TE >= 10 && per.AD >= 20 && per.SE >= 10 && per.AF >= 10 && fresh.filter(e => e.id.startsWith('AF')).every(e => e.mature) && fresh.every(e => Pl.CONDITIONS[e.when] || !e.when) && !weak.length, JSON.stringify(per) + weak.join(','));
@@ -5266,6 +5266,38 @@
   }
 
   // Bugs found by the AI playtest of Dec 12 2026 (docs/playtest/scripts/r3-*.js).
+  async function lastThreeTests() {
+    print('--- Continue as your child, memory callbacks, the Lab (Dec 2026) ---', 'info');
+    const D = LES.DEFAULTS, Pl = LES.Player, P = LES.P;
+    // Continue as your child: the oldest grown child in town is offered first.
+    const w = new LES.World(Object.assign({}, D, { seed: 'best-heir', founders: 300, play: 'random', playStage: 'adult' })); Pl.begin(w); w.step();
+    const here = q => q && q.alive && !q.away && !q.inst;
+    const par = w.living.find(p => p.children.map(id => w.people[id]).filter(q => here(q) && P.age(w, q) >= 16).length >= 2);
+    let ok = false, info = 'no parent with two grown children';
+    if (par) {
+      const keep = w.player.ended; w.player.ended = { id: par.id, day: w.day, why: 'died', age: Math.floor(P.age(w, par)) };
+      const b = Pl.bestHeir(w), grown = par.children.map(id => w.people[id]).filter(q => here(q) && P.age(w, q) >= 16).sort((a, c) => a.birthDay - c.birthDay);
+      ok = !!b && b.rel === 'child' && b.q === grown[0]; info = b ? `${P.name(b.q)} ${b.rel}` : 'none';
+      w.player.ended = keep;
+    }
+    check('When a life ends, the oldest grown child in town is offered first', ok, info);
+    // The six callbacks for the Dec 2026 moments: each is a moment with three choices, its memory and its texts.
+    const ids = ['TE-301', 'AD-301', 'AD-302', 'SE-401', 'SE-402', 'SE-403'], langs = ['en', 'zh-Hans', 'ja', 'ko', 'es'];
+    const evs = ids.map(id => Pl.eventById(id));
+    const txt = ids.every(id => ['title', 'body', 'a', 'a.res', 'b', 'b.res', 'c', 'c.res'].every(k => LES.I18n.has(`ev.${id}.${k}`, 'en')));
+    check('Six new callbacks bring back the memories of the Dec 2026 moments, with three choices and texts', evs.every(e => e && e.callback && e.choices.length === 3 && e.choices.every(c => Pl.effectsOf(e.id, c.id))) && txt, ids.filter((id, i) => !evs[i]).join());
+    for (const l of langs.slice(1)) await new Promise(r => LES.I18n.set(l, r));
+    const all = langs.slice(1).every(l => ids.every(id => LES.I18n.has(`ev.${id}.title`, l) && LES.I18n.has(`ev.${id}.c.res`, l)));
+    await new Promise(r => LES.I18n.set('en', r));
+    check('The callbacks are written in all five languages', all);
+    // A callback only comes with its memory.
+    const cw = new LES.World(Object.assign({}, D, { seed: 'cb-mem', founders: 200, play: 'random', playStage: 'senior' })); Pl.begin(cw); cw.step();
+    const me = Pl.person(cw), cond = Pl.CONDITIONS[Pl.eventById('SE-403').when];
+    const before = me ? cond(cw, me) : true;
+    if (me) { cw.player.memories = cw.player.memories || {}; cw.player.memories.ignored_doctor = cw.day; }
+    check('A callback needs its memory (the doctor you ignored: only after ignoring the doctor)', !!me && before === false && cond(cw, me) === (P.age(cw, me) >= 62 && !me.inst));
+  }
+
   async function healthTests() {
     print('--- Town health strip (Dec 2026) ---', 'info');
     const D = LES.DEFAULTS, H = LES.Health;
@@ -5656,6 +5688,7 @@
       await grp(recordsTests);
       await grp(yearbookTests);
       await grp(healthTests);
+      await grp(lastThreeTests);
       await grp(overnightFixTests);
       await grp(determinism);
       await grp(invariantSweep, 3, 60);
@@ -5667,6 +5700,6 @@
     document.title = failed ? `FAILED ${failed}` : `PASSED ${passed}`;
   }
 
-  window.LES_TESTS = { runAll, realTownTests, r3FixTests, eveningFixTests, eveningPlayTests, eveningDecisionTests, recordsTests, yearbookTests, healthTests, overnightFixTests, playtestFixTests, playInsideTests, playMoveTests, playTalentPathTests, playPressureTests, playSportCityTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
+  window.LES_TESTS = { runAll, realTownTests, r3FixTests, eveningFixTests, eveningPlayTests, eveningDecisionTests, recordsTests, yearbookTests, healthTests, lastThreeTests, overnightFixTests, playtestFixTests, playInsideTests, playMoveTests, playTalentPathTests, playPressureTests, playSportCityTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
   if (/[?&]autorun\b/.test(location.search)) runAll(); // e.g. headless: tests.html?autorun
 })(globalThis.LES);

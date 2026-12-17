@@ -72,6 +72,11 @@ those first.
   elderly-neighbour storyteller; (3) dead `ev.*` copies removed: **edit moment texts only in `js/i18n/<lang>-moments.js`**. Next in the plan:
   the approved decisions (cast RM1bn = sandbox, born-here vs moved-here line, death causes in news, child players' families stay / adults
   asked before moving), then the "do soon" ideas one at a time with a demo. Prison calibration only with the owner's yes (moves fingerprints).
+- **Dec 17 2026: the evening plan's "do soon" ideas are all built** (each in HANDOFF section 0 with its plan in `docs/`): milestone race
+  (`js/sim/records.js`, race box, Town records), year in review (`js/sim/yearbook.js`, New Year card, News -> Years), town health strip
+  (`js/ui/health-ui.js`), continue as your child (`Pl.bestHeir`), 6 memory callbacks, the Lab menu (Compare moved there). All read-only
+  where they touch the town (no fingerprint moved). Next ("later, bigger" in `docs/EVENING_FIX_PLAN.md`): life goal at 16-18, ~12 plan
+  buttons, Pursuits merge, story camera, challenge cards, God Mode verbs; prison calibration only with the owner's yes.
 - **Waiting on the owner (Dec 16):** installing Node; the skip-nights default; the Zakat fund outside Malaysia; four balance
   questions (RM100M goal reachability, RM1bn cast founders, prisoners 2-3x target, towns shrinking in long runs).
 - **Dec 11 2026:** all 13 short sound effects made by code and in the game (`tools/make-sfx.py`, compare on
