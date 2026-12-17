@@ -81,10 +81,30 @@
     seen.set(w, n);
     if (s === undefined || n <= s) return;
     const e = w.yearbook[n - 1];
-    if (!YU.on() || app.turbo || app.speedDps && app.speedDps() === Infinity || w.day - e.day > 30) return;
+    if (w.day - e.day > 30) return;
+    if (YU.directOn() && LES.God && LES.God.directOptions && LES.God.directOptions(w).length) YU.offerDirect(app); // (the director's yearly choice, when turned on)
+    if (!YU.on() || app.turbo || app.speedDps && app.speedDps() === Infinity) return;
     YU.show(app, e);
   };
   YU.reset = close; // (a new world or a loaded save)
+
+  // The director's yearly choice (Dec 2026, "Add 11"): off unless View -> "Director's yearly choice" is on. On New Year
+  // the game pauses and offers three small choices paid by the town treasury, or no change. Choosing marks the town as
+  // "directed" (a sandbox, like Fate).
+  YU.directOn = () => { try { return localStorage.getItem('les-direct') === '1'; } catch (e) { return false; } };
+  YU.offerDirect = function (app) {
+    const w = app.world, opts = LES.God.directOptions(w), card = $('modal-card');
+    if (!$('modal').classList.contains('hidden')) return;
+    if (!app.paused) app.togglePause();
+    card.classList.remove('wide'); card.onclick = null;
+    card.innerHTML = `<h1>🎬 ${esc(T('dir.title', { year: U.dayToDate(Math.max(0, w.day)).year }))}</h1><p class="lead">${esc(T('dir.lead'))}</p>
+      <div class="ch-grid">${opts.map(o => `<div class="card ch-card"><b>${esc(T(`dir.${o.key}`))}</b><p>${esc(T(`dir.${o.key}.tip`))}</p><p class="note">${esc(T('dir.cost', { amt: U.fmtMoney(o.cost) }))}</p><button class="primary" data-dir="${o.key}" ${o.ok ? '' : 'disabled'}>${esc(o.ok ? T('dir.choose') : T('dir.noMoney'))}</button></div>`).join('')}</div>
+      <p class="note">${LES.God.directed(w) ? esc(T('dir.already')) : esc(T('dir.mark'))}</p>
+      <div class="modal-actions"><span class="spacer"></span><button class="ghost" data-close>${esc(T('dir.none'))}</button></div>`;
+    $('modal').classList.remove('hidden');
+    for (const b of card.querySelectorAll('[data-dir]')) b.onclick = () => { const out = LES.God.requestDirect(w, b.dataset.dir); $('modal').classList.add('hidden'); if (out.error && UI.toast) UI.toast(esc(out.error)); else if (UI.toast) UI.toast(`🎬 ${esc(T('dir.done', { what: T(`dir.${b.dataset.dir}`) }))}`); };
+    card.querySelector('[data-close]').onclick = () => $('modal').classList.add('hidden');
+  };
 
   // ---- News -> Years: the archive ----
   YU.open = function (app, idx) {
@@ -102,6 +122,8 @@
   };
   // Buttons: News -> Years, View -> Year in review.
   YU.wire = function (app) {
+    const d = $('btn-direct');
+    if (d) { d.classList.toggle('on', YU.directOn()); d.addEventListener('click', () => { const on = !YU.directOn(); try { localStorage.setItem('les-direct', on ? '1' : '0'); } catch (e) { /* private window */ } d.classList.toggle('on', on); }); }
     const y = $('btn-years'), v = $('btn-yearcard');
     if (y) y.addEventListener('click', () => YU.open(app));
     if (v) {
