@@ -5266,6 +5266,50 @@
   }
 
   // Bugs found by the AI playtest of Dec 12 2026 (docs/playtest/scripts/r3-*.js).
+  async function restCTests() {
+    print('--- Sandbox: more God Mode actions, the director\'s yearly choice (Dec 2026) ---', 'info');
+    const D = LES.DEFAULTS, G = LES.God;
+    const w = new LES.World(Object.assign({}, D, { seed: 'god-more', founders: 120 })); for (let d = 0; d < 30; d++) w.step();
+    const ad = w.living.filter(p => p.alive && !p.away && p.adult && !p.inst);
+    const [a, b, c, d, e] = ad;
+    const nw0 = a.nw, cash1 = b.cash;
+    c.health = 60; d.health = 90;
+    const reqs = [G.request(w, a.id, 'WINDFALL'), G.request(w, b.id, 'RUIN'), G.request(w, c.id, 'CURE'), G.request(w, d.id, 'AFFLICT'), G.request(w, e.id, 'SPARK')];
+    const dup = G.request(w, a.id, 'CURE'), bad = G.request(w, a.id, 'NOPE');
+    check('Sandbox actions are queued (one at a time per person; unknown ones refused)', reqs.every(r => r.command) && !!dup.error && !!bad.error);
+    w.step(); a.nw = LES.P.netWorth(w, a);
+    check('They happen at the start of the next day: windfall, ruin, cure, illness, a talent', a.nw > nw0 && b.cash <= cash1 && c.health >= 99 && d.health <= 55 && !!e.talent && G.intervened(w) && w.checkInvariants().length === 0, `${Math.round(a.nw - nw0)} ${b.cash}/${cash1} ${c.health} ${d.health} ${!!e.talent}`);
+    // The director's yearly choice: three options a year, paid by the treasury; using one marks the town "directed".
+    const t = new LES.World(Object.assign({}, D, { seed: 'direct', founders: 200 })); for (let y = 0; y < 3 * 365; y++) { t.step(); if (y % 365 === 0) await yieldUI(); }
+    const opts = G.directOptions(t);
+    check('Three choices are offered each year (with their cost)', opts.length === 3 && opts.every(o => o.cost > 0), JSON.stringify(opts));
+    const ok = opts.find(o => o.ok);
+    if (ok) {
+      const cash0 = t.gov.treasury.cash; G.requestDirect(t, ok.key); t.step();
+      check('A choice is paid by the treasury and marks the town as directed', G.directed(t) && G.sandbox(t) && t.gov.treasury.cash < cash0 + 1 && t.checkInvariants().length === 0);
+    } else check('A choice is paid by the treasury and marks the town as directed (no affordable choice in this town: only the marking is checked)', !G.directed(t));
+  }
+
+  async function restBTests() {
+    print('--- Watching the town: colour key, challenges (Dec 2026) ---', 'info');
+    const D = LES.DEFAULTS, CH = LES.Challenges;
+    const w = new LES.World(Object.assign({}, D, { seed: 'restb', founders: 120 })); for (let d = 0; d < 60; d++) w.step();
+    if (LES.Extras && LES.Extras.legend) {
+      const modes = ['wealth', 'strategy', 'stress', 'class', 'religion', 'ethnicity', 'crime', 'family'];
+      const bad = modes.filter(m => { const rows = LES.Extras.legend(w, m); return !rows.length || rows.some(([c, l]) => !c || !l || /ov\.k\./.test(l)); });
+      check('Every map colour mode has a key (colour and words)', !bad.length, bad.join());
+    }
+    // Challenges: the code names the challenge and its seed; a challenge town is the same town as its settings.
+    const code = CH.code({ cfg: CH.config('million15') }), back = CH.parse(code);
+    check('A challenge code goes there and back (challenge and seed)', !!back && back.id === 'million15' && back.seed === 'challenge-million15' && !CH.parse('LES-nope-x') && !CH.parse('<script>'), code);
+    const a = new LES.World(CH.config('small')), bcfg = CH.config('small'); delete bcfg.challenge; const b = new LES.World(bcfg);
+    for (let d = 0; d < 365; d++) { a.step(); b.step(); if (d % 120 === 0) await yieldUI(); }
+    check('A challenge town runs exactly as its settings without the challenge', a.hash() === b.hash() && a.cfg.founders === 40);
+    check('A challenge is neither won nor lost in its first year, and says how it is going', CH.state(a) === null && /\d/.test(CH.line(a)), CH.line(a));
+    const t = (a.milestoneList || [])[1]; a.firsts = Object.assign({}, a.firsts, { [t]: { pid: a.living[0].id, day: a.day, age: 40 } });
+    check('Reaching the goal in time wins it', CH.state(a) === 'won');
+  }
+
   async function restATests() {
     print('--- Play a Life: legacy, the planner, the childhood rival (Dec 2026) ---', 'info');
     const D = LES.DEFAULTS, Pl = LES.Player, P = LES.P;
@@ -5711,6 +5755,8 @@
       await grp(healthTests);
       await grp(lastThreeTests);
       await grp(restATests);
+      await grp(restBTests);
+      await grp(restCTests);
       await grp(overnightFixTests);
       await grp(determinism);
       await grp(invariantSweep, 3, 60);
@@ -5722,6 +5768,6 @@
     document.title = failed ? `FAILED ${failed}` : `PASSED ${passed}`;
   }
 
-  window.LES_TESTS = { runAll, realTownTests, r3FixTests, eveningFixTests, eveningPlayTests, eveningDecisionTests, recordsTests, yearbookTests, healthTests, lastThreeTests, restATests, overnightFixTests, playtestFixTests, playInsideTests, playMoveTests, playTalentPathTests, playPressureTests, playSportCityTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
+  window.LES_TESTS = { runAll, realTownTests, r3FixTests, eveningFixTests, eveningPlayTests, eveningDecisionTests, recordsTests, yearbookTests, healthTests, lastThreeTests, restATests, restBTests, restCTests, overnightFixTests, playtestFixTests, playInsideTests, playMoveTests, playTalentPathTests, playPressureTests, playSportCityTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
   if (/[?&]autorun\b/.test(location.search)) runAll(); // e.g. headless: tests.html?autorun
 })(globalThis.LES);
