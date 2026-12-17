@@ -168,7 +168,9 @@
       else modal.classList.add('hidden');
     }, true);
     // A menu item that opens something closes the menu first.
-    for (const id of ['btn-new', 'btn-save', 'btn-cast', 'btn-tour']) $(id).addEventListener('click', () => setPop('btn-menu', false));
+    for (const id of ['btn-new', 'btn-save', 'btn-cast', 'btn-tour', 'btn-lab']) $(id).addEventListener('click', () => setPop('btn-menu', false));
+    // The Lab (Dec 2026): Compare moved here from Town -> Overview, out of the players' way. Not for a group of towns.
+    $('btn-lab').addEventListener('click', () => { if (LES_APP.world && !LES_APP.region && LES.Compare) LES.Compare.open(LES_APP); else if (UI.toast) UI.toast(LES.U.esc(T('menu.lab.region'))); });
     $('btn-tour').addEventListener('click', () => UI.tourStart());
     $('btn-load').addEventListener('click', () => { setPop('btn-menu', false); $('menu-load-file').click(); });
     $('menu-load-file').addEventListener('change', e => { const f = e.target.files[0]; if (f) LES_APP.loadWorld(f); e.target.value = ''; });

@@ -710,7 +710,7 @@
     const series = (k, label, color) => ({ label: T(label), color, data: h.map(r => [r.day / 365, r[k]]) });
     const race = w.living.filter(p => p.alive && p.adult).sort((a, b) => P.goalWorth(w, b) - P.goalWorth(w, a)).slice(0, 5);
     const scn = LES.Scenarios.current(w);
-    el.innerHTML = `${UI.app.region ? '' : `<div class="tab-tools"><button class="ghost" data-act="compare">${LES.icon('compare', 16)} ${esc(T('end.compare', { label: G(LES.Compare.label(w.cfg)) }))}</button></div>`}${UI.regionCard(w)}
+    el.innerHTML = `${UI.regionCard(w)}
       ${scn ? `<div class="card"><h3><span>${LES.icon(scn.icon, 14)} ${esc(T('pn.st.scenario', { name: G(scn.name) }))}</span></h3><div class="note">${U.esc(G(scn.short))}</div><div class="scn-status">${scn.status(w)}</div><canvas class="chart" id="st-scn"></canvas></div>` : ''}
       ${UI.recordsHtml ? UI.recordsHtml(w) : ''}
       ${UI.healthHtml ? UI.healthHtml(w) : ''}
