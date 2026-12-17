@@ -27,6 +27,19 @@
     window.addEventListener('mousemove', e => { if (MM.drag) go(e); });
     window.addEventListener('mouseup', () => { MM.drag = false; });
     c.addEventListener('wheel', e => e.stopPropagation(), { passive: true });
+    // Its colours explained (evening retest 3.14: the mini-map had no legend): a small key above it while the pointer
+    // is on it, in the same colours and words as the region map.
+    const key = document.createElement('div');
+    key.id = 'minimap-key'; key.className = 'minimap-key hidden'; key.setAttribute('aria-hidden', 'true');
+    wrap.appendChild(key);
+    c.addEventListener('mouseenter', () => {
+      const RM = LES.RegionMap;
+      if (!RM || !RM.legend) return;
+      key.innerHTML = RM.legend().map(([col, label]) => `<span><i style="background:${col}"></i>${LES.U.esc(LES.I18n.g(label))}</span>`).join('');
+      key.style.left = `${c.offsetLeft}px`; key.style.bottom = `${wrap.clientHeight - c.offsetTop + 6}px`; key.style.width = `${c.offsetWidth}px`;
+      key.classList.remove('hidden');
+    });
+    c.addEventListener('mouseleave', () => key.classList.add('hidden'));
     return c;
   }
 

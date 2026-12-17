@@ -94,6 +94,24 @@
 
   // Building painters, ground and trees live in art.js (LES.Art).
 
+  // A 160 x 160 piece of countryside in map pixels (fields in slightly different greens, hedges, a few trees). Fixed
+  // pattern, no dice: the same everywhere and every time.
+  function countryside() {
+    const c = document.createElement('canvas'); c.width = c.height = 160;
+    const g = c.getContext('2d');
+    const F = ['#5f8a45', '#668f4a', '#5a8442', '#6b9450', '#618b47', '#57803f'];
+    const fields = [[0, 0, 70, 56], [70, 0, 90, 40], [0, 56, 48, 64], [48, 56, 62, 48], [110, 40, 50, 70], [0, 120, 90, 40], [90, 104, 70, 56], [48, 104, 42, 16]];
+    fields.forEach(([x, y, w, h], i) => { g.fillStyle = F[i % F.length]; g.fillRect(x, y, w, h); });
+    g.fillStyle = 'rgba(40, 60, 30, .35)'; // hedges along the field edges
+    for (const [x, y, w, h] of fields) { g.fillRect(x, y, w, 1); g.fillRect(x, y, 1, h); }
+    g.fillStyle = 'rgba(255, 255, 255, .05)'; // furrows in two fields
+    for (let y = 2; y < 40; y += 4) g.fillRect(72, y, 86, 1);
+    for (let x = 2; x < 46; x += 4) g.fillRect(x, 58, 1, 60);
+    const trees = [[20, 20], [34, 26], [100, 60], [140, 18], [12, 90], [128, 132], [64, 140], [150, 96], [84, 82]];
+    for (const [x, y] of trees) { g.fillStyle = '#3f6a2e'; g.fillRect(x - 3, y - 3, 7, 6); g.fillStyle = '#4e7b37'; g.fillRect(x - 2, y - 3, 4, 3); g.fillStyle = 'rgba(0, 0, 0, .18)'; g.fillRect(x - 2, y + 3, 6, 2); }
+    return c;
+  }
+
   class Renderer {
     constructor(canvas) {
       this.cv = canvas;
@@ -390,6 +408,10 @@
       g.setTransform(s, 0, 0, s, -this.cx * s, -this.cy * s);
       g.imageSmoothingEnabled = false;
       const vw = this.vw / this.z, vh = this.vh / this.z;
+      // The countryside around the town (evening retest 3.14: it was one flat green): fields and a few trees, drawn once
+      // and repeated. The town's own tiles cover it inside the town.
+      if (!this._land) this._land = g.createPattern(countryside(), 'repeat');
+      if (this._land) { g.fillStyle = this._land; g.fillRect(this.cx - 2, this.cy - 2, vw + 4, vh + 4); }
       // Paint missing tiles on screen first, then fill the overview, a few at a time.
       this.tiles.work(fast ? 4 : 7, this.tiles.need(this.cx, this.cy, vw, vh, this.z));
       this.tiles.draw(g, this.cx, this.cy, vw, vh, this.z);

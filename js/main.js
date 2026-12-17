@@ -608,6 +608,17 @@
       else if (e.key === 'Escape') { if (inRegion()) app.selectTown(app.world.townIdx); else app.action('deselect'); }
     });
     window.addEventListener('resize', () => r.resize());
+    // The map with the keyboard (evening retest 3.14): when the map has focus, the arrow keys move it, + and - zoom
+    // (around the middle) and 0 fits the town. In a group of towns the arrow keys do nothing.
+    $('map').addEventListener('keydown', e => {
+      if (inRegion()) return;
+      const step = 60 * (e.shiftKey ? 4 : 1), cx = r.vw / 2, cy = r.vh / 2;
+      const move = { ArrowLeft: [step, 0], ArrowRight: [-step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] }[e.key];
+      if (move) { e.preventDefault(); r.follow = false; r.pan(move[0], move[1]); return; }
+      if (e.key === '+' || e.key === '=') { e.preventDefault(); r.zoomAt(cx, cy, 1.25); }
+      else if (e.key === '-' || e.key === '_') { e.preventDefault(); r.zoomAt(cx, cy, 0.8); }
+      else if (e.key === '0') { e.preventDefault(); const b = document.querySelector('#map-tools [data-z=fit]'); if (b) b.click(); }
+    });
   }
 
   window.addEventListener('error', e => showError(T('err.unexpected', { msg: e.message })));
