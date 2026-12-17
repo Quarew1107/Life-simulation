@@ -168,8 +168,10 @@
       else modal.classList.add('hidden');
     }, true);
     // A menu item that opens something closes the menu first.
-    for (const id of ['btn-new', 'btn-save', 'btn-cast', 'btn-tour', 'btn-lab']) $(id).addEventListener('click', () => setPop('btn-menu', false));
+    for (const id of ['btn-new', 'btn-save', 'btn-cast', 'btn-tour', 'btn-lab', 'btn-challenges']) $(id).addEventListener('click', () => setPop('btn-menu', false));
     // The Lab (Dec 2026): Compare moved here from Town -> Overview, out of the players' way. Not for a group of towns.
+    $('btn-challenges').addEventListener('click', () => { if (LES.Challenges && LES_APP.world) LES.Challenges.open(LES_APP); }); // Menu -> Challenges (Dec 2026)
+    document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-guideclose]')) { const g = UI.guide(); g.closed = 1; try { localStorage.setItem('les-guide', JSON.stringify(g)); } catch (err) { /* private window */ } UI.last = {}; UI.update(true); } }); // close the first-steps card
     $('btn-lab').addEventListener('click', () => { if (LES_APP.world && !LES_APP.region && LES.Compare) LES.Compare.open(LES_APP); else if (UI.toast) UI.toast(LES.U.esc(T('menu.lab.region'))); });
     $('btn-tour').addEventListener('click', () => UI.tourStart());
     $('btn-load').addEventListener('click', () => { setPop('btn-menu', false); $('menu-load-file').click(); });

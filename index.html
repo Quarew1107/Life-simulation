@@ -59,6 +59,7 @@
           <label class="menu-row"><span data-i18n="menu.lang">Language</span><select id="menu-lang"></select></label>
           <button id="btn-look" class="menu-item" role="menuitem" type="button"><span data-i18n="menu.look">Appearance</span></button>
           <button id="btn-tour" class="menu-item" role="menuitem" type="button"><span data-i18n="menu.help">How to play (short tour)</span></button>
+          <button id="btn-challenges" class="menu-item" role="menuitem" type="button"><span data-i18n="menu.challenges">Challenges</span></button>
           <button id="btn-lab" class="menu-item" role="menuitem" type="button" title="Run this town again under other rules and compare (a tool for testing ideas)" data-i18n-title="menu.lab.tip"><span data-i18n="menu.lab">Lab: compare with other rules</span></button>
         </div>
       </div>
@@ -74,6 +75,9 @@
             <label class="menu-row"><span data-i18n="view.overlay">Map colours</span><select id="overlay" title="Map overlay" aria-label="Map overlay" data-i18n-title="ui.overlay" data-i18n-aria="ui.overlay"></select></label>
             <button data-z="director" id="btn-director" class="menu-item toggle" type="button" title="Director mode: the camera jumps to the most interesting moments" data-i18n-title="ui.director.tip"><span data-i18n="view.director">Camera follows the action</span></button>
             <button data-z="room" id="btn-room" class="menu-item toggle" type="button" title="Inside view: while you follow someone who is at home, see inside their home" data-i18n-title="ui.room.tip"><span data-i18n="view.room">Inside view (homes)</span></button>
+            <button id="btn-postcard" class="menu-item" type="button" title="Save what the map shows now, with the town's name, year and headline numbers, as a picture" data-i18n-title="view.postcard.tip"><span data-i18n="view.postcard">Save a postcard</span></button>
+            <button id="btn-storycam" class="menu-item toggle" type="button" title="Big moments (a town record, your cast's wedding or death) slow the game briefly and the camera flies there" data-i18n-title="view.storycam.tip"><span data-i18n="view.storycam">Story moments</span></button>
+            <button id="btn-direct" class="menu-item toggle" type="button" title="Each New Year, choose one small thing for the town (a festival, a clinic day, a scholarship, a tax break). It changes the town, so the town is marked directed." data-i18n-title="view.direct.tip"><span data-i18n="view.direct">Director's yearly choice</span></button>
             <button id="btn-yearcard" class="menu-item toggle" type="button" title="A short card each New Year about the year that ended" data-i18n-title="view.yearcard.tip"><span data-i18n="view.yearcard">Year in review</span></button>
           </div>
         </div>
@@ -243,6 +247,8 @@
 <script src="js/ui/records-ui.js"></script>
 <script src="js/ui/yearbook-ui.js"></script>
 <script src="js/ui/health-ui.js"></script>
+<script src="js/ui/challenges-ui.js"></script>
+<script src="js/ui/postcard.js"></script>
 <script src="js/ui/places.js"></script>
 <script src="js/ui/report.js"></script>
 <script src="js/ui/news-ui.js"></script>

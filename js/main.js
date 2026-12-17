@@ -166,6 +166,17 @@
     }
   };
 
+  // More sandbox actions (Dec 2026): one short confirmation, then the command is queued like Fate.
+  app.askGod = function (id, kind) {
+    const w = app.world, p = w.people[id], card = $('modal-card'), esc = U.esc;
+    if (!p || !p.alive) return;
+    card.onclick = null; card.classList.remove('wide');
+    card.innerHTML = `<h1>${esc(T(`god.${kind}`))}: ${esc(P.name(p))}</h1><p class="lead">${esc(T(`god.${kind}.tip`))}</p><p class="note">${LES.God.intervened(w) ? esc(T('fate.already')) : T('fate.markHtml')}</p>
+      <div class="modal-actions"><span class="spacer"></span><button class="ghost" id="god-cancel">${esc(T('ui.cancel'))}</button><button class="primary" id="god-go">${esc(T('god.go'))}</button></div>`;
+    $('modal').classList.remove('hidden');
+    $('god-cancel').onclick = () => $('modal').classList.add('hidden');
+    $('god-go').onclick = () => { const out = LES.God.request(w, id, kind); $('modal').classList.add('hidden'); if (out.error) showError(out.error); else UI.toast(esc(T('god.queued', { name: P.name(p) }))); };
+  };
   // Sandbox Fate (C09b): explain who is affected, offer to save a copy first, then queue the command.
   app.askFate = function (id) {
     const w = app.world, p = w.people[id], card = $('modal-card');
@@ -238,7 +249,7 @@
     UI.update(true);
   };
 
-  app.action = function (name) {
+  app.action = function (name, data) { // (data: the button's data-* values, e.g. data-kind for the sandbox actions)
     if (name === 'follow') app.renderer.follow = !app.renderer.follow;
     if (name === 'deselect') { app.selected = -1; app.renderer.selectedId = -1; app.renderer.follow = false; }
     if (name === 'bursa') UI.openBursa();
@@ -253,6 +264,7 @@
     if (name === 'bookmarkFamily' && sel >= 0) LES.Spectator.toggleBookmark(app.world, sel, true);
     if (name === 'celebrate' && sel >= 0) LES.Spectator.celebrate(sel);
     if (name === 'fate' && sel >= 0) { app.askFate(sel); return; }
+    if (name === 'god' && sel >= 0 && data && data.kind) { app.askGod(sel, data.kind); return; } // more sandbox actions (Dec 2026)
     UI.update(true);
   };
 
@@ -275,14 +287,19 @@
   // ---------------- Speed controls ----------------
   // Play/pause, then the speed in words with an arrow either side (Dec 2026 redesign): a click on the speed opens
   // the list of all eight, each with what it means, and the night skip and turbo switches. Keys 1-8 still work.
+  // Four named paces and MAX (Dec 2026, evening retest "Remove 8"): the arrows step through these; the other speeds stay
+  // in the list (below) and on the keys 1-8.
+  const PACES = [2, 3, 4, 6, 7], PACE_KEY = { 2: 'slow', 3: 'normal', 4: 'story', 6: 'fast', 7: 'max' };
+  const paceName = k => { const n = T(`speed.name.${k}`), p = PACE_KEY[k] ? T(`pace.${PACE_KEY[k]}`) : ''; return p && p.toLowerCase() !== n.toLowerCase() ? `${p} · ${n}` : n; };
+  app.PACES = PACES;
   function renderSpeed() {
     const el = $('speed'), i = app.speedIdx, open = el.dataset.open === '1';
     const q = x => U.esc(x), ic = (n, z) => (LES.icon ? LES.icon(n, z) : '');
     el.innerHTML = `<button class="pause ${app.paused ? 'on' : ''}" data-s="pause" title="${q(T('speed.pause'))}" aria-label="${q(T('speed.pause'))}">${ic(app.paused ? 'play' : 'pause', 18)}</button>`
       + `<div class="spd-step"><button data-s="down" title="${q(T('speed.slower'))}" aria-label="${q(T('speed.slower'))}"${i <= 0 ? ' disabled' : ''}>${ic('chev-left', 16)}</button>`
-      + `<button class="spd-now" data-s="menu" aria-haspopup="true" aria-expanded="${open}" title="${q(T('speed.choose'))}"><small>${q(T('speed.title'))}</small><b>${q(T(`speed.name.${i}`))}</b></button>`
+      + `<button class="spd-now" data-s="menu" aria-haspopup="true" aria-expanded="${open}" title="${q(T('speed.choose'))}"><small>${q(T('speed.title'))}</small><b>${q(paceName(i))}</b></button>`
       + `<button data-s="up" title="${q(T('speed.faster'))}" aria-label="${q(T('speed.faster'))}"${i >= SPEEDS.length - 1 ? ' disabled' : ''}>${ic('chev-right', 16)}</button></div>`
-      + `<div class="pop speed-pop${open ? '' : ' hidden'}" role="menu">${SPEEDS.map((s, k) => `<button data-s="${k}" role="menuitemradio" aria-checked="${k === i}" class="menu-item${k === i ? ' on' : ''}"><b>${q(T(`speed.name.${k}`))}</b><small>${q(T('speed.keyTip', { tip: T(`speed.tip.${k}`), n: k + 1 }))}</small></button>`).join('')}`
+      + `<div class="pop speed-pop${open ? '' : ' hidden'}" role="menu">${PACES.concat(SPEEDS.map((x, k) => k).filter(k => !PACES.includes(k))).map(k => `<button data-s="${k}" role="menuitemradio" aria-checked="${k === i}" class="menu-item${k === i ? ' on' : ''}${PACES.includes(k) ? '' : ' minor'}"><b>${q(paceName(k))}</b><small>${q(T('speed.keyTip', { tip: T(`speed.tip.${k}`), n: k + 1 }))}</small></button>`).join('')}`
       + `<button data-s="night" class="menu-item toggle${app.skipNights ? ' on' : ''}" title="${q(T('speed.night'))}">🌙 ${q(T('speed.nightOn'))}</button>`
       + `<button data-s="turbo" class="menu-item toggle${app.turbo ? ' on' : ''}" title="${q(T('speed.turbo'))}">⚡ ${q(T('speed.turboOn'))}</button></div>`;
   }
@@ -474,8 +491,13 @@
         cv.style.cursor = 'pointer';
       } else {
         const label = LES.Room && LES.Room.pickItem(r, sx, sy); // a keepsake in the inside view: whose it is
+        const bid = !label && !r.roomState && app.world ? r.pickBuilding(sx, sy) : -1, b = bid >= 0 ? app.world.town.buildings[bid] : null; // (a building: its name and who lives there, Dec 2026)
         if (label) { tip.textContent = label; tip.style.left = `${Math.min(sx + 14, rect.width - 240)}px`; tip.style.top = `${sy + 14}px`; tip.classList.remove('hidden'); }
-        else tip.classList.add('hidden');
+        else if (b) {
+          const n = app.world.living.filter(q => q.alive && !q.away && q.homeId === bid).length;
+          tip.innerHTML = `<b>${U.esc(UI.placeName ? UI.placeName(b) : b.kind)}</b>${n ? U.esc(T('tip.lives', { n })) : U.esc(T('tip.click'))}`;
+          tip.style.left = `${Math.min(sx + 14, rect.width - 240)}px`; tip.style.top = `${sy + 14}px`; tip.classList.remove('hidden');
+        } else tip.classList.add('hidden');
         cv.style.cursor = '';
       }
     });
@@ -569,14 +591,23 @@
       if (keep) ov.value = keep;
     };
     app.fillOverlays();
-    ov.addEventListener('change', () => { r.overlay = ov.value; ov.blur(); });
+    // The key to the map colours (Dec 2026): under the View button while a colour mode is on.
+    app.overlayKey = () => {
+      let k = $('ov-key');
+      if (!k) { k = document.createElement('div'); k.id = 'ov-key'; k.className = 'ov-key hidden'; $('map-wrap').appendChild(k); }
+      const rows = r.overlay && r.overlay !== 'none' && app.world && !inRegion() ? LES.Extras.legend(app.world, r.overlay) : [];
+      k.classList.toggle('hidden', !rows.length);
+      if (rows.length) k.innerHTML = `<b>${U.esc(ov.options[ov.selectedIndex] ? ov.options[ov.selectedIndex].textContent : '')}</b>${rows.map(([c, l]) => `<span><i style="background:${c}"></i>${U.esc(l)}</span>`).join('')}`;
+    };
+    ov.addEventListener('change', () => { r.overlay = ov.value; ov.blur(); app.overlayKey(); });
+    window.addEventListener('les-lang', () => app.overlayKey());
     $('speed').addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
       const s = b.dataset.s, el = $('speed');
       if (s === 'pause') app.togglePause();
       else if (s === 'menu') { el.dataset.open = el.dataset.open === '1' ? '' : '1'; renderSpeed(); return; }
-      else if (s === 'down') app.setSpeed(Math.max(0, app.speedIdx - 1));
-      else if (s === 'up') app.setSpeed(Math.min(SPEEDS.length - 1, app.speedIdx + 1));
+      else if (s === 'down') { const d = PACES.filter(k => k < app.speedIdx); app.setSpeed(d.length ? d[d.length - 1] : Math.max(0, app.speedIdx - 1)); } // (the arrows go pace to pace)
+      else if (s === 'up') { const u = PACES.find(k => k > app.speedIdx); app.setSpeed(u !== undefined ? u : Math.min(SPEEDS.length - 1, app.speedIdx + 1)); }
       else if (s === 'night') { app.skipNights = !app.skipNights; renderSpeed(); return; }
       else if (s === 'turbo') { app.setTurbo(!app.turbo); return; }
       else { el.dataset.open = ''; app.setSpeed(Number(s)); renderSpeed(); }
@@ -590,7 +621,7 @@
     $('btn-cast').addEventListener('click', () => { app.createPerson(); $('btn-cast').blur(); });
     $('btn-save').addEventListener('click', () => app.saveWorld());
     $('btn-new').addEventListener('click', () => { app.paused = true; renderSpeed(); LES.Setup.open(app, false); });
-    $('btn-report').addEventListener('click', () => { try { LES.Report.open(app.world, app.prevSummary); } catch (e) { console.error(e); showError(`Report failed: ${e.message}`); } });
+    $('btn-report').addEventListener('click', () => { if (UI.guideDone) UI.guideDone('report'); try { LES.Report.open(app.world, app.prevSummary); } catch (e) { console.error(e); showError(`Report failed: ${e.message}`); } });
     // Rename the town shown (C08): a display label only; past log lines and paper issues keep their names.
     const sub = $('town-sub');
     if (sub) { sub.title = T('ui.rename.tip'); sub.style.cursor = 'pointer'; sub.addEventListener('click', () => app.renameTown()); }

@@ -15,6 +15,8 @@
   UI.init = function (app) {
     UI.app = app;
     if (LES.YearbookUI) LES.YearbookUI.wire(app); // News -> Years, View -> Year in review
+    { const pc = $('btn-postcard'); if (pc) pc.addEventListener('click', () => { if (LES.Postcard) LES.Postcard.save(app); }); } // View -> Save a postcard
+    { const b = $('btn-storycam'); if (b) { b.classList.toggle('on', UI.storyOn()); b.addEventListener('click', () => { const on = !UI.storyOn(); try { localStorage.setItem('les-storycam', on ? '1' : '0'); } catch (e) { /* private window */ } b.classList.toggle('on', on); if (!on) UI.director.story.length = 0; }); } } // View -> Story moments
     // The side panel's sections (Dec 2026 redesign): a click opens the section on the page last seen there.
     document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => { const sec = b.dataset.sec; UI.setTab(sec && UI.secLast[sec] ? UI.secLast[sec] : b.dataset.tab); }));
     $('subtabs').addEventListener('click', e => { const b = e.target.closest('[data-sub]'); if (b) UI.setTab(b.dataset.sub); });
@@ -28,12 +30,15 @@
       $('lb-mode').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
       UI.renderLeaders(true);
     });
-    UI.feedFilterHtml = () => { $('feed-filter').innerHTML = FEED_FILTERS.map(([k]) => `<button data-f="${k}" class="${k === UI.feedFilter ? 'on' : ''}">${esc(T(`pn.feed.${k}`))}</button>`).join(''); };
+    // On phones only four filters show (All, Cast, Wealth, Family) and a "More" button opens the rest (Dec 2026, "Remove 7").
+    const CORE_F = ['all', 'cast', 'wealth', 'family'];
+    UI.feedFilterHtml = () => { $('feed-filter').innerHTML = FEED_FILTERS.map(([k]) => `<button data-f="${k}" class="${k === UI.feedFilter ? 'on' : ''}${CORE_F.includes(k) ? ' core' : ''}">${esc(T(`pn.feed.${k}`))}</button>`).join('') + `<button class="more-f" data-more="1">${esc(T('pn.feed.more'))}</button>`; };
     UI.feedFilterHtml();
     window.addEventListener('les-lang', () => UI.feedFilterHtml());
     $('btn-news').addEventListener('click', () => LES.NewsUI.open(app));
     $('feed-filter').addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.more) { $('feed-filter').classList.toggle('open'); return; }
       UI.feedFilter = b.dataset.f;
       $('feed-filter').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
       UI.renderFeed(true);
@@ -147,6 +152,12 @@
     if (due('records', 500) && LES.RecordsUI) LES.RecordsUI.check(app); // a new town record: celebrate it
     if (due('yearbook', 500) && LES.YearbookUI) LES.YearbookUI.check(app); // New Year: the year in review
     if (due('health', 2000) && LES.Health) LES.Health.check(app); // a town-health chip that turns worse
+    if (due('challenge', 1000) && LES.Challenges) LES.Challenges.check(app); // a challenge won or lost
+    if (due('guide', 1000)) { // first steps: following someone, the People section, a festival seen
+      if (app.renderer && app.renderer.follow && app.selected >= 0) UI.guideDone('follow');
+      if (UI.tab === 'leaders') UI.guideDone('people');
+      if (LES.Ambience && LES.Ambience.festival && app.world.lastDay > 0 && LES.Ambience.festival(app.world.lastDay)) UI.guideDone('festival');
+    }
     const fastRun = !app.paused;
     if (UI.tab === 'life' && due('life', fastRun ? 500 : 200)) UI.renderLife();
     if (due('lifeWatch', 300)) UI.watchLife();
@@ -228,6 +239,7 @@
       goalEl.innerHTML = `<div class="row"><span>🏁 ${esc(T(race.legend ? 'pn.race.legendTitle' : 'pn.race.title', { amt: U.fmtMoney(race.th) }))}${w.cfg.goalMode === 'real' ? ` <small class="muted">${esc(T('pn.st.y1'))}</small>` : ''}</span><span class="muted">${esc(T('pn.race.year', { year: yr }))}</span></div>`
         + (ld ? `<div class="row race-lead"><span>1 ${who(ld)} <span class="muted">${Math.floor(P.age(w, ld.p))}</span></span><span>${U.fmtMoney(ld.gw)} · ${Math.round(ld.frac * 100)}%</span></div><div class="bar" title="${esc(T('pn.race.tip', { pct: Math.round(ld.frac * 100), amt: U.fmtMoney(race.th) }))}"><i style="width:${(ld.frac * 100).toFixed(1)}%"></i></div>` : '')
         + (top.length > 1 ? `<div class="race-rest">${top.slice(1).map((x, k) => `${k + 2} ${who(x)} ${U.fmtMoney(x.gw)}`).join(' · ')}</div>` : '')
+        + ((t) => (t ? `<div class="race-rest">${esc(t)}</div>` : ''))(LES.Challenges && LES.Challenges.of(w) ? LES.Challenges.line(w) : ((sc) => (sc && sc.status ? `${LES.icon ? '' : ''}${G(sc.name)}: ${String(sc.status(w)).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim()}` : ''))(LES.Scenarios && LES.Scenarios.current ? LES.Scenarios.current(w) : null)) // (a challenge's progress, else the scenario's own line: evening retest Add 7, Add 14)
         + `<div class="goal-next">🏆 ${esc(T('pn.race.legend', { amt: U.fmtMoney(w.goal), taken: cnt.taken, of: cnt.of }))}</div>`; // (the full list: Town -> Town records)
     }
     { const h = $('map-hint'); if (h && goalEl.offsetParent === h.offsetParent) h.style.top = `${goalEl.offsetTop + goalEl.offsetHeight + 6}px`; } // (the hint sits just under the goal box, however tall its caption is)
@@ -468,6 +480,16 @@
       <p class="muted" style="margin:0">${T('pn.help2Html')}</p>`;
   };
 
+  // First steps (Dec 2026, evening retest "Add 17"): four small goals, ticked as you do them, until all four are done or
+  // the card is closed (remembered in this browser). Display only.
+  UI.GUIDE = ['follow', 'people', 'report', 'festival'];
+  UI.guide = () => { try { return JSON.parse(localStorage.getItem('les-guide') || '{}'); } catch (e) { return {}; } };
+  UI.guideDone = k => { const g = UI.guide(); if (g[k]) return; g[k] = 1; try { localStorage.setItem('les-guide', JSON.stringify(g)); } catch (e) { /* private window */ } };
+  UI.guideHtml = function () {
+    const g = UI.guide();
+    if (g.closed || UI.GUIDE.every(k => g[k])) return '';
+    return `<div class="card guide"><h3>🧭 ${esc(T('guide.title'))} <button class="x" type="button" data-guideclose="1" aria-label="${esc(T('yr.close'))}" title="${esc(T('yr.close'))}">×</button></h3><ul class="list-plain">${UI.GUIDE.map(k => `<li class="${g[k] ? 'done' : ''}"><span>${g[k] ? '✅' : '⬜'} ${esc(T(`guide.${k}`))}</span></li>`).join('')}</ul></div>`;
+  };
   UI.welcomeHtml = function () {
     const app = UI.app, w = app.world;
     const adults = w.living.filter(p => p.alive && p.adult && !p.away);
@@ -478,10 +500,10 @@
       ${ent.length ? `<div class="card"><h3>${esc(T('pn.wouldBe'))}</h3><ul class="list-plain">${pick(ent)}</ul></div>` : ''}`;
     if (w.lastDay < 1) { // before the first day: the welcome
       const rich = adults.slice().sort((a, b) => b.nw - a.nw).slice(0, 3);
-      return `<div class="card"><h3>${esc(T('pn.welcome', { town: LES.townName(w) }))}</h3>${UI.helpHtml(w)}</div>
+      return `${UI.guideHtml()}<div class="card"><h3>${esc(T('pn.welcome', { town: LES.townName(w) }))}</h3>${UI.helpHtml(w)}</div>
         <div class="card"><h3>${esc(T('pn.richestNow'))}</h3><ul class="list-plain">${pick(rich)}</ul></div>${extra}`;
     }
-    return UI.glanceHtml(w) + extra;
+    return UI.guideHtml() + UI.glanceHtml(w) + extra;
   };
 
   // "Town at a glance": shown on the Person tab once time has moved on and nobody is selected.
@@ -536,7 +558,9 @@
       more.push(`<button role="menuitemcheckbox" aria-checked="${mk && mk.family ? 'true' : 'false'}" class="${mk && mk.family ? 'on' : ''}" data-act="bookmarkFamily" title="${esc(T('pn.tb.markFam.tip'))}">👪 ${esc(T('pn.tb.markFam'))}${mk && mk.family ? ' ✓' : ''}</button>`);
       if (p.alive) more.push(`<button role="menuitem" data-act="celebrate" title="${esc(T('pn.tb.party.tip'))}">🎉 ${esc(T('pn.tb.party'))}</button>`);
     }
+    if (p.alive && LES.God) more.push(`<div class="menu-head" role="presentation">${esc(T('sb.head'))}</div>`); // (one place for the actions that change the town, Dec 2026 "Remove 5")
     if (p.alive && LES.God) more.push(`<button role="menuitem" data-act="fate" title="${esc(T('pn.tb.fate.tip'))}">⚠️ ${esc(T('pn.tb.fate'))}</button>`);
+    if (p.alive && LES.God && LES.God.KINDS) for (const [k, ic] of [['WINDFALL', '💸'], ['RUIN', '📉'], ['CURE', '💊'], ['AFFLICT', '🤒'], ['SPARK', '✨']]) more.push(`<button role="menuitem" data-act="god" data-kind="${k}" title="${esc(T(`god.${k}.tip`))}">${ic} ${esc(T(`god.${k}`))}</button>`); // more sandbox actions (Dec 2026)
     const moreHtml = more.length ? `<div class="p-more">
         <button class="tb more ${UI.moreOpen ? 'on' : ''}" data-ui="more" aria-haspopup="menu" aria-expanded="${UI.moreOpen ? 'true' : 'false'}" title="${esc(T('pn.tb.more.tip'))}">${esc(T('pn.tb.more'))} ▾</button>
         ${UI.moreOpen ? `<div class="p-more-menu" role="menu">${more.join('')}</div>` : ''}</div>` : '';
@@ -772,7 +796,10 @@
   // viewer can actually follow the person, then the user's speed comes back and the town
   // runs at full speed for a while before the next shot.
   const DIRECTOR_SHOT_MS = 9000, DIRECTOR_GAP_MS = 6000, SLOWMO_SPEED = 2, FAST_FROM = 3;
-  UI.director = { on: false, queue: [], until: 0, resumeSpeed: null, nextShot: 0 };
+  UI.director = { on: false, queue: [], story: [], until: 0, resumeSpeed: null, nextShot: 0 };
+  // Story shots (Dec 2026): with the director off, the big moments still get a shot (a town record, your cast's wedding
+  // or death). View -> "Story moments" switches them off (remembered).
+  UI.storyOn = () => { try { return localStorage.getItem('les-storycam') !== '0'; } catch (e) { return true; } };
   UI.directorTick = function (now) {
     const d = UI.director, app = UI.app, w = app.world;
     if (now >= d.until && d.resumeSpeed !== null) {
@@ -782,10 +809,12 @@
       d.nextShot = now + DIRECTOR_GAP_MS;
     }
     if (app.view === 'region') return; // the director films a town, not the region map
-    if (!d.on || now < d.until || now < d.nextShot || !d.queue.length) { if (now >= d.until) $('caption').classList.add('hidden'); return; }
-    d.queue.sort((a, b) => b.imp - a.imp || b.seq - a.seq);
-    const e = d.queue.shift();
-    d.queue = d.queue.filter(x => w.day - x.day < 120).slice(0, 12);
+    const src = d.on ? d.queue : UI.storyOn() ? d.story : [];
+    if (!d.on) d.queue.length = 0; // (the director's own queue only fills while it is on)
+    if (!src.length || now < d.until || now < d.nextShot) { if (now >= d.until) $('caption').classList.add('hidden'); return; }
+    src.sort((a, b) => b.imp - a.imp || b.seq - a.seq);
+    const e = src.shift();
+    d.queue = d.queue.filter(x => w.day - x.day < 120).slice(0, 12); d.story = d.story.filter(x => w.day - x.day < 60).slice(0, 4);
     const p = w.people[e.pid];
     if (!p || !p.alive || p.away) return;
     app.select(p.id, true);

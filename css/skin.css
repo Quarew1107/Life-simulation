@@ -387,3 +387,12 @@ a.plink { display: inline-block; padding: 4px 0; margin: -4px 0; }
 .minimap-key i { width: 9px; height: 9px; flex: none; }
 /* Life goal + legacy (Dec 2026) */
 .life-legacy { margin-top: 8px; } .life-legacy .stars { color: var(--gold); letter-spacing: 1px; } .life-goal.nudge { box-shadow: inset 0 0 0 2px var(--gold); } .life-goal-ask { margin: 0 0 6px; font-weight: 600; }
+/* The map colours key (Dec 2026): under the View button while a colour mode is on */
+.ov-key { position: absolute; right: 12px; top: 60px; z-index: 5; display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; background: rgb(var(--overlay-rgb) / .92); clip-path: var(--cut-s); font-size: 11px; max-width: 220px; pointer-events: none; } .ov-key.hidden { display: none; } .ov-key b { font-size: 12px; margin-bottom: 2px; } .ov-key span { display: flex; align-items: center; gap: 6px; } .ov-key i { width: 10px; height: 10px; flex: none; border-radius: 50%; }
+/* Challenges and first steps (Dec 2026) */
+.ch-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; } .ch-card p { font-size: 13px; color: var(--muted); } .guide h3 { display: flex; justify-content: space-between; align-items: center; } .guide .x { min-width: 28px; min-height: 28px; padding: 0; } .guide li.done span { color: var(--muted); text-decoration: line-through; }
+.speed-pop .menu-item.minor { opacity: .75; } .speed-pop .menu-item.minor b { font-weight: 500; } /* (the speeds that are not one of the named paces) */
+/* News filters: all on wide screens; four and "More" on phones (Dec 2026). The sandbox heading in the person's More menu. */
+#feed-filter .more-f { display: none; }
+@media (max-width: 760px), (max-width: 1100px) and (orientation: portrait) { #feed-filter .more-f { display: inline-flex; } #feed-filter:not(.open) button:not(.core):not(.more-f):not(.on) { display: none; } }
+.p-more-menu .menu-head { font-size: 11px; color: var(--muted); padding: 6px 10px 2px; border-top: 1px solid var(--line); }
