@@ -5712,6 +5712,31 @@
     const B = r.scene.items.filter(a => a.b); let wrong = 0;
     for (const a of B) for (const b of B) if (a !== b && a.l < b.r && b.l < a.r && a.t < b.b0 && b.t < a.b0 && (a.x1 <= b.x0 || a.y1 <= b.y0) && !(b.x1 <= a.x0 || b.y1 <= a.y0) && a.i > b.i) wrong++;
     check('Buildings are drawn from the back to the front', wrong === 0, `${wrong} pairs`);
+    // Art batch B: people, vehicles, trees and street things.
+    {
+      const PE = LES.IsoPeople, ST = LES.IsoStreet, V = 20, c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }), wrong = [], lamp = document.createElement('canvas').getContext('2d');
+      // Draws on a canvas of just the box; returns how many pixels are painted, or -1 when the drawing touches the edge.
+      const inked = (box, draw) => { const W = c.width = Math.ceil((box[2] - box[0]) * V), H = c.height = Math.ceil((box[3] - box[1]) * V); g.setTransform(V, 0, 0, V, -box[0] * V, -box[1] * V); draw(g); const d = g.getImageData(0, 0, W, H).data; let n = 0, rim = 0; for (let i = 0; i < W * H; i++) if (d[i * 4 + 3] > 90) { n++; const x = i % W; if (!x || x === W - 1 || i < W || i >= W * (H - 1)) rim++; } return rim > 1 ? -1 : n; };
+      const adults = w.people.filter(p => p.alive && p.adult), kids = w.people.filter(p => p.alive && !p.adult), age = p => LES.P.age(w, p);
+      const bench = [-1.2, -2.35, 1.2, 0.8], person = (name, o, seat) => { try { const n = inked(seat === 'bench' ? bench : PE.box, q => PE.draw(q, o, seat)); if (n < 120) wrong.push(`${name} ${n}`); } catch (e) { wrong.push(`${name}: ${e.message}`); } };
+      Object.keys(PE.DRESS).forEach((d, i) => { for (const sex of ['M', 'F']) { const p = adults.filter(q => q.sex === sex)[i % 5] || adults[0]; for (const view of ['front', 'back']) person(`${d} ${sex} ${view}`, PE.pose(PE.base(w, p, 30, d), 2, 'stand', view, i % 2, null)); } });
+      check('All 24 outfits are drawn for men and women, from the front and the back', Object.keys(PE.DRESS).length === 24 && !wrong.length, wrong.slice(0, 5).join(' | ')); wrong.length = 0;
+      for (const p of kids.slice(0, 15).concat(adults.slice(0, 25))) for (let m = 0; m < 4; m++) person(`person ${p.id} mood ${m}`, PE.pose(PE.base(w, p, age(p), null), m, 'stand', m === 3 ? 'back' : 'front', m % 2, null));
+      const old = adults[0]; for (const pose of Object.keys(PE.POSE)) for (const a of [1, 5, 10, 16, 30, 80]) for (let s = 0; s < 4; s++) person(`${pose} age ${a}`, PE.pose(PE.base(w, a < 18 ? Object.assign({}, old, { adult: false }) : old, a, null), 2, pose, s % 2 ? 'back' : 'front', false, ['walk', 'run', 'stick', 'office', 'shop', 'basket', 'leave'].includes(pose) ? s : null), pose === 'sit' ? 'bench' : pose === 'eat' ? 'stool' : null);
+      check('Every pose, mood and age is drawn, none cut off', !wrong.length, wrong.slice(0, 5).join(' | ')); wrong.length = 0;
+      const faces = new Set(adults.map(p => { const o = PE.base(w, p, age(p), null); return [o.hairKind, o.hat, o.face, o.nose, o.skin, o.glasses, o.beard].join(); }));
+      check('Neighbours do not all look the same', faces.size > Math.min(20, adults.length * 0.6), `${faces.size} different heads among ${adults.length} adults`);
+      const thing = (name, o, key) => { const A = ST.ART[name]; try { const n = inked(A[0], q => { if (A[2]) A[2](q, o); A[1](q, lamp, o); }); if (n < 30) wrong.push(`${key} ${n}`); } catch (e) { wrong.push(`${key}: ${e.message}`); } };
+      const man = PE.pose(PE.base(w, old, 30, 'rider'), 2, 'ride', 'front', false, null);
+      for (const axis of ['x', 'y']) for (const dir of [1, -1]) for (const [n, kind] of [['car', 'small'], ['car', 'family'], ['car', 'pickup'], ['car', 'taxi'], ['car', 'police'], ['car', 'lux'], ['lorry'], ['bus', 'bus'], ['bike', 'motor'], ['bike', 'bicycle'], ['train', 'train']]) thing(n, { kind, axis, dir, col: '#4C93D9', man, siren: 1, engine: true }, `${n} ${kind || ''} ${axis}${dir}`);
+      check('Every vehicle is drawn in all four directions, none cut off', !wrong.length, wrong.slice(0, 5).join(' | ')); wrong.length = 0;
+      for (const n of Object.keys(ST.ART)) if (!['car', 'lorry', 'bus', 'bike', 'train'].includes(n)) for (const [season, snow] of [[null, false], ['autumn', false], ['winter', true], ['spring', false]]) for (let v = 0; v < 3; v++) thing(n, { v, season, snow, col: '#E8503A', on: 'red' }, n);
+      check('Trees, plants and street things are drawn in every season, none cut off', !wrong.length, wrong.slice(0, 5).join(' | '));
+      const props = r.scene.items.filter(a => a.prop), hit = props.filter(a => r.scene.items.some(b => b !== a && b.b && a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0));
+      check('Benches, bins and stalls stand on free pavement', props.length > 15 && !hit.length, `${props.length} things, ${hit.length} inside a building`);
+      const f1 = PE.figure(w, old, 30, null, 'walk', 'front', false, 1), f2 = PE.figure(w, old, 30, null, 'walk', 'front', false, 1), f3 = PE.figure(w, old, 30, 'office', 'walk', 'front', false, 1);
+      check('A person keeps the same picture until something about them changes', f1.key === f2.key && f1.key !== f3.key);
+    }
     // Art batch A: the drawn homes, fences and yards.
     const HM = LES.IsoHomes, bad = [], looks = new Set(), cv = document.createElement('canvas'), g = cv.getContext('2d', { willReadFrequently: true }), dark = document.createElement('canvas').getContext('2d'), U = 14;
     for (const [kind, [bw, bh]] of Object.entries({ kampung: [3, 3], terrace: [12, 2], flat: [9, 5], condo: [9, 3], bungalow: [5, 4] })) for (const side of ['s', 'e']) for (let id = 1; id < 60; id++) {

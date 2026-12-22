@@ -13,6 +13,7 @@
   'use strict';
   const U = LES.U, P = LES.P, T = 16, TAU = Math.PI * 2;
   const Base = LES.Renderer, Iso = LES.Iso = {}, KIT = globalThis.IsoKit, HM = LES.IsoHomes, GR = LES.IsoGround, FAR = 3600; // (FAR: how far roads and rails run on beyond the map, in map pixels)
+  const ST = LES.IsoStreet, PE = LES.IsoPeople, C_IVORY = '#FFF3DC', BENCH = [-1.2, -2.35, 1.2, 0.8]; // batch B: street things and people
   const INK = '#3B2A1D', KERB = 0.3; // the street is painted 0.3 tiles wider each side, so two cars can pass
   const hash = n => { n = Math.imul(n ^ (n >>> 16), 0x45d9f3b); n = Math.imul(n ^ (n >>> 16), 0x45d9f3b); return (n ^ (n >>> 16)) >>> 0; };
   const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
@@ -114,7 +115,8 @@
     constructor() { this.m = new Map(); this.bytes = 0; this.cap = 24e6; this.night = false; const c = document.createElement('canvas'); c.width = c.height = 1; this.none = c.getContext('2d'); }
     // The picture of a thing at a zoom step; made the first time it is needed, the least used ones dropped at the cap.
     // ink = a kit drawing: it gets the shared outer ink line, and its lights are cut where something stands before them.
-    get(key, lv, box, draw, ink) {
+    // under = what lies beneath the ink line (the shadow of something that moves).
+    get(key, lv, box, draw, ink, under) {
       const k = `${key}|${lv}`; let s = this.m.get(k);
       if (s) { this.m.delete(k); this.m.set(k, s); if (this.night && !s.lit) this.light(s, draw, ink); return s; }
       while (lv > 0 && (box[2] - box[0]) * (box[3] - box[1]) * (LV[lv] * T) ** 2 > 1.3e6) lv--; // a very big building is a little softer up close
@@ -122,7 +124,8 @@
       img.width = W; img.height = H;
       const g = img.getContext('2d'); g.setTransform(u, 0, 0, u, 1 - box[0] * u, 1 - box[1] * u);
       draw(g, this.none);
-      if (ink) this.line(img, g, W, H, u);
+      if (ink) this.line(img, g, W, H, u * (ink === true ? 1 : ink));
+      if (under) { g.setTransform(u, 0, 0, u, 1 - box[0] * u, 1 - box[1] * u); g.globalCompositeOperation = 'destination-over'; under(g); g.globalCompositeOperation = 'source-over'; }
       s = { img, lit: null, ax: 1 / u - box[0], ay: 1 / u - box[1], w: W / u, h: H / u, bytes: W * H * 4, u }; // (in tiles)
       this.m.set(k, s); this.bytes += s.bytes;
       if (this.night) this.light(s, draw, ink);
@@ -132,7 +135,7 @@
     // The night half, half as sharp: the thing in black with its lights on top. Added onto the dark town, black changes
     // nothing, but it does cover the lights of whatever stands behind it.
     line(img, g, W, H, u) {
-      const c = this._tmp || (this._tmp = document.createElement('canvas')), r = KIT.OUT * u, n = r < 0.5 ? 6 : 12;
+      const name = W * H < 60000 ? '_tmp0' : '_tmp', c = this[name] || (this[name] = document.createElement('canvas')), r = KIT.OUT * u, n = r < 0.5 ? 6 : r < 1.2 ? 8 : 12; // (a small one for people: wiping a big one is slow)
       if (c.width < W || c.height < H) { c.width = Math.max(c.width, W); c.height = Math.max(c.height, H); }
       const q = c.getContext('2d'); q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'copy'; q.drawImage(img, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = INK; q.fillRect(0, 0, W, H); q.globalCompositeOperation = 'source-over';
       g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-over'; for (let i = 0; i < n; i++) g.drawImage(c, 0, 0, W, H, Math.cos(i / n * TAU) * r, Math.sin(i / n * TAU) * r, W, H); g.globalCompositeOperation = 'source-over';
@@ -164,6 +167,16 @@
   };
   Iso.stopAt = (town, q) => ({ x: q.x + Iso.roadHalf(town, false, q.x, q.y) + 1.1 * T, y: q.y - Iso.roadHalf(town, true, q.y, q.x) - 0.65 * T });
   const inFront = (a, x, y) => x <= a.x0 + 1e-6 || y <= a.y0 + 1e-6; // is block a nearer to the camera than the point x, y?
+  // The plant drawn for a tree or bush of the map: the same place always gets the same one, to suit the country.
+  const PLANT = { rain: 4, palm: 4.6, pine: 4.3, banana: 3.1, bamboo: 3.9, bush: 0.7, hibiscus: 1.2 };
+  const CROWN = { rain: 2.2, palm: 1.8, pine: 1.3, banana: 1.4, bamboo: 1.2, bush: 0.5, hibiscus: 0.5 }; // how far a crown reaches beyond the trunk on screen
+  Iso.plantOf = function (town, kind, x, y, wild) {
+    const h = hash(Math.round(x * 100) * 31 + Math.round(y * 100) * 17), cold = ['uk', 'us', 'cn'].includes(LES.Countries.active);
+    if (!ST) return kind;
+    if (kind === 'rain') return cold ? (h % 3 === 0 ? 'pine' : 'rain') : wild && h % 6 === 0 ? 'bamboo' : 'rain';
+    if (kind === 'palm') return !cold && !wild && h % 3 === 0 ? 'banana' : 'palm';
+    return kind === 'bush' && h % 3 === 0 && !cold ? 'hibiscus' : kind;
+  };
   class Scene {
     constructor(town) {
       const it = this.items = [], paths = GR.paths(town), grid = this.grid = GR.grid(town, paths), yards = GR.yards(town, grid, paths);
@@ -175,10 +188,10 @@
       }
       const add = (kind, x, y, h, r, o) => it.push({ shape: kind, x, y, x0: x - r, y0: y - r, x1: x + r, y1: y + r, h, kind, o: o || {} });
       const P0 = town.real, trees = P0 && P0.trees ? P0.trees : [];
-      for (const [k, x, y] of trees) if (!LES.townBlockBuilt(town, x, y)) add(k, x, y, { rain: 4.6, palm: 4.6, bush: 0.7 }[k], k === 'bush' ? 0.3 : 0.25);
+      for (const [k, x, y] of trees) if (!LES.townBlockBuilt(town, x, y)) { const v = Iso.plantOf(town, k, x, y); add(v, x, y, PLANT[v], k === 'bush' ? 0.3 : 0.25); }
       for (const b of town.buildings) { // woods, parks and hills get trees by a fixed pattern
         const n = b.kind === 'forest' || (b.kind === 'lot' && !b.built && b.block.wild === 'forest') ? 26 : b.kind === 'hill' ? 12 : b.kind === 'park' && !b.decor ? 7 : b.kind === 'golf' ? 6 : b.kind === 'lot' && !b.built ? 9 : 0;
-        for (let i = 0; i < n; i++) { const a = hash(b.id * 97 + i * 7 + 1), x = b.x + 0.7 + (a % 1000) / 1000 * (b.w - 1.4), y = b.y + 0.7 + ((a >>> 12) % 1000) / 1000 * (b.h - 1.4), edge = Math.min(x - b.x, b.x + b.w - x, y - b.y, b.y + b.h - y); if ((b.kind === 'park' || b.kind === 'golf') && edge > 1.8) continue; add(b.kind === 'lot' && b.block.wild === 'palm' ? 'palm' : b.kind === 'lot' && b.block.wild === 'scrub' ? 'bush' : i % 5 === 4 ? 'bush' : 'rain', x, y, i % 5 === 4 ? 0.7 : 4.6, 0.25); }
+        for (let i = 0; i < n; i++) { const a = hash(b.id * 97 + i * 7 + 1), x = b.x + 0.7 + (a % 1000) / 1000 * (b.w - 1.4), y = b.y + 0.7 + ((a >>> 12) % 1000) / 1000 * (b.h - 1.4), edge = Math.min(x - b.x, b.x + b.w - x, y - b.y, b.y + b.h - y); if ((b.kind === 'park' || b.kind === 'golf') && edge > 1.8) continue; const v = Iso.plantOf(town, b.kind === 'lot' && b.block.wild === 'palm' ? 'palm' : b.kind === 'lot' && b.block.wild === 'scrub' ? 'bush' : i % 5 === 4 ? 'bush' : 'rain', x, y, b.kind === 'forest' || b.kind === 'lot'); add(v, x, y, PLANT[v], 0.25); }
       }
       for (const q of LES.roadPieces(town).pieces) { // street lamps, on the pavement on the far side of the street
         const len = q.len / T, x = q.x / T, y = q.y / T;
@@ -187,10 +200,28 @@
       }
       const seen = new Set();
       for (const l of town.busLines || []) for (const s of l.stops) { const q = Iso.stopAt(town, s.pt), k = `${q.x}|${q.y}`; if (seen.has(k)) continue; seen.add(k); add('stop', q.x / T, q.y / T - 0.3, 2.3, 0.1, { col: l.colour }); }
-      for (const a of it) { a.l = a.x0 - a.y1; a.r = a.x1 - a.y0; a.t = (a.x0 + a.y0) / 2 - a.h; a.b0 = (a.x1 + a.y1) / 2; a.m = (a.x0 + a.x1 + a.y0 + a.y1) / 2; if (a.shape && a.kind !== 'lamp' && a.kind !== 'stop') { a.l -= 2; a.r += 2; } }
+      this.furnish(town, add, grid);
+      for (const a of it) { a.l = a.x0 - a.y1; a.r = a.x1 - a.y0; a.t = (a.x0 + a.y0) / 2 - a.h; a.b0 = (a.x1 + a.y1) / 2; a.m = (a.x0 + a.x1 + a.y0 + a.y1) / 2; const m = CROWN[a.shape]; if (m) { a.l -= m; a.r += m; } }
       this.sort();
       this.town = town;
       this.slots = new Int32Array(town.W * town.H).fill(-1);
+    }
+    // Benches, bins, stalls and the like, between the street lamps, wherever the pavement is free.
+    furnish(town, add, grid) {
+      if (!ST) return;
+      const it = this.items, big = it.filter(a => a.kind !== 'fence'), W = town.W, near = (x, y) => { let best = 7, k = 'home'; for (const b of town.buildings) { if (b.kind !== 'shoplot' && b.kind !== 'mall' && b.kind !== 'factory' && b.kind !== 'warehouse') continue; const d = Math.max(b.x - x, x - b.x - b.w, b.y - y, y - b.y - b.h); if (d < best) { best = d; k = b.kind === 'factory' || b.kind === 'warehouse' ? 'work' : 'shop'; } } return k; };
+      const segs = town.real && town.real.segs;
+      for (const q of LES.roadPieces(town).pieces) {
+        if (q.bridge || (segs && segs[q.h ? q.j : q.c] && segs[q.h ? q.j : q.c].lane)) continue;
+        const len = q.len / T, x = q.x / T, y = q.y / T;
+        for (let k = 5.4, i = 0; k < len - 1.6; k += 7, i++) {
+          const h = hash(Math.round(x * 91 + y * 57 + k * 13)); if (h % 4 === 0) continue;
+          const X = q.h ? x + k : x - 0.72, Y = q.h ? y - 0.72 : y + k, k0 = ST.along(q, i, near(X, Y), h >>> 4), kind = k0 === 'hibiscus' ? Iso.plantOf(town, 'bush', X, Y) : k0, r = ST.SIZE[kind] || 0.2, d = Math.min(r, 0.25);
+          if (grid[Math.floor(Y) * W + Math.floor(X)] !== 2) continue;
+          if (big.some(a => X + r + 0.12 > a.x0 && X - r - 0.12 < a.x1 && Y + d + 0.12 > a.y0 && Y - d - 0.12 < a.y1)) continue;
+          add(kind, X, Y, ST.TALL[kind] || 0.9, d, { v: h >>> 9 & 7 }); const a = it[it.length - 1]; a.x0 = X - r; a.x1 = X + r; a.prop = true; big.push(a);
+        }
+      }
     }
     // Back to front: whatever overlaps on screen is put in the right order (a list of "a before b", walked from the back).
     sort() {
@@ -388,7 +419,7 @@
       if (!this._spr) this._spr = new Sprites();
       this.tiles = this._ground;
       this.tiles.setTown(this.town, this.w ? this.w.townVersion : 0);
-      this._spr.clear();
+      this._spr.clear(); this._was = null;
       Object.defineProperty(this.town, '_isoScene', { value: null, enumerable: false, configurable: true, writable: true });
       this.scene = Iso.sceneOf(this.town);
       this.bgVersion = this.w ? this.w.townVersion : 0;
@@ -485,6 +516,7 @@
       const seen = q => { const u = (q.x - q.y) / T, v = (q.x + q.y) / 2 / T; return u > x0 - 4 && u < x1 + 4 && v > y0 - 2 && v < y1 + 4; };
       if (!dots) { const c = this.toMap(this.vw / 2, this.vh / 2), r = (this.vw + this.vh) / this.z; this.badges = this.arrange(list, c.x - r, c.y - r, c.x + r, c.y + r); } else this.badges = [];
       if (!dots && !fast && this.z > 0.55) this.signals(list, now);
+      this.outside(list);
       const move = [];
       for (const it of list) if (!it.skip && !it.gone && seen(it)) { it.key = this.scene.slot(it.x, it.y); it.d = it.x + it.y; move.push(it); }
       const cars = move.filter(it => it.train), ck = Math.min(...cars.map(it => it.key)); for (const it of cars) it.key = ck; // a train's carriages stay in their own order
@@ -503,16 +535,22 @@
       g.setTransform(1, 0, 0, 1, 0, 0);
       let m = 0, drawn = 0;
       // Kit drawings take longer to make: past a few milliseconds a frame, the picture of another zoom step stands in.
-      const t0 = performance.now(), kit = (key, box, draw, ink = true) => (!spr.has(key, lv) && performance.now() - t0 > 9 && spr.near(key, lv)) || spr.get(key, lv, box, draw, ink);
+      const t0 = performance.now(), kit = (key, box, draw, ink = true, under, plain) => (!spr.has(key, lv) && performance.now() - t0 > 9 && (spr.near(key, lv) || (plain && plain()))) || spr.get(key, lv, box, draw, ink, under);
       const small = this.z < 0.5;
       for (let i = 0; i <= items.length; i++) {
-        while (m < move.length && move[m].key <= i) { this.mover(g, move[m++], put, lv, dots, tm, now, fast, today); drawn++; }
+        while (m < move.length && move[m].key <= i) { this.mover(g, move[m++], put, lv, dots, tm, now, fast, today, kit); drawn++; }
         if (i === items.length) break;
         const a = items[i];
-        if (a.r < x0 || a.l > x1 || a.b0 < y0 || a.t > y1 + 0.5) continue;
-        if (small && (a.kind === 'lamp' ? !night : a.kind === 'stop' || a.kind === 'bush' || a.kind === 'yard')) continue; // far out: only what can be seen
+        if (a.r < x0 - 0.6 || a.l > x1 + 0.6 || a.b0 < y0 || a.t > y1 + 0.5) continue;
+        if (small && (a.kind === 'lamp' ? !night : a.prop || a.kind === 'stop' || a.kind === 'bush' || a.kind === 'hibiscus' || a.kind === 'yard')) continue; // far out: only what can be seen
         drawn++;
         if (a.art) { put(kit(a.key, a.box, a.draw, !a.thin), a.x - a.y, (a.x + a.y) / 2); continue; }
+        if (a.shape && ST && ST.ART[a.shape]) {
+          const A = ST.ART[a.shape], v = a.kind === 'bush' ? hash(Math.round(a.x * 77 + a.y * 131)) % 6 : a.o.v || 0, o = { snow: look.snow, season: look.season, col: a.o.col, v };
+          put(kit(`st|${a.shape}|${a.o.col || ''}|${v}|${look.snow}|${look.season || ''}`, A[0], (c, l) => A[1](c, l, o)), a.x - a.y, (a.x + a.y) / 2);
+          if (a.kind === 'lamp' && w.gov && w.gov.campaign && !small) { const c = w.gov.campaign, p = this.toScreen(a.x * T, a.y * T, 2.3 * T); g.fillStyle = INK; g.fillRect(p.x * this.dpr - 0.03 * k, p.y * this.dpr - 0.03 * k, 0.76 * k, 0.48 * k); g.fillStyle = c[i % c.length].colour; g.fillRect(p.x * this.dpr, p.y * this.dpr, 0.7 * k, 0.42 * k); }
+          continue;
+        }
         if (a.shape) {
           put(spr.shape(a.shape, lv, { snow: look.snow, tree: look.season === 'autumn' ? ['#C9803A', '#E8A44A'] : look.season === 'winter' ? ['#8C8468', '#A39A78'] : look.season === 'spring' ? ['#6DB85A', '#F2B8CF'] : null, col: a.o.col }, a.o.col || ''), a.x - a.y, (a.x + a.y) / 2);
           if (a.kind === 'lamp' && w.gov && w.gov.campaign && !small) { const c = w.gov.campaign, p = this.toScreen(a.x * T, a.y * T, 2.6 * T); g.fillStyle = c[i % c.length].colour; g.fillRect(p.x * this.dpr, p.y * this.dpr, 0.7 * k, 0.42 * k); }
@@ -530,6 +568,20 @@
       }
       this.drawn = drawn;
     }
+    // Someone whose place lies inside a building that stands up (the gym, a building site) is shown in front of its door side
+    // (behind it when the door is at the back). Only where they are drawn moves.
+    outside(list) {
+      const sc = this.scene, by = sc.byB || (sc.byB = sc.items.reduce((m, a) => (a.b ? m.set(a.b.id, (m.get(a.b.id) || []).concat(a)) : m), new Map()));
+      for (const it of list) {
+        if (!it.p || it.at === undefined || !it.area) continue;
+        for (const a of by.get(it.at) || []) {
+          const x = it.x / T, y = it.y / T; if (x <= a.x0 || x >= a.x1 || y <= a.y0 || y >= a.y1) continue;
+          const b = a.b, k = 0.35 + (it.p.id % 3) * 0.22;
+          if (b.side === 'e') it.x = (a.x1 + k) * T; else if (b.side === 'w') it.x = (a.x0 - k) * T; else it.y = (b.doorBelow || !b.side && b.door && b.door.y > (b.y + b.h / 2) * T ? a.y1 + k : a.y0 - k) * T;
+          break;
+        }
+      }
+    }
     // Is a point on the tilted plane (tiles) inside the block's picture?
     covers(a, u, v) {
       if (u < a.x0 - a.y1 || u > a.x1 - a.y0) return false;
@@ -537,17 +589,21 @@
     }
 
     // One moving thing: a person, a vehicle, a bus, a train carriage, a traffic light...
-    mover(g, it, put, lv, dots, tm, now, fast, today) {
+    mover(g, it, put, lv, dots, tm, now, fast, today, kit) {
       const spr = this._spr, u = (it.x - it.y) / T, v = (it.x + it.y) / 2 / T, w = this.w, blink = 1 + Math.floor((now || 0) / 250) % 2;
       const axis = () => (it.dx || !it.dy ? 'x' : 'y'), dir = it.dx || it.dy || 1;
+      const ride = (name, o, key, X = u, V = v) => { const A = ST.ART[name]; put(kit(`go|${name}|${key}|${o.axis}|${o.dir}`, A[0], (c, l) => A[1](c, l, o), true, c => A[2] && A[2](c, o)), X, V); };
+      if (it.shape && ST) { const A = ST.ART[it.shape]; put(kit(`st|${it.shape}|${it.id}`, A[0], (c, l) => A[1](c, l, it.o)), u, v); return; }
       if (it.shape) { put(spr.shape(it.shape, lv, it.o, it.id), u, v); return; }
       if (it.box) { const b = it.box; put(spr.get(`box|${b.id}`, lv, [-b.d - 0.2, -b.h - 0.2, b.w + 0.2, (b.w + b.d) / 2 + 0.2], (c, l) => block(c, l, b.w, b.d, b.h, { wall: b.wall, roof: b.roof, side: 's', seed: 1, plain: true })), u, v); return; }
       if (it.bus) {
         const q = LES.busPointAt(it.line, it.pos + 4), dx = Math.sign(q.x - it.x), dy = dx ? 0 : Math.sign(q.y - it.y), half = Iso.roadHalf(this.town, !!dx, dx ? it.y : it.x, dx ? it.x : it.y), R = ['us', 'cn'].includes(w.cfg.country) ? -1 : 1, o = (half + KERB * T) / 2 / T * R;
         const x = it.x / T + dy * o, y = it.y / T - dx * o;
+        if (ST) { ride('bus', { kind: 'bus', col: it.line.colour, axis: dx ? 'x' : 'y', dir: dx || dy || 1 }, it.line.colour, x - y, (x + y) / 2); return; }
         put(spr.shape('car', lv, { kind: 'bus', len: 3.3, wid: 1.05, high: 1.75, col: it.line.colour, axis: dx ? 'x' : 'y' }, `bus|${it.line.colour}|${dx ? 'x' : 'y'}`), x - y, (x + y) / 2);
         return;
       }
+      if (it.train && ST) { ride('train', { kind: 'train', col: it.col, engine: it.engine, axis: 'x', dir: 1 }, `${it.col}|${!!it.engine}`); return; }
       if (it.train) { put(spr.shape('car', lv, { kind: 'train', len: 1.85, wid: 1, high: 1.8, col: it.col, axis: 'x' }, `train|${it.col}`), u, v); return; }
       if (dots) {
         if (it.police) return;
@@ -558,8 +614,15 @@
         this.screenPos.push({ id: it.p.id, x: q.x, y: q.y });
         return;
       }
+      if (ST && (it.police || (it.moving && it.mode === 4))) { ride('car', { kind: 'police', col: C_IVORY, siren: blink, axis: axis(), dir }, `police|${blink}`); if (it.p) this.at(it, 8); return; }
       if (it.police || (it.moving && it.mode === 4)) { put(spr.shape('car', lv, { col: '#FFFFFF', band: true, siren: blink, axis: axis(), dir }, `police|${axis()}|${blink}|${dir}`), u, v); if (it.p) this.at(it, 8); return; }
       const p = it.p;
+      if (ST && it.moving && it.mode > 0) {
+        const [name, o] = ST.drives(w, it); o.axis = axis(); o.dir = dir > 0 ? 1 : -1; let key = `${o.kind}|${o.col}`;
+        if (name === 'bike') { const f = PE.figure(w, p, P.age(w, p), this.outfitOf(it, null, today), 'ride', o.dir < 0 ? 'back' : 'front', (o.axis === 'x') === (o.dir > 0), null); key += '|' + f.key; Object.defineProperty(o, 'man', { get: () => Object.assign(f.o(), { hat: 'helmet', head: ST.PAINT[(p.id >> 3) % 8] }) }); }
+        ride(name, o, key); this.at(it, 8); this.crown(g, it, 2.2);
+        return;
+      }
       if (it.moving && it.mode > 0) {
         const bike = it.mode === 1, col = bike ? p.look.shirt : it.mode === 3 ? '#23232b' : ['#E8503A', '#4C93D9', '#FFF3DC', '#2EC4B6', '#FFC94D', '#8d99ae', '#33466B', '#FF9440'][p.id % 8];
         put(spr.shape('car', lv, { kind: bike ? 'bike' : 'car', len: bike ? 1.15 : 2, wid: bike ? 0.35 : 0.95, col, axis: axis(), dir }, `${bike}|${col}|${axis()}|${dir}`), u, v);
@@ -573,7 +636,13 @@
       }
       const act = this.activityAt(it, tm), out = this.outfitOf(it, act, today), L = p.look, top = out === 'prisoner' ? '#FF9440' : L.shirt, sit = it.sit && !it.bench;
       const o = { group, sit, top, skin: L.skin || '#E3AE82', hair: group === 'elder' ? '#E6E0D6' : L.hair || '#3A2A22', legs: L.pants || '#33466B' }, step = it.moving && !it.sit && Math.floor((now || 0) / 180 + p.id) % 2 ? 0.07 : 0;
-      put(spr.shape('peg', lv, o, `${group}|${sit}|${o.top}|${o.skin}|${o.hair}|${o.legs}`), u, v - step);
+      const peg = () => spr.shape('peg', lv, o, `${group}|${sit}|${o.top}|${o.skin}|${o.hair}|${o.legs}`);
+      if (PE) { // walking right or down the screen faces us; up the screen shows the back
+        const [pose, seat, st] = PE.doing(it, act, out, age, now, this.z < 1.2), dx = it.dx || 0, dy = dx ? 0 : it.dy || 0, away = it.moving && !it.sit ? dx < 0 || dy < 0 : !it.sit && it.face === 'back', right = it.moving && !it.sit ? dx > 0 || dy < 0 : p.id % 2 === 1, F = PE.figure(w, p, age, out, pose, away ? 'back' : 'front', right, st);
+        // Past the time a frame allows, the last picture of the same person stands in (a plain figure for someone new).
+        const was = this._was || (this._was = new Map()), pic = kit(seat ? `${F.key}|${seat}` : F.key, seat === 'bench' ? BENCH : PE.box, c => PE.draw(c, F.o(), seat), 0.65, c => PE.shadow(c, age < 13 ? 0.75 : 1), () => { const s = was.get(p.id); return s && s.img.width > 1 && (s.lit || !spr.night) ? s : peg(); });
+        was.set(p.id, pic); put(pic, u, v);
+      } else put(peg(), u, v - step);
       if (g.globalAlpha !== 1) g.globalAlpha = 1;
       this.at(it, 12);
       this.crown(g, it, 1.95);
@@ -643,7 +712,7 @@
       const t = this.town, r = (t.kinds.rail || [])[0], st = t.buildings[t.byKind.station], c = ((tm - 30) % 120 + 120) % 120;
       if (fast || r === undefined || !st || c >= 24 || tm < 30 || tm > 1000) return;
       const L = 120, stop = t.buildings[r].y < st.y ? (st.x + t.buildings[r].y + 1 - st.y - st.h) * T : (st.x + st.w) * T - 4, y = t.buildings[r].y * T + 16, ease = k => k * k * (3 - 2 * k), head = c < 8 ? -L + (stop + L) * ease(c / 8) : c < 16 ? stop : stop - (stop + L) * ease((c - 16) / 8);
-      for (let i = 0; i < 4; i++) list.push({ train: true, x: head - i * 30 - 14, y, col: i ? '#FFF3DC' : '#33466B' });
+      for (let i = 0; i < 4; i++) list.push({ train: true, x: head - i * 30 - 14, y, col: i ? '#FFF3DC' : '#33466B', engine: !i });
     }
     // Smoke from the factories, birds and the shadows of clouds.
     sky(g, w, now, fast) {
