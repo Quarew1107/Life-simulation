@@ -16,7 +16,7 @@ phone. Colourful painted walls, shutters and roofs, brown only as an accent. Fri
 hairstyle. The same line work, shading and level of detail on buildings, people and trees. No slab, base or patch of ground under any object.
 
 ## The kit (`tools/iso-kit/`)
-- `iso-kit.js`: the drawing kit. `sample.js`: the sample street. Open `sample.html` in a browser to see it. The game loads none of them.
+- `iso-kit.js` (since batch A in `js/render/`): the drawing kit. `sample.js`: the sample street. Open `sample.html` in a browser to see it. The game loads only the kit.
 - **One hand:** every object gets the same finishing step: one ink line on its edges, thinner lines inside (correction: the extra bold line round
   the outer shape was off in round 6's pictures; the owner then chose a thin one, see `STYLE_SHEET.md`), one main tone and one shadow tone. Shade keeps its colour: yellow turns orange, never grey.
 - **One light:** from the top left. Walls facing down-left are sunny, walls facing down-right are in shade, shadows fall to the right.

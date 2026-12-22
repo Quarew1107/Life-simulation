@@ -24,7 +24,7 @@ The owner approved the style on Dec 22 2026. Pictures: `docs/iso-sample/8-style-
 Look at it close up, at normal zoom and at phone size; by day and by night; in both directions; next to the approved street. List the faults, fix, look again.
 
 ## The outline (owner's choice, Dec 22 2026: B, thin)
-`OUT = 0.02` in `iso-kit.js`. The choices are in `docs/iso-sample/10-outline-choice.png`; the street with the chosen line is in `11-street-day.jpg` and
+`OUT = 0.02` in `js/render/iso-kit.js`. The choices are in `docs/iso-sample/10-outline-choice.png`; the street with the chosen line is in `11-street-day.jpg` and
 `12-street-night.jpg`. Pictures 1 to 7 are older: their last round has no outer line, because a comment had switched it off by mistake.
 
 ## Still weak

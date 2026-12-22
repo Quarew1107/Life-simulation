@@ -5712,6 +5712,20 @@
     const B = r.scene.items.filter(a => a.b); let wrong = 0;
     for (const a of B) for (const b of B) if (a !== b && a.l < b.r && b.l < a.r && a.t < b.b0 && b.t < a.b0 && (a.x1 <= b.x0 || a.y1 <= b.y0) && !(b.x1 <= a.x0 || b.y1 <= a.y0) && a.i > b.i) wrong++;
     check('Buildings are drawn from the back to the front', wrong === 0, `${wrong} pairs`);
+    // Art batch A: the drawn homes, fences and yards.
+    const HM = LES.IsoHomes, bad = [], looks = new Set(), cv = document.createElement('canvas'), g = cv.getContext('2d', { willReadFrequently: true }), dark = document.createElement('canvas').getContext('2d'), U = 14;
+    for (const [kind, [bw, bh]] of Object.entries({ kampung: [3, 3], terrace: [12, 2], flat: [9, 5], condo: [9, 3], bungalow: [5, 4] })) for (const side of ['s', 'e']) for (let id = 1; id < 60; id++) {
+      const b = { id, kind, side, x: id * 30, y: id * 12, w: side === 'e' ? bh : bw, h: side === 'e' ? bw : bh }, key = `${kind}|${side}|${HM.look(b).v}`; if (looks.has(key)) continue; looks.add(key);
+      try {
+        const x = HM.box(b), W = Math.ceil((x[2] - x[0]) * U), H = Math.ceil((x[3] - x[1]) * U); cv.width = W; cv.height = H; g.setTransform(U, 0, 0, U, -x[0] * U, -x[1] * U); HM.draw(g, dark, b, false);
+        const d = g.getImageData(0, 0, W, H).data; let ink = 0, rim = 0; for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) if (d[(j * W + i) * 4 + 3] > 40) { ink++; if (!i || !j || i === W - 1 || j === H - 1) rim++; }
+        if (ink < W * H * 0.15 || rim) bad.push(`${key}${rim ? ' is cut off' : ' is empty'}`);
+      } catch (err) { bad.push(`${key}: ${err.message}`); }
+    }
+    check('Every kind of home has two drawings, for both sides of a street, and none is cut off', looks.size === 20 && bad.length === 0, bad.join(' | ') || `${looks.size} drawings`);
+    const fences = r.scene.items.filter(a => a.kind === 'fence'), shut = [];
+    for (const b of w.town.buildings) if (b.home && !b.decor) { const p = LES.TownMaps.out(w.town, b).pts; for (let i = 1; i < p.length; i++) for (const f of fences) if (Math.max(p[i].x, p[i - 1].x) / 16 > f.x0 && Math.min(p[i].x, p[i - 1].x) / 16 < f.x1 && Math.max(p[i].y, p[i - 1].y) / 16 > f.y0 && Math.min(p[i].y, p[i - 1].y) / 16 < f.y1) shut.push(b.kind); }
+    check('Yards have fences, and none stands across the way to a front door', fences.length > 20 && shut.length === 0, `${fences.length} fences ${shut.join(',')}`);
     r.overlay = 'none'; r.selectedId = w.living[3].id; r.follow = true; r.roomOn = false;
     for (let i = 0; i < 150; i++) r.frame(0.09, false, 1000 + i * 16);
     const q = r.posOf(w.living[3], 0.09, false), s = r.toScreen(q.x, q.y);

@@ -1,4 +1,4 @@
-// Storybook Ink: the isometric drawing kit (sample only; the game does not load this file).
+// Storybook Ink: the isometric drawing kit. The 2.5D view uses it (js/render/iso.js, iso-homes.js), and so does the sample page (tools/iso-kit/).
 // Everything is drawn by this code: no pictures, no libraries. One palette, one ink line, one light, one scale.
 //
 // Units: 1 = one map tile edge. x runs down-right on screen, y runs down-left, z is up. 2:1 isometric, no perspective.
@@ -523,5 +523,5 @@
     g.globalCompositeOperation = 'source-in'; g.fillStyle = INK; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over'; g.drawImage(a, 0, 0);
     return { img: out, light: li, ax: -x0 * U, ay: -y0 * U, U };
   }
-  root.IsoKit = { C, INK, OUT, IN, FINE, MASK, D, iso, mix, tones, rnd, trace, stroke, poly, line, form, limb, oval, cloud, cyl, frame, sprite, person };
+  root.IsoKit = { C, INK, OUT, IN, FINE, MASK, D, iso, mix, tones, rnd, trace, stroke, poly, line, form, limb, oval, cloud, cyl, frame, gable, awning, sprite, person };
 })(typeof window !== 'undefined' ? window : this);
