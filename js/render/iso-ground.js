@@ -47,15 +47,15 @@
       for (let y = p.y0; y < p.y1; y++) for (let x = p.x0; x < p.x1; x++) if (!grid[y * W + x]) grid[y * W + x] = 6;
       const f = (e ? p.x1 - b.x - b.w : p.y1 - b.y - b.h), l = HM.look(b), big = b.kind === 'flat' || b.kind === 'condo', wide = e ? b.h : b.w;
       marks.push({ b, p, f, k, e });
-      const fence = { kampung: [null, 'picket', 'bamboo', 'hedge', null][k % 5], terrace: null, flat: ['mesh', 'chain'][l.v], condo: ['condorail', 'hedge'][l.v], bungalow: ['bungalowwall', 'hedge'][l.v] }[b.kind], i = 0.12;
-      if (fence && f > 0) { const X0 = p.x0 + i, X1 = p.x1 - i, Y0 = p.y0 + i, Y1 = p.y1 - i; run(fence, 'x', X0, Y1, X1 - X0); run(fence, 'y', X1, Y0 + 0.06, Y1 - Y0 - 0.12); if (p.x0 < b.x) run(fence, 'y', X0, Y0 + 0.06, Y1 - Y0 - 0.12); if (p.y0 < b.y) run(fence, 'x', X0, Y0, X1 - X0); }
-      if (b.kind === 'terrace' && f > 0) for (let n = Math.max(1, Math.round(wide / 2)), j = 0; j <= n; j++) { const u = Math.min(wide - 0.06, Math.max(0.06, j * wide / n)); e ? run('terracewall', 'x', b.x + b.w, b.y + u, f) : run('terracewall', 'y', b.x + u, b.y + b.h, f); } // low walls between the drives
+      const fence = { kampung: [null, 'picket', 'bamboo', 'hedge', null][k % 5], terrace: null, flat: ['mesh', 'chain'][l.v], condo: ['condorail', 'hedge'][l.v], bungalow: ['bungalowwall', 'hedge'][l.v] }[b.kind], i = 0.12, own = LES.IsoLand && LES.IsoLand.of('fences', b.kind), kind = own ? own[k % own.length] : fence;
+      if (kind && f > 0 && b.kind !== 'terrace') { const X0 = p.x0 + i, X1 = p.x1 - i, Y0 = p.y0 + i, Y1 = p.y1 - i; run(kind, 'x', X0, Y1, X1 - X0); run(kind, 'y', X1, Y0 + 0.06, Y1 - Y0 - 0.12); if (p.x0 < b.x) run(kind, 'y', X0, Y0 + 0.06, Y1 - Y0 - 0.12); if (p.y0 < b.y) run(kind, 'x', X0, Y0, X1 - X0); }
+      if (b.kind === 'terrace' && f > 0) for (let n = Math.max(1, Math.round(wide / 2)), j = 0; j <= n; j++) { const u = Math.min(wide - 0.06, Math.max(0.06, j * wide / n)); e ? run(own ? kind : 'terracewall', 'x', b.x + b.w, b.y + u, f) : run(own ? kind : 'terracewall', 'y', b.x + u, b.y + b.h, f); } // low walls between the drives
       // Things in the yard, at free spots in front of the house or beside it.
       const put = (type, along, out, r, v) => { const x = e ? b.x + b.w + out : b.x + along, y = e ? b.y + along : b.y + b.h + out; const rx = type === 'laundry' ? 1 : r, m = 0.18; if (x < p.x0 + rx + m || x > p.x1 - rx - m || y < p.y0 + r + m || y > p.y1 - r - m || near(x, y, rx + 0.3) || (x + rx > b.x && x - rx < b.x + b.w && y + r > b.y && y - r < b.y + b.h)) return; items.push({ yard: type, x, y, r, rx, h: { pot: 0.8, bin: 0.55, tank: 2, laundry: 1.4, guard: 1.95 }[type], v }); };
       if (far) continue;
-      if (b.kind === 'kampung') { if (k % 3 === 0) put('laundry', -0.5, 0.55, 0.3, k % 64); if (k % 4 === 1) put('tank', wide + 0.5, -0.8, 0.32, 0); put('pot', 0.3, 0.45, 0.2, k % 7); if (k % 2) put('pot', wide - 0.35, 0.5, 0.2, k % 5); put('bin', wide + 0.4, 0.5, 0.18, k); }
+      if (b.kind === 'kampung') { if (k % 3 === 0) put('laundry', -0.5, 0.55, 0.3, k % 64); if (k % 4 === 1 && !own) put('tank', wide + 0.5, -0.8, 0.32, 0); put('pot', 0.3, 0.45, 0.2, k % 7); if (k % 2) put('pot', wide - 0.35, 0.5, 0.2, k % 5); put('bin', wide + 0.4, 0.5, 0.18, k); }
       if (b.kind === 'bungalow') { put('pot', wide * 0.42 + 0.95, 0.4, 0.2, k % 7); put('pot', wide - 0.4, 0.4, 0.2, k % 5); put('bin', 0.1, f - 0.4, 0.18, k); }
-      if (big) { put('bin', 0.5, 0.45, 0.18, 0); put('bin', 0.9, 0.45, 0.18, 1); if (b.kind === 'condo') { put('guard', wide * 0.5 + 1.8, f - 0.75, 0.52, 0); for (let u = 1.6; u < wide; u += 1.7) put('pot', u, 0.4, 0.2, (k + u * 10) % 9 | 0); } }
+      if (big) { put('bin', 0.5, 0.45, 0.18, 0); put('bin', 0.9, 0.45, 0.18, 1); if (b.kind === 'condo') { if (!own || own.guard) put('guard', wide * 0.5 + 1.8, f - 0.75, 0.52, 0); for (let u = 1.6; u < wide; u += 1.7) put('pot', u, 0.4, 0.2, (k + u * 10) % 9 | 0); } }
     }
     return { items, marks };
   };
@@ -94,11 +94,13 @@
     }
   };
   // Paving slabs over a painted pavement (flat space): alternating tones and fine joints.
+  const HERE = { base: PAVE, a: '#F8E6C4', b: '#EFD3A4', line: '#C9A777' };
+  G.pave = () => (LES.IsoLand && LES.IsoLand.of('look', 'pave')) || HERE; // the paving stones of this country
   G.slabs = function (g, x, y, w, h, s) {
-    if (s < 0.3) return;
+    if (s < 0.3) return; const P = G.pave();
     const n = Math.round(w / 8), m = Math.round(h / 8);
-    for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const k = at((x >> 3) + i, (y >> 3) + j) % 7; if (k < 2) { g.fillStyle = k ? '#F8E6C4' : '#EFD3A4'; g.fillRect(x + i * 8, y + j * 8, 8, 8); } }
-    g.strokeStyle = '#C9A777'; g.lineWidth = 0.35; g.beginPath(); for (let i = 0; i <= n; i++) { g.moveTo(x + i * 8, y); g.lineTo(x + i * 8, y + h); } for (let j = 0; j <= m; j++) { g.moveTo(x, y + j * 8); g.lineTo(x + w, y + j * 8); } g.stroke();
+    for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const k = at((x >> 3) + i, (y >> 3) + j) % 7; if (k < 2) { g.fillStyle = k ? P.a : P.b; g.fillRect(x + i * 8, y + j * 8, 8, 8); } }
+    g.strokeStyle = P.line; g.lineWidth = 0.35; g.beginPath(); for (let i = 0; i <= n; i++) { g.moveTo(x + i * 8, y); g.lineTo(x + i * 8, y + h); } for (let j = 0; j <= m; j++) { g.moveTo(x, y + j * 8); g.lineTo(x + w, y + j * 8); } g.stroke();
   };
   // Marks on a street (flat space): the shaded edge, manholes, cracks, puddles, a speed bump on small lanes.
   G.street = function (g, q, lane, s, KB, ends) {

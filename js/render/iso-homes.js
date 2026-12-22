@@ -185,15 +185,16 @@
   // The look of one building: its design, colours and small differences, always the same for the same building.
   function look(b) { const k = hash(b.id * 31 + 7), o = b.src || b, near = hash(Math.round(o.x / 30) * 7 + Math.round(o.y / 12) * 13); // (src: the building as it stands, when the view is turned)
      return { kind: b.kind, v: b.kind === 'kampung' ? k % 2 : near % 2, c: (b.kind === 'kampung' || b.kind === 'bungalow' ? k >>> 4 : near >>> 5) % 4, s: (k >>> 9) % 3, facing: b.side === 'e' ? 'R' : 'L' }; }
+  const own = kind => (LES.IsoLand ? LES.IsoLand.of('homes', kind) : null), tall = b => (own(b.kind) || { h: H[b.kind] }).h[look(b).v], tag = () => (LES.IsoLand ? LES.IsoLand.tag() : ''); // (another country's own houses: js/render/iso-land.js)
   LES.IsoHomes = {
     tools: { frame, flatRoof, hip, plant, pots, tank, bin, PAINT, SNOW, snow: v => { snowy = !!v; } }, // (shared with js/render/iso-town.js)
     HOMES, FENCE, YARD, fence, plant,
     has: kind => !!HOMES[kind],
-    height: b => H[b.kind][look(b).v],
-    eaves: b => ({ kampung: 3, terrace: 3.3, bungalow: 2.6 }[b.kind] || H[b.kind][0]), // (for the shadow)
+    height: tall,
+    eaves: b => (own(b.kind) || {}).eaves || ({ kampung: 3, terrace: 3.3, bungalow: 2.6 }[b.kind] || tall(b)), // (for the shadow)
     look,
-    key: b => { const l = look(b); return `home|${b.kind}|${l.v}|${l.c}|${l.s}|${l.facing}|${b.w}|${b.h}`; },
-    box: b => { const h = H[b.kind][look(b).v]; return [-b.h - 0.95, -h - 1.0, b.w + 0.95, (b.w + b.h) / 2 + 0.7]; },
-    draw: (g, e, b, snow) => { const l = look(b), R = l.facing === 'R'; snowy = !!snow; HOMES[b.kind][l.v](g, e, { facing: l.facing, c: l.c, v: l.s + l.c * 3 }, R ? b.h : b.w, R ? b.w : b.h); },
+    key: b => { const l = look(b); return `home${tag()}|${b.kind}|${l.v}|${l.c}|${l.s}|${l.facing}|${b.w}|${b.h}`; },
+    box: b => { const h = tall(b); return [-b.h - 0.95, -h - 1.0, b.w + 0.95, (b.w + b.h) / 2 + 0.7]; },
+    draw: (g, e, b, snow) => { const l = look(b), R = l.facing === 'R'; snowy = !!snow; const q = own(b.kind), o = { facing: l.facing, c: l.c, v: l.s + l.c * 3 }, w = R ? b.h : b.w, d = R ? b.w : b.h; if (q) q.draw[l.v](frame(g, e, l.facing), o, w, d); else HOMES[b.kind][l.v](g, e, o, w, d); },
   };
 })(globalThis.LES = globalThis.LES || {});

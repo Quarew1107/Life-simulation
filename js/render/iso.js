@@ -14,7 +14,7 @@
   'use strict';
   const U = LES.U, P = LES.P, T = 16, TAU = Math.PI * 2;
   const Base = LES.Renderer, Iso = LES.Iso = {}, KIT = globalThis.IsoKit, HM = LES.IsoHomes, GR = LES.IsoGround, FAR = 3600; // (FAR: how far roads and rails run on beyond the map, in map pixels)
-  const TW = LES.IsoTown, ST = LES.IsoStreet, PE = LES.IsoPeople, PL = LES.IsoPlaces, AIR = LES.IsoAir, SZ = LES.IsoSize, SIG = LES.IsoSigns, EN = LES.IsoEnds, TR = LES.IsoTurn, C_IVORY = '#FFF3DC', BENCH = [-1.2, -2.35, 1.2, 0.8]; // batch B: street things and people
+  const TW = LES.IsoTown, ST = LES.IsoStreet, PE = LES.IsoPeople, PL = LES.IsoPlaces, AIR = LES.IsoAir, SZ = LES.IsoSize, SIG = LES.IsoSigns, EN = LES.IsoEnds, TR = LES.IsoTurn, LD = LES.IsoLand, C_IVORY = '#FFF3DC', BENCH = [-1.2, -2.35, 1.2, 0.8]; // batch B: street things and people
   const INK = '#3B2A1D', KERB = 0.3; // the street is painted 0.3 tiles wider each side, so two cars can pass
   const hash = n => { n = Math.imul(n ^ (n >>> 16), 0x45d9f3b); n = Math.imul(n ^ (n >>> 16), 0x45d9f3b); return (n ^ (n >>> 16)) >>> 0; };
   const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
@@ -173,10 +173,11 @@
   const inFront = (a, x, y) => x <= a.x0 + 1e-6 || y <= a.y0 + 1e-6; // is block a nearer to the camera than the point x, y?
   // The plant drawn for a tree or bush of the map: the same place always gets the same one, to suit the country.
   const PLANT = { rain: 4, palm: 4.6, pine: 4.3, banana: 3.1, bamboo: 3.9, bush: 0.7, hibiscus: 1.2 };
-  const CROWN = { rain: 2.2, palm: 1.8, pine: 1.3, banana: 1.4, bamboo: 1.2, bush: 0.5, hibiscus: 0.5 }; // how far a crown reaches beyond the trunk on screen
+  const CROWN = { rain: 2.2, palm: 1.8, pine: 1.3, banana: 1.4, bamboo: 1.2, bush: 0.5, hibiscus: 0.5 }; if (LD) { Object.assign(PLANT, LD.TREES); for (const k in LD.TREES) CROWN[k] = LD.CROWNS[k]; } // how far a crown reaches beyond the trunk on screen
   Iso.plantOf = function (town, kind, x, y, wild) {
-    const h = hash(Math.round(x * 100) * 31 + Math.round(y * 100) * 17), cold = ['uk', 'us', 'cn'].includes(LES.Countries.active);
+    const h = hash(Math.round(x * 100) * 31 + Math.round(y * 100) * 17), cold = ['uk', 'us', 'cn'].includes(LES.Countries.active), own = LD && ST && LD.tree(kind, h, wild);
     if (!ST) return kind;
+    if (own) return own;
     if (kind === 'rain') return cold ? (h % 3 === 0 ? 'pine' : 'rain') : wild && h % 6 === 0 ? 'bamboo' : 'rain';
     if (kind === 'palm') return !cold && !wild && h % 3 === 0 ? 'banana' : 'palm';
     return kind === 'bush' && h % 3 === 0 && !cold ? 'hibiscus' : kind;
@@ -402,19 +403,21 @@
       const box = (q, m) => (q.h ? [q.x, q.y - m, q.w, (q.rw || 2) * T + 2 * m] : [q.x - m, q.y, (q.rw || 2) * T + 2 * m, q.h2]), nb = (n, m) => [n.x - m, n.y - m, (n.w || 2 * T) + 2 * m, (n.h || 2 * T) + 2 * m];
       const all = (m, col, laneCol, laneM) => { for (const q of pieces) { const l = isLane(q), b = box(q, l && laneM !== undefined ? laneM : m); if (see(...b)) { g.fillStyle = l && laneCol ? laneCol : col; g.fillRect(...b); } } for (const n of nodes) { const l = small.has(n), b = nb(n, l && laneM !== undefined ? laneM : m); if (see(...b)) { g.fillStyle = l && laneCol ? laneCol : col; g.fillRect(...b); } } for (const q of sc.ends) EN.coat(g, q, q.lane && laneM !== undefined ? laneM : m, q.lane && laneCol ? laneCol : col, see); };
       const door = b => { const f = sc.size.get(b.id); return f ? [f.ox * T + b.door.x * f.s, f.oy * T + b.door.y * f.s] : [b.door.x, b.door.y]; };
-      g.strokeStyle = '#F4DDB4'; g.lineWidth = 11; g.lineJoin = 'round'; // paths from the doors
+      g.strokeStyle = GR.pave().base; g.lineWidth = 11; g.lineJoin = 'round'; // paths from the doors
       if (town.real && town.real.designed) for (const b of town.buildings) { if (b.decor || b.scenery || !see(b.x * T - 160, b.y * T - 160, b.w * T + 320, b.h * T + 320)) continue; const p = LES.TownMaps.out(town, b).pts, [X, Y] = door(b), e = b.side === 'e'; g.beginPath(); g.moveTo(X, Y); p.forEach((q, i) => { if (i === 1 && p.length > 1) e ? g.lineTo(q.x, Y) : g.lineTo(X, q.y); if (i > 1 || (i === 1 && p.length > 2)) g.lineTo(q.x, q.y); }); g.stroke(); }
       else for (const b of town.buildings) if (!b.decor && !b.scenery && see(b.x * T, b.y * T - 90, b.w * T, b.h * T + 180)) { const [X, Y] = door(b); g.beginPath(); g.moveTo(X, Y); g.lineTo(X, b.roadY); g.stroke(); }
-      all(T + 0.7, INK, INK, K + 4); all(T, '#F4DDB4', '#E5D3B0', K + 3.4);
+      all(T + 0.7, INK, INK, K + 4); all(T, GR.pave().base, '#E5D3B0', K + 3.4);
       for (const q of pieces) if (!isLane(q)) for (const b of q.h ? [[q.x, q.y - T, q.w, T], [q.x, q.y + (q.rw || 2) * T, q.w, T]] : [[q.x - T, q.y, T, q.h2], [q.x + (q.rw || 2) * T, q.y, T, q.h2]]) for (let k = 0, L = Math.max(b[2], b[3]); k < L; k += 256) { const c = q.h ? [b[0] + k, b[1], Math.min(256, L - k), T] : [b[0], b[1] + k, T, Math.min(256, L - k)]; if (see(...c)) GR.slabs(g, ...c, s); }
       for (const n of nodes) { const b = nb(n, T); if (!small.has(n) && see(...b)) GR.slabs(g, ...b, s); }
       all(K + 3.2, INK, '#E5D3B0', K + 3.2); all(K + 2.6, '#FFF3DC', '#E5D3B0', K + 2.6); all(K + 0.5, INK); all(K, '#666C75', '#8A8D90'); // the kerb, then the street
       for (const q of pieces) if (see(...box(q, 8))) GR.street(g, q, isLane(q), s, K, sc.ends);
-      g.fillStyle = '#FFF3DC';
+      const RD = (LD && LD.of('look', 'road')) || {}; g.fillStyle = RD.line || '#FFF3DC';
       for (const q of pieces) { // centre lines; a trunk road also has lane lines
         if (isLane(q) || !see(...box(q, 0))) continue;
         const w = (q.rw || 2) * T, len = q.h ? q.w : q.h2;
-        for (let k = 8; k + 12 < len; k += 24) for (const c of q.rw === 4 ? [w / 2, w / 4 - 2, w * 3 / 4 + 2] : [w / 2]) q.h ? g.fillRect(q.x + k, q.y + c - 1, 12, 2) : g.fillRect(q.x + c - 1, q.y + k, 2, 12);
+        if (RD.kerb) { g.fillStyle = RD.kerb; for (const c of [-K + 5, w + K - 6.2]) q.h ? g.fillRect(q.x, q.y + c, len, 1.1) : g.fillRect(q.x + c, q.y, 1.1, len); g.fillStyle = RD.line || '#FFF3DC'; } // (yellow lines along the kerb)
+        if (RD.solid) { for (const c of [-2, 1]) q.h ? g.fillRect(q.x + 3, q.y + w / 2 + c, len - 6, 1.3) : g.fillRect(q.x + w / 2 + c, q.y + 3, 1.3, len - 6); if (q.rw !== 4) continue; g.fillStyle = '#FFF3DC'; }
+        for (let k = 8; k + 12 < len; k += 24) for (const c of RD.solid ? [w / 4 - 2, w * 3 / 4 + 2] : q.rw === 4 ? [w / 2, w / 4 - 2, w * 3 / 4 + 2] : [w / 2]) q.h ? g.fillRect(q.x + k, q.y + c - 1, 12, 2) : g.fillRect(q.x + c - 1, q.y + k, 2, 12);
       }
       for (const q of sc.ends) EN.top(g, q, see);
       for (const n of LES.junctions(town)) {
@@ -424,6 +427,7 @@
         if (n.type !== 'lights') continue;
         GR.lights(g, n, K, !['us', 'cn'].includes(Iso.world ? Iso.world.cfg.country : 'my'));
         g.fillStyle = '#FFF3DC'; // zebra crossings on the streets that meet here
+        if (RD.dots) { for (const d of [5, 13]) { for (let k = 1; k + 2 <= h; k += 5) { if (n.W) g.fillRect(n.x - K - d, n.y + k, 2, 2.4); if (n.E) g.fillRect(n.x + w + K + d - 2, n.y + k, 2, 2.4); } for (let k = 1; k + 2 <= w; k += 5) { if (n.N) g.fillRect(n.x + k, n.y - K - d, 2.4, 2); if (n.S) g.fillRect(n.x + k, n.y + h + K + d - 2, 2.4, 2); } } continue; } // (a pelican crossing: two rows of dots)
         for (let k = 0; k + 4 <= h; k += 8) { if (n.W) g.fillRect(n.x - K - 14, n.y + k + 2, 9, 4); if (n.E) g.fillRect(n.x + w + K + 5, n.y + k + 2, 9, 4); }
         for (let k = 0; k + 4 <= w; k += 8) { if (n.N) g.fillRect(n.x + k + 2, n.y - K - 14, 4, 9); if (n.S) g.fillRect(n.x + k + 2, n.y + h + K + 5, 4, 9); }
       }
@@ -620,8 +624,8 @@
         drawn++;
         if (a.art) { if (small && a.sign) continue; put(kit(a.key, a.box, a.draw, !a.thin, undefined, undefined, a.s), a.x - a.y, (a.x + a.y) / 2, a.s); continue; }
         if (a.shape && ST && ST.ART[a.shape]) {
-          const A = ST.ART[a.shape], v = a.kind === 'bush' ? hash(Math.round(a.x * 77 + a.y * 131)) % 6 : a.o.v || 0, o = { snow: look.snow, season: look.season, col: a.o.col, v, text: a.o.text, R: a.o.R }, F = a.flip ? TR.flip : null, dr = (c, l) => A[1](c, l, o);
-          put(kit(`st|${a.shape}|${a.o.col || ''}|${a.o.text || ''}|${v}|${look.snow}|${look.season || ''}${F ? '|f' : ''}${o.R ? '|R' : ''}`, F ? F.box(A[0]) : A[0], F ? F.draw(dr) : dr), a.x - a.y, (a.x + a.y) / 2);
+          const A = ST.art(a.shape), v = a.kind === 'bush' ? hash(Math.round(a.x * 77 + a.y * 131)) % 6 : a.o.v || 0, o = { snow: look.snow, season: look.season, col: a.o.col, v, text: a.o.text, R: a.o.R }, F = a.flip ? TR.flip : null, dr = (c, l) => A[1](c, l, o);
+          put(kit(`st${LD ? LD.tag() : ''}|${a.shape}|${a.o.col || ''}|${a.o.text || ''}|${v}|${look.snow}|${look.season || ''}${F ? '|f' : ''}${o.R ? '|R' : ''}`, F ? F.box(A[0]) : A[0], F ? F.draw(dr) : dr), a.x - a.y, (a.x + a.y) / 2);
           if (a.kind === 'lamp' && w.gov && w.gov.campaign && !small) { const c = w.gov.campaign, p = this.scr(a.x * T, a.y * T, 2.3 * T); g.fillStyle = INK; g.fillRect(p.x * this.dpr - 0.03 * k, p.y * this.dpr - 0.03 * k, 0.76 * k, 0.48 * k); g.fillStyle = c[i % c.length].colour; g.fillRect(p.x * this.dpr, p.y * this.dpr, 0.7 * k, 0.42 * k); }
           continue;
         }
@@ -676,7 +680,7 @@
     mover(g, it, put, lv, dots, tm, now, fast, today, kit) {
       const spr = this._spr, u = (it.x - it.y) / T, v = (it.x + it.y) / 2 / T, w = this.w, blink = 1 + Math.floor((now || 0) / 250) % 2;
       const axis = () => (it.dx || !it.dy ? 'x' : 'y'), dir = it.dx || it.dy || 1;
-      const ride = (name, o, key, X = u, V = v) => { const A = ST.ART[name]; put(kit(`go|${name}|${key}|${o.axis}|${o.dir}`, A[0], (c, l) => A[1](c, l, o), true, c => A[2] && A[2](c, o)), X, V); };
+      const ride = (name, o, key, X = u, V = v) => { const A = ST.art(name); put(kit(`go${LD ? LD.tag() : ''}|${name}|${key}|${o.axis}|${o.dir}`, A[0], (c, l) => A[1](c, l, o), true, c => A[2] && A[2](c, o)), X, V); };
       if (it.pic) { if (!it.small || this.z >= 0.8) put(kit(it.pic.key, it.pic.box, it.pic.draw), u, v); return; }
       if (it.shape && ST) { const A = ST.ART[it.shape]; put(kit(`st|${it.shape}|${it.id}`, A[0], (c, l) => A[1](c, l, it.o)), u, v); return; }
       if (it.shape) { put(spr.shape(it.shape, lv, it.o, it.id), u, v); return; }
@@ -752,16 +756,16 @@
     trade(b) { const id = this.w.shoplotOwner[b.id], z = id === undefined ? null : this.w.biz[id]; return !z ? 'none' : ['restaurant', 'retail', 'workshop'].includes(z.type) ? z.type : 'other'; }
     sign(g, a, b, k, e) {
       const w = this.w, id = w.shoplotOwner[b.id], biz = id === undefined ? null : w.biz[id], S = a.s || 1, len = (b.side === 'e' ? a.y1 - a.y0 : a.x1 - a.x0) / S, K0 = k * S;
-      const col = !biz ? '#D9CDB2' : biz.type === 'restaurant' ? '#C23A34' : biz.type === 'workshop' ? '#2F5D94' : biz.type === 'retail' ? '#12806F' : '#6A479C', q = this.wall(a, b, 0.04, len - 0.04, 1.8, 2.93), half = p => p.map(c => [c[0] / 2, c[1] / 2]);
+      const col = !biz ? '#D9CDB2' : biz.type === 'restaurant' ? '#C23A34' : biz.type === 'workshop' ? '#2F5D94' : biz.type === 'retail' ? '#12806F' : '#6A479C', [z0, z1] = (LD && LD.of('town', 'shoplot') || {}).board || [1.8, 2.93], f = (z1 - z0) / 1.13, K1 = K0 * f, q = this.wall(a, b, 0.04, len - 0.04, z0, z1), half = p => p.map(c => [c[0] / 2, c[1] / 2]);
       poly(g, q, col); g.strokeStyle = INK; g.lineWidth = Math.max(1.2, 0.07 * K0); g.lineJoin = 'round'; g.stroke();
       if (e) poly(e, half(q), mix(col, '#FFE9B0', 0.45)); // (lit at night)
       if (this.z < 0.75) return;
-      const p = this.wall(a, b, 0.13, len - 0.13, 1.89, 2.84); g.beginPath(); for (const c of p) g.lineTo(c[0], c[1]); g.closePath(); g.strokeStyle = biz ? '#FFE3A0' : '#8A745A'; g.lineWidth = Math.max(0.8, 0.035 * K0); g.stroke();
+      const p = this.wall(a, b, 0.13, len - 0.13, z0 + 0.09 * f, z1 - 0.09 * f); g.beginPath(); for (const c of p) g.lineTo(c[0], c[1]); g.closePath(); g.strokeStyle = biz ? '#FFE3A0' : '#8A745A'; g.lineWidth = Math.max(0.8, 0.035 * K0); g.stroke();
       const sg = LES.Countries.pack.town.signs, text = biz ? biz.name.toUpperCase() : (sg && sg.SEWA) || 'SEWA', sl = b.side === 'e' ? -0.5 : 0.5, L = (len - 0.08) * K0, mark = SIG && biz ? 0.95 : 0;
       for (const [c, z] of e ? [[g, 1], [e, 0.5]] : [[g, 1]]) {
         c.save(); c.setTransform(z, sl * z, 0, z, q[3][0] * z, q[3][1] * z); c.textBaseline = 'middle'; c.textAlign = 'center'; c.fillStyle = biz ? '#FFF8E6' : '#4A3728';
-        if (mark) { c.beginPath(); c.arc(0.56 * K0, 0.565 * K0, 0.37 * K0, 0, TAU); c.fill(); SIG.glyph(c, SIG.TRADE[biz.type] || SIG.TRADE.other, 0.56 * K0, 0.565 * K0, 0.56 * K0, z < 1 ? '#5A4634' : col); c.fillStyle = '#FFF8E6'; }
-        c.font = `800 ${0.62 * K0}px "Trebuchet MS", Inter, sans-serif`; c.fillText(text, mark * K0 + (L - mark * K0) / 2, 0.585 * K0, L - (mark + 0.36) * K0); c.restore();
+        if (mark) { c.beginPath(); c.arc(0.56 * K1, 0.565 * K1, 0.37 * K1, 0, TAU); c.fill(); SIG.glyph(c, SIG.TRADE[biz.type] || SIG.TRADE.other, 0.56 * K1, 0.565 * K1, 0.56 * K1, z < 1 ? '#5A4634' : col); c.fillStyle = '#FFF8E6'; }
+        c.font = `800 ${0.62 * K1}px "Trebuchet MS", Inter, sans-serif`; c.fillText(text, mark * K1 + (L - mark * K1) / 2, 0.585 * K1, L - (mark + 0.36) * K1); c.restore();
       }
     }
     // Festival lights along the front.

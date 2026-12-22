@@ -317,16 +317,17 @@
   }
 
   // ---------------- What the renderer asks for ----------------
-  function look(b) { const k = hash(b.id * 37 + 11); return { v: k % B[b.kind][1].length, c: (k >>> 4) % 4, s: (k >>> 9) % 3, facing: b.side === 'e' ? 'R' : 'L' }; }
+  const own = kind => (LES.IsoLand ? LES.IsoLand.of('town', kind) : null), high = b => (own(b.kind) ? own(b.kind).h : B[b.kind][0])[look(b).v]; // (another country's own shops: js/render/iso-land.js)
+  function look(b) { const k = hash(b.id * 37 + 11); return { v: k % (own(b.kind) ? own(b.kind).draw : B[b.kind][1]).length, c: (k >>> 4) % 4, s: (k >>> 9) % 3, facing: b.side === 'e' ? 'R' : 'L' }; }
   const size = b => (b.kind === 'mamak' || b.kind === 'hawker' ? (b.side === 'e' ? [b.w - 2, b.h] : [b.w, b.h - 2]) : [b.w, b.h]); // (the tables stand in front)
   LES.IsoTown = {
     B, SIZES, look, ground, fittings, OPEN: new Set(['padang', 'futsal', 'gym', 'park', 'golf']),
     has: kind => !!B[kind],
-    height: b => B[b.kind][0][look(b).v],
-    eaves: b => Math.min(8, B[b.kind][0][look(b).v] - ({ finedine: 1, spa: 1.6, bowling: 1.6, shoplot: 0.5, hawker: 0.7 }[b.kind] || 0.4)),
-    front: b => ({ shoplot: [4.1, 4.3, 4.5], mall: [5.2] }[b.kind] || [LES.IsoTown.eaves(b)])[look(b).v] || 4, // top of the front wall (for festival lights)
-    key: (b, trade) => { const l = look(b); return `town|${b.kind}|${l.v}|${l.c}|${l.s}|${l.facing}|${b.w}|${b.h}|${b.kind === 'mamak' ? b.label || '' : trade || ''}`; },
+    height: high,
+    eaves: b => Math.min(8, high(b) - ({ finedine: 1, spa: 1.6, bowling: 1.6, shoplot: 0.5, hawker: 0.7 }[b.kind] || 0.4)),
+    front: b => ((own(b.kind) || {}).front || { shoplot: [4.1, 4.3, 4.5], mall: [5.2] }[b.kind] || [LES.IsoTown.eaves(b)])[look(b).v] || 4, // top of the front wall (for festival lights)
+    key: (b, trade) => { const l = look(b); return `town${LES.IsoLand ? LES.IsoLand.tag() : ''}|${b.kind}|${l.v}|${l.c}|${l.s}|${l.facing}|${b.w}|${b.h}|${b.kind === 'mamak' ? b.label || '' : trade || ''}`; },
     box: b => { const h = LES.IsoTown.height(b), [w, d] = size(b); return [-d - 0.9, -h - 0.9, w + 0.9, (w + d) / 2 + 0.8]; },
-    draw: (g, e, b, snow, trade) => { const l = look(b), [w, d] = size(b), R = l.facing === 'R'; HM.tools.snow(snow); snowy = !!snow; B[b.kind][1][l.v](g, e, { facing: l.facing, c: l.c, v: l.s + l.c * 3, trade: trade || 'none', label: b.label }, R ? d : w, R ? w : d); HM.tools.snow(false); snowy = false; },
+    draw: (g, e, b, snow, trade) => { const l = look(b), [w, d] = size(b), R = l.facing === 'R'; HM.tools.snow(snow); snowy = !!snow; const q = own(b.kind), o = { facing: l.facing, c: l.c, v: l.s + l.c * 3, trade: trade || 'none', label: b.label }; if (q) q.draw[l.v](HM.tools.frame(g, e, l.facing), o, R ? d : w, R ? w : d); else B[b.kind][1][l.v](g, e, o, R ? d : w, R ? w : d); HM.tools.snow(false); snowy = false; },
   };
 })(globalThis.LES = globalThis.LES || {});

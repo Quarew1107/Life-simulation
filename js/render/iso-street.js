@@ -51,7 +51,7 @@
       }
       const door = small ? 0.77 : kind === 'pickup' ? 1.16 : 0.98; H.crease([[door, 0.86], [door, 0.4]], W); H.crease([[door + 0.85, 0.86], [door + 0.8, 0.6]], W); H.crease([[door + 0.12, 0.72], [door + 0.28, 0.72]], W, IN);
       if (kind === 'police') { H.side([[0.02, 0.5], [L - 0.05, 0.5], [L - 0.05, 0.68], [0.02, 0.68]], W, C.navy); for (let i = 0; i < 6; i++) H.side([[0.3 + i * 0.36, 0.5], [0.48 + i * 0.36, 0.5], [0.48 + i * 0.36, 0.59], [0.3 + i * 0.36, 0.59]], W, C.yellow, 0); }
-      if (kind === 'taxi') for (let i = 0; i < 9; i++) for (let j = 0; j < 2; j++) if ((i + j) % 2) H.side([[0.1 + i * 0.27, 0.52 + j * 0.09], [0.37 + i * 0.27, 0.52 + j * 0.09], [0.37 + i * 0.27, 0.61 + j * 0.09], [0.1 + i * 0.27, 0.61 + j * 0.09]], W, INK, 0);
+      if (kind === 'taxi' && col === C.yellow) for (let i = 0; i < 9; i++) for (let j = 0; j < 2; j++) if ((i + j) % 2) H.side([[0.1 + i * 0.27, 0.52 + j * 0.09], [0.37 + i * 0.27, 0.52 + j * 0.09], [0.37 + i * 0.27, 0.61 + j * 0.09], [0.1 + i * 0.27, 0.61 + j * 0.09]], W, INK, 0);
       H.wheel(0.55, W + 0.01); H.wheel(r, W + 0.01); H.end(0.5);
       const top = small ? 1.52 : 1.49, cx = H.X(small ? 0.8 : 1.0);
       if (kind === 'taxi') { G.box(cx - 0.12, W / 2 - 0.28, top, cx + 0.12, W / 2 + 0.28, top + 0.2, C.ivory, FINE); if (e) glow(e, [G.p(cx + 0.12, W / 2 - 0.28, top), G.p(cx + 0.12, W / 2 + 0.28, top), G.p(cx + 0.12, W / 2 + 0.28, top + 0.2), G.p(cx + 0.12, W / 2 - 0.28, top + 0.2)], '#FFE39A'); }
@@ -70,7 +70,8 @@
     });
   }
   function coach(g, e, o) { // the town bus and a train carriage
-    const train = o.kind === 'train', L = train ? 2.35 : 4.3, W = train ? 1.3 : 1.45, top = train ? 2.2 : 2.3, col = o.col || C.teal, z0 = 0.3;
+    if (o.kind === 'bus' && !o.plain && LES.IsoLand && LES.IsoLand.of('look', 'bus')) o = Object.assign({}, o, LES.IsoLand.of('look', 'bus'), { line: o.col });
+    const train = o.kind === 'train', L = train ? 2.35 : 4.3, W = train ? 1.3 : 1.45, top = train ? 2.2 : o.deck ? 3.5 : 2.3, col = o.paint || o.col || C.teal, z0 = 0.3;
     centred(g, e, o, L, W, () => {
       const H = chassis(g, e, o, L, W), { G } = H, lo = train && !o.engine ? C.ivory : col; if (!train) H.wheel(H.away ? 0.8 : 3.4, 0.1, 0.33, true);
       if (o.engine && !H.away) H.body([[0, z0], [0, top], [1.7, top, 1], [2.15, top - 0.55], [2.35, 1.0], [2.35, z0]], 0, W, lo); else G.box(0, 0, z0, L, W, top, lo);
@@ -78,9 +79,11 @@
       const S = (u0, u1, v0, v1, c, w) => H.side([[u0, v0], [u1, v0], [u1, v1], [u0, v1]], W, c, w), lit = (u0, u1, v0, v1) => { if (e) { K.trace(e, [[u0, v0], [u1, v0], [u1, v1], [u0, v1]].map(p => G.p(H.X(p[0]), W, p[1]))); e.fillStyle = '#FFE0A0'; e.fill(); } };
       S(0, L - (o.engine ? 0.12 : 0), z0 + 0.42, z0 + 0.6, train ? C.tomato : C.ivory, FINE);
       const n = train ? 3 : 6, m = L - (o.engine ? 0.75 : 0.1); for (let i = 0; i < n; i++) { const a = 0.14 + i * (m - 0.1) / n, b = a + (m - 0.1) / n - 0.1, door = !train && i === n - 1; if (door) { S(a, b, 0.42, 1.95, G.L ? C.sky : mix(C.sky, DUSK, 0.25), IN); H.crease([[(a + b) / 2, 0.42], [(a + b) / 2, 1.95]], W); lit(a, b, 0.42, 1.95); } else { S(a, b, 1.2, 1.88, G.L ? C.sky : mix(C.sky, DUSK, 0.25), IN); lit(a, b, 1.2, 1.88); } }
+      if (o.deck) { S(0, L, 2.02, 2.24, C.ivory, FINE); for (let i = 0; i < 6; i++) { const a = 0.14 + i * (L - 0.2) / 6, b = a + (L - 0.2) / 6 - 0.1; S(a, b, 2.42, 3.12, G.L ? C.sky : mix(C.sky, DUSK, 0.25), IN); lit(a, b, 2.42, 3.12); } }
+      if (o.school) for (const v of [0.98, 1.08]) S(0, L, v, v + 0.045, INK, 0);
       if (train) for (const u of [0.5, L - 0.6]) { H.wheel(u, W + 0.01, 0.24); H.wheel(u + 0.28, W + 0.01, 0.24); } else { H.wheel(0.8, W + 0.01, 0.33); H.wheel(3.4, W + 0.01, 0.33); }
       if (train && !o.engine) { const E = G.wall('side', 0, W, L, 0); E.rect(W / 2 - 0.25, 0.4, 0.5, 1.5, C.steel, FINE); return; }
-      const E = H.end(train ? 0.6 : 0.55, { plain: train }); if (!train) { E.rect(0.12, 1.1, W - 0.24, 0.78, C.sky, IN); E.rect(0.25, 1.95, W - 0.5, 0.22, INK, FINE); if (!H.away) { E.rect(0.4, 2.0, W - 0.8, 0.11, C.yellow, 0); E.light(E.quad(0.4, 2.0, W - 0.8, 0.11), '#FFC94D'); } }
+      const E = H.end(train ? 0.6 : 0.55, { plain: train }); if (!train) { E.rect(0.12, 1.1, W - 0.24, 0.78, C.sky, IN); E.rect(0.25, 1.95, W - 0.5, 0.22, INK, FINE); if (o.deck) E.rect(0.12, 2.42, W - 0.24, 0.72, C.sky, IN); if (o.line && !o.school) E.rect(0.12, 0.92, W - 0.24, 0.12, o.line, FINE); if (!H.away) { E.rect(0.4, 2.0, W - 0.8, 0.11, C.yellow, 0); E.light(E.quad(0.4, 2.0, W - 0.8, 0.11), '#FFC94D'); } }
     });
   }
   function bike(g, e, o) { // a motorbike or a bicycle, with its rider (o.man = the kit's options for the person)
@@ -134,7 +137,7 @@
     // ---------------- Vehicles ----------------
     car: [box(1.75, 2.1), (g, e, o) => car(g, e, o), shadeOf(2.6, 1.27)],
     lorry: [box(2.1, 2.7), (g, e, o) => van(g, e, o), shadeOf(3.3, 1.4)],
-    bus: [box(2.6, 3.0), (g, e, o) => coach(g, e, o), shadeOf(4.3, 1.45)],
+    bus: [box(2.6, 4.2), (g, e, o) => coach(g, e, o), shadeOf(4.3, 1.45)],
     train: [box(1.7, 2.7), (g, e, o) => coach(g, e, o), shadeOf(2.35, 1.3)],
     bike: [[-1.3, -2.5, 1.3, 0.9], (g, e, o) => bike(g, e, o), g => { g.beginPath(); g.ellipse(0.12, 0.02, 0.66, 0.26, 0, 0, TAU); g.fillStyle = 'rgba(74,47,107,.26)'; g.fill(); }],
   };
@@ -144,7 +147,7 @@
   function drives(w, it) {
     const p = it.p, col = PAINT[p.id % 8], job = p.job && p.job.jobId, a = p.plan && p.plan.find(s => s && s.act === 'GIG' && s.sub === 'ehailing');
     if (it.mode === 1) return w.cfg.country === 'us' ? ['car', { kind: 'small', col }] : ['bike', { kind: 'motor', col }]; // (the first step up is a used car in the US)
-    if (a) return ['car', { kind: 'taxi', col: C.yellow }];
+    if (a) return ['car', { kind: 'taxi', col: (LES.IsoLand && LES.IsoLand.of('look', 'taxi')) || C.yellow }];
     if (it.mode === 3) return ['car', { kind: 'lux', col: '#4A4458' }];
     if (VAN.has(job)) return ['lorry', { col }]; if (TRUCK.has(job)) return ['car', { kind: 'pickup', col }];
     return ['car', { kind: p.id % 3 ? 'small' : 'family', col }];
@@ -154,5 +157,6 @@
   const SHOPS = ['bin', 'rack', 'bench', 'postbox', 'news', 'cart', 'bin', 'phone', 'flowerbed', 'cart'], HOMES = ['hibiscus', 'bin', 'hydrant', 'flowerbed', 'postbox', 'bench', 'hibiscus', 'bin'], YARDS = ['cone', 'bin', 'cone', 'hydrant'];
   const TURNS = new Set(['rack', 'bench', 'news', 'cart', 'phone', 'flowerbed']), SIZE = { bench: 0.55, rack: 0.6, cart: 0.6, news: 0.6, flowerbed: 0.6, phone: 0.32, hibiscus: 0.3 }, TALL = { cart: 2.2, news: 1.9, phone: 2.1, postbox: 1.3 };
   function along(q, i, near, h) { const list = near === 'shop' ? SHOPS : near === 'work' ? YARDS : HOMES, k = list[h % list.length]; return !q.h && TURNS.has(k) ? 'bin' : k; }
-  LES.IsoStreet = { ART, drives, along, SIZE, TALL, PAINT };
+  const art = name => (LES.IsoLand && LES.IsoLand.of('street', name)) || ART[name]; // (another country's own drawing, if it has one)
+  LES.IsoStreet = { ART, art, drives, along, SIZE, TALL, PAINT };
 })(globalThis.LES = globalThis.LES || {});
