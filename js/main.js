@@ -104,6 +104,7 @@
     UI.feedSeqShown = 0;
     UI.clearToasts(); // pop-ups from the previous world point at its people
     app.renderer.setWorld(w);
+    app.setIso(app.isoChoice() === '1' || (app.isoChoice() === null && !!w.town.map));
     app.renderer.selectedId = -1;
     app.renderer.follow = false;
     app.paused = false;
@@ -447,6 +448,14 @@
     $('vol-sfx').value = Math.round(LES.Audio.sfx * 100);
   }
 
+  // The 2.5D look (js/render/iso.js). Off unless chosen; a hand-designed map opens in it unless it was switched off by hand.
+  app.setIso = function (on, remember) {
+    if (LES.Iso) LES.Iso.turn(app.renderer, on);
+    $('btn-iso').classList.toggle('on', !!app.renderer.iso);
+    if (remember) try { localStorage.setItem('les-iso', on ? '1' : '0'); } catch (e) { /* private window */ }
+  };
+  app.isoChoice = () => { try { return localStorage.getItem('les-iso'); } catch (e) { return null; } };
+
   app.toggleSound = () => { const on = LES.Audio.toggle(); showSound(on); return on; };
 
   function initInput() {
@@ -560,6 +569,7 @@
     $('map-tools').addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b || !b.dataset.z) return; // (the View button opens its menu: js/ui/shell.js)
       if (b.dataset.z === 'sound') { app.toggleSound(); return; }
+      if (b.dataset.z === 'iso') { app.setIso(!r.iso, true); return; } // the 2.5D look on/off (remembered)
       if (b.dataset.z === 'room') { // inside view on/off (remembered); turning it on follows the selected person
         r.roomOn = !r.roomOn;
         b.classList.toggle('on', r.roomOn);

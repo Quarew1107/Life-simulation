@@ -65,7 +65,7 @@
     RU.bursts = RU.bursts.filter(b => now - b.t0 < 3600 && b.w === r.w);
     const still = U.reducedMotion && U.reducedMotion();
     for (const b of RU.bursts) {
-      const ph = still ? 0.5 : (now - b.t0) / 3600, sx = (b.x - r.cx) * r.z * r.dpr, sy = (b.y - r.cy) * r.z * r.dpr - 40 * r.dpr * ph;
+      const ph = still ? 0.5 : (now - b.t0) / 3600, at = r.toScreen(b.x, b.y), sx = at.x * r.dpr, sy = at.y * r.dpr - 40 * r.dpr * ph;
       for (let k = 0; k < 3; k++) {
         const q = (ph * 3 + k / 3) % 1, fw = `fest.firework.${Math.min(2, Math.floor(q * 3))}`, ox = [-26, 0, 26][k] * r.dpr, oy = [0, -22, -4][k] * r.dpr;
         g.globalAlpha = Math.max(0, 1 - q * 0.8);

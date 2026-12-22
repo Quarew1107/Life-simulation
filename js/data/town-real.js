@@ -319,30 +319,32 @@
   }
   // The nodes either side of a door on its street.
   function doorEnds(town, b) {
-    const g = RL.graph(town), list = g.onSeg[b.seg] || [], x = b.door.x, out = [];
+    const g = RL.graph(town), list = g.onSeg[b.seg] || [], ax = town.real.segs[b.seg] && !town.real.segs[b.seg].h ? 'y' : 'x', x = b.door[ax], out = [];
     let left = null, right = null;
-    for (const id of list) { const nx = g.nodes[id].x; if (nx <= x && (left === null || nx > g.nodes[left].x)) left = id; if (nx >= x && (right === null || nx < g.nodes[right].x)) right = id; }
-    if (left !== null) out.push({ node: left, d: x - g.nodes[left].x });
-    if (right !== null && right !== left) out.push({ node: right, d: g.nodes[right].x - x });
+    for (const id of list) { const nx = g.nodes[id][ax]; if (nx <= x && (left === null || nx > g.nodes[left][ax])) left = id; if (nx >= x && (right === null || nx < g.nodes[right][ax])) right = id; }
+    if (left !== null) out.push({ node: left, d: x - g.nodes[left][ax] });
+    if (right !== null && right !== left) out.push({ node: right, d: g.nodes[right][ax] - x });
     return out;
   }
   RL.path = function (town, a, b) {
-    const pa = a.door, pb = b.door, g = RL.graph(town);
+    if (town.real.designed) return LES.TownMaps.path(town, a, b);
+    const pa = a.door, pb = b.door;
     if (a.seg === b.seg) return [pa, { x: pa.x, y: a.roadY }, { x: pb.x, y: b.roadY }, pb];
-    const A = doorEnds(town, a), B = doorEnds(town, b);
+    const mid = RL.between(town, a, b);
+    return mid ? [pa, { x: pa.x, y: a.roadY }, ...mid, { x: pb.x, y: b.roadY }, pb] : [pa, pb];
+  };
+  // The junctions on the way between two doors on different streets, or null.
+  RL.between = function (town, a, b) {
+    const g = RL.graph(town), A = doorEnds(town, a), B = doorEnds(town, b);
     let best = null;
     for (const ea of A) {
       const sp = shortest(g, ea.node);
       for (const eb of B) { const d = ea.d + sp.dist[eb.node] + eb.d; if (!best || d < best.d) best = { d, ea, eb, sp }; }
     }
-    if (!best || !Number.isFinite(best.d)) return [pa, pb];
+    if (!best || !Number.isFinite(best.d)) return null;
     const ids = [];
     for (let v = best.eb.node; v >= 0; v = best.sp.prev[v]) { ids.push(v); if (v === best.ea.node) break; }
-    ids.reverse();
-    const pts = [pa, { x: pa.x, y: a.roadY }];
-    for (const id of ids) pts.push({ x: g.nodes[id].x, y: g.nodes[id].y });
-    pts.push({ x: pb.x, y: b.roadY }, pb);
-    return pts;
+    return ids.reverse().map(id => ({ x: g.nodes[id].x, y: g.nodes[id].y }));
   };
 
   // Junction control: the trunk road and the main street get traffic lights, some quiet crossroads a roundabout.
@@ -388,7 +390,7 @@
   // Bus lines: one along the trunk road (out and back), one up and down the main street.
   RL.busLines = function (town) {
     const g = RL.graph(town), S = town.real.segs, lines = [];
-    const ends = kind => { const ids = new Set(); S.forEach((s, i) => { if (s.kind === kind) for (const id of g.onSeg[i]) ids.add(id); }); const list = [...ids].map(id => g.nodes[id]); return list.length ? [ids, list] : null; };
+    const ends = kind => { const ids = new Set(); S.forEach((s, i) => { if (s.kind === kind) for (const id of g.onSeg[i]) if (!town.real.designed || g.nodes[id].junction || g.nodes[id].x === 0) ids.add(id); }); const list = [...ids].map(id => g.nodes[id]); return list.length ? [ids, list] : null; };
     const route = (aId, bId) => { const sp = shortest(g, aId); if (!Number.isFinite(sp.dist[bId])) return null; const ids = []; for (let v = bId; v >= 0; v = sp.prev[v]) { ids.push(v); if (v === aId) break; } return ids.reverse(); };
     const defs = [];
     const tr = ends('trunk');

@@ -145,6 +145,7 @@
   LES.townAdder = function (town) {
     const { roadsY, T } = town;
     const add = function (kind, label, x, y, w, h, extra) {
+      if (town.real && town.real.designed) return LES.TownMaps.addBuilding(town, kind, label, x, y, w, h, extra); // a hand-designed map
       const cy = y + h / 2;
       if (town.real) { // "Real town" (town-real.js): the door faces the street above or below the plot
         const rd = LES.RealTown.doorRoad(town, extra && extra.block, cy), below = rd.y > cy;
@@ -189,6 +190,7 @@
     size = LES.MAP_ALIASES[size] || size;
     if (!LES.MAP_SIZES[size]) size = 'pekan';
     seed = seed === undefined ? 'rezeki-1' : seed;
+    if (layout === 'designed' && LES.TownMaps) { if (LES.TownMaps.has(type, size)) return LES.TownMaps.build(type, size); layout = 'varied'; } // hand-designed maps (town-maps.js); a style or size without one yet gets a Varied town
     if (layout === 'real' && LES.RealTown) return LES.RealTown.build(size, seed, type); // streets that jog, a main street, cul-de-sacs (town-real.js)
     const tpl = LES.planDistricts(size, seed, layout === 'varied', type);
     const rows = tpl.length, cols = tpl[0].length;
@@ -603,7 +605,7 @@
   };
 
   // ---- National names (buildings, scenery, map sizes, town types, descriptions) from the country pack ----
-  const BN = {}, SCENERY_NAMES = {};
+  const BN = LES.TOWN_NAMES = {}, SCENERY_NAMES = LES.SCENERY_NAMES = {};
   let BUS_LINE = '';
   LES.Countries.require('town.buildings', 'town.scenery', 'town.busLine', 'town.mapSizeNames', 'town.townTypeNames', 'town.kindInfo', 'town.townNames');
   LES.Countries.on('town', K => {

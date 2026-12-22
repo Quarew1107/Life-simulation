@@ -166,6 +166,8 @@
       this.cx = wx - sx / this.z; this.cy = wy - sy / this.z;
       this.clampCam();
     }
+    // Where a map position (map pixels, h = height above the ground) is on screen. The 2.5D look has its own (iso.js).
+    toScreen(x, y, h) { return { x: (x - this.cx) * this.z, y: (y - (h || 0) - this.cy) * this.z }; }
     pan(dx, dy) { this.cx -= dx / this.z; this.cy -= dy / this.z; this.clampCam(); }
     centerOn(x, y, k) {
       const tx = x - this.vw / this.z / 2, ty = y - this.vh / this.z / 2;
@@ -184,6 +186,7 @@
     spot(bId, pid) {
       const b = this.town.buildings[bId] || this.town.buildings[this.town.byKind.welfare];
       const T = this.town.T, h = hash(pid * 7919 + bId);
+      if (b.side === 'e') return { x: (b.x + b.w) * T + 3 + ((h >>> 9) % 5) * 2, y: b.y * T + 4 + (h % Math.max(6, b.h * T - 8)) }; // a door on the east wall (hand-designed maps)
       const span = Math.max(6, b.w * T - 8);
       const x = b.x * T + 4 + (h % span);
       const dy = 3 + ((h >>> 9) % 5) * 2;
@@ -256,18 +259,26 @@
         segs.push({ kind: 'walk', r: walkR, t0, t1: t0 + d, mode: 0 });
         return { segs, start: t0, end: t0 + d };
       }
-      const L1 = LES.polyline([a, { x: a.x, y: best.s1.pt.y - 19 }, { x: best.s1.pt.x + 14, y: best.s1.pt.y - 19 }]);
-      const L2 = LES.polyline([{ x: best.s2.pt.x + 14, y: best.s2.pt.y - 19 }, { x: b.x, y: best.s2.pt.y - 19 }, b]);
+      const { L1, L2, wait } = this.busLegs(a, b, best.s1, best.s2, fromB, toB);
       const w1 = U.clamp(L1.total / LES.BUS.walkSpeed, 1, 60), w2 = U.clamp(L2.total / LES.BUS.walkSpeed, 1, 60);
       const rideT = best.ride / LES.BUS.speed;
       let t0 = depart !== null ? depart : arriveBy - (w1 + rideT + w2 + LES.BUS.headway);
       const atStop = t0 + w1;
       const nb = this.nextBus(best.line, best.s1.pos, atStop);
       segs.push({ kind: 'walk', r: L1, t0, t1: atStop, mode: 0 });
-      segs.push({ kind: 'wait', t0: atStop, t1: nb.at, pt: { x: best.s1.pt.x + 14 + (p.id % 5) * 3, y: best.s1.pt.y - 19 } });
+      segs.push({ kind: 'wait', t0: atStop, t1: nb.at, pt: { x: wait.x + (p.id % 5) * 3, y: wait.y } });
       segs.push({ kind: 'ride', t0: nb.at, t1: nb.at + rideT, line: best.line, bus: nb.bus });
       segs.push({ kind: 'walk', r: L2, t0: nb.at + rideT, t1: nb.at + rideT + w2, mode: 0 });
       return { segs, start: t0, end: nb.at + rideT + w2 };
+    }
+
+    // On foot to the bus stop and from the last stop, and where people wait.
+    busLegs(a, b, s1, s2) {
+      return {
+        L1: LES.polyline([a, { x: a.x, y: s1.pt.y - 19 }, { x: s1.pt.x + 14, y: s1.pt.y - 19 }]),
+        L2: LES.polyline([{ x: s2.pt.x + 14, y: s2.pt.y - 19 }, { x: b.x, y: s2.pt.y - 19 }, b]),
+        wait: { x: s1.pt.x + 14, y: s1.pt.y - 19 },
+      };
     }
 
     // Position of a person at visual time t (0..1 of the simulated day, 06:00 start).
@@ -316,6 +327,7 @@
       // Some customers and job seekers queue at the door (clinics, malls, cinemas, bowling; by a fixed rule per person and day).
       if (b && (e.act === 'HEALTH' || e.act === 'APPLY' || QUEUE_SUBS.has(e.sub)) && hash(p.id * 13 + this.w.lastDay) % 5 === 0) {
         const T = this.town.T; // the line itself is laid out in arrange(): up to 8 places, the rest wait inside
+        if (b.side === 'e') return { x: (b.x + b.w) * T + 9, y: b.y * T + b.h * T / 2 + 8, moving: false, at: loc, queue: true, face: 'front' };
         return { x: b.x * T + b.w * T / 2 + 8, y: b.doorBelow ? (b.y + b.h) * T + 9 : b.y * T - 1, moving: false, at: loc, queue: true, face: b.doorBelow ? 'back' : 'front' };
       }
       return { ...this.spot(loc, p.id), hidden: true, inside: loc, moving: false };
@@ -354,9 +366,23 @@
         x = X + 4 + (W - 8) * (0.5 + 0.48 * Math.sin(tm * sp * 0.7 + ph));
         y = front.y;
         dx = Math.sign(Math.cos(tm * sp * 0.7 + ph)) || 1;
+        if (b.side === 'e') return { x: front.x, y: Y + 4 + (H - 8) * (0.5 + 0.48 * Math.sin(tm * sp * 0.7 + ph)), dx: 0, dy: dx, moving: true, mode: 0, area: true, at: b.id };
       }
       return { x, y, dx, dy: 0, moving: true, mode: 0, area: true, at: b.id };
     }
+
+    // A drive past several buildings, starting and ending at `home`.
+    drivePoints(stops, home) {
+      const bs = this.town.buildings, pts = [home];
+      for (let k = 1; k < stops.length; k++) {
+        const path = LES.townPath(this.town, bs[stops[k - 1]], bs[stops[k]]);
+        for (const q of path.slice(1, -1)) pts.push({ x: q.x + 7, y: q.y + 7 });
+        pts.push(k === stops.length - 1 ? home : bs[stops[k]].door);
+      }
+      return pts;
+    }
+    // On foot to the station (people moving away).
+    leavePoints(b, st) { return LES.townPath(this.town, b, st); }
 
     // Delivery riders and e-hailing drivers loop around town on the road network.
     cityLoop(p, loc, e, tm, slot) {
@@ -364,17 +390,10 @@
       this.cityRoutes = this.cityRoutes || new Map();
       let c = this.cityRoutes.get(key);
       if (!c || c.day !== day || c.loc !== loc) {
-        const bs = this.town.buildings;
-        const stops = [loc];
+        const bs = this.town.buildings, stops = [loc];
         for (let k = 0; k < 4; k++) stops.push(hash(p.id * 131 + day * 7 + k * 977 + slot) % bs.length);
         stops.push(loc);
-        const pts = [this.spot(loc, p.id)];
-        for (let k = 1; k < stops.length; k++) {
-          const path = LES.townPath(this.town, bs[stops[k - 1]], bs[stops[k]]);
-          for (const q of path.slice(1, -1)) pts.push({ x: q.x + 7, y: q.y + 7 });
-          pts.push(k === stops.length - 1 ? this.spot(loc, p.id) : bs[stops[k]].door);
-        }
-        c = { day, loc, r: LES.polyline(pts) };
+        c = { day, loc, r: LES.polyline(this.drivePoints(stops, this.spot(loc, p.id))) };
         this.cityRoutes.set(key, c);
         if (this.cityRoutes.size > 4000) this.cityRoutes.clear();
       }
@@ -383,6 +402,49 @@
       const dist = Math.max(0, tm - start) * LES.TRAVEL_SPEED[Math.min(3, mode)] * 0.6;
       const q = this.along(c.r, c.r.total ? (dist % c.r.total) / c.r.total : 0);
       return { x: q.x, y: q.y, dx: q.dx, dy: q.dy, moving: true, mode };
+    }
+
+    // Everyone and everything that moves, with positions on the map at time t: people outdoors, buses, people leaving,
+    // police patrols; and how many are inside each building.
+    collect(t, fast, dots) {
+      const w = this.w, tm = t * 1440, list = [], busLoad = new Map(), inside = new Map();
+      for (const p of w.living) {
+        if (!p.alive) continue;
+        const pos = this.posOf(p, t, fast);
+        if (pos.riding) { const k = `${pos.riding.line.id}|${pos.riding.bus}`; busLoad.set(k, (busLoad.get(k) || 0) + 1); }
+        if (pos.inside !== undefined) inside.set(pos.inside, (inside.get(pos.inside) || 0) + 1);
+        if (pos.hidden && (p.id !== this.selectedId || pos.riding)) continue;
+        if (dots && pos.queue && p.id !== this.selectedId) continue; // queues are a close-up detail
+        // One fixed shape for every person on the list (many shapes slow down the drawing loop).
+        list.push({ p, x: pos.x, y: pos.y, dx: pos.dx, dy: pos.dy, moving: !!pos.moving, mode: pos.mode || 0, waiting: !!pos.waiting, leaving: false, at: pos.at, area: !!pos.area, sit: !!pos.sit, bench: !!pos.bench, seat: !!pos.seat, queue: !!pos.queue, face: pos.face, skip: false, gone: false });
+      }
+      if (!fast && tm > 20 && tm < 1050) {
+        for (const line of this.town.busLines) for (let k = 0; k < line.buses; k++) {
+          const at = tm * LES.BUS.speed + k * line.len / line.buses, pos = LES.busPointAt(line, at);
+          list.push({ bus: true, line, k, x: pos.x, y: pos.y, load: busLoad.get(`${line.id}|${k}`) || 0, horiz: pos.dir !== 0, pos: at });
+        }
+      }
+      if (!fast && this.town.byKind.station !== undefined) {
+        const st = this.town.buildings[this.town.byKind.station];
+        for (const d of w.departures || []) {
+          if (d.day !== w.lastDay || d.home < 0) continue;
+          const f = (tm - 480 - (d.id % 30)) / 90;
+          if (f <= 0 || f >= 1) continue;
+          const hb = this.town.buildings[d.home];
+          const r = LES.polyline(this.leavePoints(hb, st));
+          const q = this.along(r, f);
+          list.push({ p: w.people[d.id], x: q.x, y: q.y, dx: q.dx, dy: q.dy, moving: true, mode: 0, leaving: true });
+        }
+      }
+      if (!fast && w.crime && !w.gov && tm > 30 && tm < 1080) { // police patrols (with a government, real officers drive them)
+        const st = this.town.byKind.police !== undefined ? this.town.byKind.police : this.town.byKind.depot;
+        const n = Math.max(1, Math.round(w.counts.living / 150 * (LES.Crime.POLICE[w.cfg.police] || 1)));
+        for (let k = 0; k < n && st !== undefined; k++) {
+          const q = this.cityLoop({ id: 900000 + k, tiers: { transport: 2 } }, st, { sub: 'ehailing' }, tm, k % 2);
+          list.push({ police: true, x: q.x, y: q.y, dx: q.dx, dy: q.dy });
+        }
+      }
+      return { list, inside };
     }
 
     frame(t, fast, now) {
@@ -427,47 +489,9 @@
       }
 
       // People and their vehicles, sorted by y for depth
-      const list = [];
-      const walkFrame = Math.floor((now || 0) / 180) % 2;
-      const busLoad = new Map(), inside = new Map();
+      const walkFrame = Math.floor((now || 0) / 180) % 2, tm = t * 1440;
       const dots = this.z < 1 || (w.counts.living > 1500 && this.z < 1.6);
-      for (const p of w.living) {
-        if (!p.alive) continue;
-        const pos = this.posOf(p, t, fast);
-        if (pos.riding) { const k = `${pos.riding.line.id}|${pos.riding.bus}`; busLoad.set(k, (busLoad.get(k) || 0) + 1); }
-        if (pos.inside !== undefined) inside.set(pos.inside, (inside.get(pos.inside) || 0) + 1);
-        if (pos.hidden && (p.id !== this.selectedId || pos.riding)) continue;
-        if (dots && pos.queue && p.id !== this.selectedId) continue; // queues are a close-up detail
-        // One fixed shape for every person on the list (many shapes slow down the drawing loop).
-        list.push({ p, x: pos.x, y: pos.y, dx: pos.dx, dy: pos.dy, moving: !!pos.moving, mode: pos.mode || 0, waiting: !!pos.waiting, leaving: false, at: pos.at, area: !!pos.area, sit: !!pos.sit, bench: !!pos.bench, seat: !!pos.seat, queue: !!pos.queue, face: pos.face, skip: false, gone: false });
-      }
-      const tm = t * 1440;
-      if (!fast && tm > 20 && tm < 1050) {
-        for (const line of this.town.busLines) for (let k = 0; k < line.buses; k++) {
-          const pos = LES.busPointAt(line, tm * LES.BUS.speed + k * line.len / line.buses);
-          list.push({ bus: true, line, k, x: pos.x, y: pos.y, load: busLoad.get(`${line.id}|${k}`) || 0, horiz: pos.dir !== 0 });
-        }
-      }
-      if (!fast && this.town.byKind.station !== undefined) {
-        const st = this.town.buildings[this.town.byKind.station];
-        for (const d of w.departures || []) {
-          if (d.day !== w.lastDay || d.home < 0) continue;
-          const f = (tm - 480 - (d.id % 30)) / 90;
-          if (f <= 0 || f >= 1) continue;
-          const hb = this.town.buildings[d.home];
-          const r = LES.polyline(LES.townPath(this.town, hb, st));
-          const q = this.along(r, f);
-          list.push({ p: w.people[d.id], x: q.x, y: q.y, dx: q.dx, dy: q.dy, moving: true, mode: 0, leaving: true });
-        }
-      }
-      if (!fast && w.crime && !w.gov && tm > 30 && tm < 1080) { // police patrols (with a government, real officers drive them)
-        const st = this.town.byKind.police !== undefined ? this.town.byKind.police : this.town.byKind.depot;
-        const n = Math.max(1, Math.round(w.counts.living / 150 * (LES.Crime.POLICE[w.cfg.police] || 1)));
-        for (let k = 0; k < n && st !== undefined; k++) {
-          const q = this.cityLoop({ id: 900000 + k, tiers: { transport: 2 } }, st, { sub: 'ehailing' }, tm, k % 2);
-          list.push({ police: true, x: q.x, y: q.y, dx: q.dx, dy: q.dy });
-        }
-      }
+      const { list, inside } = this.collect(t, fast, dots);
       // Only what is on screen (plus a margin for sprites and labels) is drawn or arranged.
       const vx0 = this.cx - 40, vy0 = this.cy - 40, vx1 = this.cx + this.vw / this.z + 40, vy1 = this.cy + this.vh / this.z + 60;
       this.badges = dots ? [] : this.arrange(list, vx0 - 60, vy0 - 60, vx1 + 60, vy1 + 60);
@@ -579,9 +603,9 @@
         // A queue at the door: one line of up to 8 (by a fixed order); the others are inside.
         const qs = a0.filter(it => it.queue);
         if (qs.length) {
-          const b = this.town.buildings[bid], room = Math.max(1, Math.min(8, Math.floor((b.w * T / 2 - 12) / 7)));
+          const b = this.town.buildings[bid], room = Math.max(1, Math.min(8, Math.floor(((b.side === 'e' ? b.h : b.w) * T / 2 - 12) / 7)));
           qs.sort((u, v) => hash(u.p.id * 13 + bid) - hash(v.p.id * 13 + bid));
-          qs.forEach((it, i) => { if (i < room) it.x += i * 7; else if (it.p.id !== this.selectedId) it.gone = true; });
+          qs.forEach((it, i) => { if (i < room) { if (b.side === 'e') it.y += i * 7; else it.x += i * 7; } else if (it.p.id !== this.selectedId) it.gone = true; });
         }
         // Diners take the stall's seats (beside its tables); those without one are inside.
         const ds = a0.filter(it => it.seat);
@@ -743,7 +767,7 @@
         if (!sp) return;
         g.font = `600 11px Inter, system-ui, sans-serif`;
         const tw = g.measureText(text).width;
-        const bx = Math.round(sp.x - tw / 2 - 5), by = Math.round(sp.y - 10 * this.z - 18);
+        const bx = Math.round(sp.x - tw / 2 - 5), by = Math.round(sp.y - (this.halfPerson ? this.halfPerson + 3 : 10) * this.z - 18);
         g.fillStyle = 'rgba(16,20,26,0.85)';
         g.fillRect(bx, by, tw + 10, 16);
         g.fillStyle = colour;
@@ -763,7 +787,7 @@
             g.save(); g.lineWidth = 1.5; g.setLineDash([5, 4]);
             for (const x of LES.Ties.of(w, w.people[this.selectedId])) {
               const q = w.people[LES.Ties.other(x, w.people[this.selectedId])], hb = q && q.homeId >= 0 ? this.town.buildings[q.homeId] : null;
-              const o = this.screenPos.find(z => z.id === q.id) || (hb ? { x: ((hb.x + hb.w / 2) * this.town.T - this.cx) * this.z, y: ((hb.y + hb.h / 2) * this.town.T - this.cy) * this.z } : null); // indoors: their home
+              const o = this.screenPos.find(z => z.id === q.id) || (hb ? this.toScreen((hb.x + hb.w / 2) * this.town.T, (hb.y + hb.h / 2) * this.town.T) : null); // indoors: their home
               if (!o) continue;
               g.strokeStyle = x.k === 'feud' ? '#e76f51' : '#5cc98a'; g.globalAlpha = 0.5 + 0.4 * x.heat / 100;
               g.beginPath(); g.moveTo(sp.x, sp.y); g.lineTo(o.x, o.y); g.stroke();
@@ -771,7 +795,7 @@
             g.restore();
           }
           g.strokeStyle = '#3ec7b5'; g.lineWidth = 2;
-          g.beginPath(); g.ellipse(sp.x, sp.y + 7 * this.z, 8 * this.z, 3 * this.z, 0, 0, Math.PI * 2); g.stroke();
+          g.beginPath(); g.ellipse(sp.x, sp.y + (this.halfPerson || 7) * this.z, 8 * this.z, 3 * this.z, 0, 0, Math.PI * 2); g.stroke();
           label(this.selectedId, '#3ec7b5', P.name(w.people[this.selectedId]));
         }
       }
