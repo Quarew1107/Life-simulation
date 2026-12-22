@@ -5650,7 +5650,7 @@
     const count = (t, f) => { const c = {}; for (const b of t.buildings) { const k = f(b); if (k !== null) c[k] = (c[k] || 0) + 1; } return c; };
     const layoutKey = t => JSON.stringify([t.W, t.H, t.real.segs, t.real.river, t.real.trees, t.buildings.map(b => [b.kind, b.x, b.y, b.w, b.h, b.side, b.door.x, b.door.y])]);
     for (const id of Object.keys(LES.TownMaps.maps)) {
-      const size = id.slice(id.lastIndexOf('-') + 1), type = id.slice(0, id.lastIndexOf('-')), t = LES.buildTown(size, 'd1', 'designed', type), P = t.real, bad = { overlap: [], road: [], water: [], place: [], tree: [], door: [], way: [] };
+      const size = id.slice(id.lastIndexOf('-') + 1), type = id.slice(0, id.lastIndexOf('-')), t = LES.buildTown(size, 'd1', 'designed', type), P = t.real, bad = { overlap: [], road: [], water: [], place: [], tree: [], door: [], way: [], front: [] }, NEED = { shoplot: 4, mamak: 5, hawker: 7, mall: 6, finedine: 6, lounge: 4, karaoke: 6, cinema: 6, bowling: 6, spa: 6, office: 4, techhub: 4, bank: 3, bursa: 7, kampung: 3, terrace: 12, flat: 5, condo: 3, bungalow: 5 };
       const occ = new Map(), seg = new Uint8Array(t.W * t.H), nm = b => `${b.kind}@${b.x},${b.y}`;
       for (const s of P.segs) for (let y = s.y; y < s.y + (s.h ? s.rw : s.len); y++) for (let x = s.x; x < s.x + (s.h ? s.len : s.rw); x++) if (x < 0 || y < 0 || x >= t.W || y >= t.H) bad.road.push('a street leaves the map'); else seg[y * t.W + x] = 1;
       const wet = (x, y) => P.river && x + 1 > P.river.pts[y] && x < P.river.pts[y] + P.river.w;
@@ -5660,6 +5660,7 @@
           occ.set(y * t.W + x, b); if (seg[y * t.W + x]) bad.road.push(nm(b)); if (wet(x, y)) bad.water.push(nm(b));
         }
         const q = b.block; if (b.x < q.px || b.y < q.py || b.x + b.w > q.px + q.pw || b.y + b.h > q.py + q.ph) bad.place.push(nm(b));
+        if ((b.side === 'e' ? b.h : b.w) < (NEED[b.kind] || 0)) bad.front.push(nm(b)); // (a narrower front would push a door or a window past the corner)
         if (b.decor && b.kind !== 'lot') continue;
         const front = b.side === 'e' ? b.door.x >= (b.x + b.w) * 16 && b.door.y > b.y * 16 && b.door.y < (b.y + b.h) * 16 : b.side === 's' && b.door.y >= (b.y + b.h) * 16 && b.door.x > b.x * 16 && b.door.x < (b.x + b.w) * 16;
         if (!front) bad.door.push(nm(b));
@@ -5668,7 +5669,7 @@
         else if (w.mid) { const p = [...w.out, ...w.mid, ...w.in]; for (let i = 1; i < p.length; i++) if (Math.abs(p[i].x - p[i - 1].x) > 0.01 && Math.abs(p[i].y - p[i - 1].y) > 0.01) { bad.way.push(`${nm(b)} (slanted)`); break; } }
       }
       for (const [k, x, y] of P.trees) { const X = Math.floor(x), Y = Math.floor(y), b = occ.get(Y * t.W + X); if (seg[Y * t.W + X] || wet(X, Y) || (b && b.kind !== 'padang' && b.kind !== 'lot')) bad.tree.push(`${k}@${x},${y}`); }
-      const say = { overlap: 'no two buildings overlap and none leaves the map', road: 'nothing stands on a street', water: 'nothing stands in the river', place: 'every building is inside its neighbourhood', tree: 'no tree in a building, street or river', door: 'every door is on a south or east wall (the two the camera sees)', way: 'every building can be walked to from the station, along streets and paths' };
+      const say = { overlap: 'no two buildings overlap and none leaves the map', road: 'nothing stands on a street', water: 'nothing stands in the river', place: 'every building is inside its neighbourhood', tree: 'no tree in a building, street or river', door: 'every door is on a south or east wall (the two the camera sees)', way: 'every building can be walked to from the station, along streets and paths', front: 'every front is wide enough for its doors, windows and sign' };
       for (const k in say) check(`${id}: ${say[k]}`, bad[k].length === 0, bad[k].slice(0, 4).join(' | '));
       check(`${id}: the same map whatever the seed`, layoutKey(t) === layoutKey(LES.buildTown(size, 'another seed', 'designed', type)));
       // As many homes, jobs and shops as the towns made by the computer: nobody's life gets easier or harder by the choice of map.
@@ -5768,6 +5769,14 @@
       } catch (err) { bad.push(`${key}: ${err.message}`); }
     }
     check('Every kind of home has two drawings, for both sides of a street, and none is cut off', looks.size === 20 && bad.length === 0, bad.join(' | ') || `${looks.size} drawings`);
+    // Yard things are whole, and the town shows through nets and glass: the ink line is not painted behind them.
+    bad.length = 0;
+    for (const [n, [x, draw]] of Object.entries(HM.YARD)) for (let v = 0; v < 4; v++) { const W = cv.width = Math.ceil((x[2] - x[0]) * 40), H = cv.height = Math.ceil((x[3] - x[1]) * 40); g.setTransform(40, 0, 0, 40, -x[0] * 40, -x[1] * 40); draw(g, { v }, dark); const d = g.getImageData(0, 0, W, H).data; let ink = 0, rim = 0; for (let i = 0; i < W * H; i++) if (d[i * 4 + 3] > 40) { ink++; const u = i % W; if (!u || u === W - 1 || i < W || i >= W * (H - 1)) rim++; } if (ink < 40 || rim) bad.push(`${n} ${v}${rim ? ' is cut off' : ' is empty'}`); }
+    check('Yard things are drawn, none cut off', !bad.length, bad.slice(0, 5).join(' | '));
+    {
+      const A = LES.IsoStreet.ART.goal, dense = v => { const p = r._spr.get(`test-goal|${v}`, 8, A[0], (c, l) => A[1](c, l, { v }), true), d = p.img.getContext('2d').getImageData(0, 0, p.img.width, p.img.height).data; let all = 0, dark = 0; for (let i = 0; i < d.length; i += 4) { if (d[i + 3] > 20) all++; if (d[i + 3] > 120 && d[i] < 110) dark++; } return dark / all; };
+      const k = [0, 1].map(dense); check('Goal nets are light, not filled with ink', k.every(n => n < 0.4), k.map(n => n.toFixed(2)).join(' '));
+    }
     const fences = r.scene.items.filter(a => a.kind === 'fence'), shut = [];
     for (const b of w.town.buildings) if (b.home && !b.decor) { const p = LES.TownMaps.out(w.town, b).pts; for (let i = 1; i < p.length; i++) for (const f of fences) if (Math.max(p[i].x, p[i - 1].x) / 16 > f.x0 && Math.min(p[i].x, p[i - 1].x) / 16 < f.x1 && Math.max(p[i].y, p[i - 1].y) / 16 > f.y0 && Math.min(p[i].y, p[i - 1].y) / 16 < f.y1) shut.push(b.kind); }
     check('Yards have fences, and none stands across the way to a front door', fences.length > 20 && shut.length === 0, `${fences.length} fences ${shut.join(',')}`);

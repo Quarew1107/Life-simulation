@@ -29,16 +29,16 @@ Checked: every name on the approved list for F and G is there, once each; all 54
 ways, by day and by night, with nothing cut off; looked at close up and at phone size; every button of the gallery works.
 Not checked: how the drawings look together in a finished room or on a real map. That needs the game, so it comes with the approval.
 
-## Faults found in batches A, B and C (nothing changed in the game)
+## Faults found in batches A, B and C (fixed Dec 22 2026, after the owner approved batch C)
 Seen by drawing every home, shop, vehicle, tree, street thing and outfit on its own, by day and by night, plus the real map.
 
-| # | Batch | Fault | How bad | Fix |
-|---|---|---|---|---|
-| 1 | A | Condo: the coloured stripe on the side wall stops above the ground floor and looks unfinished | visible close up | take it down to the ground (`iso-homes.js`) |
-| 2 | A | Water tank in the yard: its left and right edges are cut off by a few pixels | small | wider picture box (`YARD.tank`) |
-| 3 | C | Goal nets on the padang and futsal court look almost black | visible | no ink behind see-through parts (as `DR.clear` in the drafts) |
-| 4 | A | Glass balconies of the condo look slightly grey, for the same reason as 3 | small | same fix as 3 |
-| 5 | B | Train: both ends look the same, no driver's window | small | draw a front |
-| 6 | C, A | Bowling, karaoke and one bungalow: a window or the door passes the corner when the building faces right. **No map turns them that way today** (only banks and shophouses face right) | hidden | fix before a new map turns them |
+| # | Batch | Fault | Result |
+|---|---|---|---|
+| 1 | A | Condo: the coloured stripe on the side wall stopped above the ground floor | fixed: it runs down to the ground |
+| 2 | A | Water tank in the yard: its left and right edges were cut off | fixed: wider picture box; a test now looks at every yard thing |
+| 3 | C | Goal nets on the padang and futsal court looked almost black | fixed: no ink line behind nets and glass (`K.glass`); a test measures it |
+| 4 | A | Glass balconies of the condo looked slightly grey | fixed the same way; also the glass rail on the roof of the Sky Lounge |
+| 5 | B | Train: no driver's window | fixed: the engine has a windscreen. The report was partly wrong: the engine already had a sloped front with headlights; only its carriages had been looked at |
+| 6 | C, A | Bowling, karaoke, bungalow: a door or window past the corner when facing right | not a fault: the check had turned the building but not its plot. Turned properly, all of them fit. A test now makes sure every designed map gives each building a wide enough front |
 
 Suggestion, not a fault: rows of the same flat or condo look alike; a third design or more colours would help.

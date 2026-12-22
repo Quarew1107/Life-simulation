@@ -73,7 +73,7 @@
     const train = o.kind === 'train', L = train ? 2.35 : 4.3, W = train ? 1.3 : 1.45, top = train ? 2.2 : 2.3, col = o.col || C.teal, z0 = 0.3;
     centred(g, e, o, L, W, () => {
       const H = chassis(g, e, o, L, W), { G } = H, lo = train && !o.engine ? C.ivory : col; if (!train) H.wheel(H.away ? 0.8 : 3.4, 0.1, 0.33, true);
-      if (o.engine && !H.away) H.body([[0, z0], [0, top], [1.7, top], [2.15, top - 0.55], [2.35, 1.0], [2.35, z0]], 0, W, lo); else G.box(0, 0, z0, L, W, top, lo);
+      if (o.engine && !H.away) H.body([[0, z0], [0, top], [1.7, top, 1], [2.15, top - 0.55], [2.35, 1.0], [2.35, z0]], 0, W, lo); else G.box(0, 0, z0, L, W, top, lo);
       if (!(o.engine && !H.away)) G.box(0.12, 0.12, top, L - 0.12, W - 0.12, top + 0.1, mix(lo, C.steel, 0.5), FINE);
       const S = (u0, u1, v0, v1, c, w) => H.side([[u0, v0], [u1, v0], [u1, v1], [u0, v1]], W, c, w), lit = (u0, u1, v0, v1) => { if (e) { K.trace(e, [[u0, v0], [u1, v0], [u1, v1], [u0, v1]].map(p => G.p(H.X(p[0]), W, p[1]))); e.fillStyle = '#FFE0A0'; e.fill(); } };
       S(0, L - (o.engine ? 0.12 : 0), z0 + 0.42, z0 + 0.6, train ? C.tomato : C.ivory, FINE);

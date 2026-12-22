@@ -124,7 +124,7 @@
       const u = LV[lv] * T, W = Math.ceil((box[2] - box[0]) * u) + 2, H = Math.ceil((box[3] - box[1]) * u) + 2, img = document.createElement('canvas');
       img.width = W; img.height = H;
       const g = img.getContext('2d'); g.setTransform(u, 0, 0, u, 1 - box[0] * u, 1 - box[1] * u);
-      draw(g, this.none);
+      g.glass = []; draw(g, this.none);
       if (ink) this.line(img, g, W, H, u * (ink === true ? 1 : ink));
       if (under) { g.setTransform(u, 0, 0, u, 1 - box[0] * u, 1 - box[1] * u); g.globalCompositeOperation = 'destination-over'; under(g); g.globalCompositeOperation = 'source-over'; }
       s = { img, lit: null, ax: 1 / u - box[0], ay: 1 / u - box[1], w: W / u, h: H / u, bytes: W * H * 4, u }; // (in tiles)
@@ -139,7 +139,8 @@
       const name = W * H < 60000 ? '_tmp0' : '_tmp', c = this[name] || (this[name] = document.createElement('canvas')), r = KIT.OUT * u, n = r < 0.5 ? 6 : r < 1.2 ? 8 : 12; // (a small one for people: wiping a big one is slow)
       if (c.width < W || c.height < H) { c.width = Math.max(c.width, W); c.height = Math.max(c.height, H); }
       const q = c.getContext('2d'); q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'copy'; q.drawImage(img, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = INK; q.fillRect(0, 0, W, H); q.globalCompositeOperation = 'source-over';
-      g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-over'; for (let i = 0; i < n; i++) g.drawImage(c, 0, 0, W, H, Math.cos(i / n * TAU) * r, Math.sin(i / n * TAU) * r, W, H); g.globalCompositeOperation = 'source-over';
+      g.save(); g.setTransform(1, 0, 0, 1, 0, 0); for (const p of g.glass || []) { g.beginPath(); g.rect(0, 0, W, H); p.forEach((q, i) => (i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]))); g.closePath(); g.clip('evenodd'); } // (see-through parts keep the town behind them)
+      g.globalCompositeOperation = 'destination-over'; for (let i = 0; i < n; i++) g.drawImage(c, 0, 0, W, H, Math.cos(i / n * TAU) * r, Math.sin(i / n * TAU) * r, W, H); g.restore();
     }
     light(s, draw, ink) {
       const c = document.createElement('canvas'), e = c.getContext('2d'), W = s.img.width, H = s.img.height, k = s.u / 2;

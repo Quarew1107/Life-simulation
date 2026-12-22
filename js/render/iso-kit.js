@@ -56,6 +56,9 @@
     g.save(); g.translate(-w * 0.13, -w * 0.07); trace(g, p, true, true); stroke(g, w * 0.72, t[1]); g.restore();
   }
 
+  // See-through parts (glass, a net): the outer ink line is not painted behind them. The renderer asks for the list (g.glass = []).
+  const glass = (g, p) => { if (!g.glass) return; const m = g.getTransform(); g.glass.push(p.map(q => [m.a * q[0] + m.c * q[1] + m.e, m.b * q[0] + m.d * q[1] + m.f])); };
+
   // ---------- a building frame: 'L' = front faces down-left (sunny), 'R' = front faces down-right (shade) ----------
   // The same plan is really turned; every wall takes its light from the side it ends up on, and signs always read left to right.
   function frame(g, e, facing) {
@@ -539,5 +542,5 @@
     g.globalCompositeOperation = 'source-in'; g.fillStyle = INK; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over'; g.drawImage(a, 0, 0);
     return { img: out, light: li, ax: -x0 * U, ay: -y0 * U, U };
   }
-  root.IsoKit = { C, INK, OUT, IN, FINE, MASK, D, iso, mix, tones, rnd, trace, stroke, poly, line, form, limb, oval, cloud, cyl, frame, gable, awning, sprite, person };
+  root.IsoKit = { C, INK, OUT, IN, FINE, MASK, D, iso, mix, tones, rnd, trace, stroke, poly, line, form, limb, oval, cloud, cyl, glass, frame, gable, awning, sprite, person };
 })(typeof window !== 'undefined' ? window : this);
