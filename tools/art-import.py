@@ -1,6 +1,6 @@
 """Art import: turns ChatGPT's large pixel-art sheets into small, clean game sprites.
 
-Usage:  python -I tools/art-import.py <manifest.json> <folder with the PNGs> <output folder> [--palette tools/art/palette.json] [--make-palette]
+Usage:  python -I tools/art-import.py <manifest.json> <folder with the pictures> <output folder> [--palette tools/art/palette.json] [--make-palette]
 
 For every sheet in the manifest it:
   1. removes the flat magenta background (and its pinkish fringe),
@@ -10,6 +10,8 @@ For every sheet in the manifest it:
      repaints per person),
   5. packs everything into one sheet with a frame table, writes it as a .js file (image embedded as data, so it
      works from file://), and writes a text report plus preview pictures.
+Pictures may be PNG or JPEG; a sheet's "file" may leave out the ending ("a1-scene"). JPEG smudges colours at every edge, so JPEG
+sheets are cleaned first (clean_lossy); PNG sheets are handled exactly as before. A PNG that was once a JPEG: "lossy": true.
 Nothing here touches the game; the output folder is chosen by the caller.
 """
 import base64, io, json, os, sys
@@ -29,6 +31,7 @@ MASK = {
     'white': ['#F4F1E8'],
 }
 OUTLINE = '#3B2A1D'
+PIC_EXT = ('.png', '.jpg', '.jpeg')
 
 
 def hexrgb(h):
@@ -43,6 +46,60 @@ def background(a):
     """True where a pixel is the magenta background or its fringe."""
     r, g, b = (a[..., i].astype(int) for i in range(3))
     return (r - g > 70) & (b - g > 70) & (np.abs(r - b) < 80)
+
+
+def find_file(folder, name):
+    """The picture for a sheet: the exact name, or the same name with .png, .jpg or .jpeg (any case)."""
+    path = os.path.join(folder, name)
+    if os.path.isfile(path): return path
+    stem, ext = os.path.splitext(name)
+    if ext.lower() not in PIC_EXT: stem = name
+    hits = sorted(f for f in os.listdir(folder) if os.path.splitext(f)[0].lower() == stem.lower() and os.path.splitext(f)[1].lower() in PIC_EXT)
+    if not hits: raise FileNotFoundError(f'no picture called {stem} (.png, .jpg or .jpeg) in {folder}')
+    if len(hits) > 1: raise ValueError(f'more than one picture called {stem}: {", ".join(hits)}; keep one')
+    return os.path.join(folder, hits[0])
+
+
+def load_sheet(path, lossy=None):
+    """Read a picture: (colours, background mask, was it JPEG). The file's real format counts, not its name."""
+    with Image.open(path) as f:
+        if lossy is None: lossy = f.format in ('JPEG', 'MPO')
+        im = np.array(f.convert('RGB'))
+    if lossy: im, bg = clean_lossy(im)
+    else: bg = background(im)
+    return im, bg, lossy
+
+
+def clean_lossy(im, edge=3, reach=5):
+    """Undo JPEG smudging. Background = magenta-looking pixels close to REAL magenta (so a purple smudge where red
+    meets blue stays part of the person). Then the outer ring of each item, which has magenta mixed in, takes the
+    colour of the nearest clean pixel further in; parts too thin to have a clean middle keep their own colour."""
+    a = im.astype(int)
+    key = background(im)
+    rim = np.concatenate([a[:4].reshape(-1, 3), a[-4:].reshape(-1, 3), a[:, :4].reshape(-1, 3), a[:, -4:].reshape(-1, 3)])
+    real = np.median(rim, axis=0)  # the magenta this picture really uses
+    if not background(real[None, None, :])[0, 0]: real = np.array([255, 0, 255])
+    core = key & (np.abs(a - real).max(-1) < 60)
+    core = ndimage.binary_opening(core, structure=np.ones((3, 3)))
+    bg = key & ndimage.binary_dilation(core, iterations=reach)
+    solid = ndimage.binary_opening(~bg, structure=np.ones((3, 3)))  # stray smudged specks out in the background
+    bg = ~solid
+    clean = ndimage.distance_transform_edt(solid) > edge
+    if not clean.any(): return im, bg
+    far, (iy, ix) = ndimage.distance_transform_edt(~clean, return_indices=True)
+    ring = solid & ~clean & (far <= edge + 2)
+    out = im.copy(); out[ring] = im[iy[ring], ix[ring]]
+    return out, bg
+
+
+def few_colours(im, bg, n=64):
+    """JPEG turns one flat colour into thousands of near-copies; bring each sheet back to n colours."""
+    pix = im[~bg]
+    if not len(pix): return im
+    q = Image.fromarray(pix[None, :, :], 'RGB').quantize(colors=n, method=Image.Quantize.MEDIANCUT)
+    pal = np.array(q.getpalette()[:n * 3], dtype=np.uint8).reshape(-1, 3)
+    out = im.copy(); out[~bg] = pal[np.array(q)[0]]
+    return out
 
 
 def nearest(pix, pal):
@@ -137,7 +194,7 @@ def rows_of(boxes):
     return [sorted(r, key=lambda b: b[0]) for r in rows]
 
 
-def phase(img, alpha, step, axis):
+def phase(img, alpha, step, axis, lossy=False):
     """Where the artist's pixel grid starts: the offset whose grid lines sit on the most colour changes."""
     a = img.astype(int) * alpha[..., None]
     d = np.abs(np.diff(a, axis=axis)).sum(-1).sum(1 - axis)  # change between neighbouring columns (or rows)
@@ -149,7 +206,8 @@ def phase(img, alpha, step, axis):
         pos = pos[(pos >= 0) & (pos < n)]
         s = d[pos].sum()
         if s > best: best, bo = s, o
-    return bo
+    # JPEG: a grid that seems to start a hair before the item's edge starts AT the edge (or a whole column is lost)
+    return 0.0 if lossy and step - bo < 3 else bo
 
 
 def shrink(idx, alpha, tw, th, inner=0.6, ox=0.0, oy=0.0):
@@ -202,8 +260,10 @@ def main():
 
     # Pass 1: find and crop every item.
     for sh in man['sheets']:
-        im = np.array(Image.open(os.path.join(src_dir, sh['file'])).convert('RGB'))
-        bg = background(im)
+        im, bg, lossy = load_sheet(find_file(src_dir, sh['file']), sh.get('lossy'))
+        if lossy:
+            report.append(f"{sh['file']}: JPEG, edges cleaned")
+            if man.get('colours') == 'own': im = few_colours(im, bg)
         want = sh['rows']
         if sh.get('boxes'):  # the artist's own boxes (x, y, w, h), in list order: exact cuts, nothing guessed
             it_ = iter(sh['boxes']); found = [[(lambda q: [q[0], q[1], q[0] + q[2], q[1] + q[3]])(next(it_)) for _ in r] for r in want]
@@ -215,7 +275,7 @@ def main():
         for r_want, r_found in zip(want, found):
             for spec, (x0, y0, x1, y1) in zip(r_want, r_found):
                 crop, cbg = im[y0:y1, x0:x1], bg[y0:y1, x0:x1]
-                items.append(dict(spec=spec, crop=crop, alpha=~cbg, box=(x0, y0, x1, y1), sheet=sh['file'], px=sh.get('px'), remap=sh.get('remap')))
+                items.append(dict(spec=spec, crop=crop, alpha=~cbg, box=(x0, y0, x1, y1), sheet=sh['file'], lossy=lossy, px=sh.get('px'), remap=sh.get('remap')))
                 if spec['type'] == 'art': art_pixels.append(crop[~cbg].reshape(-1, 3))
 
     # The palette: fixed once made (tools/art/palette.json); the pilot makes it from the furniture.
@@ -272,7 +332,7 @@ def main():
             tw, th = fit_size(cw, ch, s['w'], s['h'])
         if it.get('px'):  # the sheet's own pixel size is known: keep the artist's exact size
             tw, th = max(1, round(cw / it['px'])), max(1, round(ch / it['px']))
-            ox, oy = phase(crop, alpha, it['px'], 1), phase(crop, alpha, it['px'], 0)
+            ox, oy = phase(crop, alpha, it['px'], 1, it['lossy']), phase(crop, alpha, it['px'], 0, it['lossy'])
             tw, th = max(1, round((cw - ox) / it['px'])), max(1, round((ch - oy) / it['px']))
             small = shrink(idx, alpha, tw, th, 0.5, ox, oy)
         elif s.get('fit') == 'stretch':  # pieces that must line up exactly (wall strips, doors): stretched to size
@@ -280,7 +340,7 @@ def main():
             small = shrink(idx, alpha, tw, th, 0.5)
         else:
             step = (cw / tw + ch / th) / 2
-            ox, oy = phase(crop, alpha, step, 1), phase(crop, alpha, step, 0)
+            ox, oy = phase(crop, alpha, step, 1, it['lossy']), phase(crop, alpha, step, 0, it['lossy'])
             tw, th = max(1, round((cw - ox) / step)), max(1, round((ch - oy) / step))
             small = shrink(idx, alpha, tw, th, 0.5, ox, oy)
         it['small'], it['size'] = small, (tw, th)
