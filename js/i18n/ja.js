@@ -1018,7 +1018,7 @@ LES.I18n.add('ja', {
   'pn.held': "保有株式：{list}",
   'pn.help.tip': "見守り方の簡単な説明",
   'pn.help1': "{count}人の見知らぬ人がそれぞれ{goal}を目指します。誰も操作されず、選択は性格、戦略、必要性、お金に基づく重み付きの確率で決まります。",
-  'pn.help2Html': "地図上の人物をクリックするか、一覧から選択してください。キー操作：<b>Space</b> 再生／一時停止、<b>1–8</b> 速度、<b>S</b> 1日進める、<b>F</b> 選択した人物を追跡、<b>T</b> ターボ、<b>P</b> 人物を追加、<b>Esc</b> 閉じる。",
+  'pn.help2Html': "地図上の人物をクリックするか、一覧から選択してください。キー操作：<b>Space</b> 再生／一時停止、<b>1–8</b> 速度、<b>S</b> 1日進める、<b>F</b> 選択した人物を追跡、<b>T</b> ターボ、<b>P</b> 人物を追加、<b>Q</b>/<b>E</b> 2.5D表示を回す、<b>Esc</b> 閉じる。",
   'pn.hunger': "空腹",
   'pn.idx': "インデックスファンド",
   'pn.job': "仕事",
@@ -2412,5 +2412,5 @@ LES.I18n.add("ja", {"view.postcard": "ポストカードを保存", "view.postca
 LES.I18n.add("ja", {"view.direct": "監督の年に一度の選択", "view.direct.tip": "新年ごとに町のために小さなことを一つ選びます（祭り、診療の日、奨学金、減税）。町が変わるので「監督した町」と記録されます。", "dir.title": "{year}年目：監督の選択", "dir.lead": "今年の町のために一つ選びましょう。町の金庫から支払われます。何も変えなくても構いません。", "dir.festival": "祭りに資金を出す", "dir.festival.tip": "みんな少し幸せに、ストレスも少し減ります。", "dir.clinic": "無料の診療の日", "dir.clinic.tip": "みんな少し健康になります。", "dir.scholarship": "奨学金", "dir.scholarship.tip": "町で一番貧しい10代（15歳以上）のための信託金。", "dir.taxbreak": "減税", "dir.taxbreak.tip": "大人全員に少しお金が戻ります。", "dir.cost": "金庫から{amt}", "dir.choose": "これを選ぶ", "dir.noMoney": "金庫のお金が足りません", "dir.none": "今年は何も変えない", "dir.mark": "何かを選ぶと町の歴史が変わり、「監督した町」（サンドボックス）と記録されます。", "dir.already": "この町はすでに「監督した町」です。", "dir.done": "監督の選択：{what}。次の日の始めに行われます。"}); // the director's yearly choice (Dec 2026)
 LES.I18n.add("ja", {"pace.slow": "ゆっくり", "pace.normal": "ふつう", "pace.story": "ストーリー", "pace.fast": "速い", "pace.max": "最速"}); // named paces (Dec 2026)
 LES.I18n.add("ja", {"pn.feed.more": "その他…", "sb.head": "サンドボックス：町が変わります"}); // news filters on phones, sandbox heading (Dec 2026)
-LES.I18n.add("ja", {"view.signs": "建物の看板", "view.signs.tip": "学校、銀行、病院など特別な建物の上に名前の看板を出します", "view.iso": "2.5D表示", "view.iso.tip": "町を斜めから見ます。"}); // the 2.5D look (Dec 2026)
+LES.I18n.add("ja", {"view.signs": "建物の看板", "view.signs.tip": "学校、銀行、病院など特別な建物の上に名前の看板を出します", "view.iso": "2.5D表示", "view.iso.tip": "町を斜めから見ます。", "view.turn": "視点を回す", "view.turnL": "視点を左に回す（Q）", "view.turnR": "視点を右に回す（E）", "view.north": "方位：赤い先が北です。クリックすると最初の向きに戻ります"}); // the 2.5D look (Dec 2026)
 LES.I18n.add("ja", {"look.t.storybook": "絵本", "look.d.storybook": "クリーム色の紙と茶色のインク。2.5D 表示に合わせたテーマで、別のテーマを選ばなければ一緒に切り替わります。", "ca.any": "好きな色", "ca.mood": "気分"});

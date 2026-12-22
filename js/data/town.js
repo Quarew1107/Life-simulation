@@ -186,12 +186,12 @@
 
   // layout: 'grid' = the original equal blocks and straight roads (Classic preset);
   // 'varied' = seeded avenues, a river with bridges, merged superblocks and wild land.
-  LES.buildTown = function (size, seed, layout, type) {
+  LES.buildTown = function (size, seed, layout, type, roads) {
     size = LES.MAP_ALIASES[size] || size;
     if (!LES.MAP_SIZES[size]) size = 'pekan';
     seed = seed === undefined ? 'rezeki-1' : seed;
     if (layout === 'designed' && LES.TownMaps) { if (LES.TownMaps.has(type, size)) return LES.TownMaps.build(type, size); layout = 'varied'; } // hand-designed maps (town-maps.js); a style or size without one yet gets a Varied town
-    if (layout === 'real' && LES.RealTown) return LES.RealTown.build(size, seed, type); // streets that jog, a main street, cul-de-sacs (town-real.js)
+    if (layout === 'real' && LES.RealTown) return LES.RealTown.build(size, seed, type, roads); // streets that jog, a main street, cul-de-sacs (town-real.js)
     const tpl = LES.planDistricts(size, seed, layout === 'varied', type);
     const rows = tpl.length, cols = tpl[0].length;
     const L = layout === 'varied' ? LES.planLayout(size, seed, tpl) : null;

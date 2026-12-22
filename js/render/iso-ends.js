@@ -63,10 +63,11 @@
   const sign = { key: 'end|sign', box: [-0.7, -2.7, 0.7, 0.5], draw(g, e) { // white T on blue, its top red: no through road
     const G = K.frame(g, e, 'L'), C = K.C; G.box(-0.045, -0.045, 0, 0.045, 0.045, 1.5, C.steel, K.FINE); const F = G.wall('front', -0.4, 0.4, 0.05, 1.42); F.rect(0, 0, 0.8, 0.86, '#2F78BE', K.IN); F.rect(0.32, 0.1, 0.16, 0.46, '#FFFFFF', 0, true); F.rect(0.14, 0.52, 0.52, 0.2, '#D8432F', 0.03, true);
   } };
+  E.board = board;
   E.things = function (town, ends, grid) {
     const out = [], W = town.W, plant = [];
     for (const q of ends) {
-      if (!q.R) { const len = q.rw + 0.3, off = q.side - 0.15, l = q.end + q.dir * 0.28; out.push(q.h ? Object.assign({ x: l, y: off, x0: l - 0.1, y0: off, x1: l + 0.1, y1: off + len, h: 0.9 }, board(len, 'y')) : Object.assign({ x: off, y: l, x0: off, y0: l - 0.1, x1: off + len, y1: l + 0.1, h: 0.9 }, board(len, 'x'))); }
+      if (!q.R) { const len = q.rw + 0.3, off = q.side - 0.15, l = q.end + q.dir * 0.28; out.push(q.h ? Object.assign({ x: l, y: off, x0: l - 0.1, y0: off, x1: l + 0.1, y1: off + len, h: 0.9 }, board(len, 'y'), { run: ['closed', 'y', len] }) : Object.assign({ x: off, y: l, x0: off, y0: l - 0.1, x1: off + len, y1: l + 0.1, h: 0.9 }, board(len, 'x'), { run: ['closed', 'x', len] })); }
       else if (q.island) plant.push([q.cx, q.cy]);
       const back = q.end - q.dir * (q.R ? q.R * 2 + 2.2 : 3.2), o = -0.62, x = q.h ? back : q.side + o, y = q.h ? q.side + o : back, i = Math.floor(y) * W + Math.floor(x); // on the pavement that faces the camera less
       if (!q.lane && grid[i] === 2) out.push({ x, y, x0: x - 0.3, y0: y - 0.08, x1: x + 0.3, y1: y + 0.08, h: 2.3, key: sign.key, box: sign.box, draw: sign.draw, sign: true, h0: q.h });

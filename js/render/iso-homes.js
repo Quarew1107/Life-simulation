@@ -183,7 +183,8 @@
   // ---------------- What the renderer asks for ----------------
   const H = { kampung: [4.0, 3.2], terrace: [3.9, 3.35], flat: [7.4, 7.4], condo: [9.3, 9.3], bungalow: [3.5, 3.5] };
   // The look of one building: its design, colours and small differences, always the same for the same building.
-  function look(b) { const k = hash(b.id * 31 + 7), near = hash(Math.round(b.x / 30) * 7 + Math.round(b.y / 12) * 13); return { kind: b.kind, v: b.kind === 'kampung' ? k % 2 : near % 2, c: (b.kind === 'kampung' || b.kind === 'bungalow' ? k >>> 4 : near >>> 5) % 4, s: (k >>> 9) % 3, facing: b.side === 'e' ? 'R' : 'L' }; }
+  function look(b) { const k = hash(b.id * 31 + 7), o = b.src || b, near = hash(Math.round(o.x / 30) * 7 + Math.round(o.y / 12) * 13); // (src: the building as it stands, when the view is turned)
+     return { kind: b.kind, v: b.kind === 'kampung' ? k % 2 : near % 2, c: (b.kind === 'kampung' || b.kind === 'bungalow' ? k >>> 4 : near >>> 5) % 4, s: (k >>> 9) % 3, facing: b.side === 'e' ? 'R' : 'L' }; }
   LES.IsoHomes = {
     tools: { frame, flatRoof, hip, plant, pots, tank, bin, PAINT, SNOW, snow: v => { snowy = !!v; } }, // (shared with js/render/iso-town.js)
     HOMES, FENCE, YARD, fence, plant,

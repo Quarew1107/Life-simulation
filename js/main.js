@@ -44,6 +44,7 @@
   app.newWorld = function (cfg) {
     if (app.world && app.world.lastDay > 365) { try { app.prevSummary = LES.Report.summary(app.world); } catch (e) { console.error(e); } }
     let w;
+    if (cfg.layout === 'real') cfg.roads = 2; // new Real towns have streets that line up (town-real.js)
     try {
       if (cfg.towns && cfg.towns !== '1') { app.region = LES.makeRegion(cfg); w = app.region.towns[0]; } // several towns
       else { app.region = null; w = new LES.World(cfg); }
@@ -449,8 +450,15 @@
   }
 
   // The 2.5D look (js/render/iso.js). Off unless chosen; a hand-designed map opens in it unless it was switched off by hand.
+  // Turn the 2.5D view a quarter (1 = to the left, -1 = to the right, 0 = back to north at the top right). Remembered.
+  app.turnView = function (d) {
+    const r = app.renderer; if (!r.iso || !app.world || app.view === 'region') return;
+    LES.IsoTurn.save(d ? r.turnView(d) : r.turnView(0, 0)); app.showTurn();
+  };
+  app.showTurn = function () { const r = app.renderer, el = document.getElementById('turn-wrap'); if (!el) return; el.classList.toggle('hidden', !r.iso); const i = document.getElementById('compass-arm'); if (i) i.style.transform = `rotate(${[63, -63, -117, 117][r.rot || 0]}deg)`; };
   app.setIso = function (on, remember) {
-    if (LES.Iso) LES.Iso.turn(app.renderer, on);
+    if (LES.Iso) { if (on && !app.renderer.iso) app.renderer._rot = LES.IsoTurn.saved(); LES.Iso.turn(app.renderer, on); }
+    app.showTurn();
     $('btn-iso').classList.toggle('on', !!app.renderer.iso);
     $('btn-signs').classList.toggle('hidden', !app.renderer.iso); $('btn-signs').classList.toggle('on', LES.IsoSigns.on()); // the name signs belong to the 2.5D look
     if (LES.UI.isoLook) LES.UI.isoLook(!!app.renderer.iso);
@@ -594,6 +602,7 @@
       }
       if (inRegion()) { if (b.dataset.z === 'in' || b.dataset.z === 'fit') app.selectTown(app.world.townIdx); return; }
       if (b.dataset.z === 'out' && app.region && atMin()) { app.showRegion(); return; }
+      if (b.dataset.z === 'turnL' || b.dataset.z === 'turnR' || b.dataset.z === 'north') { app.turnView(b.dataset.z === 'turnL' ? 1 : b.dataset.z === 'turnR' ? -1 : 0); return; }
       if (b.dataset.z === 'fit') { r.fit(); r.follow = false; }
       else r.zoomAt(r.vw / 2, r.vh / 2, b.dataset.z === 'in' ? 1.3 : 1 / 1.3);
     });
@@ -647,6 +656,7 @@
       else if (e.key >= '1' && e.key <= '8') app.setSpeed(Number(e.key) - 1);
       else if (e.key === 's' || e.key === 'S') stepDay();
       else if (e.key === 'f' || e.key === 'F') app.action('follow');
+      else if ((e.key === 'q' || e.key === 'Q' || e.key === 'e' || e.key === 'E') && !e.ctrlKey && !e.metaKey && !e.altKey) app.turnView(e.key.toLowerCase() === 'q' ? 1 : -1);
       else if (e.key === 't' || e.key === 'T') app.setTurbo(!app.turbo);
       else if (e.key === 'p' || e.key === 'P') app.createPerson();
       else if (e.key === 'Escape') { if (inRegion()) app.selectTown(app.world.townIdx); else app.action('deselect'); }

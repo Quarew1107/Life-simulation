@@ -987,7 +987,7 @@ LES.I18n.add('zh-Hans', {
   'pn.held': "持有股票：{list}",
   'pn.help.tip': "如何观看：简短说明",
   'pn.help1': "{count} 个陌生人各自努力达到 {goal}。没有人受操控：每个选择都是根据性格、策略、需求和金钱加权掷骰决定的。",
-  'pn.help2Html': "点击地图上的任何人，或从列表中选一个人。按键：<b>空格</b> 播放/暂停，<b>1–8</b> 速度，<b>S</b> 前进一天，<b>F</b> 跟随选中的人，<b>T</b> 加速视图，<b>P</b> 添加人物，<b>Esc</b> 关闭。",
+  'pn.help2Html': "点击地图上的任何人，或从列表中选一个人。按键：<b>空格</b> 播放/暂停，<b>1–8</b> 速度，<b>S</b> 前进一天，<b>F</b> 跟随选中的人，<b>T</b> 加速视图，<b>P</b> 添加人物，<b>Q</b>/<b>E</b> 旋转 2.5D 视角，<b>Esc</b> 关闭。",
   'pn.hunger': "饥饿",
   'pn.idx': "指数基金",
   'pn.job': "工作",
@@ -2363,5 +2363,5 @@ LES.I18n.add("zh-Hans", {"view.postcard": "保存明信片", "view.postcard.tip"
 LES.I18n.add("zh-Hans", {"view.direct": "导演的年度选择", "view.direct.tip": "每到新年，为城镇选一件小事（节日、义诊日、奖学金、减税）。这会改变城镇，所以城镇会被标记为“受导演”。", "dir.title": "第 {year} 年：导演的选择", "dir.lead": "为今年的城镇选一件事，由镇库支付。或者什么都不改变。", "dir.festival": "资助节日", "dir.festival.tip": "大家都更开心一点、压力小一点。", "dir.clinic": "免费义诊日", "dir.clinic.tip": "大家都更健康一点。", "dir.scholarship": "一份奖学金", "dir.scholarship.tip": "为镇上最穷的青少年（15 岁以上）设立信托基金。", "dir.taxbreak": "减税", "dir.taxbreak.tip": "每个成年人都拿回一点钱。", "dir.cost": "镇库花费 {amt}", "dir.choose": "选这个", "dir.noMoney": "镇库不够钱", "dir.none": "今年什么都不变", "dir.mark": "选择任何一项都会改变城镇的历史：城镇会被标记为“受导演”（沙盒）。", "dir.already": "这个城镇已经是“受导演”的了。", "dir.done": "导演的选择：{what}。在下一天开始时发生。"}); // the director's yearly choice (Dec 2026)
 LES.I18n.add("zh-Hans", {"pace.slow": "慢", "pace.normal": "正常", "pace.story": "故事", "pace.fast": "快", "pace.max": "最快"}); // named paces (Dec 2026)
 LES.I18n.add("zh-Hans", {"pn.feed.more": "更多…", "sb.head": "沙盒：这些会改变城镇"}); // news filters on phones, sandbox heading (Dec 2026)
-LES.I18n.add("zh-Hans", {"view.signs": "建筑招牌", "view.signs.tip": "在学校、银行、医院等特别建筑上方显示名称招牌", "view.iso": "2.5D 视图", "view.iso.tip": "从斜角看城镇。"}); // the 2.5D look (Dec 2026)
+LES.I18n.add("zh-Hans", {"view.signs": "建筑招牌", "view.signs.tip": "在学校、银行、医院等特别建筑上方显示名称招牌", "view.iso": "2.5D 视图", "view.iso.tip": "从斜角看城镇。", "view.turn": "旋转视角", "view.turnL": "向左旋转视角（Q）", "view.turnR": "向右旋转视角（E）", "view.north": "指南针：红色一端指向北方。点击可回到最初的一面"}); // the 2.5D look (Dec 2026)
 LES.I18n.add("zh-Hans", {"look.t.storybook": "故事书", "look.d.storybook": "米色纸张和棕色墨线，为 2.5D 视图设计。除非您选择其他主题，否则会随它一起出现。", "ca.any": "任意颜色", "ca.mood": "心情"});

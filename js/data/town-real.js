@@ -21,18 +21,20 @@
   const RL = LES.RealTown = {};
 
   // ---------------- The plan ----------------
-  RL.plan = function (size, seed, type) {
+  // roads = 2 (new games since Dec 2026): the streets of neighbouring strips line up, so no two crossings are close together.
+  // Without it the old rule stays, so saved games and the stored check values keep their streets.
+  RL.plan = function (size, seed, type, roads) {
     const S = LES.MAP_SIZES[size], n = S.cols * S.rows, ex = LES.SCENERY_EXTRA[size] || [0, 0];
     const nScenery = (S.cols + ex[0]) * (S.rows + ex[1]) - n, need = n + nScenery;
     const R = new LES.RNG(`${seed}|real|${size}`);
     let P = null;
-    for (let attempt = 0; attempt < 8 && !P; attempt++) P = layout(R, S, need, attempt);
+    for (let attempt = 0; attempt < 8 && !P; attempt++) P = layout(R, S, need, attempt, roads === 2);
     if (!P) throw new Error('Real town: could not fit the town on the map');
     assignDistricts(P, R, n, nScenery, type);
     return P;
   };
 
-  function layout(R, S, need, attempt) {
+  function layout(R, S, need, attempt, lined) {
     const nr = S.rows + 1 + Math.floor(attempt / 2); // street rows (some will be lost to the river, the sea and the edge)
     const strips = [];
     let x = 3, cap = 0;
@@ -60,14 +62,16 @@
     }
     const W0 = x + 2;
     // Rows inside each strip, with the trunk road picked near the station's row and widened to 4.
-    const top = 3;
+    const top = 3; let heights = null;
     for (const st of strips) {
       st.streets = []; st.bands = [];
+      const mine = []; if (lined) st.dy = strips[0].dy;
       let y = top + st.dy;
       for (let r = 0; r <= nr; r++) {
         st.streets.push({ y, rw: 2 }); y += 2;
-        if (r < nr) { const ph = BH + R.pick([0, 0, 1, 2, 3]); st.bands.push({ y, h: ph }); y += ph; }
+        if (r < nr) { const ph = heights ? heights[r] : BH + R.pick([0, 0, 1, 2, 3]); mine.push(ph); st.bands.push({ y, h: ph }); y += ph; }
       }
+      if (lined && !heights) heights = mine;
     }
     let ty = strips[0].streets[Math.round(nr / 2)].y;
     for (const st of strips) { // the trunk: in each strip, the street nearest the last one (so it jogs a little)
@@ -239,8 +243,8 @@
   }
 
   // ---------------- The town object ----------------
-  RL.build = function (size, seed, type) {
-    const P = RL.plan(size, seed, type);
+  RL.build = function (size, seed, type, roads) {
+    const P = RL.plan(size, seed, type, roads);
     const town = { size, T, W: P.W, H: P.H, cols: 0, rows: 0, roadsY: [], roadsX: [], real: P, buildings: [], byKind: {}, kinds: {}, homesByTier: [[], [], [], [], []], shoplots: [], lots: [], blocks: [] };
     town.add = LES.townAdder(town);
     P.parcels.forEach((p, i) => {

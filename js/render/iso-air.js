@@ -66,7 +66,7 @@
   };
 
   // ================= The relief tent, the festival market, mynahs in the park =================
-  const pic = (id, k = 1) => { const it = DR.by[id], b = DR.box(it, 'L'); return { key: `e|${id}`, box: b.map(v => v * k), draw: (g, e) => DR.draw(g, e, it, {}) }; };
+  const pic = (id, facing) => { const it = DR.by[id], R = facing === 'R'; return { key: `e|${id}|${R ? 'R' : 'L'}`, box: DR.box(it, facing), draw: (g, e) => DR.draw(g, e, it, { facing }), w: it.w, d: it.d, other: () => pic(id, 'R') }; };
   AIR.extras = function (list, w, fast, wx, night) {
     const t = LES.Iso.world.town, hall = t.byKind.hall !== undefined ? t.buildings[t.byKind.hall] : null, big = hall && LES.Iso.sceneOf(t).size.get(hall.id); AIR.market = -1;
     if (hall && LES.Floods && LES.Floods.reliefOpen(w)) list.push({ x: ((big ? big.ox + (hall.x + hall.w) * big.s : hall.x + hall.w) + 0.2) * T, y: (hall.y + 0.8) * T, pic: pic('flood.tent') });
@@ -107,14 +107,14 @@
   AIR.over = function (r, g, w, now, fast) {
     const t = r.town, d = r.dpr, sec = LES.U.reducedMotion() ? 0 : (now || 0) / 1000, u = r.z * d * T, wx = LES.Ambience.weather(w.lastDay < 0 ? 0 : w.lastDay);
     for (const id of t.kinds.factory || []) {
-      const b = t.buildings[id], f = r.scene.size.get(id) || { s: 1, ox: 0, oy: 0 };
-      for (const cx of [2.2, 4.2]) { const [x, y] = b.side === 'e' ? [1.4, cx] : [cx, 1.4], q = r.toScreen((f.ox + (b.x + x) * f.s) * T, (f.oy + (b.y + y) * f.s) * T, 6.75 * f.s * T); if (q.x < -160 || q.y < -60 || q.x > r.vw + 160 || q.y > r.vh + 160) continue;
+      const b = r.scene.at(t.buildings[id]), f = r.scene.size.get(id) || { s: 1, ox: 0, oy: 0 };
+      for (const cx of [2.2, 4.2]) { const [x, y] = b.side === 'e' ? [1.4, cx] : [cx, 1.4], q = r.scr((f.ox + (b.x + x) * f.s) * T, (f.oy + (b.y + y) * f.s) * T, 6.75 * f.s * T); if (q.x < -160 || q.y < -60 || q.x > r.vw + 160 || q.y > r.vh + 160) continue;
         g.save(); g.setTransform(u, 0, 0, u, q.x * d, q.y * d); for (let k = 3; k >= 0; k--) { const ph = (sec * 0.16 + k / 4 + cx) % 1, R = 0.18 + ph * 0.36, X = ph * 1.5, Y = -0.15 - ph * 1.7; g.globalAlpha = (1 - ph) * 0.95; form(g, oval(X, Y, R, R * 0.86, 12), '#EFEDE6', { w: FINE, off: [-R * 0.2, -R * 0.25] }); } g.restore(); }
     }
     g.globalAlpha = 1; if (fast) { g.setTransform(1, 0, 0, 1, 0, 0); return; }
     const { W, H } = r.worldSize(), at = (x, y) => g.setTransform(u, 0, 0, u, (x - r.cx) * r.z * d, (y - r.cy) * r.z * d), on = (x, y, m) => { const X = (x - r.cx) * r.z, Y = (y - r.cy) * r.z; return X > -m && Y > -m && X < r.vw + m && Y < r.vh + m; };
-    for (let c = 0; c < 4; c++) { const x = ((sec * 8 + c * 1300) % (W + 700)) - 350 - t.H * T, y = H * ((c * 0.27 + 0.15) % 1); if (!on(x, y, 420)) continue; at(x, y); g.fillStyle = 'rgba(40,60,50,.1)'; g.beginPath(); g.ellipse(0, 0, 11, 4.8, 0, 0, TAU); g.fill(); if (r.z < 0.75 && wx.id !== 'haze') { const q = r._spr.get('cloud', LES.Iso.level(r.z * d * 4.2), [-2, -1.4, 2, 0.5], h => puffy(h, 0, 0, 1.1, 1), true); g.globalAlpha = 0.86 * Math.min(1, (0.75 - r.z) / 0.15); g.drawImage(q.img, -q.ax * 4.2, -11 - q.ay * 4.2, q.w * 4.2, q.h * 4.2); g.globalAlpha = 1; } }
-    if ((r.nightLevel || 0) < 0.6 && wx.id !== 'rain' && r.z >= 0.42) for (let f = 0; f < 2; f++) { const ph = (sec / 40 + f * 0.5) % 1, x = -t.H * T + ph * W, y = H * (0.25 + 0.4 * f); if (!on(x, y, 120)) continue; at(x, y); for (let k = 0; k < 7; k++) bird(g, -Math.abs(k - 3) * 0.62, (k - 3) * 0.5, 1.15, Math.sin(sec * 7 + k * 0.9) > 0, f ? '#8A6244' : '#5A5266'); }
+    for (let c = 0; c < 4; c++) { const x = ((sec * 8 + c * 1300) % (W + 700)) - 350 - r.scene.H * T, y = H * ((c * 0.27 + 0.15) % 1); if (!on(x, y, 420)) continue; at(x, y); g.fillStyle = 'rgba(40,60,50,.1)'; g.beginPath(); g.ellipse(0, 0, 11, 4.8, 0, 0, TAU); g.fill(); if (r.z < 0.75 && wx.id !== 'haze') { const q = r._spr.get('cloud', LES.Iso.level(r.z * d * 4.2), [-2, -1.4, 2, 0.5], h => puffy(h, 0, 0, 1.1, 1), true); g.globalAlpha = 0.86 * Math.min(1, (0.75 - r.z) / 0.15); g.drawImage(q.img, -q.ax * 4.2, -11 - q.ay * 4.2, q.w * 4.2, q.h * 4.2); g.globalAlpha = 1; } }
+    if ((r.nightLevel || 0) < 0.6 && wx.id !== 'rain' && r.z >= 0.42) for (let f = 0; f < 2; f++) { const ph = (sec / 40 + f * 0.5) % 1, x = -r.scene.H * T + ph * W, y = H * (0.25 + 0.4 * f); if (!on(x, y, 120)) continue; at(x, y); for (let k = 0; k < 7; k++) bird(g, -Math.abs(k - 3) * 0.62, (k - 3) * 0.5, 1.15, Math.sin(sec * 7 + k * 0.9) > 0, f ? '#8A6244' : '#5A5266'); }
     g.setTransform(1, 0, 0, 1, 0, 0);
   };
 
@@ -127,7 +127,7 @@
   };
   // Yellow corners round the chosen building (near sides only: the far one is behind it).
   AIR.corners = function (r, g, x0, y0, x1, y1) {
-    const p = (x, y) => { const q = r.toScreen(x * T, y * T); return [q.x * r.dpr, q.y * r.dpr]; }, m = 0.3, a = Math.min(1.1, (x1 - x0) * 0.35, (y1 - y0) * 0.35); x0 -= m; y0 -= m; x1 += m; y1 += m; g.lineCap = 'round'; g.lineJoin = 'round';
+    const p = (x, y) => { const q = r.scr(x * T, y * T); return [q.x * r.dpr, q.y * r.dpr]; }, m = 0.3, a = Math.min(1.1, (x1 - x0) * 0.35, (y1 - y0) * 0.35); x0 -= m; y0 -= m; x1 += m; y1 += m; g.lineCap = 'round'; g.lineJoin = 'round';
     for (const [c, w] of [[INK, 0.24], [C.yellow, 0.13]]) { g.strokeStyle = c; g.lineWidth = Math.max(c === INK ? 5 : 2.6, w * T * r.z) * r.dpr; g.beginPath(); for (const [i, j, k] of [[[x0 + a, y1], [x0, y1], [x0, y1 - a]], [[x1 - a, y1], [x1, y1], [x1, y1 - a]], [[x1, y0 + a], [x1, y0], [x1 - a, y0]], [[x0 + a, y0], [x0, y0], [x0, y0 + a]]]) { g.moveTo(...p(...i)); g.lineTo(...p(...j)); g.lineTo(...p(...k)); } g.stroke(); }
   };
 })(globalThis.LES = globalThis.LES || {});

@@ -30,7 +30,7 @@
       const ms = this.cfg.mapSize === 'auto' ? LES.suggestMapSize(this.cfg.founders) : this.cfg.mapSize;
       this.mapSize = LES.MAP_ALIASES[ms] || ms;
       const type = this.cfg.townType || this.cfg.town1Type || 'mixed';
-      this.town = LES.buildTown(this.mapSize, this.cfg.seed, this.cfg.layout, type === 'mixed' ? undefined : type);
+      this.town = LES.buildTown(this.mapSize, this.cfg.seed, this.cfg.layout, type === 'mixed' ? undefined : type, this.cfg.roads);
       if (this.cfg.scenery !== 'decor') { // scenery is also somewhere to go, and a view calms the nerves
         const t = this.town, sc = ['lake', 'hill', 'forest'].flatMap(k => t.kinds[k] || []);
         if (sc.length) { t.kinds.park = (t.kinds.park || []).concat(sc); }

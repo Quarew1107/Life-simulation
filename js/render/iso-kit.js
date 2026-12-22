@@ -62,13 +62,13 @@
   // ---------- a building frame: 'L' = front faces down-left (sunny), 'R' = front faces down-right (shade) ----------
   // The same plan is really turned; every wall takes its light from the side it ends up on, and signs always read left to right.
   function frame(g, e, facing) {
-    const L = facing !== 'R', G = { g, e, L };
+    const L = facing !== 'R', back = root.IsoKit.back, G = { g, e, L, back };
     G.p = (x, y, z) => L ? iso(x, y, z) : iso(y, x, z);
     G.shade = (face, c) => { const t = tones(c); return face === 'top' ? t[0] : ((face === 'front') === L ? t[1] : t[2]); };
     G.wall = (face, a0, a1, at, z = 0) => { // front: x from a0 to a1 at y; side: y from a0 to a1 at x
       const sunny = (face === 'front') === L, len = a1 - a0, along = u => sunny ? a0 + u : a1 - u;
       const pt = (u, v) => face === 'front' ? G.p(along(u), at, z + v) : G.p(at, along(u), z + v);
-      return wallTools(g, e, { pt, len, along, sunny, face });
+      return wallTools(g, e, { pt, len, along, sunny, face, back: back && face === 'front' }); // (back: a building seen from behind; its front wall has no sign and no main door)
     };
     G.box = (x0, y0, z0, x1, y1, z1, c, w = IN) => {
       poly(g, [G.p(x0, y0, z1), G.p(x1, y0, z1), G.p(x1, y1, z1), G.p(x0, y1, z1)], G.shade('top', c), w);
@@ -128,6 +128,7 @@
       for (const k of [0, 1]) { const q = [u + w * (0.08 + k * 0.5), h * 0.56, w * 0.34, h * 0.32]; W.rect(...q, C.sky, FINE); W.light(W.quad(...q)); }
       const d = pt(u + w * 0.58, h * 0.5); poly(g, oval(d[0], d[1], 0.03, 0.03), C.yellow, FINE);
     };
+    if (W.back) { W.text = () => {}; W.door = (u, w, h, c, o = {}) => (u + w > W.len * 0.5 ? W.window(u + w * 0.12, h * 0.42, w * 0.76, h * 0.42, { frame: o.frame }) : (W.rect(u - 0.04, 0, w * 0.7 + 0.08, h * 0.86 + 0.04, C.steel), W.rect(u, 0, w * 0.7, h * 0.86, mix(c, INK, 0.25)), W.line(u + 0.1, h * 0.42, u + 0.18, h * 0.42, 0.04))); }
     return W;
   }
   function cyl(g, x, y, z0, z1, r, col, o = {}) {
@@ -216,6 +217,7 @@
     shadow: o => { const s = o.facing === 'R' ? (x, y, z) => [y, x, z] : (x, y, z) => [x, y, z]; return [[s(0, 0, 0), s(3, 0, 0), s(3, 2.7, 0), s(0, 2.7, 0), s(0, 1.35, 5.1), s(3.2, 1.35, 5.1), s(3.2, 2.9, 4), s(3.2, -0.2, 4)]]; }
   };
   function awning(G, x0, x1, y, z, out, drop, col) {
+    if (G.back) return;
     const n = Math.round((x1 - x0) / 0.3), W = G.wall('front', x0, x1, y + out, z - drop);
     const g = G.g, P = i => x0 + (x1 - x0) * i / n;
     poly(g, [G.p(x1, y, z), G.p(x1, y + out, z - drop), G.p(x1, y, z - drop)], G.shade('side', col));

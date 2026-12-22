@@ -5588,8 +5588,16 @@
       'hall', 'hospital', 'school', 'park', 'factory', 'warehouse', 'station', 'cinema', 'golf'];
     const probs = { missing: [], overlap: [], unreach: [], offStreet: [], noLow: 0 };
     let shapes = new Set(), lows = 0;
-    for (const size of LES.MAP_ORDER) for (const seed of ['r1', 'r2', 'r3', 'r4']) {
-      const t = LES.buildTown(size, seed, 'real'), tag = `${size}/${seed}`;
+    { // new games (roads = 2): crossings on one street are at least 10 tiles apart, a T-junction counts too
+      let close = 0, all = 0; for (const size of LES.MAP_ORDER) for (const seed of ['g1', 'g2', 'g3']) {
+        const s = LES.buildTown(size, seed, 'real', undefined, 2).real.segs, c = []; for (const h of s) if (h.h) for (const v of s) if (!v.h && h.x < v.x + v.rw && h.x + h.len > v.x && v.y < h.y + h.rw && v.y + v.len > h.y) { const q = [v.x, h.y, v.x + v.rw, h.y + h.rw]; if (!c.some(o => o[0] < q[2] && q[0] < o[2] && o[1] < q[3] && q[1] < o[3])) c.push(q); }
+        all += c.length; c.forEach((a, i) => { for (const b of c.slice(i + 1)) { const ox = a[0] < b[2] && b[0] < a[2], oy = a[1] < b[3] && b[1] < a[3], g = ox ? Math.max(a[1], b[1]) - Math.min(a[3], b[3]) : oy ? Math.max(a[0], b[0]) - Math.min(a[2], b[2]) : 99; if (g < 10) close++; } });
+      }
+      check('New Real towns: no two crossings on a street are closer than 10 tiles', close === 0 && all > 100, `${all} crossings, ${close} too close`);
+      const key = r => LES.buildTown('pekan', 'r1', 'real', undefined, r).real.segs.map(q => `${q.x},${q.y},${q.len}`).join(' '); check('A saved Real town keeps the streets it had', key() !== key(2));
+    }
+    for (const size of LES.MAP_ORDER) for (const seed of ['r1', 'r2', 'r3', 'r4', 'n1', 'n2', 'n3', 'n4']) {
+      const t = LES.buildTown(size, seed, 'real', undefined, seed[0] === 'n' ? 2 : undefined), tag = `${size}/${seed}`;
       shapes.add(t.real.shape); lows += t.blocks.filter(b => b.low).length;
       const miss = need.filter(k => !t.kinds[k] || !t.kinds[k].length);
       if (miss.length) probs.missing.push(`${tag}: ${miss.join(',')}`);
@@ -5705,6 +5713,32 @@
   }
 
   // The 2.5D look, art batches D to G: public places, sky and festivals, the rooms and what people do in them.
+  // Turning the 2.5D view (js/render/iso-turn.js; Dec 2026).
+  async function turnTests() {
+    print('--- 2.5D view from four sides ---', 'info');
+    if (typeof document === 'undefined' || !LES.IsoTurn || !document.createElement('canvas').getContext) { print('(skipped: no canvas here)', 'info'); return; }
+    const TR = LES.IsoTurn, W0 = 90, H0 = 70; let far = 0;
+    for (let r = 0; r < 4; r++) for (const [x, y] of [[0, 0], [12.5, 60], [90, 3]]) { const q = TR.pt(r, W0, H0, x, y), b = TR.un(r, W0, H0, ...q), m = TR.mat(r, W0, H0); far = Math.max(far, Math.abs(b[0] - x), Math.abs(b[1] - y), Math.abs(m[0] * x + m[2] * y + m[4] - q[0]), Math.abs(m[1] * x + m[3] * y + m[5] - q[1])); }
+    { let p = [12, 60], w = W0, h = H0; for (let i = 0; i < 4; i++) { p = TR.pt(1, w, h, ...p); [w, h] = [h, w]; } check('Turned four times, a place is back where it was', far < 1e-9 && p[0] === 12 && p[1] === 60); }
+    for (const cfg of [{ layout: 'designed', mapSize: 'pekan' }, { layout: 'varied' }, { layout: 'real' }]) {
+      const w = new LES.World(Object.assign({}, LES.DEFAULTS, { seed: 'turn', founders: 60 }, cfg)), cv = document.createElement('canvas'); cv.getBoundingClientRect = () => ({ width: 700, height: 460, left: 0, top: 0 });
+      const R = new LES.Renderer(cv); R.setWorld(w); R.richIds = []; await runDays(w, 6); const hash0 = w.hash(); LES.Iso.turn(R, true); R.fit(); R.z = 0.9;
+      const base = R.scene, n0 = base.items.length, bad = [], t = w.town; let slow = 0;
+      for (let k = 1; k <= 4; k++) {
+        const spot = R.toMap(350, 239), a = performance.now(); R.turnView(1); slow = Math.max(slow, performance.now() - a); const S0 = R.scene, was = R.toMap(350, 239), B = S0.items.filter(q => q.b);
+        if (Math.hypot(spot.x - was.x, spot.y - was.y) > 12 && spot.x > 0 && spot.y > 0) bad.push(`side ${k}: the middle moved ${Math.round(Math.hypot(spot.x - was.x, spot.y - was.y))}`);
+        if (S0.items.length !== n0) bad.push(`side ${k}: ${S0.items.length} things, not ${n0}`); if (S0.loops > 4) bad.push(`side ${k}: ${S0.loops} rings`);
+        for (const p of B) for (const q of B) if (p !== q && p.l < q.r && q.l < p.r && p.t < q.b0 && q.t < p.b0 && (p.x1 <= q.x0 || p.y1 <= q.y0) && !(q.x1 <= p.x0 || q.y1 <= p.y0) && p.i > q.i) bad.push(`side ${k}: ${p.b.kind} before ${q.b.kind}`);
+        for (const b of t.buildings) { const q = S0.at(b), ok = b.door ? S0.rot === 0 || (q.back ? (q.side === 'e' ? q.door.x <= (q.x + q.w / 2) * 16 : q.door.y <= (q.y + q.h / 2) * 16) : (q.side === 'e' ? q.door.x >= (q.x + q.w / 2) * 16 : q.door.y >= (q.y + q.h / 2) * 16)) : true; if (!ok && b.kind !== 'mamak' && b.kind !== 'hawker') bad.push(`side ${k}: ${b.kind} door on the wrong side`); }
+        const miss = t.buildings.filter(b => { if (b.kind === 'rail' || b.kind === 'builtlot') return false; R.centerOn((b.x + b.w / 2) * 16, (b.y + b.h / 2) * 16, 1); for (let i = 0; i <= 12; i++) for (let j = 0; j <= 12; j++) { const s = R.toScreen((b.x + b.w * i / 12) * 16, (b.y + b.h * j / 12) * 16); for (const up of [0, 40, 80, 150]) if (R.pickBuilding(s.x, s.y - up) === b.id) return false; } return true; });
+        if (miss.length > 3) bad.push( /* (a low shop may stand right behind a tower) */ `side ${k}: cannot click ${miss.map(b => b.kind).join(',')}`);
+        const c = t.real && t.real.centre ? t.real.centre : { x: t.W * 8, y: t.H * 8 }; R.centerOn(c.x, c.y, 1); for (const T0 of [0.4, 0.85]) { R.nightLevel = T0 > 0.8 ? 1 : 0; R.frame(T0, false, 900); }
+        await new Promise(q => setTimeout(q, 0));
+      }
+      check(`${cfg.layout}: the same town from every side, in the right order, every place clickable`, bad.length === 0 && R.rot === 0 && R.scene === base, bad.slice(0, 5).join(' | '));
+      check(`${cfg.layout}: turning the view changes nothing in the town`, w.hash() === hash0, `slowest turn ${slow.toFixed(0)} ms`);
+    }
+  }
   // The ink portraits and the Storybook theme (Dec 2026).
   async function inkTests() {
     print('--- Ink portraits ---');
@@ -6002,6 +6036,7 @@
       await grp(designedMapTests);
       await grp(isoTests);
       await grp(isoRoomTests);
+      await grp(turnTests);
       await grp(inkTests);
       await grp(r3FixTests);
       await grp(eveningFixTests);
@@ -6025,6 +6060,6 @@
     document.title = failed ? `FAILED ${failed}` : `PASSED ${passed}`;
   }
 
-  window.LES_TESTS = { runAll, realTownTests, designedMapTests, isoTests, isoRoomTests, inkTests, r3FixTests, eveningFixTests, eveningPlayTests, eveningDecisionTests, recordsTests, yearbookTests, healthTests, lastThreeTests, restATests, restBTests, restCTests, overnightFixTests, playtestFixTests, playInsideTests, playMoveTests, playTalentPathTests, playPressureTests, playSportCityTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
+  window.LES_TESTS = { runAll, realTownTests, designedMapTests, isoTests, isoRoomTests, turnTests, inkTests, r3FixTests, eveningFixTests, eveningPlayTests, eveningDecisionTests, recordsTests, yearbookTests, healthTests, lastThreeTests, restATests, restBTests, restCTests, overnightFixTests, playtestFixTests, playInsideTests, playMoveTests, playTalentPathTests, playPressureTests, playSportCityTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
   if (/[?&]autorun\b/.test(location.search)) runAll(); // e.g. headless: tests.html?autorun
 })(globalThis.LES);

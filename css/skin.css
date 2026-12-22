@@ -146,7 +146,11 @@ input[type=search], input[type=text], input[type=number], select { background: v
 /* ---------- The map's own controls ---------- */
 #map-tools { position: absolute; inset: 0; pointer-events: none; display: block; }
 #map-tools > * { pointer-events: auto; }
-.view-wrap { position: absolute; right: 12px; top: 12px; }
+.view-wrap { position: absolute; right: 12px; top: 12px; z-index: 3; }
+.turn-wrap { position: absolute; right: 12px; top: 66px; display: flex; flex-direction: column; gap: 6px; } /* turning the 2.5D view */
+#map-tools .turn-wrap .map-btn { padding: 0 9px; }
+#compass-arm { transform-origin: 12px 12px; transition: transform .25s; }
+@media (prefers-reduced-motion: reduce) { #compass-arm { transition: none; } }
 .zoom-wrap { position: absolute; right: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 6px; }
 #map-tools .map-btn { width: auto; height: 44px; min-width: 44px; padding: 0 12px; background: rgb(var(--overlay-rgb) / .92); display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; border-radius: 0; }
 #map-tools .map-btn:hover { border: 0; }
@@ -251,6 +255,7 @@ input[type=search], input[type=text], input[type=number], select { background: v
   #btn-step, #btn-report { display: none; }
   #btn-menu span { display: none; }
   #side { flex-direction: column; width: 100%; } /* (full width on portrait tablets too, not the 400 px side panel) */
+  .turn-wrap { top: auto; bottom: 172px; } body.sheet-min .turn-wrap { bottom: 264px; } /* (above the zoom buttons) */
   body.sheet-min #side { height: 92px; } body.sheet-min #side-main { display: none; } /* lowered: the grip and the section buttons only */
   body.sheet-min .zoom-wrap, body.sheet-min #minimap { bottom: 104px; } /* (the zoom buttons and minimap stay above the lowered sheet) */
   #tabs { order: 3; flex-direction: row; width: 100%; padding: 4px; gap: 4px; overflow-x: auto; }

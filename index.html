@@ -84,6 +84,11 @@
             <button id="btn-yearcard" class="menu-item toggle" type="button" title="A short card each New Year about the year that ended" data-i18n-title="view.yearcard.tip"><span data-i18n="view.yearcard">Year in review</span></button>
           </div>
         </div>
+        <div class="turn-wrap hidden" id="turn-wrap" role="group" aria-label="Turn the view" data-i18n-aria="view.turn">
+          <button data-z="turnL" class="map-btn" title="Turn the view to the left (Q)" aria-label="Turn the view to the left" data-i18n-title="view.turnL" data-i18n-aria="view.turnL"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8.5A8 8 0 1 1 4 13"/><path d="M4 3.5v5.5h5.5"/></svg></button>
+          <button data-z="north" class="map-btn compass" title="Compass: the red end points north. Click to go back to the first side" aria-label="Compass" data-i18n-title="view.north" data-i18n-aria="view.north"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><g id="compass-arm"><path d="M12 2 15.5 12H8.5Z" fill="#E8503A" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M12 22 15.5 12H8.5Z" fill="#FFF3DC" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></g></svg></button>
+          <button data-z="turnR" class="map-btn" title="Turn the view to the right (E)" aria-label="Turn the view to the right" data-i18n-title="view.turnR" data-i18n-aria="view.turnR"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:scaleX(-1)"><path d="M5 8.5A8 8 0 1 1 4 13"/><path d="M4 3.5v5.5h5.5"/></svg></button>
+        </div>
         <div class="zoom-wrap" role="group" aria-label="Zoom" data-i18n-aria="view.zoom">
           <button data-z="in" class="map-btn" title="Zoom in" aria-label="Zoom in" data-i18n-title="ui.zoomIn" data-i18n-aria="ui.zoomIn" data-icon="plus"></button>
           <button data-z="out" class="map-btn" title="Zoom out" aria-label="Zoom out" data-i18n-title="ui.zoomOut" data-i18n-aria="ui.zoomOut" data-icon="minus"></button>
@@ -243,6 +248,7 @@
 <script src="js/render/iso-ends.js"></script>
 <script src="js/render/iso-signs.js"></script>
 <script src="js/render/iso-room.js"></script>
+<script src="js/render/iso-turn.js"></script>
 <script src="js/render/iso.js"></script>
 <script src="js/render/artpack.js"></script>
 <script src="js/render/room.js"></script>

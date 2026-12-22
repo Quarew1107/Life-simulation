@@ -1018,7 +1018,7 @@ LES.I18n.add('ko', {
   "pn.held": "보유 주식: {list}",
   "pn.help.tip": "관찰 방법: 간단한 도움말",
   "pn.help1": "낯선 사람 {count}명이 각자 {goal}에 도전합니다. 누구도 직접 조종되지 않으며, 모든 선택은 성격, 전략, 필요, 자금에 따른 가중 확률로 결정됩니다.",
-  "pn.help2Html": "지도에서 인물을 클릭하거나 목록에서 선택하세요. 키: <b>Space</b> 재생/일시정지, <b>1–8</b> 속도, <b>S</b> 하루 진행, <b>F</b> 선택 인물 추적, <b>T</b> 터보, <b>P</b> 인물 추가, <b>Esc</b> 닫기.",
+  "pn.help2Html": "지도에서 인물을 클릭하거나 목록에서 선택하세요. 키: <b>Space</b> 재생/일시정지, <b>1–8</b> 속도, <b>S</b> 하루 진행, <b>F</b> 선택 인물 추적, <b>T</b> 터보, <b>P</b> 인물 추가, <b>Q</b>/<b>E</b> 2.5D 시점 돌리기, <b>Esc</b> 닫기.",
   "pn.hunger": "배고픔",
   "pn.idx": "인덱스 펀드",
   "pn.job": "직업",
@@ -2412,5 +2412,5 @@ LES.I18n.add("ko", {"view.postcard": "엽서 저장", "view.postcard.tip": "지�
 LES.I18n.add("ko", {"view.direct": "감독의 연간 선택", "view.direct.tip": "새해마다 마을을 위해 작은 일 하나를 고릅니다(축제, 진료의 날, 장학금, 감세). 마을이 바뀌므로 '감독한 마을'로 표시됩니다.", "dir.title": "{year}년 차: 감독의 선택", "dir.lead": "올해 마을을 위해 하나를 고르세요. 마을 금고에서 지불합니다. 아무것도 바꾸지 않아도 됩니다.", "dir.festival": "축제 후원", "dir.festival.tip": "모두 조금 더 행복하고 스트레스가 줄어듭니다.", "dir.clinic": "무료 진료의 날", "dir.clinic.tip": "모두 조금 더 건강해집니다.", "dir.scholarship": "장학금", "dir.scholarship.tip": "마을에서 가장 가난한 청소년(15세 이상)을 위한 신탁금.", "dir.taxbreak": "감세", "dir.taxbreak.tip": "모든 성인에게 돈이 조금 돌아갑니다.", "dir.cost": "금고에서 {amt}", "dir.choose": "이것으로", "dir.noMoney": "금고에 돈이 부족합니다", "dir.none": "올해는 아무것도 바꾸지 않기", "dir.mark": "무엇이든 고르면 마을의 역사가 바뀌어 '감독한 마을'(샌드박스)로 표시됩니다.", "dir.already": "이 마을은 이미 '감독한 마을'입니다.", "dir.done": "감독의 선택: {what}. 다음 날이 시작될 때 일어납니다."}); // the director's yearly choice (Dec 2026)
 LES.I18n.add("ko", {"pace.slow": "느리게", "pace.normal": "보통", "pace.story": "이야기", "pace.fast": "빠르게", "pace.max": "최대"}); // named paces (Dec 2026)
 LES.I18n.add("ko", {"pn.feed.more": "더보기…", "sb.head": "샌드박스: 마을이 바뀝니다"}); // news filters on phones, sandbox heading (Dec 2026)
-LES.I18n.add("ko", {"view.signs": "건물 이름표", "view.signs.tip": "학교, 은행, 병원 같은 특별한 건물 위에 이름표를 보여 줍니다", "view.iso": "2.5D 보기", "view.iso.tip": "마을을 비스듬히 봅니다."}); // the 2.5D look (Dec 2026)
+LES.I18n.add("ko", {"view.signs": "건물 이름표", "view.signs.tip": "학교, 은행, 병원 같은 특별한 건물 위에 이름표를 보여 줍니다", "view.iso": "2.5D 보기", "view.iso.tip": "마을을 비스듬히 봅니다.", "view.turn": "시점 돌리기", "view.turnL": "시점을 왼쪽으로 돌리기(Q)", "view.turnR": "시점을 오른쪽으로 돌리기(E)", "view.north": "나침반: 빨간 끝이 북쪽입니다. 클릭하면 처음 방향으로 돌아갑니다"}); // the 2.5D look (Dec 2026)
 LES.I18n.add("ko", {"look.t.storybook": "그림책", "look.d.storybook": "크림색 종이와 갈색 잉크. 2.5D 보기에 맞춘 테마로, 다른 테마를 고르지 않으면 함께 적용됩니다.", "ca.any": "원하는 색", "ca.mood": "기분"});

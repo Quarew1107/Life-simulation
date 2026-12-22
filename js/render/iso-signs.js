@@ -41,7 +41,7 @@
     const free = q => taken.every(t => q[2] < t[0] || q[0] > t[2] || q[3] < t[1] || q[1] > t[3]);
     for (const q of list) { // the most important first
       if (r.z < 0.42 && q.rank > 1) continue;
-      const p = r.toScreen(q.x * T, q.y * T, q.h * T), up = names ? 15 : 11, y = p.y - up - R; if (p.x < -140 || p.x > r.vw + 140 || p.y < -10 || y > r.vh + 30) continue;
+      const p = r.scr(q.x * T, q.y * T, q.h * T), up = names ? 15 : 11, y = p.y - up - R; if (p.x < -140 || p.x > r.vw + 140 || p.y < -10 || y > r.vh + 30) continue;
       const text = names ? S.name(q.b) : '', w = names ? wide(g, font, text) + 12 : 0, plate = [p.x - (w + 2 * R) / 2, y - R - 1, p.x + (w + 2 * R) / 2, y + R + 1], small = [p.x - R, y - R, p.x + R, y + R], box = names && free(plate) ? plate : free(small) ? small : null;
       if (!box) continue;
       taken.push(box); ready.push({ q, x: p.x, y, foot: p.y, text: box === plate && names ? text : '', box });
@@ -56,9 +56,9 @@
   // Which buildings get a sign, and the point above the roof where it stands (tiles).
   S.collect = function (town, sc) {
     const out = [], at = new Map(); for (const a of sc.items) if (a.b && !at.has(a.b.id)) at.set(a.b.id, a);
-    for (const b of town.buildings) {
-      const q = SIGN[b.kind]; if (!q) continue; const a = at.get(b.id), c = a ? a.body ? { x0: a.body[0], y0: a.body[1], x1: a.body[2], y1: a.body[3], h: a.body[5] } : a : { x0: b.x, y0: b.y, x1: b.x + b.w, y1: b.y + b.h, h: 0.4 };
-      out.push({ b, x: (c.x0 + c.x1) / 2, y: (c.y0 + c.y1) / 2, h: c.h + 0.15, rank: q[2] });
+    for (const b0 of town.buildings) {
+      const b = sc.at(b0), q = SIGN[b.kind]; if (!q) continue; const a = at.get(b.id), c = a ? a.body ? { x0: a.body[0], y0: a.body[1], x1: a.body[2], y1: a.body[3], h: a.body[5] } : a : { x0: b.x, y0: b.y, x1: b.x + b.w, y1: b.y + b.h, h: 0.4 };
+      out.push({ b: b0, x: (c.x0 + c.x1) / 2, y: (c.y0 + c.y1) / 2, h: c.h + 0.15, rank: q[2] });
     }
     return out.sort((p, q) => p.rank - q.rank || p.b.id - q.b.id);
   };
