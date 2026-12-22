@@ -266,7 +266,7 @@
       this.water(g, town, W, H);
       const P0 = town.real;
       for (const o of (P0 && P0.open) || []) R(o.px * T, o.py * T, o.pw * T, o.ph * T, o.wild === 'padi' ? FLAT.padi : FLAT.forest);
-      for (const b of town.buildings) if (see(b.x * T, b.y * T, b.w * T, b.h * T, 4)) this.flat(g, b, L);
+      for (const b of town.buildings) if (b.kind === 'rail' || b.rail ? see(-900, b.y * T, (b.x + b.w) * T + 1800, b.h * T, 4) : see(b.x * T, b.y * T, b.w * T, b.h * T, 4)) this.flat(g, b, L);
       this.streets(g, town, see);
       this.shadows(g, town, see);
       return c;
@@ -468,6 +468,7 @@
       if (!dots && !fast && this.z > 0.55) this.signals(list, now);
       const move = [];
       for (const it of list) if (!it.skip && !it.gone && seen(it)) { it.key = this.scene.slot(it.x, it.y); it.d = it.x + it.y; move.push(it); }
+      const cars = move.filter(it => it.train), ck = Math.min(...cars.map(it => it.key)); for (const it of cars) it.key = ck; // a train's carriages stay in their own order
       move.sort((a, b) => a.key - b.key || a.d - b.d);
       const sel = this.selectedId >= 0 ? move.find(it => it.p && it.p.id === this.selectedId) : null, su = sel ? (sel.x - sel.y) / T : 0, sv = sel ? (sel.x + sel.y) / 2 / T - 0.75 : 0;
       let li = null;
@@ -501,7 +502,7 @@
         if (hides) g.globalAlpha = 0.3;
         put(pic, a.x0 - a.y0, (a.x0 + a.y0) / 2);
         if (b && b.kind === 'shoplot' && !small) this.sign(g, a, b, k);
-        if (b && fest && !fast && !small && (b.home || b.kind === 'shoplot' || b.kind === 'mall')) this.lightsUp(g, a, b, fest, blink, k);
+        if (b && fest && !fast && !small && (b.home || b.kind === 'shoplot' || b.kind === 'mall')) this.lightsUp(g, e, a, b, fest, blink, k);
         if (hides) g.globalAlpha = 1;
         if (b && b.id === this.selectedBuilding) this.outline(g, a, k);
       }
@@ -583,9 +584,9 @@
       g.fillText(text, (len - 0.3) / 2 * k, 0.42 * k, (len - 0.6) * k); g.restore();
     }
     // Festival lights along the front.
-    lightsUp(g, a, b, fest, blink, k) {
+    lightsUp(g, e, a, b, fest, blink, k) {
       const len = b.side === 'e' ? a.y1 - a.y0 : a.x1 - a.x0, COL = { cny: ['#E8503A', '#FFC94D'], raya: ['#FFC94D', '#6CC24A'], deepavali: ['#D85C9A', '#FFC94D', '#4C93D9'], christmas: ['#E8503A', '#6CC24A', '#FFF3DC'] }[fest.id] || ['#E8503A', '#FFF3DC', '#4C93D9'], n = Math.floor(len / 0.6);
-      for (let i = 0; i < n; i++) { const q = this.wall(a, b, (i + 0.5) * len / n, 0, a.h - 0.25, 0)[0]; g.beginPath(); g.arc(q[0], q[1], (0.1 + ((i + blink) % 2) * 0.04) * k, 0, TAU); g.fillStyle = COL[(i + blink) % COL.length]; g.fill(); }
+      for (let i = 0; i < n; i++) { const q = this.wall(a, b, (i + 0.5) * len / n, 0, a.h - 0.25, 0)[0]; g.beginPath(); g.arc(q[0], q[1], (0.1 + ((i + blink) % 2) * 0.04) * k, 0, TAU); g.fillStyle = COL[(i + blink) % COL.length]; g.fill(); if (e) { e.beginPath(); e.arc(q[0] / 2, q[1] / 2, 0.09 * k, 0, TAU); e.fillStyle = g.fillStyle; e.fill(); e.globalAlpha = 0.3; e.beginPath(); e.arc(q[0] / 2, q[1] / 2, 0.24 * k, 0, TAU); e.fill(); e.globalAlpha = 1; } } // (they glow at night)
     }
     outline(g, a, k) {
       const c = (x, y, h) => { const q = this.toScreen(x * T, y * T, h * T); return [q.x * this.dpr, q.y * this.dpr]; };
@@ -616,10 +617,10 @@
         list.push({ shape: 'signal', x: n.x - 9, y: n.y - 9, o: { on: ns }, id: ns }, { shape: 'signal', x: n.x + w + 9, y: n.y - 9, o: { on: ew }, id: ew });
       }
     }
-    train(list, fast, tm) { // the same timetable as the flat map
+    train(list, fast, tm) { // the same timetable as the flat map; it stops beside a station that would hide it
       const t = this.town, r = (t.kinds.rail || [])[0], st = t.buildings[t.byKind.station], c = ((tm - 30) % 120 + 120) % 120;
       if (fast || r === undefined || !st || c >= 24 || tm < 30 || tm > 1000) return;
-      const L = 120, stop = (st.x + st.w) * T - 4, y = t.buildings[r].y * T + 16, ease = k => k * k * (3 - 2 * k), head = c < 8 ? -L + (stop + L) * ease(c / 8) : c < 16 ? stop : stop - (stop + L) * ease((c - 16) / 8);
+      const L = 120, stop = t.buildings[r].y < st.y ? (st.x + t.buildings[r].y + 1 - st.y - st.h) * T : (st.x + st.w) * T - 4, y = t.buildings[r].y * T + 16, ease = k => k * k * (3 - 2 * k), head = c < 8 ? -L + (stop + L) * ease(c / 8) : c < 16 ? stop : stop - (stop + L) * ease((c - 16) / 8);
       for (let i = 0; i < 4; i++) list.push({ train: true, x: head - i * 30 - 14, y, col: i ? '#FFF3DC' : '#33466B' });
     }
     // Smoke from the factories, birds and the shadows of clouds.
