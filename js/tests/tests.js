@@ -5712,6 +5712,29 @@
     check('Every place name starts with a capital letter, in all four countries', low.length === 0 && raw.length === 0, [...new Set([...low, ...raw])].slice(0, 6).join(' | '));
   }
 
+  // Art batch L: farms and industry (js/render/iso-work.js; Dec 2026).
+  async function workTests() {
+    print('--- 2.5D look: farms and industry ---', 'info');
+    const WK = LES.IsoWork, DR = LES.IsoArt; if (typeof document === 'undefined' || !WK || !document.createElement('canvas').getContext) { print('(skipped: no canvas here)', 'info'); return; }
+    const L = DR.list.filter(i => i.batch === 'L'), odd = [], was = WK.type, V = 8, c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true });
+    const inked = (box, draw) => { const W = c.width = Math.ceil((box[2] - box[0]) * V), H = c.height = Math.ceil((box[3] - box[1]) * V); g.setTransform(V, 0, 0, V, -box[0] * V, -box[1] * V); draw(g); const d = g.getImageData(0, 0, W, H).data; let n = 0, rim = 0; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 40) { n++; if (!x || !y || x === W - 1 || y === H - 1) rim++; } return rim ? -1 : n; };
+    for (const country of ['uk', 'us', 'cn', 'my']) { LES.Countries.ensure({ country }); for (const it of L) for (const f of ['L', 'R']) { const n = inked(DR.box(it, f), x => DR.draw(x, null, it, { facing: f })); if (n < 25) odd.push(`${country} ${it.id} ${f} ${n < 0 ? 'cut off' : n}`); } }
+    LES.Countries.ensure(LES.DEFAULTS);
+    check('All farm and industry drawings show something, in four countries, for both directions', L.length >= 20 && odd.length === 0, odd.slice(0, 5).join(' | '));
+    const st = Array.from({ length: 12 }, (_, m) => WK.stage(m)); check('The rice goes from planted to ripe, twice a year in Malaysia', st.every(v => v >= 0 && v <= 3) && st.filter((v, m) => v === 3 && st[(m + 1) % 12] === 0).length === 2, st.join());
+    for (const type of ['farming', 'industrial', 'mixed']) {
+      const w = new LES.World(Object.assign({}, LES.DEFAULTS, { seed: 'land', founders: 60, layout: 'real', mapSize: 'bandar', townType: type })), cv = document.createElement('canvas'); cv.getBoundingClientRect = () => ({ width: 500, height: 360, left: 0, top: 0 });
+      const R = new LES.Renderer(cv); R.setWorld(w); R.richIds = []; await runDays(w, 3); const h0 = w.hash(); LES.Iso.turn(R, true); R.fit(); R.frame(0.4, false, 900);
+      const lots = R.scene.extra.concat(w.town.buildings).filter(b => b.kind === 'lot' && !b.built), ids = lots.map(b => WK.lot(b)), kinds = new Set(ids.filter(Boolean)), out = [];
+      for (const b of lots) if (WK.lot(b)) for (const q of LES.IsoPlaces.parts(b)) if (q.x0 < b.x - 0.3 || q.y0 < b.y - 0.3 || q.x1 > b.x + b.w + 0.3 || q.y1 > b.y + b.h + 0.3) out.push(`${WK.lot(b)} ${q.key}`); else if (inked(q.box, x => q.draw(x, null, { season: null })) < 10) out.push(`cut off ${q.key}`);
+      R.turnView(1); R.frame(0.85, false, 900); R.turnView(-1);
+      const mine = type === 'farming' ? /farm|meadow/ : /yard|belt/, fair = w.town.lots.map(i => w.town.buildings[i]).find(b => !b.built);
+      check(`${type}: empty land ${type === 'mixed' ? 'stays as it was' : 'shows its own work, inside the plots'}`, (type === 'mixed' ? kinds.size === 0 : kinds.size > 1 && [...kinds].every(k => mine.test(k))) && out.length === 0 && (!fair || !WK.lot(fair)) && ids.join() === lots.map(b => WK.lot(b)).join(), [...kinds].join() + ' ' + out.slice(0, 3).join(' | '));
+      check(`${type}: looking changes nothing in the town`, w.hash() === h0);
+    }
+    WK.type = was;
+  }
+
   // The 2.5D look, art batches D to G: public places, sky and festivals, the rooms and what people do in them.
   // Turning the 2.5D view (js/render/iso-turn.js; Dec 2026).
   async function turnTests() {
@@ -6058,7 +6081,7 @@
       await grp(realTownTests);
       await grp(designedMapTests);
       await grp(isoTests);
-      await grp(abroadTests);
+      await grp(abroadTests); await grp(workTests);
       await grp(isoRoomTests);
       await grp(turnTests);
       await grp(inkTests);
@@ -6084,6 +6107,6 @@
     document.title = failed ? `FAILED ${failed}` : `PASSED ${passed}`;
   }
 
-  window.LES_TESTS = { runAll, realTownTests, designedMapTests, isoTests, abroadTests, isoRoomTests, turnTests, inkTests, r3FixTests, eveningFixTests, eveningPlayTests, eveningDecisionTests, recordsTests, yearbookTests, healthTests, lastThreeTests, restATests, restBTests, restCTests, overnightFixTests, playtestFixTests, playInsideTests, playMoveTests, playTalentPathTests, playPressureTests, playSportCityTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
+  window.LES_TESTS = { runAll, realTownTests, designedMapTests, isoTests, abroadTests, workTests, isoRoomTests, turnTests, inkTests, r3FixTests, eveningFixTests, eveningPlayTests, eveningDecisionTests, recordsTests, yearbookTests, healthTests, lastThreeTests, restATests, restBTests, restCTests, overnightFixTests, playtestFixTests, playInsideTests, playMoveTests, playTalentPathTests, playPressureTests, playSportCityTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
   if (/[?&]autorun\b/.test(location.search)) runAll(); // e.g. headless: tests.html?autorun
 })(globalThis.LES);

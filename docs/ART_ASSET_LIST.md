@@ -1,6 +1,6 @@
 # Asset list, in build order
 
-**Status:** approved by the owner (Dec 22 2026). Batches A to G are in the game (Dec 23 2026; A to C approved, D to G waiting for the owner's look). H to L are not started. Style rules: `docs/STYLE_SHEET.md`.
+**Status:** approved by the owner (Dec 22 2026). All batches, A to L, are drawn and in the game (Dec 23 2026; A to C approved, D to L waiting for the owner's look). Drawn but waiting for their designed maps: the campus, boulevard and beach pieces of H, and the dock, crane and rail yard of L. Style rules: `docs/STYLE_SHEET.md`.
 
 - **One entry = one drawing made by code.** Colours, night light, both street directions and zoom sizes come from the same drawing, so they are not
   counted again.

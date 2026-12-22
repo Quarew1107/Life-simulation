@@ -318,7 +318,7 @@
     get theme() {
       if (this.look) return this.look;
       const day = LES_DAY(), season = LES.Ambience.season(day), snow = LES.Ambience.snowCover(day) > 0;
-      return this.look = { snow, season, grass: snow ? '#E8EFF2' : season === 'autumn' ? '#B9C25C' : season === 'winter' ? '#A9B87C' : '#8FCF5F', patch: snow ? ['#F3F7F9', '#DCE6EA'] : season === 'autumn' ? ['#C6CE6C', '#AAB44E'] : season === 'winter' ? ['#B5C28C', '#9BAB6E'] : ['#9BD86A', '#84C557'], tuft: season === 'autumn' ? '#8A8A34' : '#4F9440', worn: season === 'autumn' ? '#CDBB6A' : '#B4CC6E' };
+      return this.look = { snow, season, month: monthOf(day), grass: snow ? '#E8EFF2' : season === 'autumn' ? '#B9C25C' : season === 'winter' ? '#A9B87C' : '#8FCF5F', patch: snow ? ['#F3F7F9', '#DCE6EA'] : season === 'autumn' ? ['#C6CE6C', '#AAB44E'] : season === 'winter' ? ['#B5C28C', '#9BAB6E'] : ['#9BD86A', '#84C557'], tuft: season === 'autumn' ? '#8A8A34' : '#4F9440', worn: season === 'autumn' ? '#CDBB6A' : '#B4CC6E' };
     }
     draw(g, r, budget) {
       const s = r.z * r.dpr, x1 = r.cx + r.vw / r.z, y1 = r.cy + r.vh / r.z;
@@ -448,6 +448,7 @@
   }
   Iso.level = level;
   Iso.sceneOf = (town, r) => { if (!town._isoScene) Object.defineProperty(town, '_isoScene', { value: new Scene(town), enumerable: false, configurable: true, writable: true }); const base = town._isoScene; if (!r) return base; const l = base.sides || (base.sides = []); return l[r] || (l[r] = TR.scene(base, r)); };
+  const monthOf = day => U.dayToDate(day).month, WORK = LES.IsoWork, setWork = w => { if (WORK) WORK.type = (w && (w.cfg.townType || w.cfg.town1Type)) || null; }; // (js/render/iso-work.js: fields through the year, empty land of farming and industrial towns)
   const LES_DAY = () => { const w = Iso.world; return w && w.lastDay > 0 ? w.lastDay : 0; };
 
   // Tables in the open front of a food stall, and the two seats beside each (map pixels).
@@ -488,6 +489,7 @@
     view() { this.tiles.setTown(this.town, this.w ? this.w.townVersion : 0, this.rot); this.scene = Iso.sceneOf(this.town, this.rot); }
     centerOn(x, y, k) { if (this._rot) [x, y] = TR.pt(this._rot, this.town.W * T, this.town.H * T, x, y); super.centerOn(x - y, (x + y) / 2 - 10, k); }
     buildStatic() {
+      setWork(this.w);
       Iso.world = this.w;
       if (!this._ground) this._ground = new Ground();
       if (!this._spr) this._spr = new Sprites();
@@ -550,10 +552,10 @@
     frame(t, fast, now) {
       const g = this.ctx, w = this.w;
       if (!w || !this.tiles) return;
-      Iso.world = w;
+      Iso.world = w; setWork(w);
       const today = w.lastDay < 0 ? 0 : w.lastDay;
       const seasonMoved = LES.Art.setSeason(LES.Ambience.season(today)), snowMoved = LES.Art.setSnow(LES.Ambience.snowCover(today));
-      if (seasonMoved || snowMoved || this.bgVersion !== w.townVersion) { this.buildStatic(); this.anim.clear(); }
+      if (seasonMoved || snowMoved || this.bgVersion !== w.townVersion) { this.buildStatic(); this.anim.clear(); } else if (WORK && !fast && this.tiles.look && this.tiles.look.month !== undefined && WORK.stage(this.tiles.look.month) !== WORK.stage(monthOf(today)) && w.town.buildings.concat((this.scene && this.scene.extra) || []).some(b => b.kind === 'padi')) this.tiles.reset(); // (the rice has grown)
       LES.Art.setDay(today);
       if (this.follow && this.selectedId >= 0) {
         const p = w.people[this.selectedId];

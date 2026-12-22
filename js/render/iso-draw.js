@@ -18,7 +18,7 @@
   DR.draw = (g, e, it, o = {}) => { const G = K.frame(g, e || DR.blind, o.facing), q = Object.assign({}, it.opts[(o.v || 0) % it.opts.length], o); if (!e) G.e = null; HM.tools.snow(false); if (it.ground) it.ground(G, q); if (it.parts) for (const p of DR.sorted(it.parts(it.w, it.d))) p.draw(G, q); if (it.draw) it.draw(G, q); };
   DR.sorted = l => l.slice().sort((a, b) => a.at[0] + a.at[1] + a.at[2] + a.at[3] - b.at[0] - b.at[1] - b.at[2] - b.at[3]);
   // Words on signs: the country's own (its pack), or English outside Malaysia. The Malaysian flag only flies in Malaysia.
-  const HOME = () => !LES.Countries || !LES.Countries.active || LES.Countries.active === 'my', WORDS = { MASJID: 'MOSQUE', GEREJA: 'CHURCH', PENDAFTARAN: 'RECEPTION', BAYAR: 'PAY', MINUMAN: 'DRINKS', SNEK: 'SNACKS', SUKAN: 'SPORTS', 'SELAMAT DATANG': 'WELCOME', NASI: 'RICE', TAMAT: 'THE END', RM: '$' };
+  const HOME = () => !LES.Countries || !LES.Countries.active || LES.Countries.active === 'my', WORDS = { MASJID: 'MOSQUE', GEREJA: 'CHURCH', PENDAFTARAN: 'RECEPTION', BAYAR: 'PAY', MINUMAN: 'DRINKS', SNEK: 'SNACKS', SUKAN: 'SPORTS', 'SELAMAT DATANG': 'WELCOME', NASI: 'RICE', TAMAT: 'THE END', KANTIN: 'CANTEEN', 'KEDAI RUNCIT': 'VILLAGE SHOP', RM: '$' };
   const SG = t => { if (HOME()) return t; const s = LES.Countries.pack && LES.Countries.pack.town && LES.Countries.pack.town.signs; return (s && s[t]) || WORDS[t] || t; };
   Object.assign(DR, { SG, flag: () => (HOME() ? 'my' : LES.Countries.active) });
 
