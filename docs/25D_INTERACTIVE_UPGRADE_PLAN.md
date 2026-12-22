@@ -1,10 +1,18 @@
 # 2.5D look and hand-made maps: the plan
 
-**Status:** step 1 of 6, waiting for the owner's approval (Dec 22 2026). Branch `feature/25d-maps`, made from `playtest`.
+**Status:** step 1 approved (Dec 22 2026); step 2, the style test, is waiting for the owner's pictures (`docs/ART_STYLE_TEST.md`). Branch `feature/25d-maps`, made from `playtest`.
 **The job:** (1) an angled 2.5D look; (2) 30 designed maps instead of random ones. Walking the character around is Phase 2,
 not in this job. The first draft of this file (by another AI) is in this branch's first commit; what was wrong in it is in section 8.
 
-## 1. Camera (recommended: isometric, turned 45 degrees)
+## Decided by the owner (Dec 22 2026)
+- Isometric camera, turned 45 degrees, 2:1, no perspective, for ground, buildings, furniture and people.
+- Plain canvas. WebGL only if the pilot cannot hold 30 frames a second on a mid-range phone.
+- Map sizes, automatic checks and limits as below.
+- Classic rules use a designed map; Grid only for tests and old saves. The Lab uses the same map on both sides.
+- Challenges use the new maps; re-check that each one can be won. The 3-town setup shows a note when two towns would get the same map.
+- Portraits stay. No stored fingerprint changes. Nothing leaves the menus yet.
+
+## 1. Camera (decided: isometric, turned 45 degrees)
 
 | | Isometric, turned 45 degrees (recommended) | Raised front view |
 |---|---|---|
@@ -15,8 +23,8 @@ not in this job. The first draft of this file (by another AI) is in this branch'
 | Inside view | The classic cutaway room with two back walls; furniture mirrors to face both ways | Room code stays closer to today's |
 | Cost | Inside view needs new room positions; the whole town looks like a diamond, so on a phone it is smaller when fully zoomed out | Less code, better fit on a tall phone |
 
-- **Angle:** true isometric: ground lines at 30 degrees, no perspective. We measure the style-test pictures and fix the exact number
-  before any real art. Buildings, furniture, people and the ground all use it.
+- **Angle:** 2:1 isometric: ground lines rise 1 for every 2 across (about 26.5 degrees), no perspective. We measure the style-test pictures
+  against this before any real art. Buildings, furniture, people and the ground all use it.
 - **Phone:** the game opens on the town centre, not on the whole diamond. Countryside, hills or sea fill the corners.
 - **Tall buildings hiding people:** a building fades when the person you follow or select is behind it.
 - **Mirrored pictures** put the sunny side on the wrong wall. So most buildings are drawn for one direction, and only plain
@@ -69,7 +77,7 @@ continue. **Then the owner looks at it.**
 roundabout; *industrial* - rail yard and docks, a green belt, workers' flats; *university* - campus green in the middle, cafe street;
 *resort* - curved bay, promenade, night market; *farming* - wide padi valley, market crossroads, small villages.
 
-## 4. What removing random maps does (nothing here changes before the owner says yes)
+## 4. What removing random maps does (all approved Dec 22 2026; built in later steps)
 
 | Part | What happens | Recommendation |
 |---|---|---|
