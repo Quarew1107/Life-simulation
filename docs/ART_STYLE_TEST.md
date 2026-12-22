@@ -1,6 +1,6 @@
 # Step 2: the isometric art style
 
-**Status:** the drawn sample is ready and waiting for the owner's approval (Dec 22 2026). Not in the game yet.
+**Status:** approved by the owner (Dec 22 2026). The rules are now in `docs/STYLE_SHEET.md`, the work list in `docs/ART_ASSET_LIST.md`. Not in the game yet.
 
 **Change of plan (owner, Dec 22 2026):** no Nano Banana, no Gemini, no pictures from the owner. Claude draws all the art with code, in direction B,
 **Storybook Ink**. The earlier three directions and their prompts are cancelled (they are in git history: commit 303fbf3). The prompt files in `Idea/`,
@@ -17,8 +17,8 @@ hairstyle. The same line work, shading and level of detail on buildings, people 
 
 ## The kit (`tools/iso-kit/`)
 - `iso-kit.js`: the drawing kit. `sample.js`: the sample street. Open `sample.html` in a browser to see it. The game loads none of them.
-- **One hand:** every object gets the same finishing step: one bold ink line round its outer shape (people about a third lighter, or it swallows small
-  faces), thinner lines inside, one main tone and one shadow tone. Shade keeps its colour: yellow turns orange, never grey.
+- **One hand:** every object gets the same finishing step: one ink line on its edges, thinner lines inside (correction: the extra bold line round
+  the outer shape was off in round 6's pictures; see the open choice in `STYLE_SHEET.md`), one main tone and one shadow tone. Shade keeps its colour: yellow turns orange, never grey.
 - **One light:** from the top left. Walls facing down-left are sunny, walls facing down-right are in shade, shadows fall to the right.
 - **One scale:** 1 unit = one map tile; an adult is 1.5 units tall.
 - **Both street directions** come from turning the plan, not mirroring the picture.

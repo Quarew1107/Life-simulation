@@ -1,7 +1,7 @@
 # 2.5D look and hand-made maps: the plan
 
 **Status:** step 1 approved (Dec 22 2026). Step 2 changed the same day: **all art is drawn by Claude with code** (no Nano Banana, no Gemini, no pictures
-from the owner). The drawn sample is waiting for the owner's approval (`docs/ART_STYLE_TEST.md`). Branch `feature/25d-maps`, made from `playtest`.
+from the owner). The owner approved the drawn sample. Style sheet: `docs/STYLE_SHEET.md`. Asset list, waiting for approval: `docs/ART_ASSET_LIST.md`. Branch `feature/25d-maps`, made from `playtest`.
 **The job:** (1) an angled 2.5D look; (2) 30 designed maps instead of random ones. Walking the character around is Phase 2,
 not in this job. The first draft of this file (by another AI) is in this branch's first commit; what was wrong in it is in section 8.
 
@@ -100,7 +100,7 @@ roundabout; *industrial* - rail yard and docks, a green belt, workers' flats; *u
 - Each zoom level gets its own sharp copy. Copies that are not on screen are thrown away first when memory runs short.
 - Residents are drawn straight in their own colours. The exact mask colours also work (`mask: true`), but soft edges blend, so repainting a
   finished picture is worse than drawing it in the right colours.
-- The full asset list, in build order, comes with the style sheet once the sample is approved.
+- The full asset list, in build order: `docs/ART_ASSET_LIST.md`.
 - Faces in the side panel and photo album are portraits, not map art. They stay.
 
 ## 6. Risks
