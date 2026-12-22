@@ -1,6 +1,6 @@
 # Drafts: batch H, portraits and appearance, and the interface (Dec 23 2026)
 
-**Status: drafts to look at. Nothing here is in the game.** The owner asked on Dec 23 2026: "Plan, design and draw batch H. Then also
+**Status: in the game since Dec 23 2026 (2.5D view and the Storybook theme; the owner has not reviewed it yet).** Below is the plan as written for the drafts. The owner asked on Dec 23 2026: "Plan, design and draw batch H. Then also
 plan, design and draw the UI and character's portrait and appearance." Style rules: `docs/STYLE_SHEET.md`.
 
 How to look: `tools/iso-kit/drafts/index.html` (batch H) and `tools/iso-kit/drafts/ui-demo.html` (the real game wearing the draft
@@ -30,7 +30,7 @@ Going into the game: the 11 buildings replace the plain blocks at once, in every
 - Going into the game as **one more colour theme, "Storybook"**, in Menu -> Theme, next to the present themes. The present themes stay.
 - Text contrast stays at 4.5:1 or better.
 
-## 4. Questions for the owner
+## 4. Questions for the owner (Claude decided them for now: the theme comes with the 2.5D view unless another was chosen; hairstyles not added)
 1. Batch H, portraits, interface: approve, or what should change?
 2. Should the Storybook interface switch on by itself together with the 2.5D view, or only when chosen in the menu?
    (Recommended: a separate choice, offered once when the 2.5D view is first switched on.)

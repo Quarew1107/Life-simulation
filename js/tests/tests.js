@@ -5722,7 +5722,7 @@
     { let p = [12, 60], w = W0, h = H0; for (let i = 0; i < 4; i++) { p = TR.pt(1, w, h, ...p); [w, h] = [h, w]; } check('Turned four times, a place is back where it was', far < 1e-9 && p[0] === 12 && p[1] === 60); }
     for (const cfg of [{ layout: 'designed', mapSize: 'pekan' }, { layout: 'varied' }, { layout: 'real' }]) {
       const w = new LES.World(Object.assign({}, LES.DEFAULTS, { seed: 'turn', founders: 60 }, cfg)), cv = document.createElement('canvas'); cv.getBoundingClientRect = () => ({ width: 700, height: 460, left: 0, top: 0 });
-      const R = new LES.Renderer(cv); R.setWorld(w); R.richIds = []; await runDays(w, 6); const hash0 = w.hash(); LES.Iso.turn(R, true); R.fit(); R.z = 0.9;
+      const R = new LES.Renderer(cv); R.setWorld(w); R.richIds = []; await runDays(w, 6); const hash0 = w.hash(); LES.Iso.turn(R, true); R.fit(); R.z = 0.9; R.frame(0.4, false, 900); // (an earlier test may have left another season: the first picture then draws the map anew)
       const base = R.scene, n0 = base.items.length, bad = [], t = w.town; let slow = 0;
       for (let k = 1; k <= 4; k++) {
         const spot = R.toMap(350, 239), a = performance.now(); R.turnView(1); slow = Math.max(slow, performance.now() - a); const S0 = R.scene, was = R.toMap(350, 239), B = S0.items.filter(q => q.b);
@@ -5750,6 +5750,29 @@
     check('A blink closes the eyes', pic('open', base, {}) !== pic('blink', base, { blink: true }));
     for (const country of ['uk', 'us', 'cn', 'my']) { const w = new LES.World(Object.assign({}, LES.DEFAULTS, LES.Countries.get(country).defaults || {}, { seed: 'ink', founders: 60, country })); for (let i = 0; i < 10; i++) w.step(); const was = JSON.stringify(w.people[3].look); for (const p of w.people) if (p.alive) { const q = D.of(w, p); pic(`${country} ${p.id}`, q.o, { mood: q.mood }); } check(`${country}: every resident has a portrait, and drawing changes nothing about them`, !was || was === JSON.stringify(w.people[3].look)); }
     check('No portrait fails to draw', bad.length === 0, bad.slice(0, 4).join(' | '));
+  }
+  // The towns of the other countries (art batches I to K: js/render/iso-land.js).
+  async function abroadTests() {
+    print('--- 2.5D view: other countries ---', 'info');
+    if (typeof document === 'undefined' || !LES.IsoLand || !document.createElement('canvas').getContext) { print('(skipped: no canvas here)', 'info'); return; }
+    const LD = LES.IsoLand, DR = LES.IsoArt, K = DR.K, HM = LES.IsoHomes, TW = LES.IsoTown, PL = LES.IsoPlaces, RM = LES.IsoRoom, AIR = LES.IsoAir, c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }), V = 10;
+    const inked = (box, draw) => { const W = c.width = Math.max(1, Math.ceil((box[2] - box[0]) * V)), H = c.height = Math.max(1, Math.ceil((box[3] - box[1]) * V)); g.setTransform(V, 0, 0, V, -box[0] * V, -box[1] * V); draw(g); const d = g.getImageData(0, 0, W, H).data; let n = 0, rim = 0; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 40) { n++; if (!x || !y || x === W - 1 || y === H - 1) rim++; } return rim ? -1 : n; };
+    const HOMES = { kampung: [3, 3], terrace: [12, 2], flat: [5, 9], condo: [3, 9], bungalow: [5, 4] }, TOWN = { shoplot: [4, 3], mamak: [5, 4], hawker: [7, 5], karaoke: [6, 4] }, PLACES = ['townhall', 'school', 'police', 'station'], was = LD.force;
+    try {
+      for (const cc of ['uk', 'us', 'cn']) {
+        LD.force = cc; const bad = [], seen = new Set();
+        for (const [M, set, part] of [[HM, HOMES, 'homes'], [TW, TOWN, 'town']]) for (const kind in set) { if (!LD.of(part, kind)) { bad.push(`${kind} has no drawing`); continue; } for (const side of ['s', 'e']) for (let id = 1; id < 9; id++) { const [w, h] = set[kind], b = { id, kind, x: id * 40, y: 7 * id, w: side === 'e' ? h : w, h: side === 'e' ? w : h, side, home: part === 'homes' }; seen.add(`${kind}${M.look(b).v}`); for (const back of [false, true]) { K.back = back; try { const n = inked(M.box(b), x => M.draw(x, DR.blind, b, id % 2 === 0, 'food')); if (n < 200) bad.push(`${kind} ${M.look(b).v} ${side}${back ? ' back' : ''} ${n}`); } catch (e) { bad.push(`${kind} ${e.message}`); } finally { K.back = false; } } } }
+        for (const kind of PLACES) { const it = LD.of('places', kind); if (!it) { bad.push(`${kind} has no drawing`); continue; } for (const side of ['s', 'e']) for (const back of [false, true]) { const b = { id: 8, kind, x: 0, y: 0, w: side === 'e' ? it.d : it.w, h: side === 'e' ? it.w : it.d, side }; K.back = back; try { const n = inked(PL.box(b), x => PL.draw(x, DR.blind, b, { snow: back, season: 'winter', grass: '#A9B87C' })), q = PL.body(b); if (n < 200) bad.push(`${kind} ${side}${back ? ' back' : ''} ${n}`); if (q[0] < 0 || q[1] < 0 || q[2] > b.w || q[3] > b.h) bad.push(`${kind} walls ${q}`); } catch (e) { bad.push(`${kind} ${e.message}`); } finally { K.back = false; } } }
+        const all = [...Object.keys(HOMES).map(k => ['homes', k]), ...Object.keys(TOWN).map(k => ['town', k])].reduce((n, [p, k]) => n + LD.of(p, k).draw.length, 0);
+        check(`${cc}: every home, shop and public building has its own drawing, front and back, none cut off`, bad.length === 0 && seen.size === all, `${seen.size} of ${all} designs ${[...new Set(bad)].slice(0, 5).join(' | ')}`);
+        const id0 = LES.Countries.get(cc), fest = (LES.Ambience.festivalsOf ? LES.Ambience.festivalsOf(cc) : []).concat(['newyear', 'easter', 'bonfire', 'thanksgiving', 'qingming', 'labour', 'dragonboat', 'nationalday']), miss = []; void id0; for (const f of fest) for (const kind of ['kampung', 'flat', 'shoplot']) { const F = AIR.front({ id: 6, kind, side: 's', home: kind !== 'shoplot' }, { x0: 0, y0: 0, x1: 5, y1: 3 }, f, 4, cc), n = inked(F.box, x => F.draw(x, null)); if (n < 0) miss.push(`${f} ${kind} cut off`); } check(`${cc}: festival decorations are never cut off`, miss.length === 0, miss.slice(0, 5).join(' | '));
+      }
+      const odd = []; for (const it of DR.list || []) if (/^(uk|us|cn)\./.test(it.id) && it.group === 'Inside' && it.id.indexOf('floor') < 0) for (const f of ['L', 'R']) if (inked(DR.box(it, f), x => it.draw(HM.tools.frame(x, DR.blind, f), {})) < 15) odd.push(`${it.id} ${f}`); check('Furniture of the other countries is drawn whole, for both walls', odd.length === 0, odd.join(', '));
+      LD.force = null; const A = LES.Countries.active; check('Malaysia keeps its own drawings', A !== 'my' || (!LD.on() && !LD.of('homes', 'kampung') && LD.tag() === ''));
+    } finally { LD.force = was; K.back = false; }
+    for (const country of ['uk', 'us', 'cn']) { // a town that is shown lives exactly the life of a town that is not
+      const cfg = Object.assign({}, LES.DEFAULTS, LES.Countries.get(country).defaults || {}, { seed: 'abroad', founders: 80, country }), a = new LES.World(cfg), cv = document.createElement('canvas'); cv.getBoundingClientRect = () => ({ width: 600, height: 400, left: 0, top: 0 }); const r = new LES.Renderer(cv); r.setWorld(a); r.richIds = []; LES.Iso.turn(r, true); r.fit(); let err = ''; try { for (let i = 0; i < 30; i++) { a.step(); if (i % 6 === 0) { r.turnView(1); r.frame(i / 30, false, 1000 + i * 90); } } } catch (e) { err = e.message; } const ha = a.hash(); LES.Iso.turn(r, false); const b = new LES.World(cfg); for (let i = 0; i < 30; i++) b.step(); check(`${country}: looking at the town, from all four sides, changes nothing in it`, !err && ha === b.hash(), err);
+    }
   }
   async function isoRoomTests() {
     print('--- 2.5D view: places, sky and rooms ---', 'info');
@@ -5779,7 +5802,7 @@
     const AP = LES.ArtPack; if (!AP.ready && !AP.failed) AP.init(); await AP.whenReady(); // (the plans take their sizes from the old pictures)
     if (!R.available()) { print('(rooms skipped: their art is not loaded here)', 'info'); LES.Iso.turn(r, false); return; }
     // F and G: every room of every country.
-    const left = new Set(['keep.baby_shoes', 'keep.badge', 'uk.fireplace', 'uk.radiator', 'uk.coat_hooks', 'us.island', 'cn.rice_cooker']), none = new Set(), off = [], heap = [], names = Object.keys(R.PUBLIC_PLANS);
+    const left = new Set(['keep.baby_shoes', 'keep.badge']), none = new Set(), off = [], heap = [], names = Object.keys(R.PUBLIC_PLANS);
     for (const country of ['my', 'uk', 'us', 'cn']) for (const n of names) {
       const plan = R.planPublic(n, country), L = RM.layout(plan);
       for (const it of plan.items) if (!RM.drawingOf(it.id) && !left.has(it.id)) none.add(it.id); for (const k of ['floor', 'floorKitchen', 'floorBed', 'wall', 'wallKitchen', 'window']) for (const id of [].concat(plan.look[k] || [])) if (!RM.drawingOf(id)) none.add(id);
@@ -6035,6 +6058,7 @@
       await grp(realTownTests);
       await grp(designedMapTests);
       await grp(isoTests);
+      await grp(abroadTests);
       await grp(isoRoomTests);
       await grp(turnTests);
       await grp(inkTests);
@@ -6060,6 +6084,6 @@
     document.title = failed ? `FAILED ${failed}` : `PASSED ${passed}`;
   }
 
-  window.LES_TESTS = { runAll, realTownTests, designedMapTests, isoTests, isoRoomTests, turnTests, inkTests, r3FixTests, eveningFixTests, eveningPlayTests, eveningDecisionTests, recordsTests, yearbookTests, healthTests, lastThreeTests, restATests, restBTests, restCTests, overnightFixTests, playtestFixTests, playInsideTests, playMoveTests, playTalentPathTests, playPressureTests, playSportCityTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
+  window.LES_TESTS = { runAll, realTownTests, designedMapTests, isoTests, abroadTests, isoRoomTests, turnTests, inkTests, r3FixTests, eveningFixTests, eveningPlayTests, eveningDecisionTests, recordsTests, yearbookTests, healthTests, lastThreeTests, restATests, restBTests, restCTests, overnightFixTests, playtestFixTests, playInsideTests, playMoveTests, playTalentPathTests, playPressureTests, playSportCityTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
   if (/[?&]autorun\b/.test(location.search)) runAll(); // e.g. headless: tests.html?autorun
 })(globalThis.LES);

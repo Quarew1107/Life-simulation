@@ -1,6 +1,7 @@
 # Plan: turning the 2.5D view, and the roads of the computer-made towns (Dec 23 2026)
 
-Status: **a plan, not built**. The owner asked for this on Dec 23 2026; it waits for the owner's answers (section 4).
+Status: **built the same day** (the owner asked Claude to go on and decide the open points; see HANDOFF). Decided: backs of buildings = B, with
+automatic backs first (section 4, question 1), and Real town streets move for new games only (question 2).
 
 ## 1. What the owner asked for
 - Turn the view by 90 degrees to see the town from its other sides.
