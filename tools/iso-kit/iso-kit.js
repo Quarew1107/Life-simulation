@@ -6,7 +6,7 @@
 // An adult is 1.5 units tall. Outer line OUT, inner line IN, fine line FINE (in units), the same for every object.
 (function (root) {
   'use strict';
-  const INK = '#3B2A1D', OUT = 0, IN = 0.034, FINE = 0.022;
+  const INK = '#3B2A1D', OUT = 0.02, IN = 0.034, FINE = 0.022;
   const C = { ivory: '#FFF3DC', yellow: '#FFC94D', tomato: '#E8503A', terra: '#D2603F', mango: '#FF9440', leaf: '#6CC24A', forest: '#2E7D4F', teal: '#2EC4B6', sky: '#A9D6E4', timber: '#D9A462', road: '#666C75', skin: '#E3AE82', navy: '#33466B', steel: '#C9D3D6', rose: '#F2868F', glow: '#FFC861' };
   // The game's mask colours (tools/art-import.py): light, main, shadow.
   const MASK = { skin: ['#FF8080', '#FF0000', '#990000'], hair: ['#80FF80', '#00CC00', '#006600'], top: ['#8080FF', '#0000FF', '#000099'], bottom: ['#FFFF80', '#E0E000', '#808000'], shoes: ['#00FFFF', '#00FFFF', '#008080'], head: ['#FFC080', '#FF8000', '#994C00'] };

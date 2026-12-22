@@ -8,7 +8,8 @@ The owner approved the style on Dec 22 2026. Pictures: `docs/iso-sample/8-style-
    Brown is only an accent.
 2. **Light:** from the top left. Tops light, walls facing down-left main, walls facing down-right shade. Shadows fall to the right on the ground.
 3. **Angle:** 2 across, 1 down. No perspective. Upright edges stay upright.
-4. **Ink line:** `#3B2A1D`, one width for edges, a thinner one for a few details. No extra line round the whole shape (see the open choice).
+4. **Ink line:** `#3B2A1D`. Widest round the whole shape, thinner where two parts meet, thinnest for a few details. On people the outer line is a little
+   thinner.
 5. **Round things:** two flat tones with one hard edge between them. No gradients, no glow by day.
 6. **Scale:** 1 = one map tile edge. An adult is 1.5 tall. Doors fit an adult.
 7. **Detail:** a few marks per surface, never a full pattern. It must still read at phone size.
@@ -22,10 +23,9 @@ The owner approved the style on Dec 22 2026. Pictures: `docs/iso-sample/8-style-
 ## Check for every new drawing
 Look at it close up, at normal zoom and at phone size; by day and by night; in both directions; next to the approved street. List the faults, fix, look again.
 
-## Open choice for the owner: the outline
-In the approved pictures the extra line round the whole shape was missing. A comment in the last round had switched it off by mistake, and the notes said it was
-there. The kit now has it as one setting (`OUT` in `iso-kit.js`), set to 0 so it matches what was approved. Compare in
-`docs/iso-sample/10-outline-choice.png`: A none (approved), B thin (0.02), C bold (0.04).
+## The outline (owner's choice, Dec 22 2026: B, thin)
+`OUT = 0.02` in `iso-kit.js`. The choices are in `docs/iso-sample/10-outline-choice.png`; the street with the chosen line is in `11-street-day.jpg` and
+`12-street-night.jpg`. Pictures 1 to 7 are older: their last round has no outer line, because a comment had switched it off by mistake.
 
 ## Still weak
 Hands are simple mittens; clothes have little cloth movement; no side view of people (two views, by plan).

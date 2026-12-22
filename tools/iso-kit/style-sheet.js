@@ -21,8 +21,8 @@
     for (const [s, x, y] of [['top: light', 190, 446], ['left: main', 142, 515], ['right: shade', 241, 515]]) txt(g, s, x, y, 15, 700, 'center');
     txt(g, 'Sun from the top left. Shadows fall to the right, on the ground.', 40, 650, 16); txt(g, 'Edges go 2 across, 1 down. Upright edges stay upright.', 40, 672, 16);
     head(g, '3. One ink line', 480, 382);
-    [[K.IN, 'every edge'], [K.FINE, 'details inside (few)']].forEach(([w, t], i) => { local(g, 490, 424 + i * 50, 100, q => K.line(q, [[0, 0], [1.3, 0]], w)); txt(g, t, 640, 430 + i * 50, 17); });
-    txt(g, 'Colour ' + INK + '. Never pure black.', 480, 530, 16); txt(g, 'The width grows and shrinks with the zoom.', 480, 552, 16); txt(g, K.OUT ? 'Plus an extra line round the whole shape.' : 'No extra line round the whole shape.', 480, 574, 16);
+    [[K.OUT + K.IN, 'round the whole shape'], [K.IN, 'where two parts meet'], [K.FINE, 'details inside (few)']].forEach(([w, t], i) => { local(g, 490, 420 + i * 40, 100, q => K.line(q, [[0, 0], [1.3, 0]], w)); txt(g, t, 640, 426 + i * 40, 17); });
+    txt(g, 'Colour ' + INK + '. Never pure black.', 480, 545, 16); txt(g, 'The width grows and shrinks with the zoom.', 480, 567, 16); txt(g, 'On people the outer line is a little thinner.', 480, 589, 16);
     head(g, '4. Round things: one hard-edged shadow', 960, 382);
     local(g, 1050, 500, 100, q => K.form(q, K.oval(0, 0, 0.6, 0.6), C.mango, { off: [-0.12, -0.12] })); local(g, 1240, 500, 100, q => K.form(q, K.cloud(0, 0, 0.75, 0.5, 9, 4), C.leaf, { off: [-0.09, -0.14] })); local(g, 1440, 550, 100, q => K.cyl(q, 0, 0, 0, 0.9, 0.42, C.tomato)); local(g, 1620, 560, 100, q => K.limb(q, [[0, 0], [0.1, -0.5], [0.4, -0.9]], 0.3, C.teal));
     txt(g, 'Two tones only. No gradients, no glow by day, no grey shadows.', 960, 620, 16);

@@ -18,7 +18,7 @@ hairstyle. The same line work, shading and level of detail on buildings, people 
 ## The kit (`tools/iso-kit/`)
 - `iso-kit.js`: the drawing kit. `sample.js`: the sample street. Open `sample.html` in a browser to see it. The game loads none of them.
 - **One hand:** every object gets the same finishing step: one ink line on its edges, thinner lines inside (correction: the extra bold line round
-  the outer shape was off in round 6's pictures; see the open choice in `STYLE_SHEET.md`), one main tone and one shadow tone. Shade keeps its colour: yellow turns orange, never grey.
+  the outer shape was off in round 6's pictures; the owner then chose a thin one, see `STYLE_SHEET.md`), one main tone and one shadow tone. Shade keeps its colour: yellow turns orange, never grey.
 - **One light:** from the top left. Walls facing down-left are sunny, walls facing down-right are in shade, shadows fall to the right.
 - **One scale:** 1 unit = one map tile; an adult is 1.5 units tall.
 - **Both street directions** come from turning the plan, not mirroring the picture.
