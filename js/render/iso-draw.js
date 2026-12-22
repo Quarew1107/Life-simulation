@@ -20,7 +20,7 @@
   // Words on signs: the country's own (its pack), or English outside Malaysia. The Malaysian flag only flies in Malaysia.
   const HOME = () => !LES.Countries || !LES.Countries.active || LES.Countries.active === 'my', WORDS = { MASJID: 'MOSQUE', GEREJA: 'CHURCH', PENDAFTARAN: 'RECEPTION', BAYAR: 'PAY', MINUMAN: 'DRINKS', SNEK: 'SNACKS', SUKAN: 'SPORTS', 'SELAMAT DATANG': 'WELCOME', NASI: 'RICE', TAMAT: 'THE END', RM: '$' };
   const SG = t => { if (HOME()) return t; const s = LES.Countries.pack && LES.Countries.pack.town && LES.Countries.pack.town.signs; return (s && s[t]) || WORDS[t] || t; };
-  Object.assign(DR, { SG, flag: () => (HOME() ? 'my' : undefined) });
+  Object.assign(DR, { SG, flag: () => (HOME() ? 'my' : LES.Countries.active) });
 
   // ---------------- Small shapes ----------------
   const ring = (u, v, r, n = 16, ry = r, a0 = 0) => Array.from({ length: n }, (_, i) => [u + Math.cos(a0 + i / n * TAU) * r, v + Math.sin(a0 + i / n * TAU) * ry]);
