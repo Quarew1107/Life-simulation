@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/skin.css">
 <link rel="stylesheet" href="css/themes.css">
+<link rel="stylesheet" href="css/storybook.css">
 <script>/* the saved Appearance (theme, text size, colour-blind colours) before the first paint: js/ui/shell.js */ try { const L = JSON.parse(localStorage.getItem('les-look') || '{}'), h = document.documentElement; if (L.theme && L.theme !== 'dusk') h.dataset.theme = L.theme; if (L.size === 'large') h.dataset.size = 'large'; if (L.cb) h.dataset.cb = 'on'; } catch (e) { /* private window */ }</script>
 </head>
 <body>
@@ -75,7 +76,7 @@
             <label class="menu-row"><span data-i18n="view.overlay">Map colours</span><select id="overlay" title="Map overlay" aria-label="Map overlay" data-i18n-title="ui.overlay" data-i18n-aria="ui.overlay"></select></label>
             <button data-z="director" id="btn-director" class="menu-item toggle" type="button" title="Director mode: the camera jumps to the most interesting moments" data-i18n-title="ui.director.tip"><span data-i18n="view.director">Camera follows the action</span></button>
             <button data-z="room" id="btn-room" class="menu-item toggle" type="button" title="Inside view: while you follow someone who is at home, see inside their home" data-i18n-title="ui.room.tip"><span data-i18n="view.room">Inside view (homes)</span></button>
-            <button data-z="iso" id="btn-iso" class="menu-item toggle" type="button" title="See the town from an angle. A few places are still plain blocks; their drawings come later." data-i18n-title="view.iso.tip"><span data-i18n="view.iso">2.5D view (test)</span></button>
+            <button data-z="iso" id="btn-iso" class="menu-item toggle" type="button" title="See the town from an angle." data-i18n-title="view.iso.tip"><span data-i18n="view.iso">2.5D view</span></button>
             <button data-z="signs" id="btn-signs" class="menu-item toggle hidden" type="button" title="Name signs above the schools, banks, hospitals and other special buildings" data-i18n-title="view.signs.tip"><span data-i18n="view.signs">Building signs</span></button>
             <button id="btn-postcard" class="menu-item" type="button" title="Save what the map shows now, with the town's name, year and headline numbers, as a picture" data-i18n-title="view.postcard.tip"><span data-i18n="view.postcard">Save a postcard</span></button>
             <button id="btn-storycam" class="menu-item toggle" type="button" title="Big moments (a town record, your cast's wedding or death) slow the game briefly and the camera flies there" data-i18n-title="view.storycam.tip"><span data-i18n="view.storycam">Story moments</span></button>
@@ -247,6 +248,7 @@
 <script src="js/render/room.js"></script>
 <script src="js/render/public-room.js"></script>
 <script src="js/render/portrait.js"></script>
+<script src="js/render/ink-portrait.js"></script>
 <script src="assets/art/art-P1A.js"></script>
 <script src="assets/art/art-P1B.js"></script>
 <script src="assets/art/art-P1B-R.js"></script>
@@ -293,6 +295,7 @@
 <script src="js/ui/life-planner.js"></script>
 <script src="js/ui/sheet.js"></script>
 <script src="js/ui/shell.js"></script>
+<script src="js/ui/storybook.js"></script>
 <script src="js/ui/setup.js"></script>
 <script src="js/main.js"></script>
 </body>

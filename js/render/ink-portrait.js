@@ -1,4 +1,4 @@
-// DRAFT: portraits in Storybook Ink. Not loaded by the game until the owner approves.
+// Portraits in Storybook Ink: used with the 2.5D view and with the Storybook theme (js/ui/storybook.js).
 //   LES.InkPortrait.draw(g, o, size, { mood, back, frame })   o = the same options as the street figures
 //   (LES.IsoPeople's figure: skin, hair, hairKind, face, hat, glasses, beard, top, wear ...), so one person looks the same everywhere.
 // The picture is 100 x 116 units; the head is a ball of 30 round (50, 52). y runs up in the head's own numbers, as in the kit.
@@ -21,7 +21,7 @@
     pixie: [[0.8, -0.22, 1], [1.08, 0.0], [1.12, 0.6], [0.7, 1.12], [0.05, 1.27], [-0.66, 1.14], [-1.08, 0.66], [-1.06, 0.02, 1], [-0.92, -0.12, 1], [-0.86, 0.34], [-0.3, 0.42, 1], [0.35, 0.72, 1], [0.62, 0.42], [0.72, 0.12]],
     undercut: [[0.72, 0.52, 1], [1.02, 0.72], [0.86, 1.22], [0.2, 1.44], [-0.6, 1.36], [-1.12, 0.98], [-1.14, 0.62, 1], [-0.6, 0.66], [0.05, 0.58], [0.5, 0.62]],
   };
-  HAIR.long = HAIR.bunches; HAIR.ponytail = HAIR.braids = HAIR.bun; HAIR.curly = cloud(0.02, 0.72, 1.08, 0.6, 11, 8); HAIR.afro = cloud(0.02, 0.62, 1.34, 0.95, 13, 5);
+  HAIR.long = HAIR.bunches; HAIR.ponytail = HAIR.braids = HAIR.bun; HAIR.curly = cloud(0.02, 0.72, 1.08, 0.6, 11, 8); HAIR.afro = cloud(0.02, 0.98, 1.2, 0.56, 12, 5);
 
   function draw(g, o, size = 100, x = {}) {
     const mood = x.mood || 'neutral', baby = o.age === 'baby', kid = o.age === 'child', old = o.age === 'elder', teen = !!o.teen, R = 30 * (baby ? 1.04 : kid ? 1.02 : 1), cy = baby ? 60 : kid ? 57 : 52, cx = 52, k = size / 100;
@@ -38,7 +38,7 @@
       // hair that falls behind
       if (!tud) { if (H === 'long' || H === 'wavy') F([[-1.05, 0.4], [-1.16, -0.6], H === 'wavy' ? [-1.3, -1.1] : [-1.08, -1.2], [-0.95, -1.9], [0, -2.0], [1.0, -1.9], H === 'wavy' ? [1.38, -1.1] : [1.16, -1.2], [1.2, -0.5], [1.05, 0.4]], hair);
         if (H === 'ponytail') { F([[0.7, 0.8], [1.35, 0.9], [1.72, 0.2], [1.6, -0.75], [1.3, -1.2], [1.2, -0.4], [0.95, 0.2]], hair); F(O(1.0, 0.72, 0.17, 0.2), o.ribbon || C.tomato, { off: [-1, -1] }); }
-        if (H === 'bun') { F(O(0.45, 1.36, 0.44, 0.38), hair); Ln([[0.2, 1.36], [0.42, 1.52], [0.68, 1.42]], 1.1, hair[2]); }
+        if (H === 'bun') { F(O(0.45, 1.24, 0.42, 0.34), hair); Ln([[0.2, 1.24], [0.42, 1.4], [0.68, 1.3]], 1.1, hair[2]); }
         if (H === 'bunches') for (const s of [-1, 1]) F([[s * 0.8, 0.62], [s * 1.25, 0.98], [s * 1.62, 0.6], [s * 1.55, -0.05], [s * 1.3, -0.35], [s * 1.05, 0.1]], hair);
         if (H === 'braids') for (const s of [-1, 1]) for (let i = 4; i >= 0; i--) F(O(s * (1.02 + i * 0.03), -(0.35 + i * 0.34), 0.23, 0.25), i === 4 ? o.ribbon || C.tomato : hair, { off: [-1.6, -1.6] });
         if (H === 'afro') F(cloud(0.02, 0.3, 1.42, 1.28, 15, 5), hair); }
@@ -67,7 +67,7 @@
         const y0 = baby ? -0.2 : kid ? -0.16 : -0.08, e1 = -0.62 - (o.eyeGap || 0), e2 = 0.16 + (o.eyeGap || 0), big = (baby ? 1.2 : kid ? 1.16 : teen ? 1.06 : 1) * (o.eyeSize || 1), iris = o.eye || (mix(skin0, '#000000', 0.5) > '#7' ? '#8A5A34' : '#6E4326'), m = mood;
         for (const a of [-0.78, 0.4]) dot(a, y0 - 0.34, 0.19, 0.12, mix(skin[1], m === 'unwell' ? '#8FAF6A' : '#F0605A', m === 'excited' ? 0.5 : 0.34));
         if (o.freckles) for (const p of [[-0.88, -0.3], [-0.76, -0.38], [-0.66, -0.3], [0.32, -0.3], [0.44, -0.38], [0.54, -0.3]]) dot(p[0], p[1] + y0 + 0.08, 0.026, 0.026, skin[2]);
-        const lid = { tired: 0.5, unwell: 0.4, sad: 0.2, calm: 0.2 }[m] || 0;
+        const lid = x.blink ? 0.92 : { tired: 0.5, unwell: 0.4, sad: 0.2, calm: 0.2 }[m] || 0;
         if (m === 'happy' || m === 'excited' && !baby && o.wink) for (const a of [e1, e2]) eyeOpen(a, 0.14); else for (const a of [e1, e2]) eyeOpen(a, lid);
         function eyeOpen(a, l) { const w = 0.175 * big, h = 0.2 * big; fill(O(a, y0, w, h), WHITE); g.save(); trace(g, q(O(a, y0, w, h)), true); g.clip(); dot(a - 0.015, y0 - 0.012, w * 0.78, h * 0.86, INK); dot(a - 0.015, y0 - 0.055, w * 0.6, h * 0.5, iris); dot(a - 0.015, y0 - 0.01, w * 0.36, h * 0.42, INK); dot(a - 0.07 * big, y0 + 0.075 * big, 0.055 * big, 0.06 * big, '#FFFFFF'); dot(a + 0.05 * big, y0 - 0.07 * big, 0.026 * big, 0.026 * big, '#FFFFFF'); if (l) { fill([[a - 0.3, y0 + 0.3], [a + 0.3, y0 + 0.3], [a + 0.3, y0 + h - 2 * h * l], [a, y0 + h - 2 * h * l + 0.03], [a - 0.3, y0 + h - 2 * h * l]], skin[1], false); } g.restore(); const ly = y0 + h - 2 * h * l; if (l) Ln([[a - w, ly - 0.02], [a, ly + 0.03], [a + w, ly - 0.02]], 2.1); else Ln([[a - w * 1.02, y0 + h * 0.3], [a - w * 0.6, y0 + h * 0.86], [a, y0 + h * 1.04], [a + w * 0.6, y0 + h * 0.86], [a + w * 1.02, y0 + h * 0.3]], 2.2); Ln([[a - w * 0.55, y0 - h * 0.93], [a + w * 0.55, y0 - h * 0.93]], 0.9, skin[2]); if (o.lashes && !baby) { const s = a < -0.2 ? -1 : 1; Ln([[a + s * w * 0.95, y0 + h * 0.4 - l * h], [a + s * w * 1.45, y0 + h * 0.75 - l * h]], 1.6); Ln([[a + s * w * 0.7, y0 + h * 0.75 - l * h], [a + s * w * 1.05, y0 + h * 1.15 - l * h]], 1.4); } }
         // brows

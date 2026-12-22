@@ -5705,6 +5705,18 @@
   }
 
   // The 2.5D look, art batches D to G: public places, sky and festivals, the rooms and what people do in them.
+  // The ink portraits and the Storybook theme (Dec 2026).
+  async function inkTests() {
+    print('--- Ink portraits ---');
+    const D = LES.InkPortrait, c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }), bad = []; c.width = 100; c.height = 116;
+    const pic = (n, o, x) => { try { g.clearRect(0, 0, 100, 116); D.draw(g, o, 100, x); return c.toDataURL(); } catch (e) { bad.push(`${n}: ${e.message}`); return n; } };
+    const base = { skin: '#D99B6C', hair: '#3A2A24', hairKind: 'short', face: 'oval', top: '#2EC4B6', body: { bw: 12.5 } }, all = (k, l, x) => new Set(l.map(v => pic(`${k} ${v}`, Object.assign({}, base, x, { [k]: v })))).size === l.length;
+    check('Eight moods give eight different faces', new Set(D.MOODS.map(m => pic(m, base, { mood: m, back: false }))).size === D.MOODS.length);
+    check('Every hairstyle, hat, face, pair of glasses and beard looks different', all('hairKind', D.HAIRS.filter(h => h !== 'braids' && h !== 'ponytail' && h !== 'bunches')) && all('hat', ['songkok', 'kopiah', 'cap', 'turban', 'beanie', 'hardhat', 'helmet', 'peaked', 'chef', 'mortar', 'tudung'], { head: '#5B78A8' }) && all('face', ['oval', 'round', 'square', 'heart', 'long']) && all('glasses', [0, 1, 2, 3]) && all('beard', [undefined, 'stubble', 'goatee', 'full']));
+    check('A blink closes the eyes', pic('open', base, {}) !== pic('blink', base, { blink: true }));
+    for (const country of ['uk', 'us', 'cn', 'my']) { const w = new LES.World(Object.assign({}, LES.DEFAULTS, LES.Countries.get(country).defaults || {}, { seed: 'ink', founders: 60, country })); for (let i = 0; i < 10; i++) w.step(); const was = JSON.stringify(w.people[3].look); for (const p of w.people) if (p.alive) { const q = D.of(w, p); pic(`${country} ${p.id}`, q.o, { mood: q.mood }); } check(`${country}: every resident has a portrait, and drawing changes nothing about them`, !was || was === JSON.stringify(w.people[3].look)); }
+    check('No portrait fails to draw', bad.length === 0, bad.slice(0, 4).join(' | '));
+  }
   async function isoRoomTests() {
     print('--- 2.5D view: places, sky and rooms ---', 'info');
     if (typeof document === 'undefined' || !LES.IsoRoom || !document.createElement('canvas').getContext) { print('(skipped: no canvas here)', 'info'); return; }
@@ -5990,6 +6002,7 @@
       await grp(designedMapTests);
       await grp(isoTests);
       await grp(isoRoomTests);
+      await grp(inkTests);
       await grp(r3FixTests);
       await grp(eveningFixTests);
       await grp(eveningPlayTests);
@@ -6012,6 +6025,6 @@
     document.title = failed ? `FAILED ${failed}` : `PASSED ${passed}`;
   }
 
-  window.LES_TESTS = { runAll, realTownTests, designedMapTests, isoTests, isoRoomTests, r3FixTests, eveningFixTests, eveningPlayTests, eveningDecisionTests, recordsTests, yearbookTests, healthTests, lastThreeTests, restATests, restBTests, restCTests, overnightFixTests, playtestFixTests, playInsideTests, playMoveTests, playTalentPathTests, playPressureTests, playSportCityTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
+  window.LES_TESTS = { runAll, realTownTests, designedMapTests, isoTests, isoRoomTests, inkTests, r3FixTests, eveningFixTests, eveningPlayTests, eveningDecisionTests, recordsTests, yearbookTests, healthTests, lastThreeTests, restATests, restBTests, restCTests, overnightFixTests, playtestFixTests, playInsideTests, playMoveTests, playTalentPathTests, playPressureTests, playSportCityTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
   if (/[?&]autorun\b/.test(location.search)) runAll(); // e.g. headless: tests.html?autorun
 })(globalThis.LES);

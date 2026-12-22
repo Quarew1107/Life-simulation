@@ -78,16 +78,19 @@
 
   // ---- Appearance (Dec 2026, docs/THEMES_PLAN.md): colour theme, text size, colour-blind colours ----
   // Kept in this browser only; the page's head applies it before the first paint. Colours only: nothing else changes.
+  // No theme chosen yet: the Storybook theme comes with the 2.5D view, the dusk theme with the old look (UI.isoLook).
   const THEMES = [ // id, then the swatch: background, panel, accent, second accent
+    ['storybook', '#EBD7AF', '#FFF3DC', '#FFC94D', '#2EC4B6'],
     ['dusk', '#121822', '#1f2837', '#f2c14e', '#3ec7b5'], ['daylight', '#e9dfc9', '#fffaf0', '#d99a1c', '#12786b'],
     ['kampung', '#1d1510', '#33251b', '#e8b04a', '#7cc46a'], ['pasar', '#140d1f', '#261836', '#ff6fb1', '#39e0c8'], ['contrast', '#000000', '#262626', '#ffe600', '#00e5ff']];
-  const look = () => { try { return Object.assign({ theme: 'dusk', size: 'normal', cb: false }, JSON.parse(localStorage.getItem('les-look') || '{}')); } catch (e) { return { theme: 'dusk', size: 'normal', cb: false }; } };
+  let auto = 'dusk'; const saved = () => { try { return JSON.parse(localStorage.getItem('les-look') || '{}') || {}; } catch (e) { return {}; } }, look = () => Object.assign({ theme: auto, size: 'normal', cb: false }, saved());
+  UI.isoLook = on => { const was = look().theme; auto = on ? 'storybook' : 'dusk'; if (look().theme !== was) UI.setLook({}); };
   UI.setLook = function (change) {
     const L = Object.assign(look(), change), h = document.documentElement;
     if (L.theme && L.theme !== 'dusk') h.dataset.theme = L.theme; else delete h.dataset.theme;
     if (L.size === 'large') h.dataset.size = 'large'; else delete h.dataset.size;
     if (L.cb) h.dataset.cb = 'on'; else delete h.dataset.cb;
-    try { localStorage.setItem('les-look', JSON.stringify(L)); } catch (e) { /* private window: this visit only */ }
+    try { localStorage.setItem('les-look', JSON.stringify(Object.assign(saved(), change))); } catch (e) { /* private window: this visit only */ }
     try { window.dispatchEvent(new Event('les-look')); } catch (e) { /* old browser */ }
     if (UI.update) UI.update(true); // the charts redraw in the new colours
     if ($('look-page') && !$('modal').classList.contains('hidden')) UI.openLook();

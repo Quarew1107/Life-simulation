@@ -453,6 +453,7 @@
     if (LES.Iso) LES.Iso.turn(app.renderer, on);
     $('btn-iso').classList.toggle('on', !!app.renderer.iso);
     $('btn-signs').classList.toggle('hidden', !app.renderer.iso); $('btn-signs').classList.toggle('on', LES.IsoSigns.on()); // the name signs belong to the 2.5D look
+    if (LES.UI.isoLook) LES.UI.isoLook(!!app.renderer.iso);
     if (remember) try { localStorage.setItem('les-iso', on ? '1' : '0'); } catch (e) { /* private window */ }
   };
   app.isoChoice = () => { try { return localStorage.getItem('les-iso'); } catch (e) { return null; } };

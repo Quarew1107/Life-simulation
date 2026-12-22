@@ -1,4 +1,5 @@
-// DRAFT: the interface in Storybook Ink (icons, portraits). Loaded only by tools/iso-kit/drafts/ui-demo.html.
+// The Storybook Ink interface: the theme's icons, the new portraits and the appearance page with pictures to click.
+// Icons and colours (css/storybook.css) belong to the theme; portraits and the appearance page also come with the 2.5D view.
 (function (LES) {
   'use strict';
   const INK = '#3B2A1D', Y = '#FFC94D', T = '#2EC4B6', R = '#E8503A', G = '#6CC24A', S = '#A9D6E4', W = '#FFFBF0', M = '#FF9440', N = '#5B78A8', P = '#F2868F', B = '#D9A462';
@@ -14,17 +15,24 @@
     zap: p('M13.5 2.8 5 13.500h5.500L9.5 21.2 19 10h-5.800Z', Y), lock: p('M8 10.500V8a4 4 0 0 1 8 0v2.5', 'none', 2.2) + r(5, 10.5, 14, 10, Y, 2) + p('M12 14.200v2.6', 'none', 2.4), robot: r(4.5, 8, 15, 11.5, S, 3) + p('M12 8V4.500M9 13v1.500M15 13v1.500M9.5 17h5', 'none', 2.2) + c(12, 3.7, 1.2, R, 1.4), skull: p('M5 11.500C5 6.5 8 4 12 4s7 2.5 7 7.500c0 2.5-1 4-2.5 5V20h-9v-3.500C6 15.5 5 14 5 11.500Z', W) + c(9.3, 12, 1.5, INK, 0) + c(14.7, 12, 1.5, INK, 0) + p('M10.5 20v-2M13.5 20v-2', 'none', 1.5), sliders: p('M4 7h16M4 12h16M4 17h16', 'none', 2.2) + c(9, 7, 2.2, Y) + c(15.5, 12, 2.2, T) + c(8, 17, 2.2, R), reload: p('M19 12a7 7 0 1 1-2.2-5.100M19.3 3.800v4.400h-4.4', 'none', 2.4), infinity: p('M12 12c-2-3-3.5-4.2-5.5-4.200a4.2 4.2 0 0 0 0 8.400c2 0 3.5-1.2 5.5-4.200s3.5-4.2 5.5-4.200a4.2 4.2 0 0 1 0 8.400c-2 0-3.5-1.2-5.5-4.200Z', 'none', 2.3),
     save: p('M4 4h13l3 3v13H4Z', N) + r(8, 4, 7.5, 5, W, .500) + r(7, 12.5, 10, 7.5, W, .500), volume: p('M3.5 9.500h3.700L12 5.200v13.600l-4.8-4.300H3.500Z', Y) + p('M15 9c1.7 1.7 1.7 4.3 0 6M17.6 6.500c3 3 3 8 0 11', 'none', 2.1), 'volume-x': p('M3.5 9.500h3.700L12 5.200v13.600l-4.8-4.300H3.500Z', W) + p('m15.5 9.5 5 5M20.5 9.500l-5 5', 'none', 2.2), film: r(3, 5, 18, 14, N, 2) + p('M7.5 5v14M16.5 5v14M3 9.700h4.500M3 14.300h4.500M16.5 9.700H21M16.5 14.300H21', 'none', 1.5), compare: r(3, 4.5, 7.5, 15, S) + r(13.5, 4.5, 7.5, 15, M), 'turn-left': p('M5 12.500a7.2 7.2 0 1 0 2.3-5.300M5 3.800v4.600h4.6', 'none', 2.5), 'turn-right': p('M19 12.500a7.2 7.2 0 1 1-2.3-5.300M19 3.800v4.600h-4.6', 'none', 2.5),
   };
-  const svg = LES.icon; LES.icon = (name, size = 16, cls = '') => (I[name] ? `<svg class="px-icon ink-icon ${cls}" width="${Math.round(size * 1.2)}" height="${Math.round(size * 1.2)}" viewBox="0 0 24 24" fill="none" stroke="${INK}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[name]}</svg>` : svg(name, size, cls));
+  const themed = () => document.documentElement.dataset.theme === 'storybook', inked = () => themed() || !!(globalThis.LES_APP && LES_APP.renderer && LES_APP.renderer.iso);
+  const svg = LES.icon; LES.icon = (name, size = 16, cls = '') => (I[name] && themed() ? `<svg class="px-icon ink-icon ${cls}" width="${Math.round(size * 1.2)}" height="${Math.round(size * 1.2)}" viewBox="0 0 24 24" fill="none" stroke="${INK}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[name]}</svg>` : svg(name, size, cls));
   LES.iconOnly = (el, name, size = 18) => { if (el) el.innerHTML = LES.icon(name, size); };
-  // The portraits: the same places and the same moods as now, drawn by js of the draft.
-  const PT = LES.Portrait; if (PT && LES.InkPortrait) {
-    PT.available = () => true;
-    PT.draw = (cv, w, p) => { const q = LES.InkPortrait.of(w, p), d = Math.max(2, window.devicePixelRatio || 1), W0 = 96, H0 = Math.round(W0 * 1.16); cv.width = W0 * d; cv.height = H0 * d; cv.classList.add('ink-portrait'); const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W0, H0); LES.InkPortrait.draw(g, q.o, W0, { mood: q.mood }); return true; };
-  }
+  // The portraits: the same places and the same moods as before.
+  const PT = LES.Portrait, old = PT && PT.draw; if (PT && LES.InkPortrait) PT.draw = (cv, w, p, opts) => {
+    if (!cv || !p) return false;
+    if (!inked() || !PT.enabled) { if (cv._w0) { cv.width = cv._w0; cv.height = cv._h0; cv._w0 = 0; cv.classList.remove('ink-portrait'); } return old(cv, w, p, opts); }
+    const q = LES.InkPortrait.of(w, p), mood = (opts && opts.expr) || q.mood, d = Math.max(2, window.devicePixelRatio || 1), W0 = 96, H0 = Math.round(W0 * 1.16);
+    if (!cv._w0) { cv._w0 = cv.width; cv._h0 = cv.height; } cv.width = W0 * d; cv.height = H0 * d; cv.classList.add('ink-portrait');
+    const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); LES.InkPortrait.draw(g, q.o, W0, { mood, blink: opts && opts.blink }); cv._por = { pid: p.id, expr: mood }; return true;
+  };
+  // Another theme: the icons that are already on the page change too.
+  const redo = () => { for (const el of document.querySelectorAll('[data-icon]')) { const i = el.querySelector('.px-icon'); if (i) i.outerHTML = LES.icon(el.dataset.icon, 18); } const b = document.getElementById('btn-sound'); if (b && b.querySelector('.px-icon') && LES.Audio) LES.iconOnly(b, LES.Audio.on ? 'volume' : 'volume-x'); };
+  window.addEventListener('les-look', redo); redo();
   // The appearance page of the cast creator: pictures to click instead of lists. It sets the same fields as today, so a saved
   // person, the engine and old saves do not change.
   const UI = LES.UI, open = UI && UI.openCastCreator; if (open && LES.InkPortrait) UI.openCastCreator = function (...a) {
-    open.apply(this, a); const old = document.querySelector('.cast-looks'); if (!old) return; const card = old.closest('.card'), $ = id => document.getElementById(id), G = s => LES.I18n.g(s), esc = LES.U.esc;
+    open.apply(this, a); if (!inked()) return; const old = document.querySelector('.cast-looks'); if (!old) return; const card = old.closest('.card'), $ = id => document.getElementById(id), G = s => LES.I18n.g(s), T = (k, v) => LES.I18n.t(k, v), esc = LES.U.esc;
     const SKIN = ['#FBE0C8', '#F6CFA8', '#E8B282', '#D2955F', '#B07445', '#8D5630', '#6B3F24', '#4A2C1B'], HAIR = ['#2A2126', '#4A3226', '#6E4527', '#9A5F2E', '#C98B3C', '#E8C46A', '#A9A29A', '#F0E9DC'], CLOTH = ['#E8503A', '#FF9440', '#FFC94D', '#6CC24A', '#2EC4B6', '#5B9BD5', '#33466B', '#8E6BB8', '#F2868F', '#FFFBF0', '#8A8F99', '#3E3648'];
     old.style.display = 'none'; const cv0 = $('c-preview'); cv0.style.display = 'none'; const box = document.createElement('div'); box.className = 'look-page'; old.after(box); card.classList.add('look-wrap');
     const val = id => $(id).value, now = x => { const L = { skin: val('c-skin'), hair: val('c-hair'), shirt: val('c-shirt'), pants: val('c-pants'), scarf: val('c-scarf'), style: +val('c-style'), glasses: +val('c-glasses'), beard: +val('c-beard'), hat: +val('c-hat'), hatColour: val('c-hatc') }, age = Number($('c-age').value) || 25; return { id: 7, sex: $('c-sex').value, adult: age >= 18, eth: $('c-eth').value, happy: 70, look: Object.assign(L, x) }; };
@@ -32,12 +40,12 @@
     const pic = (c, o, W0, mood, back) => { const d = Math.max(2, window.devicePixelRatio || 1); c.width = W0 * d; c.height = W0 * 1.16 * d; c.style.width = `${W0}px`; c.style.height = `${W0 * 1.16}px`; const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); LES.InkPortrait.draw(g, o, W0, { mood, back }); };
     let mood = 'happy';
     const set = (id, v) => { $(id).value = v; $(id).dispatchEvent(new Event('change', { bubbles: true })); draw(); };
-    const row = (title, id, list) => `<div class="look-row"><b>${title}</b><div class="look-sw">${list.map(c => `<button type="button" class="${val(id).toUpperCase() === c.toUpperCase() ? 'on' : ''}" data-id="${id}" data-v="${c}" style="--c:${c}" aria-label="${title} ${c}"></button>`).join('')}<label class="look-any" title="Any colour">+<input type="color" data-any="${id}" value="${val(id)}"></label></div></div>`;
+    const row = (title, id, list) => `<div class="look-row"><b>${title}</b><div class="look-sw">${list.map(c => `<button type="button" class="${val(id).toUpperCase() === c.toUpperCase() ? 'on' : ''}" data-id="${id}" data-v="${c}" style="--c:${c}" aria-label="${esc(title)} ${c}"></button>`).join('')}<label class="look-any" title="${esc(T('ca.any'))}">+<input type="color" aria-label="${title}: ${esc(T('ca.any'))}" data-any="${id}" value="${val(id)}"></label></div></div>`;
     const pics = (title, id, key) => `<div class="look-row"><b>${title}</b><div class="look-pics">${[...$(id).options].map(q => `<button type="button" class="${q.selected ? 'on' : ''}" data-id="${id}" data-v="${q.value}" title="${esc(G(q.textContent))}"><canvas data-k="${key}" data-n="${q.value}"></canvas><span>${esc(q.textContent)}</span></button>`).join('')}</div></div>`;
     function draw() {
       const man = $('c-sex').value === 'M', scarf = +val('c-style') === 3;
-      box.innerHTML = `<div class="look-left"><canvas class="look-big"></canvas><div class="look-moods">${['neutral', 'happy', 'excited', 'sad', 'worried', 'tired', 'unwell', 'calm'].map(m => `<button type="button" class="${m === mood ? 'on' : ''}" data-mood="${m}" title="${m}"><canvas></canvas></button>`).join('')}</div><canvas class="look-body"></canvas></div>
-        <div class="look-right">${row('Skin', 'c-skin', SKIN)}${row('Hair colour', 'c-hair', HAIR)}${pics('Hair', 'c-style', 'style')}${scarf ? row('Scarf colour', 'c-scarf', CLOTH) : pics('Hat', 'c-hat', 'hat') + (+val('c-hat') > 2 ? row('Hat colour', 'c-hatc', CLOTH) : '')}${pics('Glasses', 'c-glasses', 'glasses')}${man ? pics('Beard', 'c-beard', 'beard') : ''}${row('Top', 'c-shirt', CLOTH)}${row('Trousers or skirt', 'c-pants', CLOTH)}</div>`;
+      box.innerHTML = `<div class="look-left"><canvas class="look-big"></canvas><div class="look-moods">${['neutral', 'happy', 'excited', 'sad', 'worried', 'tired', 'unwell', 'calm'].map((m, i) => `<button type="button" class="${m === mood ? 'on' : ''}" data-mood="${m}" aria-label="${esc(T('ca.mood'))} ${i + 1}"><canvas></canvas></button>`).join('')}</div><canvas class="look-body"></canvas></div>
+        <div class="look-right">${row(T('ca.skin'), 'c-skin', SKIN)}${row(T('ca.hair'), 'c-hair', HAIR)}${pics(T('ca.style'), 'c-style', 'style')}${scarf ? row(T('ca.scarf'), 'c-scarf', CLOTH) : pics(T('ca.hat'), 'c-hat', 'hat') + (+val('c-hat') > 2 ? row(T('ca.hatc'), 'c-hatc', CLOTH) : '')}${pics(T('ca.glasses'), 'c-glasses', 'glasses')}${man ? pics(T('ca.beard'), 'c-beard', 'beard') : ''}${row(T('ca.shirt'), 'c-shirt', CLOTH)}${row(T('ca.pants'), 'c-pants', CLOTH)}</div>`;
       pic(box.querySelector('.look-big'), opt(), 190, mood); for (const c of box.querySelectorAll('.look-pics canvas')) pic(c, opt(Object.assign({ [c.dataset.k]: +c.dataset.n }, c.dataset.k === 'style' && c.dataset.n !== '3' ? { hat: 0 } : null, c.dataset.k === 'hat' ? { style: scarf ? 0 : +val('c-style') } : null)), 58, 'neutral');
       for (const b of box.querySelectorAll('.look-moods button')) pic(b.firstChild, opt(), 38, b.dataset.mood);
       const c = box.querySelector('.look-body'), d = 2, U = 74; c.width = 190 * d; c.height = 190 * d; c.style.width = c.style.height = '190px'; const g = c.getContext('2d'); g.setTransform(U * d, 0, 0, U * d, 95 * d, 164 * d); g.fillStyle = '#8FD66C'; g.beginPath(); g.ellipse(0, 0.02, 1.05, 0.3, 0, 0, 7); g.fill(); LES.IsoPeople.draw(g, LES.IsoPeople.pose(opt(), 2, 'stand', 'front', false, null));
@@ -46,5 +54,4 @@
     box.addEventListener('change', e => { if (e.target.dataset.any) { e.stopPropagation(); set(e.target.dataset.any, e.target.value); } });
     for (const id of ['c-sex', 'c-age', 'c-eth']) $(id).addEventListener('change', draw); const rnd = $('c-random'); if (rnd) rnd.addEventListener('click', () => setTimeout(() => { if (document.body.contains(box)) draw(); }, 0)); draw();
   };
-  document.documentElement.dataset.theme = 'storybook';
 })(globalThis.LES = globalThis.LES || {});
