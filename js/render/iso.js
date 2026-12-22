@@ -13,7 +13,7 @@
   'use strict';
   const U = LES.U, P = LES.P, T = 16, TAU = Math.PI * 2;
   const Base = LES.Renderer, Iso = LES.Iso = {}, KIT = globalThis.IsoKit, HM = LES.IsoHomes, GR = LES.IsoGround, FAR = 3600; // (FAR: how far roads and rails run on beyond the map, in map pixels)
-  const ST = LES.IsoStreet, PE = LES.IsoPeople, C_IVORY = '#FFF3DC', BENCH = [-1.2, -2.35, 1.2, 0.8]; // batch B: street things and people
+  const TW = LES.IsoTown, ST = LES.IsoStreet, PE = LES.IsoPeople, C_IVORY = '#FFF3DC', BENCH = [-1.2, -2.35, 1.2, 0.8]; // batch B: street things and people
   const INK = '#3B2A1D', KERB = 0.3; // the street is painted 0.3 tiles wider each side, so two cars can pass
   const hash = n => { n = Math.imul(n ^ (n >>> 16), 0x45d9f3b); n = Math.imul(n ^ (n >>> 16), 0x45d9f3b); return (n ^ (n >>> 16)) >>> 0; };
   const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
@@ -35,17 +35,18 @@
     police: ['#FFFFFF', '#33466B', 3.8], jail: ['#B9C4C8', '#666C75', 3], court: ['#FFF3DC', '#C9D3D6', 4.6], prison: ['#B9C4C8', '#666C75', 3.6], rehab: ['#BFE3C2', '#666C75', 3.2], townhall: ['#FFF3DC', '#D2603F', 5.6],
     arena: ['#4C93D9', '#FFF3DC', 5], aquatic: ['#A9D6E4', '#33466B', 4], artscentre: ['#D85C9A', '#FFF3DC', 5], gamingcafe: ['#8E5BA6', '#2EC4B6', 3], researchcentre: ['#A9D6E4', '#FFF3DC', 6], memorial: ['#FFF3DC', '#C9D3D6', 4],
   };
-  const FLAT = { padang: '#7CCB57', park: '#7ED05A', golf: '#8ADB63', padi: '#A8C84A', lake: '#6EC3DB', forest: '#5FA848', hill: '#74B552', memorial: '#CDE3A8', futsal: '#3FA66B', tennis: '#3F8FB5', bballcourt: '#D98A5B', construction: '#D8B98A', prison: '#C9BFA8', lot: '#B7CF78', mamak: '#EBC9A0', hawker: '#EBC9A0' };
+  const FLAT = { padang: '#7CCB57', park: '#7ED05A', golf: '#8ADB63', padi: '#A8C84A', lake: '#6EC3DB', forest: '#5FA848', hill: '#74B552', memorial: '#CDE3A8', futsal: '#3FA66B', gym: '#8FCF5F', tennis: '#3F8FB5', bballcourt: '#D98A5B', construction: '#D8B98A', prison: '#C9BFA8', lot: '#B7CF78', mamak: '#EBC9A0', hawker: '#EBC9A0' };
+  const ART = kind => (HM.has(kind) ? HM : TW && TW.has(kind) ? TW : null); // who draws this kind of building (null: still a plain block)
   // The boxes of one building, in tiles: food stalls leave the front half open for tables, a prison has a yard, ...
   function boxes(b) {
     const s = BLOCK[b.kind];
-    if (!s) return [];
+    if (!s || (TW && TW.OPEN.has(b.kind))) return [];
     let { x, y, w, h: d } = b;
     if (b.kind === 'mamak' || b.kind === 'hawker') { if (b.side === 'e') w -= 2; else d -= 2; }
     else if (b.kind === 'prison') w = 5;
     else if (b.kind === 'construction') { x += w - 5; w = 4; d = 2; }
     else if (b.kind === 'memorial') { x += w / 2 - 0.6; y += d / 2 - 0.6; w = d = 1.2; }
-    return [{ b, x0: x, y0: y, x1: x + w, y1: y + d, h: HM.has(b.kind) ? HM.height(b) : s[2], kind: b.kind }];
+    return [{ b, x0: x, y0: y, x1: x + w, y1: y + d, h: ART(b.kind) ? ART(b.kind).height(b) : s[2], kind: b.kind }];
   }
 
   // ---------------- Little pictures (sprites), kept per zoom step ----------------
@@ -200,11 +201,23 @@
       }
       const seen = new Set();
       for (const l of town.busLines || []) for (const s of l.stops) { const q = Iso.stopAt(town, s.pt), k = `${q.x}|${q.y}`; if (seen.has(k)) continue; seen.add(k); add('stop', q.x / T, q.y / T - 0.3, 2.3, 0.1, { col: l.colour }); }
+      this.places(town, add);
       this.furnish(town, add, grid);
       for (const a of it) { a.l = a.x0 - a.y1; a.r = a.x1 - a.y0; a.t = (a.x0 + a.y0) / 2 - a.h; a.b0 = (a.x1 + a.y1) / 2; a.m = (a.x0 + a.x1 + a.y0 + a.y1) / 2; const m = CROWN[a.shape]; if (m) { a.l -= m; a.r += m; } }
       this.sort();
       this.town = town;
       this.slots = new Int32Array(town.W * town.H).fill(-1);
+    }
+    // What stands on open places: goals, swings, tables, flags. A tree in the way is left out.
+    places(town, add) {
+      if (!TW) return;
+      const it = this.items;
+      for (const b of town.buildings) {
+        const mine = []; TW.fittings(b, (kind, x, y, o) => { const [rx, ry, h] = TW.SIZES[kind]; add(kind, x, y, h, rx, o); const a = it[it.length - 1]; a.y0 = y - ry; a.y1 = y + ry; a.place = true; mine.push(a); }, Iso.seats);
+        if (b.kind === 'futsal') for (const [axis, x, y, len] of [['x', b.x, b.y, b.w], ['y', b.x, b.y, b.h], ['y', b.x + b.w, b.y, b.h], ['x', b.x, b.y + b.h, b.w / 2 - 1], ['x', b.x + b.w / 2 + 1, b.y + b.h, b.w / 2 - 1]]) { const X = axis === 'x' ? len : 0, Y = axis === 'x' ? 0 : len; it.push({ art: 'fence', x, y, x0: x - (X ? 0 : 0.05), y0: y + (Y ? 0.06 : -0.05), x1: x + (X || 0.05), y1: y + (Y ? Y - 0.06 : 0.05), h: 1.1, kind: 'fence', thin: true, key: `fence|chain|${axis}|${len}`, box: [-Y - 0.4, -1.45, X + 0.4, (X + Y) / 2 + 0.35], draw: (g, e) => HM.fence(g, e, 'chain', axis, len) }); }
+        const near = b.kind === 'park' ? 1.8 : 0.35; // (nor right in front of the swings and the fountain)
+        if (mine.length) for (let i = it.length - 1; i >= 0; i--) { const a = it[i]; if (CROWN[a.shape] && !a.place && mine.some(m => a.x > m.x0 - 0.35 && a.x < m.x1 + near && a.y > m.y0 - 0.35 && a.y < m.y1 + near)) it.splice(i, 1); }
+      }
     }
     // Benches, bins, stalls and the like, between the street lamps, wherever the pavement is free.
     furnish(town, add, grid) {
@@ -332,6 +345,7 @@
       if (b.kind === 'forest') { g.beginPath(); g.roundRect(X - 8, Y - 8, W + 16, H + 16, 40); g.fillStyle = c; g.fill(); return; }
       edge(b.kind === 'park' || b.kind === 'golf' ? 24 : 4);
       if (b.kind === 'padi') { g.strokeStyle = '#7FA83A'; g.lineWidth = 1.5; for (let x = X + 10; x < X + W - 4; x += 9) { g.beginPath(); g.moveTo(x, Y + 4); g.lineTo(x, Y + H - 4); g.stroke(); } g.strokeStyle = '#C9B06A'; g.lineWidth = 3; g.beginPath(); g.moveTo(X + W / 2, Y); g.lineTo(X + W / 2, Y + H); g.moveTo(X, Y + H / 2); g.lineTo(X + W, Y + H / 2); g.stroke(); }
+      if (TW && (TW.OPEN.has(b.kind) || b.kind === 'mamak' || b.kind === 'hawker')) { TW.ground(g, b, L); return; }
       if (b.kind === 'padang') { g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 1.5; g.strokeRect(X + 12, Y + 10, W - 24, H - 20); g.beginPath(); g.arc(X + W / 2, Y + H / 2, Math.min(W, H) * 0.18, 0, TAU); g.moveTo(X + W / 2, Y + 10); g.lineTo(X + W / 2, Y + H - 10); g.stroke(); }
       if (b.kind === 'park') { g.strokeStyle = '#F4DDB4'; g.lineWidth = 7; g.beginPath(); g.ellipse(X + W / 2, Y + H / 2, W / 2 - 9, H / 2 - 10, 0, 0, TAU); g.stroke(); g.beginPath(); g.ellipse(X + W / 2, Y + H / 2, W * 0.2, H * 0.16, 0, 0, TAU); g.fillStyle = '#6EC3DB'; g.fill(); }
       if (b.kind === 'golf') { for (const [u, v] of [[0.25, 0.3], [0.7, 0.35], [0.45, 0.75]]) { g.beginPath(); g.ellipse(X + W * u, Y + H * v, 20, 13, 0, 0, TAU); g.fillStyle = '#B9EE8A'; g.fill(); g.beginPath(); g.ellipse(X + W * u + 24, Y + H * v + 8, 9, 6, 0, 0, TAU); g.fillStyle = '#F4DDB4'; g.fill(); } }
@@ -374,7 +388,7 @@
     shadows(g, town, see) {
       g.beginPath();
       for (const b of town.buildings) for (const a of boxes(b)) {
-        const h = Math.min(HM.has(b.kind) ? HM.eaves(b) : a.h, 8), sx = h * 0.5 * T, sy = -h * 0.28 * T, x0 = a.x0 * T, y0 = a.y0 * T, x1 = a.x1 * T, y1 = a.y1 * T;
+        const h = Math.min(ART(b.kind) ? ART(b.kind).eaves(b) : a.h, 8), sx = h * 0.5 * T, sy = -h * 0.28 * T, x0 = a.x0 * T, y0 = a.y0 * T, x1 = a.x1 * T, y1 = a.y1 * T;
         if (!see(x0, y0 + sy, x1 - x0 + sx, y1 - y0 - sy)) continue;
         g.moveTo(x0, y1); g.lineTo(x1, y1); g.lineTo(x1 + sx, y1 + sy); g.lineTo(x1 + sx, y0 + sy); g.lineTo(x0 + sx, y0 + sy); g.lineTo(x0, y0); g.closePath();
       }
@@ -542,12 +556,12 @@
         if (i === items.length) break;
         const a = items[i];
         if (a.r < x0 - 0.6 || a.l > x1 + 0.6 || a.b0 < y0 || a.t > y1 + 0.5) continue;
-        if (small && (a.kind === 'lamp' ? !night : a.prop || a.kind === 'stop' || a.kind === 'bush' || a.kind === 'hibiscus' || a.kind === 'yard')) continue; // far out: only what can be seen
+        if (small && (a.kind === 'lamp' ? !night : a.prop || (a.place && a.h < 2.5) || a.kind === 'stop' || a.kind === 'bush' || a.kind === 'hibiscus' || a.kind === 'yard')) continue; // far out: only what can be seen
         drawn++;
         if (a.art) { put(kit(a.key, a.box, a.draw, !a.thin), a.x - a.y, (a.x + a.y) / 2); continue; }
         if (a.shape && ST && ST.ART[a.shape]) {
-          const A = ST.ART[a.shape], v = a.kind === 'bush' ? hash(Math.round(a.x * 77 + a.y * 131)) % 6 : a.o.v || 0, o = { snow: look.snow, season: look.season, col: a.o.col, v };
-          put(kit(`st|${a.shape}|${a.o.col || ''}|${v}|${look.snow}|${look.season || ''}`, A[0], (c, l) => A[1](c, l, o)), a.x - a.y, (a.x + a.y) / 2);
+          const A = ST.ART[a.shape], v = a.kind === 'bush' ? hash(Math.round(a.x * 77 + a.y * 131)) % 6 : a.o.v || 0, o = { snow: look.snow, season: look.season, col: a.o.col, v, text: a.o.text };
+          put(kit(`st|${a.shape}|${a.o.col || ''}|${a.o.text || ''}|${v}|${look.snow}|${look.season || ''}`, A[0], (c, l) => A[1](c, l, o)), a.x - a.y, (a.x + a.y) / 2);
           if (a.kind === 'lamp' && w.gov && w.gov.campaign && !small) { const c = w.gov.campaign, p = this.toScreen(a.x * T, a.y * T, 2.3 * T); g.fillStyle = INK; g.fillRect(p.x * this.dpr - 0.03 * k, p.y * this.dpr - 0.03 * k, 0.76 * k, 0.48 * k); g.fillStyle = c[i % c.length].colour; g.fillRect(p.x * this.dpr, p.y * this.dpr, 0.7 * k, 0.42 * k); }
           continue;
         }
@@ -557,7 +571,7 @@
           continue;
         }
         const wd = a.x1 - a.x0, dp = a.y1 - a.y0, b = a.b, st = b ? BLOCK[b.kind] : ['#EBD9B0', '#FFF3DC', 0.65], seed = b ? b.id % 5 : 0;
-        const pic = b && HM.has(b.kind) ? kit(`${HM.key(b)}|${look.snow}`, HM.box(b), (c, l) => HM.draw(c, l, b, look.snow)) : spr.get(`${a.kind}|${wd}|${dp}|${b ? b.side || (b.doorBelow ? 's' : 'n') : ''}|${seed}|${look.snow}`, lv, [-dp - 0.2, -a.h - 0.2, wd + 0.2, (wd + dp) / 2 + 0.2], (c, l) => block(c, l, wd, dp, a.h, { wall: st[0], roof: st[1], side: b ? b.side || (b.doorBelow ? 's' : 'n') : '', seed, snow: look.snow, plain: !b || lv < 2 }));
+        const D = b && ART(b.kind), trade = b && b.kind === 'shoplot' ? this.trade(b) : '', pic = D ? kit(`${D.key(b, trade)}|${look.snow}`, D.box(b), (c, l) => D.draw(c, l, b, look.snow, trade)) : spr.get(`${a.kind}|${wd}|${dp}|${b ? b.side || (b.doorBelow ? 's' : 'n') : ''}|${seed}|${look.snow}`, lv, [-dp - 0.2, -a.h - 0.2, wd + 0.2, (wd + dp) / 2 + 0.2], (c, l) => block(c, l, wd, dp, a.h, { wall: st[0], roof: st[1], side: b ? b.side || (b.doorBelow ? 's' : 'n') : '', seed, snow: look.snow, plain: !b || lv < 2 }));
         const hides = sel && i >= sel.key && this.covers(a, su, sv);
         if (hides) g.globalAlpha = 0.3;
         put(pic, a.x0 - a.y0, (a.x0 + a.y0) / 2);
@@ -664,20 +678,20 @@
       return [f(u0, v0), f(u1, v0), f(u1, v1), f(u0, v1)];
     }
     // The shop's sign: who rents it now, in the colour of its trade.
+    trade(b) { const id = this.w.shoplotOwner[b.id], z = id === undefined ? null : this.w.biz[id]; return !z ? 'none' : ['restaurant', 'retail', 'workshop'].includes(z.type) ? z.type : 'other'; }
     sign(g, a, b, k) {
-      if (!b.side && !b.doorBelow) return; // its front faces away
       const w = this.w, id = w.shoplotOwner[b.id], biz = id === undefined ? null : w.biz[id], len = b.side === 'e' ? a.y1 - a.y0 : a.x1 - a.x0;
       const col = !biz ? '#C9BFA8' : biz.type === 'restaurant' ? '#b23a48' : biz.type === 'workshop' ? '#3d5a80' : biz.type === 'retail' ? '#2a9d8f' : '#6a4c93', q = this.wall(a, b, 0.15, len - 0.15, 1.95, 2.75);
       poly(g, q, col); g.strokeStyle = INK; g.lineWidth = Math.max(1, 0.04 * k); g.stroke();
       if (this.z < 1.1) return;
       const sg = LES.Countries.pack.town.signs, text = biz ? biz.name.toUpperCase() : (sg && sg.SEWA) || 'SEWA', sl = b.side === 'e' ? -0.5 : 0.5;
-      g.save(); g.setTransform(1, sl, 0, 1, q[3][0], q[3][1]); g.font = `600 ${0.42 * k}px Inter, sans-serif`; g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillStyle = '#FFF3DC';
+      g.save(); g.setTransform(1, sl, 0, 1, q[3][0], q[3][1]); g.font = `600 ${0.42 * k}px Inter, sans-serif`; g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillStyle = biz ? '#FFF3DC' : '#5B4636';
       g.fillText(text, (len - 0.3) / 2 * k, 0.42 * k, (len - 0.6) * k); g.restore();
     }
     // Festival lights along the front.
     lightsUp(g, e, a, b, fest, blink, k) {
       const len = b.side === 'e' ? a.y1 - a.y0 : a.x1 - a.x0, COL = { cny: ['#E8503A', '#FFC94D'], raya: ['#FFC94D', '#6CC24A'], deepavali: ['#D85C9A', '#FFC94D', '#4C93D9'], christmas: ['#E8503A', '#6CC24A', '#FFF3DC'] }[fest.id] || ['#E8503A', '#FFF3DC', '#4C93D9'], n = Math.floor(len / 0.6);
-      for (let i = 0; i < n; i++) { const q = this.wall(a, b, (i + 0.5) * len / n, 0, a.h - 0.25, 0)[0]; g.beginPath(); g.arc(q[0], q[1], (0.1 + ((i + blink) % 2) * 0.04) * k, 0, TAU); g.fillStyle = COL[(i + blink) % COL.length]; g.fill(); if (e) { e.beginPath(); e.arc(q[0] / 2, q[1] / 2, 0.09 * k, 0, TAU); e.fillStyle = g.fillStyle; e.fill(); e.globalAlpha = 0.3; e.beginPath(); e.arc(q[0] / 2, q[1] / 2, 0.24 * k, 0, TAU); e.fill(); e.globalAlpha = 1; } } // (they glow at night)
+      for (let i = 0; i < n; i++) { const q = this.wall(a, b, (i + 0.5) * len / n, 0, TW && TW.has(b.kind) ? TW.front(b) : a.h - 0.25, 0)[0]; g.beginPath(); g.arc(q[0], q[1], (0.08 + ((i + blink) % 2) * 0.03) * k, 0, TAU); g.fillStyle = COL[(i + blink) % COL.length]; g.fill(); if (e) { e.beginPath(); e.arc(q[0] / 2, q[1] / 2, 0.09 * k, 0, TAU); e.fillStyle = g.fillStyle; e.fill(); e.globalAlpha = 0.3; e.beginPath(); e.arc(q[0] / 2, q[1] / 2, 0.24 * k, 0, TAU); e.fill(); e.globalAlpha = 1; } } // (they glow at night)
     }
     outline(g, a, k) {
       const c = (x, y, h) => { const q = this.toScreen(x * T, y * T, h * T); return [q.x * this.dpr, q.y * this.dpr]; };

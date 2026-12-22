@@ -5737,6 +5737,26 @@
       const f1 = PE.figure(w, old, 30, null, 'walk', 'front', false, 1), f2 = PE.figure(w, old, 30, null, 'walk', 'front', false, 1), f3 = PE.figure(w, old, 30, 'office', 'walk', 'front', false, 1);
       check('A person keeps the same picture until something about them changes', f1.key === f2.key && f1.key !== f3.key);
     }
+    // Art batch C: shops, food, leisure, offices and money.
+    {
+      const TW = LES.IsoTown, V = 14, c = document.createElement('canvas'), q = c.getContext('2d', { willReadFrequently: true }), lamp = document.createElement('canvas').getContext('2d'), bad = [], seen = new Set();
+      const SIZE = { shoplot: [[4, 3]], mamak: [[5, 4]], hawker: [[7, 5]], mall: [[9, 6], [6, 9]], finedine: [[6, 4]], lounge: [[10, 4], [4, 10]], karaoke: [[6, 4]], cinema: [[6, 5]], bowling: [[6, 4]], spa: [[6, 4]], office: [[4, 10]], techhub: [[4, 10]], bank: [[4, 4], [3, 4]], bursa: [[7, 4]] };
+      for (const [kind, sizes] of Object.entries(SIZE)) for (const [bw, bh] of sizes) for (const side of ['s', 'e']) for (let id = 1; id < 400; id++) {
+        const turn = side === 'e' && !['mall', 'lounge', 'office', 'techhub'].includes(kind), b = { id, kind, side, x: 0, y: 0, w: turn ? bh : bw, h: turn ? bw : bh, label: 'Mamak' }, l = TW.look(b), key = `${kind}|${bw}|${side}|${l.v}|${l.c}`; if (seen.has(key)) continue; seen.add(key);
+        for (const trade of kind === 'shoplot' ? ['none', 'restaurant', 'retail', 'workshop', 'other'] : ['']) try {
+          const x = TW.box(b), W = c.width = Math.ceil((x[2] - x[0]) * V), H = c.height = Math.ceil((x[3] - x[1]) * V); q.setTransform(V, 0, 0, V, -x[0] * V, -x[1] * V); TW.draw(q, lamp, b, l.c === 1, trade);
+          const d = q.getImageData(0, 0, W, H).data; let ink = 0, rim = 0; for (let i = 0; i < W * H; i++) if (d[i * 4 + 3] > 40) { ink++; const u = i % W; if (!u || u === W - 1 || i < W || i >= W * (H - 1)) rim++; }
+          if (ink < W * H * 0.15 || rim) bad.push(`${key} ${trade}${rim ? ' is cut off' : ' is empty'}`);
+        } catch (err) { bad.push(`${key} ${trade}: ${err.message}`); }
+      }
+      check('Shops, food places, leisure and offices are drawn on both sides of a street, none cut off', new Set([...seen].map(k => k.split('|')[0])).size === 14 && !bad.length, bad.slice(0, 5).join(' | ') || `${seen.size} drawings`);
+      const shop = w.town.buildings.find(b => b.kind === 'shoplot'), own = w.shoplotOwner[shop.id], id = 'iso-test', key = () => TW.key(shop, r.trade(shop)); delete w.shoplotOwner[shop.id]; const empty = key(); w.shoplotOwner[shop.id] = id; w.biz[id] = { type: 'restaurant' }; const food = key(); w.biz[id] = { type: 'retail' }; const goods = key(); delete w.biz[id]; if (own === undefined) delete w.shoplotOwner[shop.id]; else w.shoplotOwner[shop.id] = own;
+      check('A shop front shows what is sold there, and is shuttered when it is to let', /none$/.test(empty) && new Set([empty, food, goods]).size === 3);
+      const things = r.scene.items.filter(a => a.place), park = w.town.buildings.find(b => b.kind === 'park' && b.w >= 6 && b.h >= 6), inPark = things.filter(a => a.x > park.x && a.x < park.x + park.w && a.y > park.y && a.y < park.y + park.h).map(a => a.shape);
+      check('The park has swings, a slide, a seesaw, a climbing frame, a sandpit and a fountain', ['swings', 'slide', 'seesaw', 'climb', 'sandpit', 'fountain'].every(k => inPark.includes(k)), inPark.join());
+      const clash = things.filter(a => r.scene.items.some(b => b !== a && b.b && a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0));
+      check('Goals, tables and playground things do not stand inside a building', things.length > 20 && !clash.length, `${things.length} things, ${clash.map(a => a.shape).join()}`);
+    }
     // Art batch A: the drawn homes, fences and yards.
     const HM = LES.IsoHomes, bad = [], looks = new Set(), cv = document.createElement('canvas'), g = cv.getContext('2d', { willReadFrequently: true }), dark = document.createElement('canvas').getContext('2d'), U = 14;
     for (const [kind, [bw, bh]] of Object.entries({ kampung: [3, 3], terrace: [12, 2], flat: [9, 5], condo: [9, 3], bungalow: [5, 4] })) for (const side of ['s', 'e']) for (let id = 1; id < 60; id++) {
