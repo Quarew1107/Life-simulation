@@ -1,50 +1,139 @@
-# Life Evolution Simulator — 2.5D Interactive Diorama & Curated World Upgrade Plan
+# 2.5D look and hand-made maps: the plan
 
-**Document Status:** Draft v2.0 (Updated with Visual Inspiration, Full Mechanics Impact Matrix & Nano Banana 3 Prompt Pack) — Awaiting Owner Approval  
-**Date:** December 18, 2026  
-**Target Architecture:** Plain JavaScript + HTML5 Canvas / Lightweight Zero-Dependency 2.5D (zero build step, `file://` compatible, 5 languages)  
-**Target Devices:** Desktop browsers + Mobile phones ≤ 5 years old (2021–2026+, 4 GB+ RAM, mid-tier GPU)
+**Status:** step 1 of 6, waiting for the owner's approval (Dec 22 2026). Branch `feature/25d-maps`, made from `playtest`.
+**The job:** (1) an angled 2.5D look; (2) 30 designed maps instead of random ones. Walking the character around is Phase 2,
+not in this job. The first draft of this file (by another AI) is in this branch's first commit; what was wrong in it is in section 8.
 
----
+## 1. Camera (recommended: isometric, turned 45 degrees)
 
-## 1. Visual Direction & Original Identity (Inspired by *Lepak City*)
-
-### What We Take as Visual Inspiration (from *Lepak City*)
-After inspecting `mylepakcity.com` and gameplay footage, the visual appeal comes from four clear qualities—and our upgrade will aim for a **more polished, higher-craft version** of this feel:
-1. **Elevated ~35°–40° Diorama Follow Camera:** An angled overhead third-person camera behind the player outdoors (showing pedestrian scale alongside wide curbed sidewalks, traffic lights, and streetlamps) and an angled dollhouse view indoors, giving real depth, skyline height, and grounded contact shadows rather than a flat grid.
-2. **Approachable Chibi Proportions (~1:2.2 head-to-body ratio):** Expressive oversized heads, clear hairstyles/hijab/songkok/caps, and distinct outfits (baju kurung, baju melayu, school uniforms, workwear, casual clothes) that read clearly at mobile screen sizes.
-3. **Lived-In Local Architecture & Street Life:** Recognisable landmarks, colourful local signage (*Mamak*, *Hawker*, *Clinic*, *Suria*-style malls, *Universiti*), central green park courtyards inside urban blocks, lakefront/coastal boardwalks, optional elevated transit/monorail spines in large cities, crosswalks, streetlamps, trees, and warm interior spaces (ceiling fans, menu boards, TVs, plastic chairs, cosy bedrooms).
-4. **Atmospheric Lighting & Clean Context Prompts:** Golden-hour dusk gradients, cool twilight nights with warm glowing windows and streetlamp pools, plus crisp on-screen interaction pills (`[E] Enter`, `Talk`, `Sit`) near doors and people.
-
-### What Makes *Life Evolution Simulator* Original & Distinct
-Unlike *Lepak City* (a real-time multiplayer hangout/PvP/job-grinding sandbox), *Life Evolution Simulator* keeps its **own distinctive identity as a deep, single-player, multi-generational life and town simulator**:
-- **Living Autonomous Town:** Every resident you pass on the street has their own finances (`w.ledger`), job, family tree, social ties, rival, ambitions, and life history—not scripted MMO NPCs.
-- **Generational Legacy (`Pl.bestHeir` & `w.player.chain`):** You live a character's whole life from birth/youth to old age, pass down wealth, homes, keepsakes, and family reputation, and seamlessly continue playing as your child or grandchild.
-- **Macro + Micro Time Control:** You can stroll down a street in real time to chat with a neighbour or visit a *mamak*, *and* zoom out at `Story` (`5d/s`) or `100d/s` to watch decades of town history, elections, economic booms, and town records unfold.
-- **4 Countries, 6 Town Styles, 5 Map Sizes:** Curated Malaysian, UK, US, and Chinese towns with culturally distinct architecture, laws, festivals, and careers.
-
----
-
-## 2. Executive Rendering & Architecture Decisions
-
-| Decision | Chosen Approach | Why (vs. Heavy 3D & Pure Flat 2D) |
+| | Isometric, turned 45 degrees (recommended) | Raised front view |
 |---|---|---|
-| **2.5D Projection Engine** | **2.5D Elevated Diorama** (Primary: **Zero-dependency WebGL2 Sprite-Card Diorama** or **Enhanced Elevated 3/4 Canvas 2D** fallback) | **Full 3D polygon meshes (Three.js)** risk thermal throttling, slow downloads, and `file://` asset complexity on 2021–2023 mid-range phones when 500–5,000+ residents exist. By rendering **high-craft 2.5D sprite/building cards from Nano Banana 3** on a ~38° tilted diorama plane (or elevated 3/4 oblique layers with Y-sorting), we achieve the exact *Lepak City / Animal Crossing* depth feel at **a fraction of the GPU/RAM cost**, while keeping `tools/art-import.py` and `.js` embedded atlases (`file://` safe). |
-| **Dual-Pace Time Bridge** | **Explore Mode (`1×`–`10×`) + Life-Sim Fast-Forward (`1d/s`–`MAX`)** | Prevents an 80-year life from taking 100 hours at walking speed. Walking/acting happens in Explore Mode; shifts, sleep, and multi-year pacing smoothly hand movement back to `posOf()`. |
-| **Curated Maps** | **30 Master Maps (6 Styles × 5 Sizes) + Automatic Country Skinning** | Replaces repetitive 14×11 random grids with iconic landmarks, plazas, curved rivers, and neighbourhoods while automatically adapting sprites/signs/trees across MY, UK, US, and CN. |
-| **Determinism & Fingerprints** | **Strict Watch-a-Town Isolation** | When `cfg.play === 'off'` (or legacy layouts), `World.step()`, `Actions`, and all stored fingerprints (`foundationTests`, `countryTests`) stay 100% untouched. |
+| Depth | Two walls and the roof of every building: clearly 2.5D | One wall and the roof. **Today's art is already drawn like this**, and it looks flat |
+| Streets | Both street directions get shop fronts | Streets running up the screen only show blank side walls |
+| Getting good pictures | Image models know "isometric game building" very well, so the angle should stay steadier (to be proven in step 2) | "Raised front view" drifts between flat and angled |
+| People | 2 drawn views (front, back), mirrored for the other 2 | 3 drawn views (front, back, side), mirrored for the fourth |
+| Inside view | The classic cutaway room with two back walls; furniture mirrors to face both ways | Room code stays closer to today's |
+| Cost | Inside view needs new room positions; the whole town looks like a diamond, so on a phone it is smaller when fully zoomed out | Less code, better fit on a tall phone |
 
-### Note on the Two 2.5D Rendering Implementations (Checked in Phase 1 Prototype)
-1. **Option 1 — Zero-Dependency WebGL2 2.5D Billboard Diorama (~300 lines, no Three.js):**
-   - Ground tiles (`tiles.js`) render onto a tilted perspective ground plane; buildings, trees, streetlamps, vehicles, and chibi characters render as upright alpha-tested/blended 2.5D billboard quads in depth order with angled sun shadows and additive lamp glow.
-   - Gives *true* ~38° perspective tilt and smooth zoom/orbit-lite feel (like *Octopath Traveler* / *Don't Starve* / *Lepak City* diorama) while drawing 1,000+ sprites in 1–2 GPU draw calls at 60 fps on any phone from 2021+.
-2. **Option 2 — Pure Canvas 2D Split-Layer Elevated 3/4 (Fallback if WebGL2 unavailable):**
-   - Uses standard 2D `<canvas>` with split ground vs. Y-sorted building fronts/roofs (`eaves`), parallax overhang, and cutaway interiors.
-   - **Recommendation:** Build the renderer behind a clean `LES.Render25D` interface with **WebGL2 Diorama** as primary (when supported—nearly 100% of 2021+ phones and desktops) and **Canvas 2D Split-Layer** as automatic fallback (and for `tests.html` headless verification).
+- **Angle:** true isometric: ground lines at 30 degrees, no perspective. We measure the style-test pictures and fix the exact number
+  before any real art. Buildings, furniture, people and the ground all use it.
+- **Phone:** the game opens on the town centre, not on the whole diamond. Countryside, hills or sea fill the corners.
+- **Tall buildings hiding people:** a building fades when the person you follow or select is behind it.
+- **Mirrored pictures** put the sunny side on the wrong wall. So most buildings are drawn for one direction, and only plain
+  ones are mirrored.
+
+## 2. How it is drawn
+
+- **Plain canvas, as now. Not WebGL** (the draft wanted WebGL). Signs in 5 languages, festivals, floods and map colours are all canvas
+  drawing; WebGL would mean building all that twice. Today's drawing takes about 1 to 5 ms a frame (headless Edge on this laptop, 756x386
+  view, 200 and 500 founders, zoom 1 and 2). We look at WebGL again only if a mid-range phone cannot hold 30 frames a second in step 3.
+- **The simulation keeps its flat map and coordinates.** One small module turns map positions into screen positions and back. Clicking,
+  hovering, following, zoom, the mini-map, map colours, night, weather and festivals all go through it.
+- **Two layers:** the ground (roads, grass, water) is painted once into tiles, as now. Everything with height (buildings, trees, lamps,
+  vehicles, people) is drawn from back to front every frame, so people can walk behind houses.
+- **Old look stays** behind a switch until the new one is finished, so the game is playable at every step.
+- Phones: map memory capped at about 64 MB (160 MB now) and screen sharpness at 2x.
+- Existing building plots (tile sizes) stay, so new pictures also fit the old maps in old saves.
+
+## 3. How the maps are made
+
+- **One text file per map**, `js/data/maps/<style>-<size>.js`, listing by position: river and coast, main road, high street, side streets,
+  districts, landmarks, trees and the plots kept free for growth, in the order they get built. No dice.
+- **Built from hand-designed neighbourhoods** (a shophouse row round a square, a riverside kampung, a flats estate with a playground...).
+  Small maps are placed building by building. A metropolis has about 1,450 buildings, so big maps combine neighbourhoods by hand. The check
+  refuses the same neighbourhood twice side by side.
+- **Reuse:** the Real town code already handles streets at any position, routes, junctions and buses. New: doors on side
+  streets too, always on one of the two walls the camera sees. (On today's maps 57 to 69% of doors face away from it.)
+- **Limits, honestly:** rivers and coasts can curve; roads run in two directions with bends and staggered junctions, not true curves.
+  The station stays on the west edge (trains and the 3-town map need it).
+- **Balance stays the same:** homes per price level within about 10% of today's map of the same size and style, and the same number of
+  schools, clinics, shops and growth plots. One fix: every map gets homes at every price level (today some kampung-sized styles have none
+  at one or two levels).
+- **Countries:** one layout, four sets of pictures and signs.
+
+| Size | Founders | Today's map (tiles, sample) | Buildings | Homes for | Growth plots |
+|---|---|---|---|---|---|
+| Kampung | up to 60 | 125 x 87 | 95 | 336 | 1 |
+| Pekan | 60 to 250 | 202 x 90 | 164 | 1,128 | 4 |
+| Bandar | 250 to 700 | 256 x 146 | 333 | 2,532 | 9 |
+| Bandaraya | 700 to 2,000 | 376 x 185 | 687 | 5,476 | 18 |
+| Metropolis | 2,000 to 5,000+ | 489 x 280 | 1,457 | 12,396 | 43 |
+
+(Mixed style, one Varied sample each.)
+
+**Automatic checks for every map:** no overlaps; nothing off the map or in water; every door reachable by road from the station; every
+building type and price level present; enough homes; doors on visible sides; no repeated neighbours; and a two-year run, save, load and
+continue. **Then the owner looks at it.**
+
+**The six styles, one idea each:** *mixed* - river town, padang and shophouse street at the bridge; *capital* - boulevard and monument
+roundabout; *industrial* - rail yard and docks, a green belt, workers' flats; *university* - campus green in the middle, cafe street;
+*resort* - curved bay, promenade, night market; *farming* - wide padi valley, market crossroads, small villages.
+
+## 4. What removing random maps does (nothing here changes before the owner says yes)
+
+| Part | What happens | Recommendation |
+|---|---|---|
+| Stored fingerprints | Safe: the tests ask for the old layouts by name, and that code stays, hidden | No change. One ordinary test ("Varied is the default") gets new wording |
+| Old saves | Safe: a save carries its own map | Keep the old map; give it the new look when that is finished |
+| Same seed, new game | A seed used before gives a different town, because homes and distances differ | Accept; one line in the news |
+| **Classic rules** | They ask for the Grid map today, and the game recognises "Classic" partly by that setting | Classic rules on a designed map; Grid only for tests and old saves. Cost: a player's Classic game no longer repeats the original engine's history exactly |
+| Lab | It re-runs your seed under other rules, today often on a *different* map too | Use the same map on both sides, a fairer comparison. For an old save, use that save's layout |
+| Challenges | Five of six use the 500-founder default (bandar), one uses 40 founders (kampung). Old codes still work, but on the new map | Accept; re-check that each challenge can be won |
+| 3-town region | Two towns with the same style and size would be identical. The defaults (mixed, industrial, resort) are fine | Setup shows a note and suggests another style |
+
+## 5. Pictures needed (estimates)
+
+One Nano Banana picture can hold 1 large building or 4 to 12 small things. Expect to throw some away: about 1.5 tries per good one.
+
+| Batch | Good pictures |
+|---|---|
+| Step 2: three style tests, then the style sheet | 4 |
+| Step 3 pilot (Malaysia): homes, shops and public buildings about 20; trees, street things and ground 5; vehicles 2; people, hair and uniforms 8 | about 35 |
+| UK, US and China buildings and street things | about 20 |
+| Landmarks for the six styles, sports and arts, farm and coast | about 12 |
+| Festivals, floods, building sites | about 5 |
+| Furniture and rooms (about 450 small pieces today, many can merge) | about 40 |
+| **Total** | **about 115 good ones, so roughly 170 tries** |
+
+- The pilot needs about 35, and only about 10 of them before it starts to look real. Until then: simple code-drawn blocks.
+- Until the furniture batch arrives, the inside view keeps its present pictures and angle. It works, but it will not match the town.
+- Faces in the side panel and photo album are portraits, not map art. They stay unless the owner wants them redone.
+
+## 6. Risks
+
+| Risk | What we do |
+|---|---|
+| Pictures differ in angle, size or light from batch to batch (the biggest risk) | Style sheet first; small batches; every picture measured; bad ones refused with a better prompt |
+| Mask colours come back smudged, so people cannot be recoloured | Test this in step 2, before choosing a style. Fallback: simpler people from code |
+| Slow on phones | Measure in step 3, before 29 more maps depend on it |
+| 30 maps is a lot of design work | Four maps approved first; small sizes next; random maps stay until all 30 are ready |
+| Clicking the wrong thing where buildings overlap | Click by the picture's shape, front-most first; tests for it |
+| Town life feels different on new maps | Same homes and services as today; compare a few seeds, old map against new |
+
+## 7. Order (stop for the owner after each)
+
+1. This plan.
+2. The owner says what was wrong with the last test pictures; 3 art directions with prompts; choose one; style sheet.
+3. Pilot: mixed pekan, Malaysia. Camera, map and placeholders first, pictures as they arrive. Screenshots by day, night, close, far and
+   on a phone, plus speed.
+4. University pekan, capital bandar, resort pekan.
+5. The other 26 maps, smallest first, with the picture batches.
+6. Take random maps out of the menus; make designed maps the default.
+
+Every step: targeted tests, the full suite, a HANDOFF entry, a commit. No push without asking. Phase 2 is not blocked: map files hold
+doors, streets and water, which walking will need.
+
+## 8. What was wrong in the first draft
+
+- **Map sizes were far too small:** its maps have about 40% of today's area (pekan 100 x 75 tiles; today 202 x 90). At the present plot sizes, today's number of homes would not fit.
+- It kept random maps in the menu; the owner wants them gone.
+- "60 frames a second on any phone" with WebGL was never measured.
+- It described an angled "front-three-quarter" view, which mixes two cameras. That may be one reason the test pictures did not work.
+- It started with a kampung; the pilot is now a pekan.
 
 ---
 
-## 3. Impact Matrix: How This Upgrade Affects Every Existing Game Mechanic
+## Appendix (Phase 2, NOT in this job): the original draft's impact matrix for walking the character around
 
 Adding 2.5D, direct character control, and curated maps touches almost every system in the game. Below is the exact integration plan for every existing module so nothing breaks or feels disconnected.
 
@@ -62,114 +151,3 @@ Adding 2.5D, direct character control, and curated maps touches almost every sys
 | **10. Seasons, Weather, Festivals & Disasters**<br>`seasons.js`, `festivals.js`, `floods.js`, `ambience.js` | Rain, snow, seasonal trees, Raya/CNY/Deepavali/Christmas/Gawai/Merdeka decorations, floods/tornadoes. | 2.5D lighting & particles enhance monsoon rain, festival lantern glow, and street market stalls; seasonal snow/foliage tints the 2.5D diorama tiles; flooded roads create visible water puddles/detours during disasters. |
 | **11. Regions (3 Towns), Challenges, Lab & Save/Load**<br>`region.js`, `challenges-ui.js`, `compare.js`, `save.js` | 3 connected towns; 6 challenge presets; Lab comparison; full object-graph JSON/gzip save. | Walking to the **Train Station / Gateway** lets the player travel to Town 2 / Town 3 (`app.selectTown`). `Save.encode/decode` preserves `w.player.pos` and `town.curatedId`. **Challenges, Lab, and Watch-a-Town** keep exact legacy math and stored fingerprints (`foundationTests`, `countryTests`). |
 | **12. UI Panels, Bottom Sheet, Audio & 5 Languages**<br>`shell.js`, `panels.js`, `sheet.js`, `album.js`, `audio.js`, `i18n/` | Right-hand side panel (desktop) / collapsible bottom sheet (mobile); 13 SFX + music; 5 languages. | HUD overlays (top-left player vitals/time, bottom-left mobile joystick, bottom-right context action button) sit cleanly over the canvas without colliding with `sheet.js`. Add footstep/door/horn SFX to `audio.js` and translate all new keys across `en`, `zh-Hans`, `ja`, `ko`, `es`. |
-
----
-
-## 4. Curated Hand-Crafted Maps (6 Styles × 5 Sizes = 30 Maps)
-
-Instead of random rectangular grids, each `(style, size)` combination gets **1 thoughtfully designed master map** (`js/data/maps/<style>-<size>.js`) that skins automatically across **Malaysia, UK, US, and China**.
-
-### The 5 Map Sizes
-- **`kampung`** (~70×55 tiles, ≤60 founders): Cohesive village heart, winding riverbend or coast, single main street, surrounding *padi*/fields/forest.
-- **`pekan`** (~100×75 tiles, 60–250 founders): Civic square, rail station plaza, 3–4 distinct neighbourhoods connected by a bridge, local high street.
-- **`bandar`** (~140×105 tiles, 250–700 founders): Multi-district city with downtown spine, waterfront/parkland, distinct suburban estates, industrial zone.
-- **`bandaraya`** (~200×140 tiles, 700–2,000 founders): Grand boulevard + ring road, river island/bay, university/civic campus, gated condos, outer villages.
-- **`metropolis`** (~270×195 tiles, 2,000–5,000+ founders): Multi-corridor skyline core, expressway/rail spine, port/industrial docklands, resort coast, satellite quarters.
-
-### The 6 Town Styles
-1. **`mixed`:** Balanced heartland — town square (*padang*/green) + town hall + shophouse high street, river bridge to housing estates, school/hospital campus, edge industry.
-2. **`capital`:** Business city — grand central roundabout monument, dense CBD/Bursa/Tech Hub tower boulevard, upscale hillside bungalows/condos, modern transit hub.
-3. **`industrial`:** Industry town — freight rail & depot spine, waterfront/edge factories and warehouses buffered by greenery from dense worker flats/terraces and lively hawker streets.
-4. **`university`:** University town — iconic central university quad, research centre, library, student cafés/bookshops, sports complex, wooded trails.
-5. **`resort`:** Resort town — sweeping coastline & boardwalk beach, lake/marina promenade, golf & country club hill, spa/fine dining strip, night market.
-6. **`farming`:** Farming town — broad river valley, patchwork *padi*/agricultural fields, winding rural lanes linking stilt kampung/village clusters and a central produce market.
-
-### Curated Map Format & Editor (`tools/map-editor.html`)
-- **Unified `town` Data Contract:** Every curated map compiles into the exact fields read by the engine (`buildings`, `byKind`, `kinds`, `homesByTier`, `lots`, `blocks`, `busLines`, `gateway`, plus new `roadGraph` and `nav` walkgrid).
-- **Curated Infill Growth (`LES.growTown`):** Empty `lot` slots carry intended district hints (e.g., `terrace`, `shoplot`, `condo`) so town expansion fills in naturally without ruining the composition.
-- **Developer Map Editor (`tools/map-editor.html`):** Visual HTML tool to paint curved rivers/coasts/roads, place rotated/tiered buildings, preview in MY/UK/US/CN skins, and validate **0 overlaps, 100% road connectivity, and target founder capacity** before exporting `js/data/maps/<style>-<size>.js`.
-- **Legacy Preservation:** Keep `Curated (Recommended)`, `Real town`, `Varied`, and `Classic grid` selectable in Setup → Advanced so all existing seeds and fingerprints stay intact.
-
----
-
-## 5. Mobile Performance Budget (Phones ≤ 5 Years Old)
-
-To guarantee smooth 30–60 fps play on a 2021–2026 mid-range phone (4–6 GB RAM) even in large towns:
-1. **Dynamic VRAM / Tile Cache Cap:** Detect touch/mobile or `navigator.deviceMemory <= 4` → cap `MapTiles` at **48–64 MB** (vs. 160 MB desktop) and clamp `devicePixelRatio` to **`<= 2`**.
-2. **Viewport Spatial Grid (`128 px` cells):** In `frame()`, only sort and submit buildings, trees, props, and `w.living` inside the visible camera frustum + margin.
-3. **3-Tier NPC Level of Detail (LOD):**
-   - *Close (`z >= 1.4`):* Full 2.5D chibi 16×24 (or 24×32) animated sprites with shadows & outfit masks.
-   - *Mid (`0.8 <= z < 1.4`):* Cached 8×12 sprites.
-   - *Far (`z < 0.8` or >1,500 visible):* Fast 3 px crisp dots (no alpha sprite overhead).
-4. **Zero Runtime Pixel Operations:** All palette snapping and mask repainting (`ArtPack.person()`) remain pre-cached offscreen; zero `getImageData()` calls inside the frame loop.
-5. **Ergonomic Touch Layout:** Virtual joystick (bottom-left) + context action pill (bottom-right) ≥48×48 px touch targets, dynamically positioned above the lowered 92 px mobile bottom sheet (`js/ui/sheet.js`).
-
----
-
-## 6. Phased Implementation Roadmap
-
-1. **Phase 0 — Nano Banana 3 Style Lock (Prompts Provided Below):**
-   - Generate the **Style Test** (3 images) and **Style Reference Sheet** (1 image) via your copy-paste prompts in Nano Banana 3; inspect & tune import pipeline (`tools/art-import.py`).
-2. **Phase 1 — 2.5D Renderer Core & Mobile Prototype:**
-   - Build `LES.Render25D` (WebGL2 Diorama primary + Canvas 2D Split-Layer fallback), adaptive mobile memory cap, spatial culling, cutaway interior zoom, and import the **2.5D Pilot Art Batch** (kampung home outside/inside + 6 directional chibi people). Benchmark FPS/RAM on mobile viewport (`390×844`) and desktop (`1366×768`).
-3. **Phase 2 — Direct Character Control & Simulation Bridge:**
-   - Implement `LES.NavMap` collision/doors, `w.player.pos`, desktop + mobile touch controls, **Dual-Pace Time Bridge**, `Pl.actNow()` immediate ledger-safe actions, proximity NPC/building prompts, and spatial life-moment triggers. Verify all Watch-a-Town fingerprints stay green.
-4. **Phase 3 — Curated Map Engine, Editor & 4-Map Pilot:**
-   - Implement `LES.CURATED_MAPS`, `roadGraph` A* routing, and `tools/map-editor.html`. Author and test 4 pilot maps (`mixed-kampung`, `university-pekan`, `capital-bandar`, `resort-pekan`) across MY/UK/US/CN.
-5. **Phase 4 — Full 30-Map Rollout & Complete 2.5D Art Replacement:**
-   - Roll out remaining 26 maps in size waves (`kampung`/`pekan` → `bandar` → `bandaraya` → `metropolis`) alongside the full Nano Banana 3 art packs (buildings, landmarks, interiors, portraits, vehicles, festivals).
-6. **Phase 5 — 5-Language i18n, Mobile Stress QA & Release:**
-   - Complete translations (`en`, `zh-Hans`, `ja`, `ko`, `es`), run `tools/i18n-check.py`, `tools/shot.py` UI-fit checks, and full `LES_TESTS.runAll()` (must report `0 failed`).
-
----
-
-## 7. Phase 0 Copy-Paste Prompts for Nano Banana 3 (Manual Generation)
-
-Save all downloaded PNGs from Phase 0 into:  
-`Idea/Art upgrade/phases/P0-style-test/`
-
-> **Why these rules are in the prompts:** Per our Dec 16 findings, we describe scenes purely in words (no screenshot attachments), lock an elevated ~40° 2.5D diorama angle with chibi proportions, and enforce clean flat `#FF00FF` magenta backgrounds (or true transparent PNGs) + exact mask colours for characters so `tools/art-import.py` and `js/render/artpack.js` can downscale and repaint every resident automatically.
-
-### Prompt 1 — Style Test: 2.5D Malaysian Kampung Home + Props (`p0-kampung-exterior.png`)
-```text
-Create a crisp stylized 2.5D diorama game asset sheet on a completely flat solid #FF00FF magenta background (no shadows on the magenta, no text, no labels, no grid lines).
-Style: Warm polished 2.5D pixel-influenced diorama art viewed from an elevated 40-degree overhead front-three-quarter angle (showing both the roof and full front wall with real vertical depth), soft warm top-left sunlight, clean dark warm brown 1px outer outline, crisp cel-shaded flat colour blocks (3 shades per surface, no noisy gradients or blur).
-Arrange 4 separate items cleanly with generous empty magenta space between them, left to right:
-1. A traditional Malaysian wooden kampung stilt house with a steep warm terracotta-brown pitched roof, wooden stairs at the front door, louvre windows with pale blue glass, and potted plants on the porch.
-2. A cosy Malaysian roadside mamak stall canopy with folded wooden tables, red/blue plastic stools, and a glowing warm menu board (no readable text, just clean icon shapes).
-3. A lush tropical rain tree with a layered rounded green canopy and warm brown trunk.
-4. A Malaysian streetlamp post with a warm cream lantern head and a dark green metal mailbox beside a small tropical hibiscus bush.
-```
-
-### Prompt 2 — Style Test: 2.5D Chibi Character Mask Template (`p0-chibi-person-mask.png`)
-```text
-Create a clean game character sprite sheet on a completely flat solid #FF00FF magenta background (no shadows on background, no text, no numbers, generous empty space between sprites).
-Style: Cute chibi proportions (~1:2.2 head-to-body ratio, oversized rounded head, short torso and limbs, crisp 1px dark warm brown #3B2A1D outline, clean flat shading with 3 tones per part, viewed from an elevated 40-degree top-down angle matching a 2.5D diorama game).
-IMPORTANT — Use EXACT solid mask colours so the game engine can recolour each resident dynamically:
-- Skin: pure reds (#FF8080 highlight, #FF0000 mid, #990000 shadow)
-- Hair: pure greens (#80FF80 highlight, #00CC00 mid, #006600 shadow)
-- Shirt / Top: pure blues (#8080FF highlight, #0000FF mid, #000099 shadow)
-- Pants / Skirt: pure yellows (#FFFF80 highlight, #E0E000 mid, #808000 shadow)
-- Shoes: pure cyans (#00FFFF mid, #008080 shadow)
-- Eyes: simple dark brown dots (#3B2A1D)
-
-Draw 2 rows of sprites in strict reading order:
-Row 1 (Adult, 4 poses): Front idle standing, Front walking step, Back idle standing, Side-right walking step.
-Row 2 (Headwear & Hair overlays, 4 heads matching the exact head size above, face in pure red skin mask): Short hair, Long hair, Malaysian tudung headscarf in pure orange mask (#FFC080 / #FF8000 / #994C00), and Songkok cap in pure orange mask (#FFC080 / #FF8000 / #994C00).
-```
-
-### Prompt 3 — Style Test: 2.5D Cutaway Home Interior (`p0-kampung-interior.png`)
-```text
-Create a game interior prop sheet on a completely flat solid #FF00FF magenta background (no background shadows, no text, no labels, wide gaps between items).
-Style: Warm polished 2.5D elevated 40-degree diorama art matching a cosy Southeast Asian home, crisp dark warm brown outline, warm top-left sunlight, clean flat shading (3 tones per material).
-Arrange 6 separate furniture pieces left to right:
-1. Double bed with a warm wooden headboard and cosy floral quilt.
-2. Wooden dining table with a red-and-white checkered cloth.
-3. Traditional rattan 3-seater sofa with bright patterned cushions.
-4. Kitchen stove counter with wok, kettle, and tiled backsplash.
-5. Modern retro-styled fridge with small magnets (no text).
-6. Standing oscillating electric fan and a small wooden bookshelf with colourful books and a potted plant.
-```
-
-### Prompt 4 — Master Style Reference Sheet (Run AFTER you approve Prompts 1–3)
-*(We will generate or lock this once you inspect Prompts 1–3 so the exact line weight, saturation, and camera tilt of the chosen winners become the permanent style anchor for all 30 curated maps and all art batches.)*
