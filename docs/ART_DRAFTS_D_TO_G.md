@@ -1,10 +1,18 @@
-# Drafts of batches D to G
+# Batches D to G: public places, sky, rooms and actions
 
-**Status:** drafts only (asked for by the owner, Dec 22 2026). **The game loads none of this.** Open `tools/iso-kit/drafts/index.html` to see everything.
+**Status:** in the game since Dec 23 2026 (2.5D view only; the old look stays the default). Open `tools/iso-kit/drafts/index.html` to see every drawing on one page.
 Style rules: `docs/STYLE_SHEET.md`. List: `docs/ART_ASSET_LIST.md`.
 
-## How the drafts are kept apart
-- Code: `tools/iso-kit/drafts/` (`base.js` = shared tools, then one file per batch). It reads the drawing kit in `js/render/`, but nothing in the game reads it.
+## Where the code is (`js/render/`)
+| File | What |
+|---|---|
+| `iso-draw.js` | Shared tools and the list of all drawings (`LES.IsoArt`) |
+| `iso-places.js` | D: public places. `LES.IsoPlaces` is what the map asks for |
+| `iso-sky.js`, `iso-air.js` | E: the drawings, and what puts them on the map (weather, light, festivals, flood, labels) |
+| `iso-rooms-home.js`, `-public.js`, `-sport.js`, `iso-acts.js` | F and G: furniture, floors, walls, and what people do |
+| `iso-room.js` | F and G in the game: turns a room plan of `room.js` / `public-room.js` into a tilted room with its real residents |
+
+The gallery page loads the same files, so there is only one copy of each drawing.
 - A drawing keeps the game's own short name (`home.bed_double`, `pub.judge`), so putting it in later is a matter of connecting names.
 - Every drawing has: its size on the floor in tiles, its picture box, a day drawing and its night lights. Buildings and furniture turn both ways.
 
@@ -27,7 +35,14 @@ Style rules: `docs/STYLE_SHEET.md`. List: `docs/ART_ASSET_LIST.md`.
 
 Checked: every name on the approved list for F and G is there, once each; all 543 drawings draw without errors, facing both
 ways, by day and by night, with nothing cut off; looked at close up and at phone size; every button of the gallery works.
-Not checked: how the drawings look together in a finished room or on a real map. That needs the game, so it comes with the approval.
+Looked at in the game (Dec 23 2026): every public room plan, homes in 4 countries, matches, the relief centre, day, night, snow, phone size.
+
+## Known limits
+- Ten kinds of place are still plain blocks: company headquarters, private school, private hospital, research centre, arena, swimming centre, tennis,
+  basketball court, arts centre and gaming cafe. They are in batch H. Their insides are done.
+- Homes in the UK, the USA and China have their own painted walls, but mostly the shared furniture. Their own pieces come with batches I to K.
+- Left out on purpose, no drawing yet: fireplace, radiator, coat hooks, kitchen island, rice cooker, baby shoes, badge.
+- Opening a room takes about 0.1 to 0.25 s the first time on a computer without a graphics chip; after that it is quick.
 
 ## Faults found in batches A, B and C (fixed Dec 22 2026, after the owner approved batch C)
 Seen by drawing every home, shop, vehicle, tree, street thing and outfit on its own, by day and by night, plus the real map.

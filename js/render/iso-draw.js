@@ -1,6 +1,8 @@
-// Drafts of art batches D to G (docs/ART_DRAFTS_D_TO_G.md): the shared tools. The game does not load this folder.
+// Storybook Ink, batches D to G (docs/ART_DRAFTS_D_TO_G.md): the shared tools and the list of all their drawings.
+// js/render/iso-places.js (D), iso-sky.js (E), iso-rooms-home.js (F), iso-rooms-public.js, iso-rooms-sport.js, iso-acts.js (G).
 //
-//   DR.add(batch, id, { w, d, h, group, draw(G, o), ground(G, o), night, wall, note })
+//   DR.add(batch, id, { w, d, h, group, draw(G, o), ground(G, o), parts, night, wall, note })
+// parts(w, d) = things that stand apart, so that people can walk between them: [{ at: [x0, y0, x1, y1, height], draw(G, o) }, ...]
 // w = size along the front, d = depth, h = height, in tiles; the front is the side y = d. G = a building frame of the kit (G.g, G.e).
 (function (LES) {
   'use strict';
@@ -8,19 +10,24 @@
   const { C, INK, IN, FINE, iso, mix, tones, rnd, trace, stroke, poly, line, form, limb, oval, cloud, cyl } = K, TAU = Math.PI * 2;
   const DARK = '#3E3648', GLASS = mix(C.sky, C.navy, 0.16), BLUE = '#4C93D9', ROSE = '#D85C9A', PLUM = '#7A5AA8', PAVE = '#E8DAC0', WOOD = C.timber, OAK = mix(C.timber, INK, 0.22), WHITE = '#FFFBF0', GOLD = '#E9B93C', BRASS = '#D9A93E', LAWN = '#7FD05B', WATER = '#6EC3DB';
   const hash = n => { n = Math.imul(n ^ (n >>> 16), 0x45d9f3b); n = Math.imul(n ^ (n >>> 16), 0x45d9f3b); return (n ^ (n >>> 16)) >>> 0; };
-  const list = [], DR = LES.Drafts = { list, by: {}, blind: document.createElement('canvas').getContext('2d') }; // blind = where lights go by day
+  const list = [], DR = LES.IsoArt = { list, by: {}, blind: document.createElement('canvas').getContext('2d') }; // blind = where lights go by day
   DR.add = (batch, id, o) => { const it = Object.assign({ batch, id, w: 1, d: 1, h: 1, pad: 0.35, opts: [{}] }, o); list.push(it); DR.by[id] = it; return it; };
   // The same drawing with other colours or another shape: DR.also('pub.arena_seats', 'pub.stadium_seats', { col: BLUE }).
   DR.also = (id, from, opt, more) => { const a = DR.by[from]; return DR.add((more && more.batch) || a.batch, id, Object.assign({}, a, { id, batch: (more && more.batch) || a.batch, from, opts: [Object.assign({}, a.opts[0], opt)] }, more)); };
   DR.box = (it, facing) => { if (it.box) return it.box; const R = facing === 'R', w = R ? it.d : it.w, d = R ? it.w : it.d, p = it.pad; return [-d - p, -it.h - p, w + p, (w + d) / 2 + p]; };
-  DR.draw = (g, e, it, o = {}) => { const G = K.frame(g, e || DR.blind, o.facing), q = Object.assign({}, it.opts[(o.v || 0) % it.opts.length], o); if (!e) G.e = null; HM.tools.snow(false); if (it.ground) it.ground(G, q); it.draw(G, q); };
+  DR.draw = (g, e, it, o = {}) => { const G = K.frame(g, e || DR.blind, o.facing), q = Object.assign({}, it.opts[(o.v || 0) % it.opts.length], o); if (!e) G.e = null; HM.tools.snow(false); if (it.ground) it.ground(G, q); if (it.parts) for (const p of DR.sorted(it.parts(it.w, it.d))) p.draw(G, q); if (it.draw) it.draw(G, q); };
+  DR.sorted = l => l.slice().sort((a, b) => a.at[0] + a.at[1] + a.at[2] + a.at[3] - b.at[0] - b.at[1] - b.at[2] - b.at[3]);
+  // Words on signs: the country's own (its pack), or English outside Malaysia. The Malaysian flag only flies in Malaysia.
+  const HOME = () => !LES.Countries || !LES.Countries.active || LES.Countries.active === 'my', WORDS = { MASJID: 'MOSQUE', GEREJA: 'CHURCH', PENDAFTARAN: 'RECEPTION', BAYAR: 'PAY', MINUMAN: 'DRINKS', SNEK: 'SNACKS', SUKAN: 'SPORTS', 'SELAMAT DATANG': 'WELCOME', NASI: 'RICE', TAMAT: 'THE END', RM: '$' };
+  const SG = t => { if (HOME()) return t; const s = LES.Countries.pack && LES.Countries.pack.town && LES.Countries.pack.town.signs; return (s && s[t]) || WORDS[t] || t; };
+  Object.assign(DR, { SG, flag: () => (HOME() ? 'my' : undefined) });
 
   // ---------------- Small shapes ----------------
   const ring = (u, v, r, n = 16, ry = r, a0 = 0) => Array.from({ length: n }, (_, i) => [u + Math.cos(a0 + i / n * TAU) * r, v + Math.sin(a0 + i / n * TAU) * ry]);
   const disc = (W, u, v, r, c, lw = FINE) => W.shape(ring(u, v, r), c, lw, true);
   const at = (G, x, y) => (G.L ? [x, y] : [y, x]);
   const wall = (G, face, a, b, at_, z = 0) => G.wall(face, a, b, at_, z);
-  const hollow = (W, G) => { const r = W.rect; const sh = W.shape, clear = c => typeof c === 'string' && c.startsWith('rgba'); W.rect = (u, v, w, h, c, lw, raw) => r(u, v, w, h, c, lw, raw || c === null || clear(c)); W.shape = (p, c, lw, smooth) => (clear(c) ? poly(G.g, p.map(q => { const t = W.pt(q[0], q[1]); return q[2] ? [t[0], t[1], 1] : t; }), c, lw === undefined ? IN : lw, smooth) : sh(p, c, lw, smooth)); return W; }; // ... and half-transparent glass keeps its colour on a shaded wall // a rect without a colour is just its outline
+  const hollow = (W, G) => { const r = W.rect; const sh = W.shape, clear = c => typeof c === 'string' && c.startsWith('rgba'); W.rect = (u, v, w, h, c, lw, raw) => r(u, v, w, h, c, lw, raw || c === null || clear(c)); W.shape = (p, c, lw, smooth) => (clear(c) ? poly(G.g, p.map(q => { const t = W.pt(q[0], q[1]); return q[2] ? [t[0], t[1], 1] : t; }), c, lw === undefined ? IN : lw, smooth) : sh(p, c, lw, smooth)); const tx = W.text; W.text = (t, ...r) => tx(SG(t), ...r); return W; }; // ... and half-transparent glass keeps its colour on a shaded wall // a rect without a colour is just its outline
   const front = (G, x0, x1, y, z = 0) => hollow(G.wall('front', x0, x1, y, z), G), side = (G, y0, y1, x, z = 0) => hollow(G.wall('side', y0, y1, x, z), G);
   const flat = (G, x0, y0, x1, y1, c, lw = FINE, z = 0) => poly(G.g, [G.p(x0, y0, z), G.p(x1, y0, z), G.p(x1, y1, z), G.p(x0, y1, z)], c, lw);
   const patch = (G, pts, c, lw = FINE, smooth, z = 0) => poly(G.g, pts.map(p => { const q = G.p(p[0], p[1], z); return p[2] ? [q[0], q[1], 1] : q; }), c, lw, smooth);
@@ -35,7 +42,7 @@
   const bar = (G, a, b, w = 0.05, c = C.steel, smooth) => { const p = (Array.isArray(a[0]) ? a : [a, b]).map(q => G.p(...q)); line(G.g, p, w + 0.035, INK, smooth); line(G.g, p, w, c, smooth); };
   const pick = (a, i) => a[((i % a.length) + a.length) % a.length];
   // Letters on a board that always fit; they glow at night.
-  function board(G, W, u, v, w, h, text, bg, fg = C.ivory, glowC = '#FFE9A8') { if (bg) W.rect(u, v, w, h, bg); const s = Math.min(h * 0.66, (w - 0.14) / (text.length * 0.66)); W.text(text, u + w / 2, v + h / 2, s, fg); if (G.e) W.text(text, u + w / 2, v + h / 2, s, glowC, G.e); }
+  function board(G, W, u, v, w, h, text, bg, fg = C.ivory, glowC = '#FFE9A8') { text = SG(text); if (bg) W.rect(u, v, w, h, bg); const s = Math.min(h * 0.66, (w - 0.14) / (text.length * 0.66)); W.text(text, u + w / 2, v + h / 2, s, fg); if (G.e) W.text(text, u + w / 2, v + h / 2, s, glowC, G.e); }
   function panes(W, u, v, w, h, cols, rows, o = {}) { W.rect(u, v, w, h, o.c || GLASS, IN); const a = w / cols, b = h / rows; for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) if (hash((o.seed || 1) * 131 + r * 17 + c * 7) % 100 < (o.lit === undefined ? 65 : o.lit)) W.light(W.quad(u + c * a + 0.02, v + r * b + 0.02, a - 0.04, b - 0.04), '#FFDD94'); W.shape([[u + 0.05, v + h * 0.55], [u + 0.05, v + h - 0.05], [u + a * 0.8, v + h - 0.05]], mix(o.c || GLASS, '#FFFFFF', 0.45), 0); for (let c = 1; c < cols; c++) W.line(u + c * a, v, u + c * a, v + h, o.bar || FINE, o.bar ? W.c(C.ivory) : undefined); for (let r = 1; r < rows; r++) W.line(u, v + r * b, u + w, v + r * b, o.bar || FINE, o.bar ? W.c(C.ivory) : undefined); }
   const wins = (W, n, v, w, h, o = {}) => { const m = o.m === undefined ? 0.3 : o.m, a = (W.len - 2 * m) / n; for (let i = 0; i < n; i++) if (!(o.skip || []).includes(i)) W.window(m + a * (i + 0.5) - w / 2, v, w, h, Object.assign({}, o, { off: o.off === undefined ? hash((o.seed || 1) * 37 + i * 11 + Math.round(v * 9)) % 3 === 0 : o.off })); };
   const doors = (W, u, w, h, c = GLASS, fr = DARK) => { W.rect(u - 0.07, 0, w + 0.14, h + 0.07, fr); W.rect(u, 0, w, h, c, FINE); W.light(W.quad(u, 0, w, h), '#FFD58A'); W.line(u + w / 2, 0, u + w / 2, h, IN, W.c(fr)); for (const k of [-0.07, 0.07]) W.line(u + w / 2 + k, h * 0.38, u + w / 2 + k, h * 0.6, 0.035, W.c(C.ivory)); };

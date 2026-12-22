@@ -1,6 +1,6 @@
 # Asset list, in build order
 
-**Status:** approved by the owner (Dec 22 2026). Nothing is built yet: the pilot starts only when the owner says so. Style rules: `docs/STYLE_SHEET.md`.
+**Status:** approved by the owner (Dec 22 2026). Batches A to G are in the game (Dec 23 2026; A to C approved, D to G waiting for the owner's look). H to L are not started. Style rules: `docs/STYLE_SHEET.md`.
 
 - **One entry = one drawing made by code.** Colours, night light, both street directions and zoom sizes come from the same drawing, so they are not
   counted again.
@@ -25,7 +25,7 @@
 | L | The last two styles | 13 | 5 |
 
 **The inside of buildings (decided):** F at the end of the pilot, so one full life (street and home) can be
-judged; G after step 4. Until then those rooms keep the old look.
+judged; G after step 4. **Changed Dec 22 2026:** the owner asked for D to G together, so G came in early.
 
 **Before batch A**, no art: the new camera, clicking, and the pilot map with simple blocks. This is where speed problems would show.
 

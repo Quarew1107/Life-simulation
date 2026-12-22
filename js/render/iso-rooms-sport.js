@@ -1,7 +1,7 @@
 // Batch G, part 2: factory and workshop, leisure, sport, arts and gaming.
 (function (LES) {
   'use strict';
-  const DR = LES.Drafts, K = globalThis.IsoKit, { C, INK, IN, FINE, mix, tones, trace, stroke, poly, line, form, oval, rnd } = K, TAU = Math.PI * 2;
+  const DR = LES.IsoArt, K = globalThis.IsoKit, { C, INK, IN, FINE, mix, tones, trace, stroke, poly, line, form, oval, rnd } = K, TAU = Math.PI * 2;
   const { DARK, BLUE, ROSE, PLUM, WOOD, OAK, WHITE, GOLD, BRASS, hash, ring, disc, front, side, flat, patch, onTop, path, post, tube, ball, glow, bar, pick, board, arch, crate, legs, tableAt, awning, put } = DR.T;
   const { CREAM, TEAK, HONEY, CHAR, soft, box, doorsOn, plantTop, pot, picture, chair, pillow, mug, tvFlat, screenPic, cup, stool, swivel, sofa, easel, gameDesk, shoeRack, schoolBag, sheet } = DR.T;
   const { SLATE, NAVYB, MINT, BRICK, P, dk, desk, paper, seats, bottles, rack, wreathOn, redCross } = DR.T;

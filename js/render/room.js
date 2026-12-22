@@ -571,6 +571,7 @@
   // Draw a planned room with its people onto the room canvas, then onto the map canvas, scaled to fit. `people`
   // are placed people ({ p, s, act, frame, x, y, key, view, mat, uniform }); `more` = people in the building not shown.
   R._render = function (r, g, b, plan, sig, people, scene, t, now, more) {
+    if (r.iso && LES.IsoRoom) return LES.IsoRoom.render(r, g, b, plan, sig, people, scene, t, now, more); // the 2.5D view has its own rooms
     const w = r.w, art = A(), hr = R.hour(t), W = plan.W, H = plan.H;
     const rc = r._roomCv && r._roomCv.width === W && r._roomCv.height === H ? r._roomCv : (r._roomCv = Object.assign(document.createElement('canvas'), { width: W, height: H }));
     const q = rc.getContext('2d'); q.imageSmoothingEnabled = false;
