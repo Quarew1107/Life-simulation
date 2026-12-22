@@ -22,15 +22,18 @@ tropical colours, cosy, more charming people, one matching set, not AI-looking. 
 The objects are drawn apart, not as one finished street, so that each can be measured, cut out and shrunk. We put them together into
 the same street afterwards.
 
+**Direction B was revised on Dec 22 2026** (owner's yes): straight walls, brighter colours, fewer inner lines. Claude's guess before any picture
+exists: B fits best, then A, then C.
+
 ## The three directions
 
 | | A. Toy Town | B. Storybook Ink | C. Tropical Pixel |
 |---|---|---|---|
-| Shape | Chunky, rounded | Hand-drawn, slightly wobbly | Straight, exact |
-| Lines | None | Bold brown ink, changing thickness | One pixel, darker shade of the object |
+| Shape | Chunky, rounded | Straight buildings, hand-drawn people and trees | Straight, exact |
+| Lines | None | Bold brown ink outside, few inside | One pixel, darker shade of the object |
 | Shading | Soft, matte | 2 flat tones, hard edge | 4 hard steps, cool shadows |
-| Colours | Sunny and creamy | Warm mustard, tomato, leaf green | Strong tropical, teal shadows |
-| Detail | Low | Medium | High |
+| Colours | Sunny and creamy | Sunny yellow, tomato, fresh green, turquoise | Strong tropical, teal shadows |
+| Detail | Low | Low to medium | High |
 
 ## Will the mask colours work?
 **Exact colours: no, expect them to be off.** Image models paint colours close to the ones asked for, not exact codes. `tools/art-import.py` moves
@@ -115,10 +118,10 @@ Picture shape 4:3, landscape.
 
 ## B. Storybook Ink
 
-A hand-drawn picture book: dark brown ink lines of changing thickness, slightly wobbly walls, and flat paint with one shadow tone. Medium detail in the places that matter, such as shutters and roof tiles. It is the most personal of the three.
+A hand-drawn picture book: bold dark brown ink outlines, straight walls, loosely drawn people and trees, and flat bright paint with one shadow tone. Few inner lines; detail only where it matters, such as shutters and roof tiles. It is the most personal of the three.
 
 - **Strengths:** Most character and charm, least like other games, and outlines keep people clear against any ground.
-- **Risks:** Lines can turn heavy or broken when shrunk. The wobble may also make it harder to keep a true angle across many batches.
+- **Risks:** Lines can turn heavy or broken when shrunk. The hand-drawn look may also make it harder to keep a true angle across many batches.
 - **Small on a phone:** Good if the outer line stays bold. Thin inner lines will vanish at small sizes.
 
 ### Prompt B1 -> `b1-scene.png`
@@ -144,9 +147,9 @@ CONSISTENT SCALE: all seven share one scale. If the adult is 1 unit tall, the gi
 PEOPLE: charming, friendly chibi figures. The head is about 40 percent of the height, with a clear hairstyle, two simple dark eyes and a small smile.
 
 STYLE:
-A hand-drawn picture-book illustration in ink and flat gouache paint. Confident dark brown ink outlines (#3B2A1D): thick round the outside of each object, thinner and fewer inside, with natural changes in thickness. Slightly uneven, hand-made contours, but the isometric angle stays exact. Flat opaque paint with exactly two tones per material: one light tone and one hard-edged shadow tone. Medium detail placed on purpose: shutter slats, a few rows of roof tiles, a few leaf clumps. No gradients, no soft shading, no paper texture.
+A hand-drawn picture-book illustration in ink and flat gouache paint. Confident dark brown ink outlines (#3B2A1D): one bold line round the outside of each object, and only a few thinner lines inside, where two surfaces meet. Buildings, the lamp and the road have straight, accurate edges that follow the isometric angle exactly. Only people, leaves and tree trunks have loose, hand-drawn contours. Flat opaque paint with exactly two tones per material: one light tone and one hard-edged shadow tone. Little detail, placed on purpose: simple shutters, three or four rows of roof tiles, a few big leaf clumps. Large areas stay plain. The mood is bright, sunny and cosy. No gradients, no soft shading, no paper texture.
 
-LIMITED COLOUR PALETTE: use only these colours and their light and shadow versions: warm ivory #FBEFD5, mustard #E9A93A, tomato red #D94F38, brick #A9482F, mango orange #F28C3A, banana-leaf green #5FA648, forest green #2E6B4A, sea teal #2A9D94, stone grey #9A9488, ink brown #3B2A1D. Window glass is always pale blue #A9D6E4. No pink, purple or magenta anywhere in the objects.
+LIMITED COLOUR PALETTE: use only these colours and their light and shadow versions: warm ivory #FFF3DC, sunny yellow #FFC94D, tomato red #E8503A, terracotta #C9573A, mango orange #FF9440, fresh leaf green #6CC24A, forest green #2E7D4F, turquoise #2EC4B6, stone grey #9A9488, ink brown #3B2A1D. Window glass is always pale blue #A9D6E4. No pink, purple or magenta anywhere in the objects.
 
 Clean silhouette for every object, easy to recognise when shrunk very small. Shapes are deliberate and tidy: no random clutter and no tiny decoration. No text, no letters, no numbers, no logos, no watermark, no labels, no frame, no grid lines.
 Picture shape 4:3, landscape.
@@ -177,7 +180,7 @@ EXACT COLOURS: these are not natural colours, and that is intended. Colour each 
 Skin is pure red, not pink, orange or natural skin. Each colour is a solid flat area with a hard edge. No gradients, no blended edges, no texture, no glow, no other colours.
 Draw a thin #3B2A1D line wherever two parts meet and all the way round each figure, so that red never touches blue and no part touches the magenta.
 
-SHAPE STYLE: hand-drawn picture-book people with a confident, slightly uneven dark outline, thicker on the outside. Flat fills with one hard-edged shadow shape per part.
+SHAPE STYLE: hand-drawn picture-book people with a confident hand-drawn dark outline, bold on the outside. Inside, draw lines only where two parts meet: no folds, pockets or stray strokes. Flat fills with one hard-edged shadow shape per part.
 
 Clean silhouette, consistent scale, limited colour palette (only the colours above). No text, no numbers, no logos, no watermark, no labels.
 Picture shape 4:3, landscape.
