@@ -55,8 +55,8 @@ Camera angle, scale, light direction, clean background, mask colours, and how it
 tint, and the brief above. All three side by side. If none is good enough, we write better prompts instead of settling.
 
 **Tools** (both take PNG or JPEG, and names without an ending):
-- `python -I tools/art-check.py "<folder>/a1-scene"` measures slope, scale, light and background.
-- `python -I tools/art-import.py tools/art/manifest-s2a.json "<folder>" "<output folder>"` cuts out the mask-colour people and reports missing
+- `python tools/art-check.py "<folder>/a1-scene"` measures slope, scale, light and background.
+- `python tools/art-import.py tools/art/manifest-s2a.json "<folder>" "<output folder>"` cuts out the mask-colour people and reports missing
   parts (`s2b`, `s2c` for the other directions).
 - JPEG pictures get their smudged edges cleaned first; PNG pictures are handled exactly as before. Checked on drawn test pictures (JPEG quality
   95, 85, 70), not yet on real ones: with dark lines between parts the sprites match the PNG exactly; without lines 96 to 98% of pixels do.

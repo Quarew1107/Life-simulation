@@ -1,6 +1,6 @@
 """Art import: turns ChatGPT's large pixel-art sheets into small, clean game sprites.
 
-Usage:  python -I tools/art-import.py <manifest.json> <folder with the pictures> <output folder> [--palette tools/art/palette.json] [--make-palette]
+Usage:  python tools/art-import.py <manifest.json> <folder with the pictures> <output folder> [--palette tools/art/palette.json] [--make-palette]
 
 For every sheet in the manifest it:
   1. removes the flat magenta background (and its pinkish fringe),

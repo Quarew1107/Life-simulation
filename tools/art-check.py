@@ -1,6 +1,6 @@
 """Measure a style-test scene picture (PNG or JPEG): is it isometric, evenly scaled, lit from the left, on clean magenta?
 
-Usage:  python -I tools/art-check.py <picture, with or without its ending> [items per row, default 2,5]
+Usage:  python tools/art-check.py <picture, with or without its ending> [items per row, default 2,5]
 
 The style test's order is assumed: kampung house, shophouse / rain tree, lamp, adult, girl, road. Edge colours are cleaned
 by art-import.py first, and edges are measured on a slightly blurred copy, so JPEG smudging does not move the answer.
