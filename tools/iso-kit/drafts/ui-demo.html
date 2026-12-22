@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<base href="../../../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Life Evolution Simulator</title>
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/skin.css">
+<link rel="stylesheet" href="css/themes.css">
+<script>/* the saved Appearance (theme, text size, colour-blind colours) before the first paint: js/ui/shell.js */ try { const L = JSON.parse(localStorage.getItem('les-look') || '{}'), h = document.documentElement; if (L.theme && L.theme !== 'dusk') h.dataset.theme = L.theme; if (L.size === 'large') h.dataset.size = 'large'; if (L.cb) h.dataset.cb = 'on'; } catch (e) { /* private window */ }</script>
+<link rel="stylesheet" href="tools/iso-kit/drafts/ui-storybook.css">
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div class="tb-left">
+      <div class="brand">
+        <div class="logo">LES</div>
+        <div class="brand-txt">
+          <div class="title" data-i18n="ui.appTitle">Life Evolution Simulator</div>
+          <div class="sub" id="town-sub">Bandar Rezeki · demo</div>
+        </div>
+      </div>
+      <div class="clock">
+        <div id="date-text">1 Jan Y1</div>
+        <div id="time-text" class="muted">06:00</div>
+      </div>
+      <div class="tb-status">
+        <div id="regime" class="badge">Normal economy</div>
+        <div id="mood" class="infl"></div>
+      </div>
+      <div id="scn-badge" class="hidden"></div>
+      <button id="play-badge" class="play-badge hidden" type="button"></button>
+      <div id="town-switch" class="hidden" role="group" aria-label="Town" data-i18n-aria="ui.aria.town"></div>
+    </div>
+    <div class="tb-mid">
+      <div id="speed" class="speed" role="group" aria-label="Simulation speed" data-i18n-aria="ui.aria.speed"></div>
+      <button id="btn-step" class="ghost" title="Advance one day (S)" data-i18n-title="ui.step.tip" data-i18n="ui.step">+1 day</button>
+    </div>
+    <div class="tb-right">
+      <button id="btn-report" class="ghost" data-icon="chart" title="Open the simulation report in a new tab" data-i18n-title="ui.report.tip" data-i18n-aria="ui.report"><span data-i18n="ui.report">Report</span></button>
+      <div class="menu-wrap" id="menu-wrap">
+        <button id="btn-menu" class="ghost" type="button" data-icon="menu" aria-haspopup="true" aria-expanded="false" aria-controls="menu-pop"><span data-i18n="menu.open">Menu</span></button>
+        <div id="menu-pop" class="pop hidden" role="menu">
+          <button id="btn-new" class="menu-item primary-item" role="menuitem" type="button" title="Create a new world" data-i18n-title="ui.new.tip"><span data-i18n="menu.new">New world</span></button>
+          <button id="btn-save" class="menu-item" role="menuitem" type="button" title="Save this world to a file (load it from the New world screen)" data-i18n-title="ui.save.tip"><span data-i18n="menu.save">Save this world</span></button>
+          <button id="btn-load" class="menu-item" role="menuitem" type="button"><span data-i18n="menu.load">Load a saved world</span></button>
+          <input type="file" id="menu-load-file" accept=".json,.gz,application/json,application/gzip" hidden>
+          <button id="btn-cast" class="menu-item" role="menuitem" type="button" title="Create your own person and add them to the town now (P). Your saved people are in the Leaders tab → ★ My cast." data-i18n-title="ui.cast.tip"><span data-i18n="menu.person">Add a person</span></button>
+          <div class="menu-row"><span data-i18n="menu.sound">Music and sound</span>
+            <div class="vol-wrap">
+              <button data-z="sound" id="btn-sound" type="button" title="Music &amp; sound effects (off by default)" aria-label="Sound" data-i18n-title="ui.sound.tip" data-i18n-aria="ui.sound" data-icon="volume-x"></button>
+              <div id="vol-pop" class="hidden">
+                <label title="Music volume" data-i18n-title="ui.vol.music">🎵<input type="range" id="vol-music" min="0" max="100" step="1" aria-label="Music volume" data-i18n-aria="ui.vol.music"></label>
+                <label title="Sound effects volume" data-i18n-title="ui.vol.sfx">🔔<input type="range" id="vol-sfx" min="0" max="100" step="1" aria-label="Sound effects volume" data-i18n-aria="ui.vol.sfx"></label>
+              </div>
+            </div>
+          </div>
+          <label class="menu-row"><span data-i18n="menu.lang">Language</span><select id="menu-lang"></select></label>
+          <button id="btn-look" class="menu-item" role="menuitem" type="button"><span data-i18n="menu.look">Appearance</span></button>
+          <button id="btn-tour" class="menu-item" role="menuitem" type="button"><span data-i18n="menu.help">How to play (short tour)</span></button>
+          <button id="btn-challenges" class="menu-item" role="menuitem" type="button"><span data-i18n="menu.challenges">Challenges</span></button>
+          <button id="btn-lab" class="menu-item" role="menuitem" type="button" title="Run this town again under other rules and compare (a tool for testing ideas)" data-i18n-title="menu.lab.tip"><span data-i18n="menu.lab">Lab: compare with other rules</span></button>
+        </div>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section id="map-wrap">
+      <canvas id="map" tabindex="0" aria-label="Town map. Click a person to inspect them." data-i18n-aria="ui.map.aria" title="Arrow keys move the map, + and - zoom, 0 fits the town" data-i18n-title="ui.map.keys"></canvas>
+      <div id="map-tools">
+        <div class="view-wrap">
+          <button id="btn-view" class="map-btn" type="button" data-icon="map" aria-haspopup="true" aria-expanded="false"><span data-i18n="view.open">View</span></button>
+          <div id="view-pop" class="pop hidden">
+            <label class="menu-row"><span data-i18n="view.overlay">Map colours</span><select id="overlay" title="Map overlay" aria-label="Map overlay" data-i18n-title="ui.overlay" data-i18n-aria="ui.overlay"></select></label>
+            <button data-z="director" id="btn-director" class="menu-item toggle" type="button" title="Director mode: the camera jumps to the most interesting moments" data-i18n-title="ui.director.tip"><span data-i18n="view.director">Camera follows the action</span></button>
+            <button data-z="room" id="btn-room" class="menu-item toggle" type="button" title="Inside view: while you follow someone who is at home, see inside their home" data-i18n-title="ui.room.tip"><span data-i18n="view.room">Inside view (homes)</span></button>
+            <button data-z="iso" id="btn-iso" class="menu-item toggle" type="button" title="See the town from an angle. A few places are still plain blocks; their drawings come later." data-i18n-title="view.iso.tip"><span data-i18n="view.iso">2.5D view (test)</span></button>
+            <button data-z="signs" id="btn-signs" class="menu-item toggle hidden" type="button" title="Name signs above the schools, banks, hospitals and other special buildings" data-i18n-title="view.signs.tip"><span data-i18n="view.signs">Building signs</span></button>
+            <button id="btn-postcard" class="menu-item" type="button" title="Save what the map shows now, with the town's name, year and headline numbers, as a picture" data-i18n-title="view.postcard.tip"><span data-i18n="view.postcard">Save a postcard</span></button>
+            <button id="btn-storycam" class="menu-item toggle" type="button" title="Big moments (a town record, your cast's wedding or death) slow the game briefly and the camera flies there" data-i18n-title="view.storycam.tip"><span data-i18n="view.storycam">Story moments</span></button>
+            <button id="btn-direct" class="menu-item toggle" type="button" title="Each New Year, choose one small thing for the town (a festival, a clinic day, a scholarship, a tax break). It changes the town, so the town is marked directed." data-i18n-title="view.direct.tip"><span data-i18n="view.direct">Director's yearly choice</span></button>
+            <button id="btn-yearcard" class="menu-item toggle" type="button" title="A short card each New Year about the year that ended" data-i18n-title="view.yearcard.tip"><span data-i18n="view.yearcard">Year in review</span></button>
+          </div>
+        </div>
+        <div class="zoom-wrap" role="group" aria-label="Zoom" data-i18n-aria="view.zoom">
+          <button data-z="in" class="map-btn" title="Zoom in" aria-label="Zoom in" data-i18n-title="ui.zoomIn" data-i18n-aria="ui.zoomIn" data-icon="plus"></button>
+          <button data-z="out" class="map-btn" title="Zoom out" aria-label="Zoom out" data-i18n-title="ui.zoomOut" data-i18n-aria="ui.zoomOut" data-icon="minus"></button>
+          <button data-z="fit" class="map-btn" title="Fit town" aria-label="Fit town" data-i18n-title="ui.fit" data-i18n-aria="ui.fit" data-icon="expand"></button>
+        </div>
+      </div>
+      <div id="goal" class="goal"></div>
+      <div id="toasts" aria-live="polite"></div>
+      <div id="tooltip" class="hidden"></div>
+      <div id="caption" class="hidden"></div>
+      <div id="room-note" class="hidden" data-i18n="ui.room.speed">Inside view resumes at 60× or slower</div>
+      <div id="map-hint" data-i18n="ui.mapHint">Click a person or building · drag to pan · scroll to zoom · Space to pause</div>
+    </section>
+    <aside id="side">
+      <nav id="tabs" aria-label="Sections" data-i18n-aria="ui.aria.sections">
+        <button data-tab="life" data-sec="life" data-icon="human" title="Play a Life: your character" data-i18n-title="sec.tip.life" class="hidden"><span data-i18n="life.tab">My life</span></button>
+        <button data-tab="person" data-sec="sel" data-icon="search" title="Whoever or whatever you clicked on the map" data-i18n-title="sec.tip.sel" class="active"><span data-i18n="sec.sel">Selected</span></button>
+        <button data-tab="leaders" data-sec="people" data-icon="users" title="Leaderboards, search and your saved characters" data-i18n-title="sec.tip.people"><span data-i18n="sec.people">People</span></button>
+        <button data-tab="stats" data-sec="town" data-icon="building" title="How the whole town is doing" data-i18n-title="sec.tip.town"><span data-i18n="sec.town">Town</span></button>
+        <button data-tab="feed" data-sec="news" data-icon="news" title="Everything that happens in town" data-i18n-title="sec.tip.news"><span data-i18n="sec.news">News</span></button>
+      </nav>
+      <div id="side-main">
+        <div id="sec-head"><h2 id="sec-title"></h2><button id="sec-help-btn" class="help-q" type="button" aria-expanded="false" title="What is this?" data-i18n-title="help.what" data-i18n-aria="help.what">?</button></div>
+        <p id="sec-help" class="sec-help hidden"></p>
+        <div id="subtabs" class="subtabs" role="tablist"></div>
+        <div id="town-kpis"><div id="kpis" class="kpis"></div></div>
+      <div id="tab-life" class="tab"></div>
+      <div id="tab-person" class="tab active"></div>
+      <div id="tab-leaders" class="tab">
+        <div class="tab-tools">
+          <input id="search" type="search" placeholder="Search people by name…" data-i18n-placeholder="ui.search" data-i18n-aria="ui.search" autocomplete="off">
+          <div class="seg wrap" id="lb-mode"><button data-mode="alive" class="on" title="Richest people alive now" data-i18n-title="ui.lb.alive.tip" data-i18n="ui.lb.alive">💰 Richest</button><button data-mode="all" title="Highest net worth ever reached" data-i18n-title="ui.lb.all.tip" data-i18n="ui.lb.all">All-time</button><button data-mode="poor" title="The 10 adults with the lowest net worth now (debts count against it)" data-i18n-title="ui.lb.poor.tip" data-i18n="ui.lb.poor">📉 Poorest</button><button data-mode="happy" title="Happiest adults" data-i18n-title="ui.lb.happy.tip" data-i18n="ui.lb.happy">😊 Happiest</button><button data-mode="family" title="Most children" data-i18n-title="ui.lb.family.tip" data-i18n="ui.lb.family">👪 Family</button><button data-mode="fit" title="Fittest: average strength, endurance and agility" data-i18n-title="ui.lb.fit.tip" data-i18n="ui.lb.fit">💪 Fittest</button><button data-mode="goals" title="Most life goals achieved" data-i18n-title="ui.lb.goals.tip" data-i18n="ui.lb.goals">🎯 Goals</button><button data-mode="cast" title="Your own characters: create them and follow their lives" data-i18n-title="ui.lb.cast.tip" data-i18n="ui.lb.cast">★ My cast</button><button data-mode="marks" title="People and families you bookmarked" data-i18n-title="ui.lb.marks.tip" data-i18n="ui.lb.marks">🔖 Bookmarks</button></div>
+        </div>
+        <div id="lb-list"></div>
+      </div>
+      <div id="tab-feed" class="tab">
+        <div class="tab-tools"><div class="seg wrap" id="feed-filter"></div><button class="ghost" id="btn-news" data-icon="news" title="The town newspaper: a front page every month" data-i18n-title="ui.news.tip"><span data-i18n="ui.news">Newspaper</span></button><button class="ghost" id="btn-years" title="Every year in review again" data-i18n-title="ui.years.tip"><span data-i18n="ui.years">Years</span></button></div>
+        <div id="feed-list"></div>
+      </div>
+      <div id="tab-place" class="tab"></div>
+      <div id="tab-stats" class="tab"></div>
+      <div id="tab-society" class="tab"></div>
+      <div id="tab-crime" class="tab"></div>
+      <div id="tab-gov" class="tab"></div>
+      </div>
+    </aside>
+  </main>
+</div>
+<div id="modal" class="modal hidden"><div class="modal-card" id="modal-card"></div></div>
+<div id="error-banner" class="hidden"></div>
+
+<script src="js/core/rng.js"></script>
+<script src="js/core/util.js"></script>
+<script src="js/core/i18n.js"></script>
+<script src="js/i18n/en.js"></script>
+<script src="js/i18n/en-moments.js"></script>
+<script src="js/data/countries/countries.js"></script>
+<script src="js/data/countries/my.js"></script>
+<script src="js/data/countries/uk.js"></script>
+<script src="js/data/countries/us.js"></script>
+<script src="js/data/countries/cn.js"></script>
+<script src="js/data/content.js"></script>
+<script src="js/data/params.js"></script>
+<script src="js/data/town.js"></script>
+<script src="js/data/town-real.js"></script>
+<script src="js/data/town-maps.js"></script>
+<script src="js/data/maps/mixed-pekan.js"></script>
+<script src="js/data/region-map.js"></script>
+<script src="js/sim/ledger.js"></script>
+<script src="js/sim/systems.js"></script>
+<script src="js/sim/person.js"></script>
+<script src="js/sim/market.js"></script>
+<script src="js/sim/actions.js"></script>
+<script src="js/sim/labour.js"></script>
+<script src="js/sim/finance.js"></script>
+<script src="js/sim/housing.js"></script>
+<script src="js/sim/bizstaff.js"></script>
+<script src="js/sim/sport.js"></script>
+<script src="js/sim/sport-career.js"></script>
+<script src="js/sim/sport-comp.js"></script>
+<script src="js/sim/seasons.js"></script>
+<script src="js/sim/festivals.js"></script>
+<script src="js/sim/floods.js"></script>
+<script src="js/sim/ties.js"></script>
+<script src="js/sim/talent.js"></script>
+<script src="js/sim/talent-scene.js"></script>
+<script src="js/sim/family.js"></script>
+<script src="js/sim/migration.js"></script>
+<script src="js/sim/goals.js"></script>
+<script src="js/sim/society.js"></script>
+<script src="js/sim/crime.js"></script>
+<script src="js/sim/government.js"></script>
+<script src="js/sim/china.js"></script>
+<script src="js/sim/news.js"></script>
+<script src="js/sim/god.js"></script>
+<script src="js/sim/records.js"></script>
+<script src="js/sim/yearbook.js"></script>
+<script src="js/sim/services.js"></script>
+<script src="js/sim/fiscal.js"></script>
+<script src="js/sim/council.js"></script>
+<script src="js/sim/scenarios.js"></script>
+<script src="js/sim/region.js"></script>
+<script src="js/sim/cast.js"></script>
+<script src="js/sim/player.js"></script>
+<script src="js/sim/player-child.js"></script>
+<script src="js/sim/player-teen.js"></script>
+<script src="js/sim/player-adult.js"></script>
+<script src="js/sim/player-family.js"></script>
+<script src="js/sim/player-society.js"></script>
+<script src="js/sim/player-wellbeing.js"></script>
+<script src="js/sim/player-senior.js"></script>
+<script src="js/sim/player-flow.js"></script>
+<script src="js/sim/player-catalog.js"></script>
+<script src="js/sim/player-moments-data.js"></script>
+<script src="js/sim/player-moments-more.js"></script>
+<script src="js/sim/player-moments.js"></script>
+<script src="js/sim/player-friends.js"></script>
+<script src="js/sim/player-couple.js"></script>
+<script src="js/sim/player-home.js"></script>
+<script src="js/sim/player-staff.js"></script>
+<script src="js/sim/player-sport.js"></script>
+<script src="js/sim/player-talent.js"></script>
+<script src="js/sim/player-festival.js"></script>
+<script src="js/sim/player-ties.js"></script>
+<script src="js/sim/player-politics.js"></script>
+<script src="js/sim/player-inside.js"></script>
+<script src="js/sim/player-move.js"></script>
+<script src="js/sim/player-talent-path.js"></script>
+<script src="js/sim/player-pressure.js"></script>
+<script src="js/sim/player-sport-city.js"></script>
+<script src="js/sim/player-sport-path.js"></script>
+<script src="js/sim/player-rival.js"></script>
+<script src="js/sim/world.js"></script>
+<script src="js/sim/save.js"></script>
+<script src="js/sim/calibration.js"></script>
+<script src="js/render/art.js"></script>
+<script src="js/render/sprites.js"></script>
+<script src="js/render/ambience.js"></script>
+<script src="js/render/tiles.js"></script>
+<script src="js/render/renderer.js"></script>
+<script src="js/render/iso-kit.js"></script>
+<script src="js/render/iso-homes.js"></script>
+<script src="js/render/iso-ground.js"></script>
+<script src="js/render/iso-people.js"></script>
+<script src="js/render/iso-street.js"></script>
+<script src="js/render/iso-town.js"></script>
+<script src="js/render/iso-draw.js"></script>
+<script src="js/render/iso-sky.js"></script>
+<script src="js/render/iso-places.js"></script>
+<script src="js/render/iso-rooms-home.js"></script>
+<script src="js/render/iso-rooms-public.js"></script>
+<script src="js/render/iso-rooms-sport.js"></script>
+<script src="js/render/iso-acts.js"></script>
+<script src="js/render/iso-air.js"></script>
+<script src="js/render/iso-size.js"></script>
+<script src="js/render/iso-ends.js"></script>
+<script src="js/render/iso-signs.js"></script>
+<script src="js/render/iso-room.js"></script>
+<script src="js/render/iso.js"></script>
+<script src="js/render/artpack.js"></script>
+<script src="js/render/room.js"></script>
+<script src="js/render/public-room.js"></script>
+<script src="js/render/portrait.js"></script>
+<script src="assets/art/art-P1A.js"></script>
+<script src="assets/art/art-P1B.js"></script>
+<script src="assets/art/art-P1B-R.js"></script>
+<script src="assets/art/art-P3.js"></script>
+<script src="assets/art/art-P4.js"></script>
+<script src="assets/art/art-PR.js"></script>
+<script src="assets/art/art-P5A.js"></script>
+<script src="assets/art/art-P5B.js"></script>
+<script src="assets/art/art-P6.js"></script>
+<script src="assets/art/art-P7.js"></script>
+<script src="assets/art/art-P8.js"></script>
+<script src="assets/art/art-P8R.js"></script>
+<script src="assets/art/art-P8B.js"></script>
+<script src="assets/art/art-P9.js"></script>
+<script src="assets/art/art-P10.js"></script>
+<script src="assets/art/art-P11.js"></script>
+<script src="js/render/region-view.js"></script>
+<script src="js/ui/icons.js"></script>
+<script src="js/ui/charts.js"></script>
+<script src="js/ui/panels.js"></script>
+<script src="js/ui/toasts.js"></script>
+<script src="js/ui/records-ui.js"></script>
+<script src="js/ui/yearbook-ui.js"></script>
+<script src="js/ui/health-ui.js"></script>
+<script src="js/ui/challenges-ui.js"></script>
+<script src="js/ui/postcard.js"></script>
+<script src="js/ui/places.js"></script>
+<script src="js/ui/report.js"></script>
+<script src="js/ui/news-ui.js"></script>
+<script src="js/ui/compare.js"></script>
+<script src="js/ui/minimap.js"></script>
+<script src="js/ui/spectator.js"></script>
+<script src="js/ui/extras.js"></script>
+<script src="js/ui/society-ui.js"></script>
+<script src="js/ui/ties-ui.js"></script>
+<script src="js/ui/talent-ui.js"></script>
+<script src="js/ui/crime-ui.js"></script>
+<script src="js/ui/gov-ui.js"></script>
+<script src="js/ui/audio.js"></script>
+<script src="js/ui/cast-ui.js"></script>
+<script src="js/ui/player-ui.js"></script>
+<script src="js/ui/album.js"></script>
+<script src="js/ui/life-story.js"></script>
+<script src="js/ui/life-planner.js"></script>
+<script src="js/ui/sheet.js"></script>
+<script src="js/ui/shell.js"></script>
+<script src="js/ui/setup.js"></script>
+<script src="tools/iso-kit/drafts/p-portraits.js"></script>
+<script src="tools/iso-kit/drafts/ui-storybook.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

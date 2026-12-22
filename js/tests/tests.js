@@ -5790,6 +5790,7 @@
     check('A map position turned into a screen position and back is the same place', off < 1e-6, `${off}`);
     r.z = 1;
     const miss = w.town.buildings.filter(b => { if (b.kind === 'rail' || b.kind === 'builtlot') return false; r.centerOn((b.x + b.w / 2) * 16, (b.y + b.h / 2) * 16, 1); for (let i = 0; i <= 16; i++) for (let j = 0; j <= 16; j++) { const s = r.toScreen((b.x + b.w * i / 16) * 16, (b.y + b.h * j / 16) * 16); for (const up of [0, 40, 80, 150]) if (r.pickBuilding(s.x, s.y - up) === b.id) return false; } return true; });
+    { const none = Object.keys(LES.UI.KIND_NAMES || {}).filter(k => !['rail', 'builtlot'].includes(k) && !LES.IsoHomes.has(k) && !LES.IsoTown.has(k) && !LES.IsoPlaces.has(k) && !LES.IsoPlaces.land({ kind: k }) && !LES.IsoTown.OPEN.has(k)); check('Every kind of place has its own drawing, none is a plain block', none.length === 0, none.join(',')); }
     check('Every building can be clicked', miss.length === 0, miss.map(b => b.kind).join(','));
     // Back to front: of two blocks that touch on the ground, the one nearer the camera is always drawn later.
     const B = r.scene.items.filter(a => a.b); let wrong = 0;

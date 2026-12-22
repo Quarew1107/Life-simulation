@@ -41,7 +41,7 @@
   // The boxes of one building, in tiles: food stalls leave the front half open for tables, a prison has a yard, ...
   function boxes(b) {
     const s = BLOCK[b.kind];
-    if (!s || (TW && TW.OPEN.has(b.kind))) return [];
+    if ((!s && !(PL && PL.has(b.kind))) || (TW && TW.OPEN.has(b.kind))) return [];
     if (PL && PL.has(b.kind)) { const [x0, y0, x1, y1, h] = PL.at(b); return [{ b, x0, y0, x1, y1, h, kind: b.kind, body: PL.body(b) }]; } // body: its walls, where the plot has a garden or a yard too
     let { x, y, w, h: d } = b;
     if (b.kind === 'mamak' || b.kind === 'hawker') { if (b.side === 'e') w -= 2; else d -= 2; }
