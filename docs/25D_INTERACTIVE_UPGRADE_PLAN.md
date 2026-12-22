@@ -1,12 +1,14 @@
 # 2.5D look and hand-made maps: the plan
 
-**Status:** step 1 approved (Dec 22 2026); step 2, the style test, is waiting for the owner's pictures (`docs/ART_STYLE_TEST.md`). Branch `feature/25d-maps`, made from `playtest`.
+**Status:** step 1 approved (Dec 22 2026). Step 2 changed the same day: **all art is drawn by Claude with code** (no Nano Banana, no Gemini, no pictures
+from the owner). The drawn sample is waiting for the owner's approval (`docs/ART_STYLE_TEST.md`). Branch `feature/25d-maps`, made from `playtest`.
 **The job:** (1) an angled 2.5D look; (2) 30 designed maps instead of random ones. Walking the character around is Phase 2,
 not in this job. The first draft of this file (by another AI) is in this branch's first commit; what was wrong in it is in section 8.
 
 ## Decided by the owner (Dec 22 2026)
 - Isometric camera, turned 45 degrees, 2:1, no perspective, for ground, buildings, furniture and people.
 - Plain canvas. WebGL only if the pilot cannot hold 30 frames a second on a mid-range phone.
+- **All art is drawn with code, in the Storybook Ink style** (one drawing kit, one palette, one ink line, one light, one scale). No external pictures.
 - Map sizes, automatic checks and limits as below.
 - Classic rules use a designed map; Grid only for tests and old saves. The Lab uses the same map on both sides.
 - Challenges use the new maps; re-check that each one can be won. The 3-town setup shows a note when two towns would get the same map.
@@ -18,17 +20,17 @@ not in this job. The first draft of this file (by another AI) is in this branch'
 |---|---|---|
 | Depth | Two walls and the roof of every building: clearly 2.5D | One wall and the roof. **Today's art is already drawn like this**, and it looks flat |
 | Streets | Both street directions get shop fronts | Streets running up the screen only show blank side walls |
-| Getting good pictures | Image models know "isometric game building" very well, so the angle should stay steadier (to be proven in step 2) | "Raised front view" drifts between flat and angled |
+| Getting good art | Drawn by code, so the angle is exact every time | Also exact, but looks flat |
 | People | 2 drawn views (front, back), mirrored for the other 2 | 3 drawn views (front, back, side), mirrored for the fourth |
 | Inside view | The classic cutaway room with two back walls; furniture mirrors to face both ways | Room code stays closer to today's |
 | Cost | Inside view needs new room positions; the whole town looks like a diamond, so on a phone it is smaller when fully zoomed out | Less code, better fit on a tall phone |
 
-- **Angle:** 2:1 isometric: ground lines rise 1 for every 2 across (about 26.5 degrees), no perspective. We measure the style-test pictures
-  against this before any real art. Buildings, furniture, people and the ground all use it.
+- **Angle:** 2:1 isometric: ground lines rise 1 for every 2 across (about 26.5 degrees), no perspective. The drawing kit works it out by formula,
+  so it cannot drift.
 - **Phone:** the game opens on the town centre, not on the whole diamond. Countryside, hills or sea fill the corners.
 - **Tall buildings hiding people:** a building fades when the person you follow or select is behind it.
-- **Mirrored pictures** put the sunny side on the wrong wall. So most buildings are drawn for one direction, and only plain
-  ones are mirrored.
+- **Never a simple mirror.** The kit turns the building plan itself for each street direction; walls take the right light and signs still read
+  left to right.
 
 ## 2. How it is drawn
 
@@ -89,30 +91,24 @@ roundabout; *industrial* - rail yard and docks, a green belt, workers' flats; *u
 | Challenges | Five of six use the 500-founder default (bandar), one uses 40 founders (kampung). Old codes still work, but on the new map | Accept; re-check that each challenge can be won |
 | 3-town region | Two towns with the same style and size would be identical. The defaults (mixed, industrial, resort) are fine | Setup shows a note and suggests another style |
 
-## 5. Pictures needed (estimates)
+## 5. How the art is made (changed Dec 22 2026)
 
-One Nano Banana picture can hold 1 large building or 4 to 12 small things. Expect to throw some away: about 1.5 tries per good one.
-
-| Batch | Good pictures |
-|---|---|
-| Step 2: three style tests, then the style sheet | 4 |
-| Step 3 pilot (Malaysia): homes, shops and public buildings about 20; trees, street things and ground 5; vehicles 2; people, hair and uniforms 8 | about 35 |
-| UK, US and China buildings and street things | about 20 |
-| Landmarks for the six styles, sports and arts, farm and coast | about 12 |
-| Festivals, floods, building sites | about 5 |
-| Furniture and rooms (about 450 small pieces today, many can merge) | about 40 |
-| **Total** | **about 115 good ones, so roughly 170 tries** |
-
-- The pilot needs about 35, and only about 10 of them before it starts to look real. Until then: simple code-drawn blocks.
-- Until the furniture batch arrives, the inside view keeps its present pictures and angle. It works, but it will not match the town.
-- Faces in the side panel and photo album are portraits, not map art. They stay unless the owner wants them redone.
+- One kit draws everything: `tools/iso-kit/iso-kit.js` for the sample; it moves into the game only when the pilot starts.
+- **Recommended: draw while the game loads and as things come into view, and keep the results as ready-made images in memory.** Not baked into
+  the art packs: baked pictures are fixed at one size (blurry or heavy at other zooms) and would need every resident's colours, seasons and
+  countries stored. The kit is one small script, so opening `index.html` directly keeps working.
+- Each zoom level gets its own sharp copy. Copies that are not on screen are thrown away first when memory runs short.
+- Residents are drawn straight in their own colours. The exact mask colours also work (`mask: true`), but soft edges blend, so repainting a
+  finished picture is worse than drawing it in the right colours.
+- The full asset list, in build order, comes with the style sheet once the sample is approved.
+- Faces in the side panel and photo album are portraits, not map art. They stay.
 
 ## 6. Risks
 
 | Risk | What we do |
 |---|---|
-| Pictures differ in angle, size or light from batch to batch (the biggest risk) | Style sheet first; small batches; every picture measured; bad ones refused with a better prompt |
-| Mask colours come back smudged, so people cannot be recoloured | Test this in step 2, before choosing a style. Fallback: simpler people from code |
+| Code-drawn things start to look alike or stiff over hundreds of assets (the biggest risk) | Style sheet first; small batches; every batch rendered, looked at and fixed before it is accepted |
+| Many residents need many drawn copies in memory | Draw on demand, keep only what is near the screen, share walk frames |
 | Slow on phones | Measure in step 3, before 29 more maps depend on it |
 | 30 maps is a lot of design work | Four maps approved first; small sizes next; random maps stay until all 30 are ready |
 | Clicking the wrong thing where buildings overlap | Click by the picture's shape, front-most first; tests for it |
@@ -121,11 +117,11 @@ One Nano Banana picture can hold 1 large building or 4 to 12 small things. Expec
 ## 7. Order (stop for the owner after each)
 
 1. This plan.
-2. The owner says what was wrong with the last test pictures; 3 art directions with prompts; choose one; style sheet.
-3. Pilot: mixed pekan, Malaysia. Camera, map and placeholders first, pictures as they arrive. Screenshots by day, night, close, far and
+2. A drawn sample street in Storybook Ink; the owner approves it; then the style sheet and the full asset list.
+3. Pilot: mixed pekan, Malaysia. Camera, map and simple blocks first, then the drawn art in batches. Screenshots by day, night, close, far and
    on a phone, plus speed.
 4. University pekan, capital bandar, resort pekan.
-5. The other 26 maps, smallest first, with the picture batches.
+5. The other 26 maps, smallest first, with the art batches.
 6. Take random maps out of the menus; make designed maps the default.
 
 Every step: targeted tests, the full suite, a HANDOFF entry, a commit. No push without asking. Phase 2 is not blocked: map files hold
