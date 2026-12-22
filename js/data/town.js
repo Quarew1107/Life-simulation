@@ -605,7 +605,7 @@
   };
 
   // ---- National names (buildings, scenery, map sizes, town types, descriptions) from the country pack ----
-  const BN = LES.TOWN_NAMES = {}, SCENERY_NAMES = LES.SCENERY_NAMES = {};
+  const BN = LES.BUILDING_NAMES = {}, SCENERY_NAMES = LES.SCENERY_NAMES = {};
   let BUS_LINE = '';
   LES.Countries.require('town.buildings', 'town.scenery', 'town.busLine', 'town.mapSizeNames', 'town.townTypeNames', 'town.kindInfo', 'town.townNames');
   LES.Countries.on('town', K => {

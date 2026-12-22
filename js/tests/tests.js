@@ -5671,6 +5671,13 @@
       for (const [k, x, y] of P.trees) { const X = Math.floor(x), Y = Math.floor(y), b = occ.get(Y * t.W + X); if (seg[Y * t.W + X] || wet(X, Y) || (b && b.kind !== 'padang' && b.kind !== 'lot')) bad.tree.push(`${k}@${x},${y}`); }
       const say = { overlap: 'no two buildings overlap and none leaves the map', road: 'nothing stands on a street', water: 'nothing stands in the river', place: 'every building is inside its neighbourhood', tree: 'no tree in a building, street or river', door: 'every door is on a south or east wall (the two the camera sees)', way: 'every building can be walked to from the station, along streets and paths', front: 'every front is wide enough for its doors, windows and sign' };
       for (const k in say) check(`${id}: ${say[k]}`, bad[k].length === 0, bad[k].slice(0, 4).join(' | '));
+      // (Owner, Dec 2026: the running track of a stadium was half under the pavement; and no two crossings close together.)
+      const pave = P.segs.filter(s => !s.lane).map(s => [s.x - 1, s.y - 1, s.x + (s.h ? s.len : s.rw) + 1, s.y + (s.h ? s.rw : s.len) + 1]), under = t.buildings.filter(b => b.kind !== 'rail' && pave.some(q => b.x < q[2] && b.x + b.w > q[0] && b.y < q[3] && b.y + b.h > q[1]));
+      check(`${id}: no plot reaches under a pavement`, under.length === 0, under.map(nm).join(' | '));
+      const cross = []; // crossings of three or more ways
+      for (const h of P.segs) if (h.h) for (const v of P.segs) if (!v.h && h.x < v.x + v.rw && h.x + h.len > v.x && v.y < h.y + h.rw && v.y + v.len > h.y) { const ways = (h.x < v.x) + (h.x + h.len > v.x + v.rw) + (v.y < h.y) + (v.y + v.len > h.y + h.rw); if (ways > 2) cross.push({ h, v, x0: v.x, y0: h.y, x1: v.x + v.rw, y1: h.y + h.rw }); }
+      const tight = []; cross.forEach((a, i) => { for (const c of cross.slice(i + 1)) { const gap = a.h === c.h ? Math.max(a.x0, c.x0) - Math.min(a.x1, c.x1) : a.v === c.v ? Math.max(a.y0, c.y0) - Math.min(a.y1, c.y1) : 99; if (gap < 10) tight.push(`${a.x0},${a.y0} and ${c.x0},${c.y0}: ${gap}`); } });
+      check(`${id}: at least ten tiles between two crossings on the same street`, cross.length > 10 && tight.length === 0, `${cross.length} crossings ${tight.join(' | ')}`);
       check(`${id}: the same map whatever the seed`, layoutKey(t) === layoutKey(LES.buildTown(size, 'another seed', 'designed', type)));
       // As many homes, jobs and shops as the towns made by the computer: nobody's life gets easier or harder by the choice of map.
       const V = ['v1', 'v2', 'v3', 'v4', 'v5', 'v6'].map(s => LES.buildTown(size, s, 'varied', type)), avg = (f, k) => V.reduce((s, v) => s + (count(v, f)[k] || 0), 0) / V.length;
@@ -5690,6 +5697,11 @@
     }
     const none = Object.assign({}, LES.DEFAULTS, { layout: 'designed', mapSize: 'metropolis' }), t2 = LES.buildTown('metropolis', 'n', 'designed', 'mixed');
     check('A size without a designed map yet gets Varied streets, and the setup says so', !t2.map && !t2.real && t2.buildings.length > 50 && LES.validateConfig(none).warnings.some(x => /designed map/.test(x)) && LES.validateConfig(none).blockers.length === 0);
+    // Names of places on screen (owner, Dec 2026: some began with a small letter): capitals in every country, no raw kind.
+    const small = /^(a|an|the|of|and|in|on|at|for|with|by|to|&)$/, low = [], raw = [];
+    for (const country of ['my', 'uk', 'us', 'cn']) { LES.Countries.ensure({ country }); for (const [z, l] of [['pekan', 'designed'], ['bandar', 'varied'], ['kota', 'varied']]) for (const b of LES.buildTown(z, 'names', l).buildings) { const n = LES.UI.placeName(b); if (n.split(/[\s\-/]+/).some((x, i) => /^[a-z]/.test(x) && (!i || !small.test(x)))) low.push(`${country} ${n}`); if (n.toLowerCase() === b.kind && !LES.UI.KIND_NAMES[b.kind]) raw.push(b.kind); if (LES.IsoSigns.SIGN[b.kind] && !b.label) raw.push(`${country} ${b.kind} has no name`); } }
+    LES.Countries.ensure(LES.DEFAULTS);
+    check('Every place name starts with a capital letter, in all four countries', low.length === 0 && raw.length === 0, [...new Set([...low, ...raw])].slice(0, 6).join(' | '));
   }
 
   // The 2.5D look, art batches D to G: public places, sky and festivals, the rooms and what people do in them.
@@ -5758,6 +5770,21 @@
     const h = w.hash();
     LES.Iso.turn(r, true); r.fit();
     check('The new look can be switched on while a town runs', r.iso && r.scene.items.length > 200 && r.scene.loops === 0, `${r.scene.items.length} standing things`);
+    // Bigger buildings, road ends and name signs (js/render/iso-size.js, iso-ends.js, iso-signs.js; owner, Dec 2026).
+    {
+      const S0 = r.scene, t = w.town, W = t.W, bx = b => { const f = S0.size.get(b.id) || { s: 1, ox: 0, oy: 0 }, q = LES.IsoSize.solid(b); return [f.ox + q[0] * f.s, f.oy + q[1] * f.s, f.ox + q[2] * f.s, f.oy + q[3] * f.s]; }, faults = [], houses = t.buildings.filter(b => S0.size.has(b.id));
+      for (const b of houses) { const q = bx(b), p = LES.IsoSize.solid(b); for (let y = Math.floor(q[1] + 0.01); y < q[3] - 0.01; y++) for (let x = Math.floor(q[0] + 0.01); x < q[2] - 0.01; x++) if ([1, 2, 4].includes(S0.grid[y * W + x]) && (x < p[0] || y < p[1] || x >= p[2] || y >= p[3])) faults.push(`${b.kind}@${b.x},${b.y} covers a street, a pavement or water`); }
+      for (let i = 0; i < houses.length; i++) for (let j = i + 1; j < houses.length; j++) { const a = bx(houses[i]), c = bx(houses[j]); if (Math.min(a[2], c[2]) - Math.max(a[0], c[0]) > 0.01 && Math.min(a[3], c[3]) - Math.max(a[1], c[1]) > 0.01) faults.push(`${houses[i].kind}+${houses[j].kind}`); }
+      check('Bigger buildings stay off the streets, the pavements, the water and each other', faults.length === 0, [...new Set(faults)].slice(0, 5).join(' | '));
+      const mean = f => { const l = t.buildings.filter(f).map(b => (S0.size.get(b.id) || { s: 1 }).s); return l.reduce((a, b) => a + b, 0) / l.length; }, sp = mean(b => LES.IsoSize.SPECIAL.has(b.kind)), no = mean(b => b.home && !b.decor);
+      check('Special buildings are drawn about a quarter bigger, homes about a tenth', sp > 1.18 && sp <= 1.2501 && no > 1.05 && no <= 1.1001, `special ${sp.toFixed(2)}, homes ${no.toFixed(2)}`);
+      const E = S0.ends, over = E.filter(q => q.R && t.buildings.some(b => { if (b.kind === 'builtlot' || b.kind === 'lot') return false; const dx = Math.max(b.x - q.cx, 0, q.cx - b.x - b.w), dy = Math.max(b.y - q.cy, 0, q.cy - b.y - b.h); return Math.hypot(dx, dy) < q.R + 0.7; }));
+      check('Every dead end has a turning circle or a closed kerb, and no circle covers a plot', E.length > 15 && over.length === 0 && E.every(q => q.R || S0.items.some(a => a.kind === 'end' && Math.abs((q.h ? a.x : a.y) - q.end) < 1)), `${E.length} ends, ${E.filter(q => q.R).length} circles`);
+      const SI = LES.IsoSigns, off0 = SI.off; SI.off = false; const lost = [...LES.IsoSize.SPECIAL].filter(k => !SI.SIGN[k]);
+      r.z = 0.9; let clash = 0, wrongId = 0, n = 0; for (const [x, y] of [[640, 640], [900, 1500], [1600, 1000]]) { r.centerOn(x, y, 1); r.frame(0.4, false, 900); const H = SI.hits.slice(); n += H.length; H.forEach((a, i) => { if (SI.at((a[0] + a[2]) / 2, (a[1] + a[3]) / 2) !== a[4]) wrongId++; for (const c of H.slice(i + 1)) if (a[0] < c[2] && a[2] > c[0] && a[1] < c[3] && a[3] > c[1]) clash++; }); }
+      check('Special buildings have a name sign; signs never cover each other and can be clicked', lost.length === 0 && n > 10 && clash === 0 && wrongId === 0, `${n} signs, ${clash} clashes, ${wrongId} wrong ${lost.join(',')}`);
+      SI.off = off0;
+    }
     let off = 0;
     for (const z of [0.4, 1, 3]) { r.z = z; r.centerOn(800, 700, 1); for (const [x, y] of [[0, 0], [1234, 567], [60, 2200]]) { const s = r.toScreen(x, y), m = r.toMap(s.x, s.y); off = Math.max(off, Math.abs(m.x - x), Math.abs(m.y - y)); } }
     check('A map position turned into a screen position and back is the same place', off < 1e-6, `${off}`);

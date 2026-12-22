@@ -1833,6 +1833,34 @@ LES.I18n.add('ja', {
   "g:Bus depot": "バス車庫",
   "g:Memorial garden": "記念庭園",
   "g:Town hall": "町役場",
+  "g:Railway": "鉄道",
+  "g:Office tower": "オフィスビル",
+  "g:Bank": "銀行",
+  "g:Stock exchange": "証券取引所",
+  "g:Mamak stall": "ママック屋台",
+  "g:Food centre": "フードセンター",
+  "g:College": "専門学校",
+  "g:Library": "図書館",
+  "g:Hospital": "病院",
+  "g:Stadium and gym": "スタジアムとジム",
+  "g:Building site": "工事現場",
+  "g:Welfare home": "福祉施設",
+  "g:Karaoke": "カラオケ",
+  "g:Futsal": "フットサル",
+  "g:Lounge": "ラウンジ",
+  "g:Mosque": "モスク",
+  "g:Chinese temple": "中国寺院",
+  "g:Hindu temple": "ヒンドゥー寺院",
+  "g:Church": "教会",
+  "g:Police cells": "留置場",
+  "g:Rehab centre": "更生施設",
+  "g:Playing field": "グラウンド",
+  "g:Padi field": "水田",
+  "g:Tennis courts": "テニスコート",
+  "g:Arena": "アリーナ",
+  "g:Swimming centre": "水泳センター",
+  "g:Arts centre": "アートセンター",
+  "g:Gaming cafe": "ゲーミングカフェ",
   "g:Private hospital": "私立病院",
   "g:Private school": "私立学校",
 });
@@ -2384,4 +2412,4 @@ LES.I18n.add("ja", {"view.postcard": "ポストカードを保存", "view.postca
 LES.I18n.add("ja", {"view.direct": "監督の年に一度の選択", "view.direct.tip": "新年ごとに町のために小さなことを一つ選びます（祭り、診療の日、奨学金、減税）。町が変わるので「監督した町」と記録されます。", "dir.title": "{year}年目：監督の選択", "dir.lead": "今年の町のために一つ選びましょう。町の金庫から支払われます。何も変えなくても構いません。", "dir.festival": "祭りに資金を出す", "dir.festival.tip": "みんな少し幸せに、ストレスも少し減ります。", "dir.clinic": "無料の診療の日", "dir.clinic.tip": "みんな少し健康になります。", "dir.scholarship": "奨学金", "dir.scholarship.tip": "町で一番貧しい10代（15歳以上）のための信託金。", "dir.taxbreak": "減税", "dir.taxbreak.tip": "大人全員に少しお金が戻ります。", "dir.cost": "金庫から{amt}", "dir.choose": "これを選ぶ", "dir.noMoney": "金庫のお金が足りません", "dir.none": "今年は何も変えない", "dir.mark": "何かを選ぶと町の歴史が変わり、「監督した町」（サンドボックス）と記録されます。", "dir.already": "この町はすでに「監督した町」です。", "dir.done": "監督の選択：{what}。次の日の始めに行われます。"}); // the director's yearly choice (Dec 2026)
 LES.I18n.add("ja", {"pace.slow": "ゆっくり", "pace.normal": "ふつう", "pace.story": "ストーリー", "pace.fast": "速い", "pace.max": "最速"}); // named paces (Dec 2026)
 LES.I18n.add("ja", {"pn.feed.more": "その他…", "sb.head": "サンドボックス：町が変わります"}); // news filters on phones, sandbox heading (Dec 2026)
-LES.I18n.add("ja", {"view.iso": "2.5D表示（テスト）", "view.iso.tip": "町を斜めから見ます。一部の場所はまだ簡単なブロックです。絵は後で加わります。"}); // the 2.5D look (Dec 2026)
+LES.I18n.add("ja", {"view.signs": "建物の看板", "view.signs.tip": "学校、銀行、病院など特別な建物の上に名前の看板を出します", "view.iso": "2.5D表示（テスト）", "view.iso.tip": "町を斜めから見ます。一部の場所はまだ簡単なブロックです。絵は後で加わります。"}); // the 2.5D look (Dec 2026)

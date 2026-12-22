@@ -452,6 +452,7 @@
   app.setIso = function (on, remember) {
     if (LES.Iso) LES.Iso.turn(app.renderer, on);
     $('btn-iso').classList.toggle('on', !!app.renderer.iso);
+    $('btn-signs').classList.toggle('hidden', !app.renderer.iso); $('btn-signs').classList.toggle('on', LES.IsoSigns.on()); // the name signs belong to the 2.5D look
     if (remember) try { localStorage.setItem('les-iso', on ? '1' : '0'); } catch (e) { /* private window */ }
   };
   app.isoChoice = () => { try { return localStorage.getItem('les-iso'); } catch (e) { return null; } };
@@ -570,6 +571,7 @@
       const b = e.target.closest('button'); if (!b || !b.dataset.z) return; // (the View button opens its menu: js/ui/shell.js)
       if (b.dataset.z === 'sound') { app.toggleSound(); return; }
       if (b.dataset.z === 'iso') { app.setIso(!r.iso, true); return; } // the 2.5D look on/off (remembered)
+      if (b.dataset.z === 'signs') { LES.IsoSigns.set(!LES.IsoSigns.on()); b.classList.toggle('on', LES.IsoSigns.on()); return; } // name signs over the buildings
       if (b.dataset.z === 'room') { // inside view on/off (remembered); turning it on follows the selected person
         r.roomOn = !r.roomOn;
         b.classList.toggle('on', r.roomOn);

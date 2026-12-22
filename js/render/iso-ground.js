@@ -101,12 +101,13 @@
     g.strokeStyle = '#C9A777'; g.lineWidth = 0.35; g.beginPath(); for (let i = 0; i <= n; i++) { g.moveTo(x + i * 8, y); g.lineTo(x + i * 8, y + h); } for (let j = 0; j <= m; j++) { g.moveTo(x, y + j * 8); g.lineTo(x + w, y + j * 8); } g.stroke();
   };
   // Marks on a street (flat space): the shaded edge, manholes, cracks, puddles, a speed bump on small lanes.
-  G.street = function (g, q, lane, s, KB) {
+  G.street = function (g, q, lane, s, KB, ends) {
     const len = q.h ? q.w : q.h2, w = (q.rw || 2) * T, R = (a, c, l, d, col) => { g.fillStyle = col; q.h ? g.fillRect(q.x + a, q.y + c, l, d) : g.fillRect(q.x + c, q.y + a, d, l); };
     R(0, -KB, len, 3.6, lane ? 'rgba(84,54,107,.13)' : 'rgba(84,54,107,.24)');
     if (s < 0.45) return;
     for (let a = 26; a < len - 20; a += 58) {
-      const k = hash(Math.round(q.x + q.y * 3 + a)), u = a + k % 24, c = 6 + (k >>> 6) % Math.max(1, w - 12), P = (du, dc) => (q.h ? [q.x + u + du, q.y + c + dc] : [q.x + c + dc, q.y + u + du]);
+      const k = hash(Math.round(q.x + q.y * 3 + a)), u = a + k % 24, c = 6 + (k >>> 6) % Math.max(1, w - 12), P = (du, dc) => (q.h ? [q.x + u + du, q.y + c + dc] : [q.x + c + dc, q.y + u + du]), here = P(0, 0);
+      if (ends && ends.some(e => e.R && Math.hypot(here[0] / T - e.cx, here[1] / T - e.cy) < e.R)) continue; // (nothing under the green island of a turning circle)
       if (k % 3 === 0) { const p = P(0, 0); g.beginPath(); g.arc(p[0], p[1], 3.6, 0, TAU); g.fillStyle = '#7D838B'; g.fill(); g.strokeStyle = INK; g.lineWidth = 0.6; g.stroke(); g.beginPath(); g.arc(p[0], p[1], 2, 0, TAU); g.lineWidth = 0.4; g.stroke(); }
       else if (k % 3 === 1) { g.beginPath(); for (const v of [[0, 0], [4, 2], [7, 0.5], [11, 3]]) g.lineTo(...P(v[0], v[1])); g.moveTo(...P(4, 2)); g.lineTo(...P(5, 5)); g.strokeStyle = 'rgba(59,42,29,.5)'; g.lineWidth = 0.6; g.stroke(); }
       else if (lane) { const p = P(0, 0); g.beginPath(); g.ellipse(p[0], p[1], 7, 4.5, 0.4, 0, TAU); g.fillStyle = '#8FC4D6'; g.fill(); g.strokeStyle = 'rgba(59,42,29,.6)'; g.lineWidth = 0.5; g.stroke(); g.beginPath(); g.ellipse(p[0] - 1.5, p[1] - 1, 3, 1.4, 0.4, 0, TAU); g.fillStyle = 'rgba(255,255,255,.5)'; g.fill(); }

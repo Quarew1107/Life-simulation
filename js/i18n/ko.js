@@ -1833,6 +1833,34 @@ LES.I18n.add('ko', {
   "g:Bus depot": "버스 차고지",
   "g:Memorial garden": "추모 정원",
   "g:Town hall": "마을회관",
+  "g:Railway": "철도",
+  "g:Office tower": "오피스 빌딩",
+  "g:Bank": "은행",
+  "g:Stock exchange": "증권거래소",
+  "g:Mamak stall": "마막 노점",
+  "g:Food centre": "푸드 센터",
+  "g:College": "전문대학",
+  "g:Library": "도서관",
+  "g:Hospital": "병원",
+  "g:Stadium and gym": "경기장과 체육관",
+  "g:Building site": "공사장",
+  "g:Welfare home": "복지관",
+  "g:Karaoke": "노래방",
+  "g:Futsal": "풋살",
+  "g:Lounge": "라운지",
+  "g:Mosque": "모스크",
+  "g:Chinese temple": "중국 사원",
+  "g:Hindu temple": "힌두 사원",
+  "g:Church": "교회",
+  "g:Police cells": "유치장",
+  "g:Rehab centre": "재활원",
+  "g:Playing field": "잔디 운동장",
+  "g:Padi field": "논",
+  "g:Tennis courts": "테니스장",
+  "g:Arena": "아레나",
+  "g:Swimming centre": "수영장",
+  "g:Arts centre": "아트센터",
+  "g:Gaming cafe": "PC방",
   "g:Private hospital": "사립병원",
   "g:Private school": "사립학교",
 });
@@ -2384,4 +2412,4 @@ LES.I18n.add("ko", {"view.postcard": "엽서 저장", "view.postcard.tip": "지�
 LES.I18n.add("ko", {"view.direct": "감독의 연간 선택", "view.direct.tip": "새해마다 마을을 위해 작은 일 하나를 고릅니다(축제, 진료의 날, 장학금, 감세). 마을이 바뀌므로 '감독한 마을'로 표시됩니다.", "dir.title": "{year}년 차: 감독의 선택", "dir.lead": "올해 마을을 위해 하나를 고르세요. 마을 금고에서 지불합니다. 아무것도 바꾸지 않아도 됩니다.", "dir.festival": "축제 후원", "dir.festival.tip": "모두 조금 더 행복하고 스트레스가 줄어듭니다.", "dir.clinic": "무료 진료의 날", "dir.clinic.tip": "모두 조금 더 건강해집니다.", "dir.scholarship": "장학금", "dir.scholarship.tip": "마을에서 가장 가난한 청소년(15세 이상)을 위한 신탁금.", "dir.taxbreak": "감세", "dir.taxbreak.tip": "모든 성인에게 돈이 조금 돌아갑니다.", "dir.cost": "금고에서 {amt}", "dir.choose": "이것으로", "dir.noMoney": "금고에 돈이 부족합니다", "dir.none": "올해는 아무것도 바꾸지 않기", "dir.mark": "무엇이든 고르면 마을의 역사가 바뀌어 '감독한 마을'(샌드박스)로 표시됩니다.", "dir.already": "이 마을은 이미 '감독한 마을'입니다.", "dir.done": "감독의 선택: {what}. 다음 날이 시작될 때 일어납니다."}); // the director's yearly choice (Dec 2026)
 LES.I18n.add("ko", {"pace.slow": "느리게", "pace.normal": "보통", "pace.story": "이야기", "pace.fast": "빠르게", "pace.max": "최대"}); // named paces (Dec 2026)
 LES.I18n.add("ko", {"pn.feed.more": "더보기…", "sb.head": "샌드박스: 마을이 바뀝니다"}); // news filters on phones, sandbox heading (Dec 2026)
-LES.I18n.add("ko", {"view.iso": "2.5D 보기(시험)", "view.iso.tip": "마을을 비스듬히 봅니다. 일부 장소는 아직 단순한 블록이며 그림은 나중에 추가됩니다."}); // the 2.5D look (Dec 2026)
+LES.I18n.add("ko", {"view.signs": "건물 이름표", "view.signs.tip": "학교, 은행, 병원 같은 특별한 건물 위에 이름표를 보여 줍니다", "view.iso": "2.5D 보기(시험)", "view.iso.tip": "마을을 비스듬히 봅니다. 일부 장소는 아직 단순한 블록이며 그림은 나중에 추가됩니다."}); // the 2.5D look (Dec 2026)

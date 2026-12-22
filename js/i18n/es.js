@@ -1833,6 +1833,34 @@ LES.I18n.add('es', {
   "g:Bus depot": "Estación de autobuses",
   "g:Memorial garden": "Jardín conmemorativo",
   "g:Town hall": "Ayuntamiento",
+  "g:Railway": "Ferrocarril",
+  "g:Office tower": "Torre de oficinas",
+  "g:Bank": "Banco",
+  "g:Stock exchange": "Bolsa de valores",
+  "g:Mamak stall": "Puesto mamak",
+  "g:Food centre": "Centro de comidas",
+  "g:College": "Instituto superior",
+  "g:Library": "Biblioteca",
+  "g:Hospital": "Hospital",
+  "g:Stadium and gym": "Estadio y gimnasio",
+  "g:Building site": "Obra en construcción",
+  "g:Welfare home": "Centro de asistencia",
+  "g:Karaoke": "Karaoke",
+  "g:Futsal": "Fútbol sala",
+  "g:Lounge": "Salón",
+  "g:Mosque": "Mezquita",
+  "g:Chinese temple": "Templo chino",
+  "g:Hindu temple": "Templo hindú",
+  "g:Church": "Iglesia",
+  "g:Police cells": "Calabozos",
+  "g:Rehab centre": "Centro de rehabilitación",
+  "g:Playing field": "Campo de juego",
+  "g:Padi field": "Arrozal",
+  "g:Tennis courts": "Pistas de tenis",
+  "g:Arena": "Pabellón",
+  "g:Swimming centre": "Centro de natación",
+  "g:Arts centre": "Centro de arte",
+  "g:Gaming cafe": "Café de videojuegos",
   "g:Private hospital": "Hospital privado",
   "g:Private school": "Escuela privada",
 });
@@ -2385,4 +2413,4 @@ LES.I18n.add("es", {"view.postcard": "Guardar una postal", "view.postcard.tip": 
 LES.I18n.add("es", {"view.direct": "Elección anual del director", "view.direct.tip": "Cada Año Nuevo eliges algo pequeño para el pueblo (una fiesta, un día de clínica, una beca, una rebaja de impuestos). Cambia el pueblo, así que queda marcado como dirigido.", "dir.title": "Año {year}: la elección del director", "dir.lead": "Elige una cosa para el pueblo este año, pagada por la tesorería. O no cambies nada.", "dir.festival": "Financiar la fiesta", "dir.festival.tip": "Todos un poco más felices y menos estresados.", "dir.clinic": "Un día de clínica gratis", "dir.clinic.tip": "Todos un poco más sanos.", "dir.scholarship": "Una beca", "dir.scholarship.tip": "Dinero en fideicomiso para el adolescente (15+) más pobre del pueblo.", "dir.taxbreak": "Una rebaja de impuestos", "dir.taxbreak.tip": "Un poco de dinero de vuelta para cada adulto.", "dir.cost": "Le cuesta a la tesorería {amt}", "dir.choose": "Elegir esto", "dir.noMoney": "No hay bastante en la tesorería", "dir.none": "No cambiar nada este año", "dir.mark": "Elegir algo cambia la historia del pueblo: quedará marcado como dirigido (sandbox).", "dir.already": "Este pueblo ya está dirigido.", "dir.done": "La elección del director: {what}. Ocurre al empezar el día siguiente."}); // the director's yearly choice (Dec 2026)
 LES.I18n.add("es", {"pace.slow": "Lento", "pace.normal": "Normal", "pace.story": "Historia", "pace.fast": "Rápido", "pace.max": "MÁX"}); // named paces (Dec 2026)
 LES.I18n.add("es", {"pn.feed.more": "Más…", "sb.head": "Sandbox: esto cambia el pueblo"}); // news filters on phones, sandbox heading (Dec 2026)
-LES.I18n.add("es", {"view.iso": "Vista 2.5D (prueba)", "view.iso.tip": "Ver el pueblo en ángulo. Algunos lugares siguen siendo bloques simples; sus dibujos llegarán después."}); // the 2.5D look (Dec 2026)
+LES.I18n.add("es", {"view.signs": "Rótulos de edificios", "view.signs.tip": "Rótulos con el nombre sobre escuelas, bancos, hospitales y otros edificios especiales", "view.iso": "Vista 2.5D (prueba)", "view.iso.tip": "Ver el pueblo en ángulo. Algunos lugares siguen siendo bloques simples; sus dibujos llegarán después."}); // the 2.5D look (Dec 2026)

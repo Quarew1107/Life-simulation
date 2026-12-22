@@ -81,7 +81,7 @@
     const town = { size, T, W: M.W, H: M.H, cols: 0, rows: 0, roadsY: [], roadsX: [], real, map: id, buildings: [], byKind: {}, kinds: {}, homesByTier: [[], [], [], [], []], shoplots: [], lots: [], blocks: [] };
     town.add = LES.townAdder(town);
     const low = p => !!(M.river && Math.abs(p.x + p.w / 2 - M.river.pts[Math.min(M.H, Math.round(p.y + p.h / 2))]) < M.river.w + 12); // near the water: floods first
-    const names = LES.TOWN_NAMES, sceneryNames = LES.SCENERY_NAMES, seen = {};
+    const names = LES.BUILDING_NAMES, sceneryNames = LES.SCENERY_NAMES, seen = {};
     for (const p of M.places) {
       const block = { code: p.code, name: p.name, c: town.blocks.length, r: 0, x: p.x, y: p.y, px: p.x, py: p.y, pw: p.w, ph: p.h, low: low(p) };
       town.blocks.push(block);

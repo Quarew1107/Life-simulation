@@ -68,8 +68,8 @@
   // ================= The relief tent, the festival market, mynahs in the park =================
   const pic = (id, k = 1) => { const it = DR.by[id], b = DR.box(it, 'L'); return { key: `e|${id}`, box: b.map(v => v * k), draw: (g, e) => DR.draw(g, e, it, {}) }; };
   AIR.extras = function (list, w, fast, wx, night) {
-    const t = LES.Iso.world.town, hall = t.byKind.hall !== undefined ? t.buildings[t.byKind.hall] : null; AIR.market = -1;
-    if (hall && LES.Floods && LES.Floods.reliefOpen(w)) list.push({ x: (hall.x + hall.w + 0.2) * T, y: (hall.y + 0.8) * T, pic: pic('flood.tent') });
+    const t = LES.Iso.world.town, hall = t.byKind.hall !== undefined ? t.buildings[t.byKind.hall] : null, big = hall && LES.Iso.sceneOf(t).size.get(hall.id); AIR.market = -1;
+    if (hall && LES.Floods && LES.Floods.reliefOpen(w)) list.push({ x: ((big ? big.ox + (hall.x + hall.w) * big.s : hall.x + hall.w) + 0.2) * T, y: (hall.y + 0.8) * T, pic: pic('flood.tent') });
     if (LES.Seasons && LES.Seasons.on(w) && LES.Seasons.rushFestival(w)) { const lot = t.lots.map(id => t.buildings[id]).find(b => b && !b.built); if (lot) { AIR.market = lot.id; for (const [x, y] of [[1, 2.2], [7.4, 2.2], [1, 6.6], [7.4, 6.6]]) list.push({ x: (lot.x + x) * T, y: (lot.y + y) * T, pic: pic('fest.market') }); } }
     if (!fast && !night && wx.id === 'clear') for (const id of (t.kinds.park || []).slice(0, 12)) { const b = t.buildings[id], h = hash(b.id + 5); list.push({ x: (b.x + b.w * 0.3 + h % 3) * T, y: (b.y + b.h * 0.7) * T, small: true, pic: { key: `mynahs|${h % 2}`, box: [-1, -0.8, 1.6, 0.9], draw: g => { const G = K.frame(g, null, 'L'); for (const [x, y, f] of [[0, 0, 0], [0.5, 0.25, 1], [0.9, -0.1, h % 2]]) mynah(G, x, y, f); } } }); }
   };
@@ -107,8 +107,8 @@
   AIR.over = function (r, g, w, now, fast) {
     const t = r.town, d = r.dpr, sec = LES.U.reducedMotion() ? 0 : (now || 0) / 1000, u = r.z * d * T, wx = LES.Ambience.weather(w.lastDay < 0 ? 0 : w.lastDay);
     for (const id of t.kinds.factory || []) {
-      const b = t.buildings[id];
-      for (const cx of [2.2, 4.2]) { const [x, y] = b.side === 'e' ? [1.4, cx] : [cx, 1.4], q = r.toScreen((b.x + x) * T, (b.y + y) * T, 6.75 * T); if (q.x < -160 || q.y < -60 || q.x > r.vw + 160 || q.y > r.vh + 160) continue;
+      const b = t.buildings[id], f = r.scene.size.get(id) || { s: 1, ox: 0, oy: 0 };
+      for (const cx of [2.2, 4.2]) { const [x, y] = b.side === 'e' ? [1.4, cx] : [cx, 1.4], q = r.toScreen((f.ox + (b.x + x) * f.s) * T, (f.oy + (b.y + y) * f.s) * T, 6.75 * f.s * T); if (q.x < -160 || q.y < -60 || q.x > r.vw + 160 || q.y > r.vh + 160) continue;
         g.save(); g.setTransform(u, 0, 0, u, q.x * d, q.y * d); for (let k = 3; k >= 0; k--) { const ph = (sec * 0.16 + k / 4 + cx) % 1, R = 0.18 + ph * 0.36, X = ph * 1.5, Y = -0.15 - ph * 1.7; g.globalAlpha = (1 - ph) * 0.95; form(g, oval(X, Y, R, R * 0.86, 12), '#EFEDE6', { w: FINE, off: [-R * 0.2, -R * 0.25] }); } g.restore(); }
     }
     g.globalAlpha = 1; if (fast) { g.setTransform(1, 0, 0, 1, 0, 0); return; }
