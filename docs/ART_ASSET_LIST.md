@@ -1,6 +1,6 @@
 # Asset list, in build order
 
-**Status:** waiting for the owner's approval (Dec 22 2026). Nothing here is being built yet. Style rules: `docs/STYLE_SHEET.md`.
+**Status:** approved by the owner (Dec 22 2026). Nothing is built yet: the pilot starts only when the owner says so. Style rules: `docs/STYLE_SHEET.md`.
 
 - **One entry = one drawing made by code.** Colours, night light, both street directions and zoom sizes come from the same drawing, so they are not
   counted again.
@@ -16,15 +16,15 @@
 | C | Pilot 3: shops, food and fun | 19 | 3 (pilot) |
 | D | Pilot 4: public places, worship, work and land | 30 | 3 (pilot) |
 | E | Pilot 5: night, weather and Malaysian festivals | 22 | 3 (pilot) |
-| F | Inside homes, Malaysia | 155 | end of 3 (suggested) |
-| G | Inside public places | 319 | after 4 (suggested) |
+| F | Inside homes, Malaysia | 155 | end of 3 (pilot) |
+| G | Inside public places | 319 | after 4 |
 | H | Step 4 maps: university, capital, resort | 23 | 4 |
 | I | Country set: United Kingdom | 59 | 5 |
 | J | Country set: United States | 56 | 5 |
 | K | Country set: China | 57 | 5 |
 | L | The last two styles | 13 | 5 |
 
-**One decision for the owner: when to do the inside of buildings (F and G).** Recommended: F at the end of the pilot, so one full life (street and home) can be
+**The inside of buildings (decided):** F at the end of the pilot, so one full life (street and home) can be
 judged; G after step 4. Until then those rooms keep the old look.
 
 **Before batch A**, no art: the new camera, clicking, and the pilot map with simple blocks. This is where speed problems would show.

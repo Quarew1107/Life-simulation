@@ -1,7 +1,7 @@
 # 2.5D look and hand-made maps: the plan
 
 **Status:** step 1 approved (Dec 22 2026). Step 2 changed the same day: **all art is drawn by Claude with code** (no Nano Banana, no Gemini, no pictures
-from the owner). The owner approved the drawn sample. Style sheet: `docs/STYLE_SHEET.md`. Asset list, waiting for approval: `docs/ART_ASSET_LIST.md`. Branch `feature/25d-maps`, made from `playtest`.
+from the owner). The owner approved the drawn sample. Style sheet: `docs/STYLE_SHEET.md`. Asset list, approved: `docs/ART_ASSET_LIST.md`. **Step 2 is complete;** step 3 (pilot) starts only when the owner says so. Branch `feature/25d-maps`, made from `playtest`.
 **The job:** (1) an angled 2.5D look; (2) 30 designed maps instead of random ones. Walking the character around is Phase 2,
 not in this job. The first draft of this file (by another AI) is in this branch's first commit; what was wrong in it is in section 8.
 
@@ -118,9 +118,9 @@ roundabout; *industrial* - rail yard and docks, a green belt, workers' flats; *u
 
 1. This plan.
 2. A drawn sample street in Storybook Ink; the owner approves it; then the style sheet and the full asset list.
-3. Pilot: mixed pekan, Malaysia. Camera, map and simple blocks first, then the drawn art in batches. Screenshots by day, night, close, far and
+3. Pilot: mixed pekan, Malaysia. Camera, map and simple blocks first (show the owner, with speed), then art batches A to E, then F (inside homes). Screenshots by day, night, close, far and
    on a phone, plus speed.
-4. University pekan, capital bandar, resort pekan.
+4. University pekan, capital bandar, resort pekan (batch H). Then G (inside public places).
 5. The other 26 maps, smallest first, with the art batches.
 6. Take random maps out of the menus; make designed maps the default.
 
