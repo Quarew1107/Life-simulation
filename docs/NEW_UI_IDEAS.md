@@ -1,6 +1,6 @@
 # New interface: three ideas and the setup warnings (Dec 23 2026)
 
-Status: **ideas only, waiting for the owner's choice.** The game has not changed. Demo pages:
+Status: **the owner chose C1 as the default and C3 as a second design (Dec 23 2026).** Build plan: `docs/NEW_UI_BUILD_PLAN.md`. The game has not changed yet. Demo pages:
 `tools/iso-kit/drafts/ui/index.html` (three side by side; a switch for the new three and the first three; language, theme, country and
 time of day can be changed).
 
