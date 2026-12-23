@@ -1,9 +1,14 @@
 # New interface: three ideas and the setup warnings (Dec 23 2026)
 
 Status: **ideas only, waiting for the owner's choice.** The game has not changed. Demo pages:
-`tools/iso-kit/drafts/ui/index.html` (all three side by side; language, theme and country can be switched).
+`tools/iso-kit/drafts/ui/index.html` (three side by side; a switch for the new three and the first three; language, theme, country and
+time of day can be changed).
 
-## 1. The three ideas
+**Round 1:** A, B and C (section 1). The owner likes C's look, prefers B's page for creating a character (with a better designed
+background), and wants a slightly more grown-up look, above all on the setup page. A, B and C are kept as they are: the owner may come
+back to them. **Round 2:** C1, C2 and C3 (section 1b), three calmer designs made from C.
+
+## 1. The first three ideas
 
 | | A. Living picture book | B. Malaysian shop street | C. Map first |
 |---|---|---|---|
@@ -27,6 +32,38 @@ Not checked yet: keyboard use, a real phone, and phone sizes of screens 1, 3 and
 
 Found on the way, to fix while building the setup page: with China chosen, the Chinese text for the middle town size reads
 "County小镇" (half English). This is in the game today.
+
+## 1b. Three calmer designs made from C (Dec 23 2026, round 2)
+
+What all three share: the town fills the window (from C); the character page is B's mirror between two shelves, now in a fully drawn
+room; thin line icons, quiet colours and grown-up lettering. Gone: thick wobbly outlines, white sticker edges, bright yellow, round
+speech bubbles, bouncy letters. The town and the people keep their own drawing style.
+
+| | C1. Heritage house | C2. Town plan | C3. Evening |
+|---|---|---|---|
+| **Look** | Ivory plaques with a brass line, bottle green, book lettering | An architect's drawing: ruled lines, square corners, dark blue, a little red | Dark glass, lamp light, large thin lettering |
+| **Setup** | The model town on a timber table, on old cement tiles; daylight through shutters. Questions left, answers below | A drawing sheet: the model with its measures, contour lines, a north arrow; answers in a column on the right, the name and numbers in the strip along the bottom | The model at dusk with lit windows, hills behind; the town's name in large letters; questions as a row of tabs, answers below |
+| **Moving around** | Your portrait opens a fan of buttons (as in C); a card on the right | A strip on the left edge; its panel slides out beside it | A bar in the middle of the bottom edge with your portrait in it; a card on the right |
+| **My life** | The decision is a plaque above your character | A note on the plan with a line to your character | A story panel with a large portrait, answers side by side |
+| **Character room** | A Straits barber's shop | A tailor's workroom with windows onto the town | A dressing room at night with a lit mirror |
+| **Town covered** (town / My life / phone; today 51% / - / 46%) | 21% / 21% / 42% | 25% / 31% / 46% | **20%** / 28% / 43% |
+| **Good** | Closest to C; the most Malaysian; tiles and light change with the country | The clearest to read; best for long lists; least work | The most grown-up; the setup makes the strongest first impression; the bottom bar is the easiest to reach on a phone |
+| **Weak** | The tile floor is the busiest background; light plaques are bright at night; the fan takes a moment to learn | The coolest mood, least local character; covers the most town, and its side panel is closest to today | Dark panels look heavier over a sunny town; the small evening pictures are harder to tell apart; eight areas in one bar is tight for long words |
+| **Work** | Large | Medium | Large |
+| **Score** | 8.5 / 10 | 8 / 10 | **9 / 10** |
+
+**Recommendation: C3**, with the small town pictures on the setup page shown by daylight so they are easy to tell apart. The three
+character rooms can be swapped between the designs.
+
+Checked in two rounds of look-and-fix per design: English on 1280x800, plus one language, one theme and one country together: Spanish +
+Dusk + Malaysia, Japanese + High contrast + UK, Korean + Pasar + US, Chinese + Kampung + China (all four screens and the town on a
+phone, 390x844); Daylight on some screens; 1280x660 in Spanish; the town by day, evening and night; the main buttons clicked through. No
+cut-off text, contrast at least 4.5:1. Not checked: keyboard use, a real phone, phone sizes of the other screens, long lists.
+
+Found on the way, to fix while building the setup page (both are in the game today, only in the setup pictures and names):
+- With the UK, US or China chosen, every tree in the setup pictures is drawn as a row of five (one for each season), some beside the
+  ground. `SA.town` in `js/render/setup-art.js` uses the art sheet `uk.tree_oak` etc. instead of a single tree.
+- The middle town size for China is half English in Japanese too ("County：町"), as in Chinese ("County小镇").
 
 ### New UI and the colour themes together
 The new layout replaces the old one for every theme; a theme only changes colours, as today. Storybook stays the theme that comes
