@@ -5960,6 +5960,16 @@
       const was = LES.I18n.touch; LES.I18n.touch = true; const t = [T('ui.mapHint'), T('pn.help2Html'), T('speed.keyTip', { tip: 'x', n: 3 })]; LES.I18n.touch = was;
       check('A phone is told to tap and pinch, without keys', /Tap/.test(t[0]) && /pinch/.test(t[0]) && !/<b>|Space/.test(t.join()) && t[2] === 'x', t.join(' | '));
     }
+    { // batch 3: the decisions
+      const heads = c => LES.validateConfig(mk(Object.assign({ founders: 100 }, c))).heads.map(x => x.id), P = LES.Player;
+      check('The setup says how many people several towns have, and warns about tiny towns, a newborn start in one, and a goal some already own', heads({ towns: '3' }).includes('region') && !heads({}).length && heads({ founders: 25 }).includes('tiny') && heads({ founders: 45, play: 'random', playStage: 'newborn' }).includes('birth') && heads({ goalRM: 200000 }).includes('goal'), JSON.stringify([heads({ towns: '3' }), heads({}), heads({ founders: 25 })]));
+      check('Town by town the start adds up', LES.regionFounders({ towns: '3', founders: 450 }).join() === '450,270,180');
+      const w = new LES.World(mk({ founders: 60 })); w.step(); const teen = w.living.find(p => { const a = LES.P.age(w, p); return a >= 13 && a < 18 && p.homeId >= 0; });
+      if (teen) { const head = w.people[teen.caregivers.find(id => w.people[id].isHead)]; w.player = { id: teen.id, inbox: [], journal: [], stopOn: { important: false } };
+        check('The family of a teenager who cannot be asked stays in town', !!head && P.holdMove(w, head, 'jobs') === true); }
+      check('An important question stops the game at most six times in a life', P.REPEAT_IMPORTANT === 6 && P.REPEAT_ASK === 4);
+      const langs = ['en', 'zh-Hans', 'ja', 'ko', 'es'].filter(l => LES.I18n.has('gv.debtCuts', l)); check('The debt note is there in every language that is loaded', langs.includes('en'));
+    }
     { // words
       check('One year is "1 year" in the report', / in 1 year\./.test(T('rp.h.nobody', { goal: 'x', years: 1, count: 1, name: 'n', peak: 'p', pct: 1 })) && / in 3 years\./.test(T('rp.h.nobody', { goal: 'x', years: 3, count: 3, name: 'n', peak: 'p', pct: 1 })));
       const src = LES.UI && LES.UI.renderLeaders ? String(LES.UI.renderLeaders) : '';

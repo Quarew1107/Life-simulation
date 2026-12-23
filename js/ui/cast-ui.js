@@ -137,7 +137,7 @@
       const people = LES.Cast.arrive(w, group), p = people[group.findIndex(o => o.id === spec.id)] || people[0];
       app.select(p.id, true);
       UI.toast(`★ ${esc(P.name(p))} arrived in ${esc(LES.townName(w))}${people.length > 1 ? ` with ${people.length - 1} family member${people.length > 2 ? 's' : ''}` : ''}`);
-    } catch (e) { console.error(e); UI.toast(t('ca.couldNot', { name: spec.first, msg: e.message })); }
+    } catch (e) { console.error(e); UI.toast(t('ca.couldNot', { name: U.esc(spec.first), msg: U.esc(e.message) })); }
     UI.renderLeaders(true);
   };
 

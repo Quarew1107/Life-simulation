@@ -735,7 +735,7 @@
       const h = t.history[t.history.length - 1] || {}, a = t.living.filter(p => p.alive && p.adult);
       const wages = a.filter(p => p.job).map(p => p.job.salary).sort((x, y) => x - y);
       const inn = moves.filter(m => m.to === i).reduce((s, m) => s + m.n, 0), out = moves.filter(m => m.from === i).reduce((s, m) => s + m.n, 0);
-      const crime = t.crime ? Math.round(LES.Crime.rates(t).index) : null;
+      const crime = t.crime ? (LES.Crime.rates(t).index > 10000 ? T('cr.over', { n: '10,000' }) : Math.round(LES.Crime.rates(t).index)) : null;
       return `<tr class="${t === w ? 'on' : ''}"><td><a href="#" data-xtown="${i}" data-xid="-1">${U.esc(LES.townName(t))}</a></td><td>${t.counts.living}</td><td>${h.unemployed !== undefined ? (h.unemployed / Math.max(1, h.unemployed + h.employed + h.owners) * 100).toFixed(1) + '%' : '–'}</td><td>${wages.length ? U.fmtMoney(U.quantile(wages, 0.5)) : '–'}</td><td>${U.fmtMoney(h.median || 0)}</td><td>${t.rentMult ? Math.round(t.rentMult[1] * 100) : 100}</td><td>${crime === null ? '–' : crime}</td><td>${gangCell(t)}</td><td>${com[i]}</td><td>+${inn} / −${out}</td></tr>`;
     }).join('');
     const th = (k, tip) => `<th${tip ? ` title="${esc(T(`pn.rg.${k}.tip`))}"` : ''}>${esc(T(`pn.rg.${k}`))}</th>`;

@@ -238,7 +238,7 @@ html:not([data-design="evening"]) #app#app #tabs button { margin-bottom: var(--s
 @media (max-width: 760px), (max-width: 1100px) and (orientation: portrait) { #app#app#app #topbar .spd-now { min-width: 76px; width: 76px; } }
 @media (max-width: 374px) { #app#app#app #topbar .spd-now { min-width: 68px; width: 68px; } }
 /* A phone on its side: the race box stands beside the date, clear of the section buttons */
-@media (max-height: 480px) and (orientation: landscape) { #app#app #goal { left: calc(284px + var(--sa-l)); top: 14px; width: 250px; margin: 0; } #app#app #goal :is(.race-rest, .race-legend, .race-yr) { display: none; } }
+@media (max-height: 480px) and (orientation: landscape) { #app#app #goal { left: calc(284px + var(--sa-l)); top: 14px; width: 250px; margin: 0; } #app#app #goal .race-rest { display: none; } }
 /* The bar above the report, in the chosen look */
 #report-overlay { background: var(--pn2); } #report-overlay .report-bar { background: var(--pn); color: var(--tx); border-bottom: 1px solid var(--edge); padding: 8px 14px; gap: 8px; } #report-overlay .report-title { font: 600 17px/1.2 var(--hd) !important; color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 #report-overlay .report-bar button { min-height: 44px; padding: 6px 14px; font: 600 14px/1.15 var(--bf); color: var(--tx); background: none; border: 1px solid var(--edge) !important; border-radius: 2px !important; box-shadow: none !important; clip-path: none; white-space: nowrap; } #report-overlay .report-bar button:hover { background: var(--pn2); }

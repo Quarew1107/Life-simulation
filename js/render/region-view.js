@@ -168,7 +168,7 @@
       for (const b of L.towns) {
         const w = region.towns[b.i], h = w.history[w.history.length - 1] || {}, lines = [LES.townName(w), T('rv.people', { n: LES.U.num ? LES.U.num(w.counts.living) : w.counts.living })];
         if (h.unemployed !== undefined) lines[1] += ` · ${T('rv.jobless', { p: (h.unemployed / Math.max(1, h.unemployed + h.employed + h.owners) * 100).toFixed(1) })}`;
-        if (w.crime) { const gc = LES.Crime.gangCount(w); lines.push(T('rv.crime', { n: Math.round(LES.Crime.rates(w).index) }) + (gc.live ? ` · ${T('rv.gangs', { n: gc.live })}` : '') + (gc.chapters ? ` · ${T('rv.chapters', { n: gc.chapters })}` : '')); }
+        if (w.crime) { const gc = LES.Crime.gangCount(w); lines.push(T('rv.crime', { n: LES.Crime.rates(w).index > 10000 ? T('cr.over', { n: '10,000' }) : Math.round(LES.Crime.rates(w).index) }) + (gc.live ? ` · ${T('rv.gangs', { n: gc.live })}` : '') + (gc.chapters ? ` · ${T('rv.chapters', { n: gc.chapters })}` : '')); }
         if (w.scn && !w.scn.over && w.scn.infected) lines.push(`🦠 ${T('rv.ill', { n: w.scn.infected })}`);
         if (f.h < 280) lines.length = 1; // (a phone with the sheet half open: the names only)
         const lw = Math.max(...lines.map((s, i) => { g.font = i ? F2 : F1; return g.measureText(s).width; })) + 22, lh = 14 + lines.length * lead;

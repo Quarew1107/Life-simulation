@@ -4,14 +4,12 @@ LES.I18n.add('zh-Hans', {
   'app.title': '人生演化模拟器',
   'common.language': '语言',
   'setup.newWorld': '创建新世界',
-  'setup.chooseWorld': '选择世界',
   'setup.yourTown': '你的小镇',
   'setup.advanced': '高级设置',
   'setup.advancedMore': '另有 {count} 项：地图、目标、物价、家庭、社会、司法、政府',
   'setup.load': '📂 读取存档',
   'setup.cancel': '取消',
   'setup.start': '开始模拟',
-  'setup.replace': '选择一个世界并设置小镇。当前世界将被替换。',
   'setup.langNote': '只改变文字；小镇和它的历史完全不变。',
   'ev.TE-EDU-001.title': '选择中学',
   'ev.TE-EDU-001.body': '{name}小学毕业了。你希望父母选择哪所学校？',
@@ -21,10 +19,8 @@ LES.I18n.add('zh-Hans', {
   'ev.TE-EDU-001.prestige': '贵族学校',
   'ev.TE-EDU-001.result': { other: '父母商量了 {count} 天。' },
   'play.title': "体验人生",
-  'play.new': "新",
-  'play.tagline': "从内部过一位居民的一生。替他做决定，看整个小镇如何回应。",
+  'play.tagline': "从内部过一位居民的一生。替这位居民做决定，看整个小镇如何回应。",
   'play.random': "随机居民",
-  'play.randomHelp': "小镇里的真实居民，带着与生俱来的能力",
   'play.stage': "人生阶段",
   'play.stage.any': "任何年龄",
   'play.stage.baby': "婴儿（0-2岁）",
@@ -33,10 +29,8 @@ LES.I18n.add('zh-Hans', {
   'play.stage.adult': "成年人（18-59岁）",
   'play.stage.senior': "老年人（60岁以上）",
   'play.cast': "我的角色",
-  'play.castHelp': "你亲手设计的人：外貌、能力、性格",
   'play.noCast': "还没有保存的角色。",
   'play.create': "＋ 创建我的角色",
-  'play.preview': "你替你的角色做选择；镇上的其他人自己做决定。",
   'life.baby': "婴儿",
   'life.child': "儿童",
   'life.teen': "青少年",
@@ -87,7 +81,7 @@ LES.I18n.add('zh-Hans', {
   'life.decisions': "待做决定",
   'life.noDecisions': "目前没有需要决定的事。生活继续。",
   'life.daysLeft': { other: '还剩{count}天' },
-  'life.delegate': "让他自己决定",
+  'life.delegate': "让角色自己决定",
   'life.actions': "可以做什么",
   'cat.work': "工作",
   'cat.learn': "学习",
@@ -117,7 +111,7 @@ LES.I18n.add('zh-Hans', {
   'life.pauseOn': "有新决定时暂停",
   'life.storyTip': "故事速度（每秒5天）大约2小时玩完80年的人生。",
   'life.newDecision': "新决定：{title}",
-  'evt.delegated': "你让他自己决定：“{title}”。",
+  'evt.delegated': "你让角色自己决定：“{title}”。",
   'life.dead': "{name}去世了。",
   'evt.offered': "📩 新决定：{title}",
   'evt.chose': "你选择了：{choice}",
@@ -189,10 +183,7 @@ LES.I18n.add('zh-Hans', {
   'learn.askChores': "做家务换零花钱",
   'learn.note': "学习节奏和兴趣班会稍微影响你的潜力（长大后才看得出来）；刻苦学习会降低一些幸福感。",
   'friends.none': "还没有朋友。",
-  'friends.since': "{date}起成为朋友",
-  'friends.suggest': "镇上和你同龄的孩子：",
   'friends.ask': "打个招呼",
-  'friends.note': "其他孩子会自己决定。",
   'school.public': "公立学校",
   'school.private': "私立学校",
   'school.international': "国际学校",
@@ -336,8 +327,6 @@ LES.I18n.add('zh-Hans', {
   'love.ended': "你和{other}的关系结束了。",
   'love.foundLeft': "{other}发现了你的婚外情，离开了你。",
   'love.foundStayed': "{other}发现了你的婚外情。对方留了下来，但伤得很深。",
-  'love.married': "已婚，配偶：",
-  'love.partner': "伴侣：",
   'love.wedding': "求婚：办婚礼（{cost}）",
   'love.civil': "求婚：登记结婚（{cost}）",
   'love.counsel': "提议去做辅导",
@@ -353,7 +342,6 @@ LES.I18n.add('zh-Hans', {
   'love.ask': "约会（{cost}）",
   'love.kids': "你的孩子",
   'love.time': "陪伴",
-  'love.school': "选择学校…",
   'love.family': "父母和成年子女",
   'love.visit': "探望",
   'love.gift': "给钱",
@@ -545,8 +533,6 @@ LES.I18n.add('zh-Hans', {
   'queue.title': "明天的计划",
   'queue.cancel': "取消",
   'queue.hours': {"other": "{count}小时"},
-  'queue.note': "这些会在新的一天开始时进行（{max}小时中的{hours}小时）。改变主意的可以取消。",
-  'queue.over': "一共{hours}小时，但一天只有{max}小时：最后几项会被拒绝。取消一些，或明天再安排。",
   'money.indexFund': "指数基金",
   'money.shares': "股票和指数基金",
   'money.own': "你持有{shares}股（{value}）",
@@ -756,13 +742,11 @@ LES.I18n.add('zh-Hans', {
   'ui.appTitle': "人生演化模拟器",
   'ui.step': "+1 天",
   'ui.step.tip': "前进一天（S）",
-  'ui.cast': "＋ 人物",
   'ui.cast.tip': "现在创建你自己的人物并加入小镇（P）。保存的人物在“排行榜”标签 → ★ 我的角色。",
   'ui.report': "报告",
   'ui.report.tip': "在新标签页打开模拟报告",
   'ui.save': "保存",
   'ui.save.tip': "把这个世界保存为文件（在“新世界”画面载入）",
-  'ui.new': "新世界",
   'ui.new.tip': "创建新世界",
   'ui.cancel': "取消",
   'ui.map.aria': "小镇地图。点击人物查看详情。",
@@ -774,9 +758,7 @@ LES.I18n.add('zh-Hans', {
   'ui.vol.music': "音乐音量",
   'ui.vol.sfx': "音效音量",
   'ui.overlay': "地图图层",
-  'ui.director': "导演模式",
   'ui.director.tip': "导演模式：镜头会跳到最精彩的时刻",
-  'ui.room': "室内视图",
   'ui.room.tip': "室内视图：跟随的人在家时，显示家中的情景",
   'ui.room.speed': "调到 60× 或更慢即可恢复室内视图",
   'ui.album': "相册",
@@ -796,21 +778,13 @@ LES.I18n.add('zh-Hans', {
   'ui.regionHint': "点击或放大某个小镇即可打开 · Esc 返回",
   'ui.rename.tip': "点击为小镇改名",
   'ui.tab.life.tip': "体验人生：你的角色",
-  'ui.tab.person': "人物",
   'ui.tab.person.tip': "选中的人物",
-  'ui.tab.leaders': "排行榜",
   'ui.tab.leaders.tip': "排行榜和搜索",
-  'ui.tab.feed': "动态",
   'ui.tab.feed.tip': "小镇正在发生的事",
-  'ui.tab.place': "地点",
   'ui.tab.place.tip': "选中的建筑",
-  'ui.tab.stats': "统计",
   'ui.tab.stats.tip': "小镇统计和图表",
-  'ui.tab.society': "社会",
   'ui.tab.society.tip': "阶层、族群和宗教",
-  'ui.tab.crime': "治安",
   'ui.tab.crime.tip': "犯罪、警察和司法",
-  'ui.tab.gov': "政府",
   'ui.tab.gov.tip': "政府、议会和财政",
   'ui.search': "按名字搜索人物…",
   'ui.lb.alive': "💰 最富有",
@@ -840,13 +814,7 @@ LES.I18n.add('zh-Hans', {
   'speed.night': "低速时快进夜晚 23:00-06:00",
   'speed.turbo': "加速视图（T）：在每秒 10 天及以上时，地图每秒只重绘约 4 次而不是每帧，大型小镇每秒可模拟更多天。所有事件和结果完全相同。",
   'speed.label.0': "1×",
-  'speed.label.1': "10×",
-  'speed.label.2': "60×",
   'speed.label.3': "1天/秒",
-  'speed.label.4': "故事",
-  'speed.label.5': "10天/秒",
-  'speed.label.6': "100天/秒",
-  'speed.label.7': "最快",
   'speed.tip.0': "每秒 1 分钟",
   'speed.tip.1': "每秒 10 分钟",
   'speed.tip.2': "每秒 1 小时",
@@ -974,8 +942,6 @@ LES.I18n.add('zh-Hans', {
   'pn.fees': "学费 {amt}/月",
   'pn.firstTo': "第一个达到 {amt}",
   'pn.glance': "{town}一览",
-  'pn.goal': "目标 {amt}",
-  'pn.goalReal': "目标 {amt}（第 1 年币值）",
   'pn.goal.tip': "最富有的人迈向下一个里程碑 {amt}：{pct}%（目标的 {share}）",
   'pn.goalNote': "完成 {pct}% · 快乐 {happy}/100（两年平均 {avg}）",
   'pn.goalReached': "目标已达成",
@@ -2071,7 +2037,7 @@ LES.I18n.add('zh-Hans', {
   'rp.download': "下载这份报告",
   'rp.print': "打印 / PDF",
   'rp.sandbox': "<b>沙盒世界。</b>你做了 {n} 次干预（命运）：这不是受控的研究运行，请与同一种子未改动的运行比较。命运造成的死亡不计入预期寿命。",
-  'rp.sandboxRich': "<b>沙盒开局。</b>你的角色中有人一开始就有 {amt} 或更多（目标的十分之一），所以在这个城镇达成目标不算普通的胜利。",
+  'rp.sandboxRich': "<b>沙盒开局。</b>你的角色中有人一开始就有 {amt} 或更多（目标的十分之一），所以在这个小镇达成目标不算普通的胜利。",
   'rp.k.noWinner': "没有胜者",
   'rp.k.reached': "第 {year} 年达到 {amt}",
   'rp.k.goal': "目标 {amt}",
@@ -2275,8 +2241,6 @@ LES.I18n.add('zh-Hans', {
   'mon.10': "11",
   'mon.11': "12",
   'su.watch': "值得关注",
-  'su.options': "选项",
-  'su.sets': "设定：{list}。",
   'su.nat.short': "一个由陌生人组成的小镇，位于今天的{country}，按官方数据校准。",
   'su.nat.descA': "{adj}的物价、工资、税收、家庭生活、宗教、犯罪，以及委任制的市政府。如果这是你的第一个世界，从这里开始。",
   'su.nat.descE': "{adj}的物价、工资、税收、家庭生活、宗教、犯罪，以及民选的小镇政府。如果这是你的第一个世界，从这里开始。",
@@ -2290,8 +2254,6 @@ LES.I18n.add('zh-Hans', {
   'su.c.none': "未选择",
   'su.c.empty': "你还没有保存的人物。设计你自己的角色（外貌、能力、性格、家庭），他们会和陌生人一起建立小镇。",
   'su.c.again': "也带回上次运行中你加入的 {count} 人（在同样的日子）",
-  'su.c.note': "你的角色和所有人遵守同样的规则。运行中也可以在 排行榜 → ★ 我的角色 中添加或编辑人物。",
-  'su.lead': "一个由陌生人组成的小镇，每个人生来不同，每个人都在追求 {goal}。选择一个世界，建立你的小镇，然后看谁能成功，以及原因。",
   'ui.aria.town': "小镇",
   'ui.aria.speed': "模拟速度",
   'ex.age': "{n}岁",
@@ -2334,47 +2296,47 @@ LES.I18n.add("zh-Hans", {"pz.broke": "🪙 身无分文", "pz.tip.broke": "几�
 LES.I18n.add("zh-Hans", {"remember.kids": "{count}", "remember.grand": "{count}"}); // "1 child", not "1 children"
 LES.I18n.add("zh-Hans", {"cat.passion": "体育与艺术", "tile.passion.none": "还没有：试试一项运动或艺术", "passion.young": "6岁起可以学艺术，7岁起可以练运动。", "sport.city": "去城里跟教练训练（每月{fee}）", "sport.cityNow": "城里的教练（每月{fee}）", "sport.cityEnd": "城里的训练停了：付不起费用。", "sport.cityCoach": "你在城里的教练", "sport.noCoachWhy": "镇上没有人的{sport}水平够当教练。镇上另有{count}名选手。", "sport.noCoachFull": "镇上的{sport}教练都满员了。", "act.TRAIN_IN_CITY": "去城里跟教练训练", "cmd.TRAIN_IN_CITY.ok": "你开始在城里跟教练训练（每月{fee}）。", "cmd.TRAIN_IN_CITY.off": "这个镇关闭了运动生涯。", "cmd.TRAIN_IN_CITY.no_sport": "你没有在练运动。", "cmd.TRAIN_IN_CITY.already": "你已经在城里训练了。", "cmd.TRAIN_IN_CITY.has_coach": "你已经有教练了。", "cmd.TRAIN_IN_CITY.academy": "你的体校已经有人教你。", "cmd.TRAIN_IN_CITY.town_has": "镇上有教练还有名额：先去问问他们。", "cmd.TRAIN_IN_CITY.no_payer": "没有人付得起训练费。", "cmd.TRAIN_IN_CITY.cant_afford": "训练费（每月{fee}）现在太贵了。"}); // sports and arts tile, coach in the city
 // New interface (Dec 2026 redesign): speed control, menu, sections, sub-tabs, view menu, tour, setup steps
-LES.I18n.add("zh-Hans", {"speed.name.0": "每秒 1 分钟", "speed.name.1": "每秒 10 分钟", "speed.name.2": "每秒 1 小时", "speed.name.3": "每秒 1 天", "speed.name.4": "故事速度", "speed.name.5": "每秒 10 天", "speed.name.6": "每秒 100 天", "speed.name.7": "尽可能快", "speed.title": "速度", "speed.slower": "慢一点", "speed.faster": "快一点", "speed.choose": "选择速度", "speed.nightOn": "慢速时跳过夜晚", "speed.turboOn": "加速显示：少画几次，多模拟几天", "menu.open": "菜单", "menu.new": "新世界", "menu.save": "保存这个世界", "menu.load": "读取存档", "menu.person": "添加一个人", "menu.sound": "音乐和音效", "menu.lang": "语言", "menu.help": "玩法介绍（简短导览）", "sec.sel": "已选", "sec.people": "人物", "sec.town": "小镇", "sec.news": "新闻", "sec.tip.life": "你的角色：决定、计划和生活的每个方面", "sec.tip.sel": "你在地图上点选的人或地点", "sec.tip.people": "排行榜、搜索和你保存的角色", "sec.tip.town": "整个小镇的状况", "sec.tip.news": "镇上发生的一切", "sec.help.life": "你的角色的人生：等你做的决定、明天的计划，以及生活每个方面的页面。", "sec.help.sel": "你最近在地图上点选的人或建筑。在地图上点一个人，就能在这里看到他。", "sec.help.people": "最富有、最健康等排行榜，搜索框，以及★ 我的角色（你设计的人物）。", "sec.help.town": "整个小镇的状况：主要数字、社会、犯罪和政府。", "sec.help.news": "镇上发生的一切，最新的在前。可按主题筛选，或阅读每月的报纸。", "sub.person": "人物", "sub.place": "地点", "sub.stats": "概览", "sub.society": "社会", "sub.crime": "犯罪", "sub.gov": "政府", "p.grp.overview": "概览", "p.grp.money": "金钱", "p.grp.story": "人生经历", "p.grp.family": "家庭与关系", "p.grp.details": "详情", "view.open": "视图", "view.overlay": "地图颜色", "view.director": "镜头跟随精彩时刻", "view.room": "室内视图（住家）", "view.zoom": "缩放", "news.all": "全部新闻", "help.what": "这是什么？", "tour.1.t": "小镇", "tour.1": "这是你的小镇。点任何人或建筑，看看他们是谁。拖动可移动，滚轮可缩放。", "tour.2.t": "时间", "tour.2": "在这里播放或暂停，用箭头调慢或调快。空格键也能暂停。", "tour.3.t": "分区", "tour.3": "其他内容都在这些分区里：你点选的人、人物、小镇和新闻。", "tour.4.t": "菜单", "tour.4": "新世界、保存、读取、声音、语言和这个导览都在菜单里。", "tour.next": "下一步", "tour.skip": "跳过", "tour.done": "知道了", "setup.s1": "你想怎么玩？", "setup.step1": "玩法", "setup.step2": "世界", "setup.step3": "你的小镇", "setup.watch.t": "观看一个小镇", "setup.watch.d": "陌生人各自追逐 {goal}。你制定规则，看看谁能成功，以及为什么。", "setup.next": "下一步", "setup.back": "返回", "setup.quick": "用常规设置马上开始", "setup.or": "或"});
-LES.I18n.add("zh-Hans", {"ui.cast.tip": "现在创建你自己的人物并加入小镇（P）。保存的人物在“人物” → ★ 我的角色。", "pn.tb.mark.tip": "为此人加书签（保存在这个浏览器中，只对这个种子有效；见 人物 → 书签）", "rp.next3": "在“小镇 → 概览”中<b>导出数据</b>（CSV），在 Excel 中分析。", "su.c.note": "你的角色和所有人遵守同样的规则。运行中也可以在 人物 → ★ 我的角色 中添加或编辑人物。"}); // the tabs' new names (Dec 2026 redesign)
+LES.I18n.add("zh-Hans", {"speed.name.0": "每秒 1 分钟", "speed.name.1": "每秒 10 分钟", "speed.name.2": "每秒 1 小时", "speed.name.3": "每秒 1 天", "speed.name.4": "故事速度", "speed.name.5": "每秒 10 天", "speed.name.6": "每秒 100 天", "speed.name.7": "尽可能快", "speed.title": "速度", "speed.slower": "慢一点", "speed.faster": "快一点", "speed.choose": "选择速度", "speed.nightOn": "慢速时跳过夜晚", "speed.turboOn": "加速显示：少画几次，多模拟几天", "menu.open": "菜单", "menu.new": "新世界", "menu.save": "保存这个世界", "menu.load": "读取存档", "menu.person": "添加一个人", "menu.sound": "音乐和音效", "menu.lang": "语言", "menu.help": "玩法介绍（简短导览）", "sec.sel": "已选", "sec.people": "人物", "sec.town": "小镇", "sec.news": "新闻", "sec.tip.life": "你的角色：决定、计划和生活的每个方面", "sec.tip.sel": "你在地图上点选的人或地点", "sec.tip.people": "排行榜、搜索和你保存的角色", "sec.tip.town": "整个小镇的状况", "sec.tip.news": "镇上发生的一切", "sec.help.life": "你的角色的人生：等你做的决定、明天的计划，以及生活每个方面的页面。", "sec.help.sel": "你最近在地图上点选的人或建筑。在地图上点一个人，就能在这里看到其人生。", "sec.help.people": "最富有、最健康等排行榜，搜索框，以及★ 我的角色（你设计的人物）。", "sec.help.town": "整个小镇的状况：主要数字、社会、犯罪和政府。", "sec.help.news": "镇上发生的一切，最新的在前。可按主题筛选，或阅读每月的报纸。", "sub.person": "人物", "sub.place": "地点", "sub.stats": "概览", "sub.society": "社会", "sub.crime": "犯罪", "sub.gov": "政府", "p.grp.overview": "概览", "p.grp.money": "金钱", "p.grp.story": "人生经历", "p.grp.family": "家庭与关系", "p.grp.details": "详情", "view.open": "视图", "view.overlay": "地图颜色", "view.director": "镜头跟随精彩时刻", "view.room": "室内视图（住家）", "view.zoom": "缩放", "news.all": "全部新闻", "help.what": "这是什么？", "tour.1.t": "小镇", "tour.1": "这是你的小镇。点任何人或建筑，看看他们是谁。拖动可移动，滚轮可缩放。", "tour.2.t": "时间", "tour.2": "在这里播放或暂停，用箭头调慢或调快。空格键也能暂停。", "tour.3.t": "分区", "tour.3": "其他内容都在这些分区里：你点选的人、人物、小镇和新闻。", "tour.4.t": "菜单", "tour.4": "新世界、保存、读取、声音、语言和这个导览都在菜单里。", "tour.next": "下一步", "tour.skip": "跳过", "tour.done": "知道了", "setup.s1": "你想怎么玩？", "setup.step1": "玩法", "setup.step2": "世界", "setup.step3": "你的小镇", "setup.watch.t": "观看一个小镇", "setup.watch.d": "陌生人各自追逐 {goal}。你制定规则，看看谁能成功，以及为什么。", "setup.next": "下一步", "setup.back": "返回", "setup.quick": "用常规设置马上开始"});
+LES.I18n.add("zh-Hans", {"ui.cast.tip": "现在创建你自己的人物并加入小镇（P）。保存的人物在“人物” → ★ 我的角色。", "pn.tb.mark.tip": "为此人加书签（保存在这个浏览器中，只对这个种子有效；见 人物 → 书签）", "rp.next3": "在“小镇 → 概览”中<b>导出数据</b>（CSV），在 Excel 中分析。"}); // the tabs' new names (Dec 2026 redesign)
 LES.I18n.add("zh-Hans", {"ui.aria.sections": "分区"});
 // Appearance: colour themes, text size, colour-blind colours (Dec 2026)
-LES.I18n.add("zh-Hans", {"menu.look": "外观", "look.title": "外观", "look.lead": "这台电脑上的颜色和文字大小。它们只改变游戏的外观，不会改变游戏中发生的事。", "look.t.contrast": "高对比度", "look.d.contrast": "黑、白和黄色，最容易阅读", "look.size": "文字大小", "look.normal": "正常", "look.large": "大", "look.cb": "色盲友好颜色", "look.cbNote": "有含义的颜色（生活各方面、好坏、图表）换成人人都能分辨的颜色。", "look.off": "关", "look.on": "开", "look.done": "完成"});
+LES.I18n.add("zh-Hans", {"menu.look": "外观", "look.title": "外观", "look.lead": "这台电脑上的颜色和文字大小。它们只改变游戏的外观，不会改变游戏中发生的事。", "look.t.contrast": "高对比度", "look.d.contrast": "黑、白和黄色，最容易阅读。作用于面板、文字和地图标记；小镇保持原来的颜色", "look.size": "文字大小", "look.normal": "正常", "look.large": "大", "look.cb": "色盲友好颜色", "look.cbNote": "有含义的颜色（生活各方面、好坏、图表）换成人人都能分辨的颜色。", "look.off": "关", "look.on": "开", "look.done": "完成"});
 // Play a Life: the road to a sport career (player-sport-path.js, Dec 2026).
 LES.I18n.add("zh-Hans", {"sp.path.academy": "评分 {rating}，进入青训营约需 {need}（13 岁起可试训）", "sp.path.club": "评分 {rating}，进入本镇俱乐部需要 {need}", "sp.path.ready.academy": "评分 {rating}：已可参加青训营试训（约 {need}）", "sp.path.ready.club": "评分 {rating}：已可参加俱乐部试训（{need} 起）", "sp.path.noClub": "本镇还没有体育俱乐部（约需 450 人），所以镇上没有职业合约。", "sp.path.otherClub": "本镇俱乐部的项目是{club}。你的项目要走职业道路，需要同项目的俱乐部。", "sp.tip.ceiling": "你的天赋上限约为 {n}，低于目标。", "sp.tip.coach": "有教练的话，大约 {time} 就能达到。", "sp.tip.hard": "刻苦训练进步更快，但更容易受伤。", "sp.tip.scouts": "校际比赛中的球探也会挑选最优秀的青少年进入青训营。"});
 // Loading a save (Dec 2026 playtest fixes).
-LES.I18n.add("zh-Hans", {"err.load": "无法载入 {file}：{msg}", "err.loadDamaged": "文件已损坏或被手动修改过。当前的城镇没有改变。"});
+LES.I18n.add("zh-Hans", {"err.load": "无法载入 {file}：{msg}", "err.loadDamaged": "文件已损坏或被手动修改过。当前的小镇没有改变。"});
 // Overnight report (Dec 2026): the Story speed name; other countries' new housing names in the growth news.
 LES.I18n.add("zh-Hans", {"speed.story": "故事", "g:cottages": "小屋", "g:council flats": "市建公寓", "g:a terrace estate": "一排联排住宅", "g:apartment blocks": "公寓楼", "g:houses on the hill": "山上的房子", "g:a new parade of shops": "一排新商铺", "g:small frame houses": "小木屋", "g:public housing apartments": "公共住房公寓", "g:a row of townhouses": "一排联排别墅", "g:condo towers": "公寓大楼", "g:homes on the hill": "山上的住宅", "g:a new strip of shops": "一排新商店", "g:village houses": "村屋", "g:affordable housing blocks": "保障性住房楼", "g:high-rise apartment towers": "高层公寓楼", "g:villas on the hill": "山上的别墅", "g:a new row of shopfronts": "一排新店面"});
-LES.I18n.add("zh-Hans", {"pn.goal.next": "进度条：距下一个里程碑 {amt} 已完成 {pct}%"});
-LES.I18n.add("zh-Hans", {"pn.race.title": "冲刺 {amt}", "pn.race.legendTitle": "冲刺传奇目标：{amt}", "pn.race.year": "第 {year} 年", "pn.race.tip": "领先者已完成通往 {amt} 的 {pct}%", "pn.race.legend": "传奇目标：{amt} · 已创下 {taken}/{of} 项城镇纪录", "rec.title": "城镇纪录", "rec.count": "已创下 {taken}/{of}", "rec.million": "第一位百万富翁（{amt}）", "rec.tenMillion": "第一笔巨额财富（{amt}）", "rec.family": "第一个百万富翁家庭", "rec.athlete": "第一位职业运动员", "rec.artist": "第一位职业艺人", "rec.graduate": "第一位本地出生的大学毕业生", "rec.hundred": "第一位满 100 岁的人", "rec.legend": "传奇目标：{amt}", "rec.open": "尚无人", "rec.leads": "{name} 领先，{pct}%", "rec.toast": "{town} 新纪录：{what}，{name}！", "rec.rp": "{what}：{name}（第 {year} 年，{age} 岁）", "rec.rpNone": "还没有人创下"}); // the town records and the race box (milestone race, Dec 2026)
-LES.I18n.add("zh-Hans", {"yr.title": "{town} 第 {year} 年", "yr.quiet": "平静的一年：没有大新闻。", "yr.record": "城镇新纪录：{what}，", "yr.people": "人口", "yr.median": "财富中位数", "yr.happy": "幸福感", "yr.richest": "首富", "yr.rose": "上升最多：", "yr.fell": "下降最多：", "yr.mine": "{name}的这一年（{age} 岁）：", "yr.brief": "出生 {born} · 去世 {died} · 新企业 {biz} · 城镇纪录 {rec}", "yr.story": "至今的故事：第 {from} 至 {to} 年", "yr.close": "关闭", "yr.archive": "年度回顾", "yr.none": "第一份年度回顾会在第 1 年结束时出现。", "yr.nOf": "第 {n}/{total} 年", "view.yearcard": "年度回顾", "view.yearcard.tip": "每到新年，用一张小卡片回顾刚结束的一年", "ui.years": "年度", "ui.years.tip": "重新查看每一年的回顾"}); // the year in review (Dec 2026)
-LES.I18n.add("zh-Hans", {"hl.title": "城镇状况", "hl.k.safety": "治安", "hl.k.prison": "监狱", "hl.k.jobs": "工作", "hl.k.money": "城镇财政", "hl.k.mood": "情绪", "hl.w.calm": "平静", "hl.w.lively": "有些乱", "hl.w.dangerous": "危险", "hl.w.normal": "正常", "hl.w.high": "偏高", "hl.w.veryHigh": "很高", "hl.w.plenty": "充足", "hl.w.tight": "偏紧", "hl.w.scarce": "短缺", "hl.w.healthy": "健康", "hl.w.borrowing": "在借债", "hl.w.strained": "吃紧", "hl.w.austerity": "紧缩", "hl.w.happy": "开心", "hl.w.mixed": "参半", "hl.w.unhappy": "不开心", "hl.n.safety": "全国犯罪率的 {x} 倍", "hl.n.prison": "成年人的 {pct}%", "hl.n.jobs": "{pct}% 没有工作", "hl.n.debt": "人均债务 {amt}", "hl.n.noDebt": "无债务", "hl.n.mood": "多数在 {lo}-{hi}", "hl.tip.safety": "本镇犯罪与全国水平相比（按本镇的犯罪设定）", "hl.tip.prison": "目前在监狱里的成年人比例", "hl.tip.jobs": "正在找工作的劳动年龄成年人，占所有工作或找工作者的比例", "hl.tip.money": "镇政府的债务，按财政部门自己的标准（债务与一年收入相比）", "hl.tip.mood": "成年人的幸福程度：中间值和大多数人的范围", "hl.worse.safety.lively": "犯罪在增加：镇上的人开始不安。", "hl.worse.safety.dangerous": "这个城镇变得危险了。", "hl.worse.prison.high": "坐牢的人比平常多。", "hl.worse.prison.veryHigh": "镇上很大一部分人在坐牢。", "hl.worse.jobs.tight": "工作越来越难找。", "hl.worse.jobs.scarce": "工作短缺：很多人找不到工作。", "hl.worse.money.borrowing": "镇政府开始借债了。", "hl.worse.money.strained": "城镇财政吃紧：议会停止招聘。", "hl.worse.money.austerity": "紧缩：城镇债务太高，议会在削减服务。", "hl.worse.mood.mixed": "镇上的情绪在下滑。", "hl.worse.mood.unhappy": "镇上大多数人都不开心。"}); // the town health strip (Dec 2026)
+LES.I18n.add("zh-Hans", {"pn.race.title": "冲刺 {amt}", "pn.race.legendTitle": "冲刺传奇目标：{amt}", "pn.race.year": "第 {year} 年", "pn.race.tip": "领先者已完成通往 {amt} 的 {pct}%", "pn.race.legend": "传奇目标：{amt} · 已创下 {taken}/{of} 项小镇纪录", "rec.title": "小镇纪录", "rec.count": "已创下 {taken}/{of}", "rec.million": "第一位百万富翁（{amt}）", "rec.tenMillion": "第一笔巨额财富（{amt}）", "rec.family": "第一个百万富翁家庭", "rec.athlete": "第一位职业运动员", "rec.artist": "第一位职业艺人", "rec.graduate": "第一位本地出生的大学毕业生", "rec.hundred": "第一位满 100 岁的人", "rec.legend": "传奇目标：{amt}", "rec.open": "尚无人", "rec.leads": "{name} 领先，{pct}%", "rec.toast": "{town} 新纪录：{what}，{name}！", "rec.rp": "{what}：{name}（第 {year} 年，{age} 岁）", "rec.rpNone": "还没有人创下"}); // the town records and the race box (milestone race, Dec 2026)
+LES.I18n.add("zh-Hans", {"yr.title": "{town} 第 {year} 年", "yr.quiet": "平静的一年：没有大新闻。", "yr.record": "小镇新纪录：{what}，", "yr.people": "人口", "yr.median": "财富中位数", "yr.happy": "幸福感", "yr.richest": "首富", "yr.rose": "上升最多：", "yr.fell": "下降最多：", "yr.mine": "{name}的这一年（{age} 岁）：", "yr.brief": "出生 {born} · 去世 {died} · 新企业 {biz} · 小镇纪录 {rec}", "yr.story": "至今的故事：第 {from} 至 {to} 年", "yr.close": "关闭", "yr.archive": "年度回顾", "yr.none": "第一份年度回顾会在第 1 年结束时出现。", "yr.nOf": "第 {n}/{total} 年", "view.yearcard": "年度回顾", "view.yearcard.tip": "每到新年，用一张小卡片回顾刚结束的一年", "ui.years": "年度", "ui.years.tip": "重新查看每一年的回顾"}); // the year in review (Dec 2026)
+LES.I18n.add("zh-Hans", {"hl.title": "小镇状况", "hl.k.safety": "治安", "hl.k.prison": "监狱", "hl.k.jobs": "工作", "hl.k.money": "小镇财政", "hl.k.mood": "情绪", "hl.w.calm": "平静", "hl.w.lively": "有些乱", "hl.w.dangerous": "危险", "hl.w.normal": "正常", "hl.w.high": "偏高", "hl.w.veryHigh": "很高", "hl.w.plenty": "充足", "hl.w.tight": "偏紧", "hl.w.scarce": "短缺", "hl.w.healthy": "健康", "hl.w.borrowing": "在借债", "hl.w.strained": "吃紧", "hl.w.austerity": "紧缩", "hl.w.happy": "开心", "hl.w.mixed": "参半", "hl.w.unhappy": "不开心", "hl.n.safety": "全国犯罪率的 {x} 倍", "hl.n.prison": "成年人的 {pct}%", "hl.n.jobs": "{pct}% 没有工作", "hl.n.debt": "人均债务 {amt}", "hl.n.noDebt": "无债务", "hl.n.mood": "多数在 {lo}-{hi}", "hl.tip.safety": "本镇犯罪与全国水平相比（按本镇的犯罪设定）", "hl.tip.prison": "目前在监狱里的成年人比例", "hl.tip.jobs": "正在找工作的劳动年龄成年人，占所有工作或找工作者的比例", "hl.tip.money": "镇政府的债务，按财政部门自己的标准（债务与一年收入相比）", "hl.tip.mood": "成年人的幸福程度：中间值和大多数人的范围", "hl.worse.safety.lively": "犯罪在增加：镇上的人开始不安。", "hl.worse.safety.dangerous": "这个小镇变得危险了。", "hl.worse.prison.high": "坐牢的人比平常多。", "hl.worse.prison.veryHigh": "镇上很大一部分人在坐牢。", "hl.worse.jobs.tight": "工作越来越难找。", "hl.worse.jobs.scarce": "工作短缺：很多人找不到工作。", "hl.worse.money.borrowing": "镇政府开始借债了。", "hl.worse.money.strained": "小镇财政吃紧：议会停止招聘。", "hl.worse.money.austerity": "紧缩：小镇债务太高，议会在削减服务。", "hl.worse.mood.mixed": "镇上的情绪在下滑。", "hl.worse.mood.unhappy": "镇上大多数人都不开心。"}); // the town health strip (Dec 2026)
 LES.I18n.add("zh-Hans", {"succ.best": "以{name}（你的{rel}，{age} 岁）的身份继续这个家族的故事。", "succ.rel.child": "孩子", "succ.rel.grandchild": "孙辈"}); // continue as your child (Dec 2026)
-LES.I18n.add("zh-Hans", {"menu.lab": "实验室：用其他规则对比", "menu.lab.tip": "用其他规则重新运行这个城镇并对比（用来测试想法的工具）", "menu.lab.region": "实验室一次只能对比一个城镇，不能对比一组城镇。"}); // the Lab menu item (Dec 2026)
-LES.I18n.add("zh-Hans", {"ui.map.keys": "方向键移动地图，+ 和 - 缩放，0 显示整个城镇"}); // map keys (Dec 2026)
+LES.I18n.add("zh-Hans", {"menu.lab": "实验室：用其他规则对比", "menu.lab.tip": "用其他规则重新运行这个小镇并对比（用来测试想法的工具）", "menu.lab.region": "实验室一次只能对比一个小镇，不能对比一组小镇。"}); // the Lab menu item (Dec 2026)
+LES.I18n.add("zh-Hans", {"ui.map.keys": "方向键移动地图，+ 和 - 缩放，0 显示整个小镇"}); // map keys (Dec 2026)
 LES.I18n.add("zh-Hans", {"legacy.title": "人生成就", "legacy.stars": "5 颗星中的 {n} 颗", "legacy.goal": "人生目标：{goal}，完成 {pct}%", "legacy.noGoal": "没有选择人生目标", "legacy.done": "达成 {n} 个目标", "legacy.happy": "一生的幸福感 {n}", "legacy.ask": "你已经到了可以选择人生目标的年纪。你想从人生中得到什么？"}); // life goal + legacy (Dec 2026)
-LES.I18n.add("zh-Hans", {"rival.line": "对手：{name} · 你领先 {mine} 次，对方领先 {theirs} 次", "rival.picked": "{name}和你同年，总是比你快一步或慢一步。一段较劲开始了。", "rival.left": "你的老对手{name}搬走了。", "rival.died": "你的老对手{name}去世了。你发现自己会想念他。", "rival.ahead.job": "你的对手{name}开始了第一份工作。", "rival.ahead.degree": "你的对手{name}毕业了。", "rival.ahead.partner": "你的对手{name}有了伴侣。", "rival.ahead.home": "你的对手{name}刚买了房子。", "rival.ahead.child": "你的对手{name}有了第一个孩子。", "rival.ahead.million": "你的对手{name}成了百万富翁。", "rival.first.job": "你比{name}先开始工作。", "rival.first.degree": "你比{name}先毕业。", "rival.first.partner": "你比{name}先找到伴侣。", "rival.first.home": "你比{name}先拥有自己的房子。", "rival.first.child": "你比{name}先当上父母。", "rival.first.million": "你比{name}先赚到一百万。"}); // the childhood rival (Dec 2026)
-LES.I18n.add("zh-Hans", {"view.storycam": "故事时刻", "view.storycam.tip": "重大时刻（城镇纪录、你的角色的婚礼或去世）会让游戏短暂放慢，镜头飞过去", "rec.capt": "城镇新纪录：{what}"}); // story moments (Dec 2026)
-LES.I18n.add("zh-Hans", {"ov.k.calm": "平静", "ov.k.some": "有点压力", "ov.k.stressed": "压力很大", "ov.k.elite": "精英", "ov.k.record": "有犯罪记录", "ov.k.user": "吸毒", "ov.k.afraid": "害怕犯罪", "ov.k.gang": "帮派成员（帮派的颜色）", "ov.k.selected": "你选中的人", "ov.k.family": "他的近亲", "tip.lives": "{n} 人住在这里", "tip.click": "点击查看详情"}); // map colour key and building tips (Dec 2026)
-LES.I18n.add("zh-Hans", {"menu.challenges": "挑战", "ch.title": "挑战", "ch.lead": "一个带目标的现成城镇。赢也好输也好，分享代码让朋友玩同一个城镇。", "ch.start": "开始这个挑战", "ch.codeIn": "输入代码开始：", "ch.play": "开始", "ch.badCode": "这不是挑战代码。", "ch.yours": "这个城镇的代码：", "ch.started": "挑战开始：{what}", "ch.won": "成功！", "ch.lost": "这次没成功", "ch.msg.won": "挑战成功：{what}！", "ch.msg.lost": "挑战结束：{what}。再试一次，或换个种子。", "ch.p.lead": "领先者 {pct}% · 第 {year}/{of} 年", "ch.p.happy": "幸福感 {n}（需要 60）· 第 {year}/{of} 年", "ch.p.gini": "不平等 {g}（保持低于 0.55）· 第 {year}/{of} 年", "ch.p.prison": "{pct}% 在监狱（保持低于 5%）· 第 {year}/{of} 年", "ch.million15.t": "第 15 年前出现百万富翁", "ch.million15.g": "在第 15 年结束前，镇上有人资产超过一百万。", "ch.tenmillion30.t": "第 30 年前出现巨富", "ch.tenmillion30.g": "在第 30 年结束前，有人资产超过一千万。", "ch.small.t": "小镇大梦想", "ch.small.g": "只有 40 名创始居民。在第 25 年结束前，仍有人资产超过一百万。", "ch.nogov.t": "五十年没有政府", "ch.nogov.g": "完全没有镇政府。50 年后城镇依然满意（幸福感 60 以上）并且还在。", "ch.equal.t": "二十年后仍然平等", "ch.equal.g": "大家起点相同。20 年后不平等程度（基尼系数）仍低于 0.55。", "ch.lawless.t": "无法之镇的秩序", "ch.lawless.g": "犯罪设为无法无天。20 年后，坐牢的成年人少于 5%。", "guide.title": "第一步", "guide.follow": "跟随一位居民（点击某人，然后按 F）", "guide.people": "找到最富有的人（人物栏）", "guide.report": "打开报告", "guide.festival": "在镇上看一次节日"}); // challenges and first steps (Dec 2026)
+LES.I18n.add("zh-Hans", {"rival.line": "对手：{name} · 你领先 {mine} 次，对方领先 {theirs} 次", "rival.picked": "{name}和你同年，总是比你快一步或慢一步。一段较劲开始了。", "rival.left": "你的老对手{name}搬走了。", "rival.died": "你的老对手{name}去世了。你发现自己会想念这位对手。", "rival.ahead.job": "你的对手{name}开始了第一份工作。", "rival.ahead.degree": "你的对手{name}毕业了。", "rival.ahead.partner": "你的对手{name}有了伴侣。", "rival.ahead.home": "你的对手{name}刚买了房子。", "rival.ahead.child": "你的对手{name}有了第一个孩子。", "rival.ahead.million": "你的对手{name}成了百万富翁。", "rival.first.job": "你比{name}先开始工作。", "rival.first.degree": "你比{name}先毕业。", "rival.first.partner": "你比{name}先找到伴侣。", "rival.first.home": "你比{name}先拥有自己的房子。", "rival.first.child": "你比{name}先当上父母。", "rival.first.million": "你比{name}先赚到一百万。"}); // the childhood rival (Dec 2026)
+LES.I18n.add("zh-Hans", {"view.storycam": "故事时刻", "view.storycam.tip": "重大时刻（小镇纪录、你的角色的婚礼或去世）会让游戏短暂放慢，镜头飞过去", "rec.capt": "小镇新纪录：{what}"}); // story moments (Dec 2026)
+LES.I18n.add("zh-Hans", {"ov.k.calm": "平静", "ov.k.some": "有点压力", "ov.k.stressed": "压力很大", "ov.k.elite": "精英", "ov.k.record": "有犯罪记录", "ov.k.user": "吸毒", "ov.k.afraid": "害怕犯罪", "ov.k.gang": "帮派成员（帮派的颜色）", "ov.k.selected": "你选中的人", "ov.k.family": "近亲", "tip.lives": "{n} 人住在这里"}); // map colour key and building tips (Dec 2026)
+LES.I18n.add("zh-Hans", {"menu.challenges": "挑战", "ch.title": "挑战", "ch.lead": "一个带目标的现成小镇。赢也好输也好，分享代码让朋友玩同一个小镇。", "ch.start": "开始这个挑战", "ch.codeIn": "输入代码开始：", "ch.play": "开始", "ch.badCode": "这不是挑战代码。", "ch.yours": "这个小镇的代码：", "ch.started": "挑战开始：{what}", "ch.won": "成功！", "ch.lost": "这次没成功", "ch.msg.won": "挑战成功：{what}！", "ch.msg.lost": "挑战结束：{what}。再试一次，或换个种子。", "ch.p.lead": "领先者 {pct}% · 第 {year}/{of} 年", "ch.p.happy": "幸福感 {n}（需要 60）· 第 {year}/{of} 年", "ch.p.gini": "不平等 {g}（保持低于 0.55）· 第 {year}/{of} 年", "ch.p.prison": "{pct}% 在监狱（保持低于 5%）· 第 {year}/{of} 年", "ch.million15.t": "第 15 年前出现百万富翁", "ch.million15.g": "在第 15 年结束前，镇上有人资产超过一百万。", "ch.tenmillion30.t": "第 30 年前出现巨富", "ch.tenmillion30.g": "在第 30 年结束前，有人资产超过一千万。", "ch.small.t": "小镇大梦想", "ch.small.g": "只有 40 名创始居民。在第 25 年结束前，仍有人资产超过一百万。", "ch.nogov.t": "五十年没有政府", "ch.nogov.g": "完全没有镇政府。50 年后小镇依然满意（幸福感 60 以上）并且还在。", "ch.equal.t": "二十年后仍然平等", "ch.equal.g": "大家起点相同。20 年后不平等程度（基尼系数）仍低于 0.55。", "ch.lawless.t": "无法之镇的秩序", "ch.lawless.g": "犯罪设为无法无天。20 年后，坐牢的成年人少于 5%。", "guide.title": "第一步", "guide.follow": "跟随一位居民（点击某人，然后按 F）", "guide.people": "找到最富有的人（人物栏）", "guide.report": "打开报告", "guide.festival": "在镇上看一次节日"}); // challenges and first steps (Dec 2026)
 LES.I18n.add("zh-Hans", {"god.WINDFALL": "意外之财", "god.WINDFALL.tip": "从镇外给这个人一笔 100,000（第 1 年币值）的意外之财。", "god.RUIN": "破产", "god.RUIN.tip": "这个人一半的现金流出镇外。", "god.CURE": "治愈", "god.CURE.tip": "让这个人完全健康、压力很小。", "god.AFFLICT": "生病", "god.AFFLICT.tip": "这个人得了重病（健康值减少 40）。", "god.SPARK": "天赋火花", "god.SPARK.tip": "这个人发现了一项原本没有的天赋（音乐、艺术、表演或电竞）。", "god.go": "执行", "god.queued": "这会在下一天开始时发生在{name}身上。"}); // more God Mode actions (Dec 2026)
 LES.I18n.add("zh-Hans", {"ca.story": "你的角色们的故事", "ca.storyLine": "你的 {n} 个人物 · 在世的子孙 {desc} 人 · 合计资产 {worth}"}); // your cast's story (Dec 2026)
-LES.I18n.add("zh-Hans", {"view.postcard": "保存明信片", "view.postcard.tip": "把地图现在的样子连同城镇名、年份和主要数字保存为图片", "pc.line": "{n} 人 · 首富：{name}，{amt} · 城镇纪录 {taken}/{of}"}); // postcard (Dec 2026)
-LES.I18n.add("zh-Hans", {"view.direct": "导演的年度选择", "view.direct.tip": "每到新年，为城镇选一件小事（节日、义诊日、奖学金、减税）。这会改变城镇，所以城镇会被标记为“受导演”。", "dir.title": "第 {year} 年：导演的选择", "dir.lead": "为今年的城镇选一件事，由镇库支付。或者什么都不改变。", "dir.festival": "资助节日", "dir.festival.tip": "大家都更开心一点、压力小一点。", "dir.clinic": "免费义诊日", "dir.clinic.tip": "大家都更健康一点。", "dir.scholarship": "一份奖学金", "dir.scholarship.tip": "为镇上最穷的青少年（15 岁以上）设立信托基金。", "dir.taxbreak": "减税", "dir.taxbreak.tip": "每个成年人都拿回一点钱。", "dir.cost": "镇库花费 {amt}", "dir.choose": "选这个", "dir.noMoney": "镇库不够钱", "dir.none": "今年什么都不变", "dir.mark": "选择任何一项都会改变城镇的历史：城镇会被标记为“受导演”（沙盒）。", "dir.already": "这个城镇已经是“受导演”的了。", "dir.done": "导演的选择：{what}。在下一天开始时发生。"}); // the director's yearly choice (Dec 2026)
+LES.I18n.add("zh-Hans", {"view.postcard": "保存明信片", "view.postcard.tip": "把地图现在的样子连同小镇名、年份和主要数字保存为图片", "pc.line": "{n} 人 · 首富：{name}，{amt} · 小镇纪录 {taken}/{of}"}); // postcard (Dec 2026)
+LES.I18n.add("zh-Hans", {"view.direct": "导演的年度选择", "view.direct.tip": "每到新年，为小镇选一件小事（节日、义诊日、奖学金、减税）。这会改变小镇，所以小镇会被标记为“受导演”。", "dir.title": "第 {year} 年：导演的选择", "dir.lead": "为今年的小镇选一件事，由镇库支付。或者什么都不改变。", "dir.festival": "资助节日", "dir.festival.tip": "大家都更开心一点、压力小一点。", "dir.clinic": "免费义诊日", "dir.clinic.tip": "大家都更健康一点。", "dir.scholarship": "一份奖学金", "dir.scholarship.tip": "为镇上最穷的青少年（15 岁以上）设立信托基金。", "dir.taxbreak": "减税", "dir.taxbreak.tip": "每个成年人都拿回一点钱。", "dir.cost": "镇库花费 {amt}", "dir.choose": "选这个", "dir.noMoney": "镇库不够钱", "dir.none": "今年什么都不变", "dir.mark": "选择任何一项都会改变小镇的历史：小镇会被标记为“受导演”（沙盒）。", "dir.already": "这个小镇已经是“受导演”的了。", "dir.done": "导演的选择：{what}。在下一天开始时发生。"}); // the director's yearly choice (Dec 2026)
 LES.I18n.add("zh-Hans", {"pace.slow": "慢", "pace.normal": "正常", "pace.story": "故事", "pace.fast": "快", "pace.max": "最快"}); // named paces (Dec 2026)
-LES.I18n.add("zh-Hans", {"pn.feed.more": "更多…", "sb.head": "沙盒：这些会改变城镇"}); // news filters on phones, sandbox heading (Dec 2026)
+LES.I18n.add("zh-Hans", {"pn.feed.more": "更多…", "sb.head": "沙盒：这些会改变小镇"}); // news filters on phones, sandbox heading (Dec 2026)
 LES.I18n.add("zh-Hans", {"view.signs": "建筑名称", "view.signs.tip": "鼠标指向建筑时显示它的名称和图标", "view.turn": "旋转视角", "view.turnL": "向左旋转视角（Q）", "view.turnR": "向右旋转视角（E）", "view.north": "指南针：红色一端指向北方。点击可回到最初的一面"}); // the 2.5D look (Dec 2026)
 LES.I18n.add("zh-Hans", {"ca.any": "任意颜色", "ca.mood": "心情"});
 LES.I18n.add("zh-Hans", {"ca.face": "脸型", "ca.ear": "耳环", "ca.neck": "颈部饰物", "ca.mark": "脸部特征", "ca.tab.hair": "发型", "ca.tab.face": "脸部", "ca.tab.extras": "配饰", "ca.tab.clothes": "衣服"}); // the appearance page (Dec 2026)
 LES.I18n.glossary("zh-Hans", {"Bob": "波波头", "Pixie cut": "精灵短发", "Undercut": "两侧剃短", "Quiff": "飞机头", "Messy hair": "凌乱短发", "Afro": "爆炸头", "Locs": "雷鬼辫", "Half-up bun": "半丸子头", "Two bunches": "双马尾", "Mohawk": "莫霍克头", "Bald": "光头", "Half frames": "半框眼镜", "Cat-eye glasses": "猫眼眼镜", "Sunglasses": "太阳镜", "Long beard": "长胡子", "Straw hat": "草帽", "Bucket hat": "渔夫帽", "Beret": "贝雷帽", "Headband": "发带", "Flower in the hair": "头花", "By chance": "随机", "Oval face": "椭圆脸", "Round face": "圆脸", "Square face": "方脸", "Heart-shaped face": "心形脸", "Long face": "长脸", "Ear studs": "耳钉", "Hoop earrings": "圆环耳环", "Drop earrings": "吊坠耳环", "Gold chain": "金项链", "Pearl necklace": "珍珠项链", "Neck scarf": "围巾", "Bow tie": "领结", "Headphones": "耳机", "Freckles": "雀斑", "Beauty spot": "美人痣", "Plaster": "创可贴", "Rosy cheeks": "红脸颊"});
-LES.I18n.add("zh-Hans", {"su.tab.town": "城镇", "su.tab.life": "金钱与犯罪", "su.tab.people": "我的人物", "su.rules": "这个世界的规则", "su.size": "多大？", "su.size.n": "{n} 人", "su.years": "{n} 年"});
+LES.I18n.add("zh-Hans", {"su.tab.town": "小镇", "su.tab.life": "金钱与犯罪", "su.tab.people": "我的人物", "su.rules": "这个世界的规则", "su.size": "多大？", "su.size.n": "{n} 人", "su.years": "{n} 年"});
 LES.I18n.glossary("zh-Hans", {"Hamlet": "小村", "Metro": "大都会"});
-LES.I18n.add("zh-Hans", {"su.intro": "一群陌生人建立了小镇。看看谁能达到{goal}，或者亲自过其中一人的一生。", "su.replace": "当前的世界将被替换。", "su.people.note": "你的人物和其他人遵守同样的规则。", "su.changes": "会改变的设置", "su.goto": "请检查：{what}", "su.fewer": "减少人数", "su.more1": "增加人数", "su.look": "你将得到的小镇", "sv.range": "请输入 {min} 到 {max} 之间的数字。", "sv.whole": "请输入整数。", "sv.seed": "请输入种子，或掷骰子。", "sv.name": "请输入 1 到 40 个字。", "sv.choice": "请从中选择一项。", "sv.limit": "所有小镇共 {n} 人，上限是 1,500 人。", "sv.limitOff": "取消上限", "sv.order": "最小值必须小于最大值。", "sv.slow": "超过 1,500 人，游戏会变慢。", "sv.rich": "{name}一开始就非常富有，所以在这个小镇获胜不计入成绩。", "sv.small": "这张地图对 {n} 人来说太小，住房会很拥挤。", "sv.auto": "帮我选大小", "sh.townName": "可不填。以后也能改小镇的名字。", "sh.founders": "地图会随人数变大。超过 800 人，游戏会稍微变慢。", "sh.goalRM": "在测试小镇里，40 年后最富的人约有 {sym}{n}万。", "sh.fertility": "选“高”，小镇会快速增长。", "sh.tfr": "约 2.1 可保持人口稳定。更低会减少，更高会增加。", "sh.safetyNet": "关闭：买不起食物的人可能会死亡。", "sh.inflMax": "超过 10%，存款会很快贬值。", "sh.goalMode": "按第 1 年的币值，目标始终一样难；否则物价上涨会让它越来越容易。", "sh.migration": "工作吸引人来，高房租让人离开。选“高”，新居民可能多过创始居民。", "sh.seasons": "学校假期、天气和节日工作会改变日常生活。", "sh.homeBuy": "有稳定工作和首付的人可以贷款买房。", "sh.ties": "居民会闹翻、和好，也会帮助盟友。", "sh.talent": "人们练习音乐、美术、表演或电竞，少数人成为职业选手或艺人。", "sh.sport": "孩子们选一项运动并训练，少数人成为职业选手。", "sh.founderAges": "所有年龄：像今天的国家一样，有家庭、孩子和老人。", "sh.econModel": "校准：各家企业分享与小镇规模相当的市场。", "sh.scenery": "人们在那里跑步、野餐和远足，附近的住户也更平静。", "sh.climate": "洪水和热浪会慢慢增多，50 年后最多可能翻一倍。", "sh.towns": "各镇共用一个经济体系，人们也会在镇间搬迁。", "sh.groupWealth": "有官方数据的国家会采用官方数据。各群体的能力没有差别。"});
+LES.I18n.add("zh-Hans", {"su.intro": "一群陌生人建立了小镇。看看谁能达到{goal}，或者亲自过其中一人的一生。", "su.replace": "当前的世界将被替换。", "su.people.note": "你的人物和其他人遵守同样的规则。", "su.changes": "会改变的设置", "su.goto": "请检查：{what}", "su.fewer": "减少人数", "su.more1": "增加人数", "sv.range": "请输入 {min} 到 {max} 之间的数字。", "sv.whole": "请输入整数。", "sv.seed": "请输入种子，或掷骰子。", "sv.name": "请输入 1 到 40 个字。", "sv.choice": "请从中选择一项。", "sv.limit": "所有小镇共 {n} 人，上限是 1,500 人。", "sv.limitOff": "取消上限", "sv.order": "最小值必须小于最大值。", "sv.slow": "超过 1,500 人，游戏会变慢。", "sv.rich": "{name}一开始就非常富有，所以在这个小镇获胜不计入成绩。", "sv.small": "这张地图对 {n} 人来说太小，住房会很拥挤。", "sv.auto": "帮我选大小", "sh.townName": "可不填。以后也能改小镇的名字。", "sh.founders": "地图会随人数变大。超过 800 人，游戏会稍微变慢。", "sh.goalRM": "在测试小镇里，40 年后最富的人约有 {sym}{n}万。", "sh.fertility": "选“高”，小镇会快速增长。", "sh.tfr": "约 2.1 可保持人口稳定。更低会减少，更高会增加。", "sh.safetyNet": "关闭：买不起食物的人可能会死亡。", "sh.inflMax": "超过 10%，存款会很快贬值。", "sh.goalMode": "按第 1 年的币值，目标始终一样难；否则物价上涨会让它越来越容易。", "sh.migration": "工作吸引人来，高房租让人离开。选“高”，新居民可能多过创始居民。", "sh.seasons": "学校假期、天气和节日工作会改变日常生活。", "sh.homeBuy": "有稳定工作和首付的人可以贷款买房。", "sh.ties": "居民会闹翻、和好，也会帮助盟友。", "sh.talent": "人们练习音乐、美术、表演或电竞，少数人成为职业选手或艺人。", "sh.sport": "孩子们选一项运动并训练，少数人成为职业选手。", "sh.founderAges": "所有年龄：像今天的国家一样，有家庭、孩子和老人。", "sh.econModel": "校准：各家企业分享与小镇规模相当的市场。", "sh.scenery": "人们在那里跑步、野餐和远足，附近的住户也更平静。", "sh.climate": "洪水和热浪会慢慢增多，50 年后最多可能翻一倍。", "sh.towns": "各镇共用一个经济体系，人们也会在镇间搬迁。", "sh.groupWealth": "有官方数据的国家会采用官方数据。各群体的能力没有差别。"});
 LES.I18n.glossary("zh-Hans", {"County town": "县城"});
-LES.I18n.add("zh-Hans", {"look.design": "设计", "look.designNote": "整个游戏有三种外观，随时可以切换。", "look.t.heritage": "传统老屋", "look.d.heritage": "象牙色牌匾、墨绿与黄铜，白天的光线", "look.t.evening": "傍晚", "look.d.evening": "深色玻璃与灯光"});
-LES.I18n.add("zh-Hans", {"rv.people": "{n} 人", "rv.jobless": "失业率 {p}%", "rv.crime": "每 10 万人犯罪 {n} 起", "rv.gangs": "帮派：{n}", "rv.chapters": "分支：{n}", "rv.ill": "{n} 人患病", "rv.open": "点击打开这个城镇", "tw.find": "在地图上显示我的角色", "tw.areas": "生活的各个方面", "tw.prev": "上一个决定", "tw.next": "下一个决定", "tw.close": "关闭此面板", "tw.fanShow": "显示栏目按钮", "tw.fanHide": "隐藏栏目按钮"});
+LES.I18n.add("zh-Hans", {"look.design": "设计", "look.designNote": "整个游戏有三种外观，随时可以切换。", "look.t.heritage": "传统老屋", "look.d.heritage": "象牙色牌匾、墨绿与黄铜，白天的光线", "look.t.evening": "傍晚", "look.d.evening": "深色玻璃与灯光。日期和栏目按钮移到底部"});
+LES.I18n.add("zh-Hans", {"rv.people": "{n} 人", "rv.jobless": "失业率 {p}%", "rv.crime": "每 10 万人犯罪 {n} 起", "rv.gangs": "帮派：{n}", "rv.chapters": "分支：{n}", "rv.ill": "{n} 人患病", "rv.open": "点击打开这个小镇", "tw.find": "在地图上显示我的角色", "tw.areas": "生活的各个方面", "tw.prev": "上一个决定", "tw.next": "下一个决定", "tw.close": "关闭此面板", "tw.fanShow": "显示栏目按钮", "tw.fanHide": "隐藏栏目按钮"});
 LES.I18n.add("zh-Hans", {"chart.none": "暂无数据", "pn.lb.sub0": "{age} 岁 · {what}"}); // playtest report, Dec 23 2026
 LES.I18n.add("zh-Hans", {"so.wait": "首批数据将在月底公布。"}); // playtest report, Dec 23 2026
-LES.I18n.add("zh-Hans", {"tour.3.touch": "其他内容都在这些分区里：你点选的人、人物、小镇和新闻。", "sec.help.sel.touch": "你最近在地图上点选的人或建筑。在地图上点一个人，就能在这里看到他。", "pl.intro.touch": "点击地图上或下面的任何建筑，查看谁拥有它、谁住在或在那里工作、此刻谁在那里。{name} 可打开股票市场。", "nw.lead.touch": "小镇报纸：本月最大的新闻和数字。点击新闻可跟随其中的人物。", "ca.note.touch": "角色像其他新来者一样坐火车到达，在排行榜上标有 ★。点击即可跟随。", "pn.clickName.touch": "点击名字或地图上的任何人，跟随他们的人生。", "ui.mapHint.touch": "点按人物或建筑 · 拖动平移 · 双指缩放", "ui.regionHint.touch": "点按小镇即可打开", "tour.1.touch": "这是你的小镇。点按任何人或建筑，看看他们是谁。拖动可移动，双指可缩放。", "tour.2.touch": "在这里播放或暂停，用箭头调慢或调快。", "guide.follow.touch": "跟随一位居民（点按某人，再点跟随按钮）", "pn.help2Html.touch": "点按地图上的任何人，或从列表中选择，即可查看其人生。圆形按钮可打开各个栏目。", "speed.keyTip.touch": "{tip}", "pc.saved": "明信片已保存：{file}"}); // playtest report, Dec 23 2026
+LES.I18n.add("zh-Hans", {"tour.3.touch": "其他内容都在这些分区里：你点选的人、人物、小镇和新闻。", "sec.help.sel.touch": "你最近在地图上点选的人或建筑。在地图上点一个人，就能在这里看到其人生。", "pl.intro.touch": "点击地图上或下面的任何建筑，查看谁拥有它、谁住在或在那里工作、此刻谁在那里。{name} 可打开股票市场。", "nw.lead.touch": "小镇报纸：本月最大的新闻和数字。点击新闻可跟随其中的人物。", "ca.note.touch": "角色像其他新来者一样坐火车到达，在排行榜上标有 ★。点击即可跟随。", "pn.clickName.touch": "点击名字或地图上的任何人，跟随他们的人生。", "ui.mapHint.touch": "点按人物或建筑 · 拖动平移 · 双指缩放", "ui.regionHint.touch": "点按小镇即可打开", "tour.1.touch": "这是你的小镇。点按任何人或建筑，看看他们是谁。拖动可移动，双指可缩放。", "tour.2.touch": "在这里播放或暂停，用箭头调慢或调快。", "guide.follow.touch": "跟随一位居民（点按某人，再点跟随按钮）", "pn.help2Html.touch": "点按地图上的任何人，或从列表中选择，即可查看其人生。圆形按钮可打开各个栏目。", "speed.keyTip.touch": "{tip}", "pc.saved": "明信片已保存：{file}"}); // playtest report, Dec 23 2026
 LES.I18n.add("zh-Hans", {"ui.mapFail": "无法加载这座小镇的地图。请检查网络连接后再试。"}); // playtest report, Dec 23 2026
 LES.I18n.add("zh-Hans", {"rp.h1.days": "{town}：最初 {n} 天的报告", "rp.k.pop2": "镇上人口（开局至今：出生 {born}，去世 {died}，迁入 {came}，迁出 {left}）"}); // playtest report, Dec 23 2026
+LES.I18n.add("zh-Hans", {"sv.region": "开局人口：{list} = {n}。后面的小镇都比第一个小。", "sv.tiny": "小镇太小时，可能好几年没有新生儿或新企业。40 人以上会更热闹。", "sv.birth": "你会成为下一个出生的宝宝。小镇太小时可能要等好几年；60 人以上会更快。", "sv.goal": "有些创始居民开局就接近这个目标，比赛可能几天就结束。", "cr.small": "过去 12 个月记录了 {n} 起案件。在 {pop} 人的小镇，一起案件就会让每 10 万人的年发案率变动 {step}，所以这些数字只能作大致参考。", "cr.over": "超过 {n}", "gv.debtNow": "镇政府欠债 {debt}，约为一年收入的 {pct}%。每月利息约 {int}。", "gv.debtFreeze": "因为负债，镇政府减少招聘教师、护士和警察。", "gv.debtCuts": "债务超过一年的收入：议会还会逐步削减服务或加税。"}); // playtest report, Dec 23 2026

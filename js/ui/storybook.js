@@ -17,7 +17,6 @@
   };
   const themed = () => document.documentElement.dataset.theme === 'storybook';
   const svg = LES.icon; LES.icon = (name, size = 16, cls = '') => (I[name] && themed() ? `<svg class="px-icon ink-icon ${cls}" width="${Math.round(size * 1.2)}" height="${Math.round(size * 1.2)}" viewBox="0 0 24 24" fill="none" stroke="${INK}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[name]}</svg>` : svg(name, size, cls));
-  LES.iconOnly = (el, name, size = 18) => { if (el) el.innerHTML = LES.icon(name, size); };
   // Another theme: the icons that are already on the page change too.
   const redo = () => { for (const el of document.querySelectorAll('[data-icon]')) { const i = el.querySelector('.px-icon'); if (i) i.outerHTML = LES.icon(el.dataset.icon, 18); } const b = document.getElementById('btn-sound'); if (b && b.querySelector('.px-icon') && LES.Audio) LES.iconOnly(b, LES.Audio.on ? 'volume' : 'volume-x'); };
   window.addEventListener('les-look', redo); redo();

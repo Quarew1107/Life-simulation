@@ -14,7 +14,6 @@
   const evening = () => UI.design() === 'evening';
 
   // ---- Icons ----
-  LES.iconOnly = (el, name, size = 22) => { if (el) el.innerHTML = LES.lineIcon(name, size, 1.7); };
   const lines = () => { for (const el of document.querySelectorAll('#app [data-icon]')) { const old = el.querySelector('.px-icon'); if (old) old.remove(); if (!el.querySelector('.ln-icon')) el.insertAdjacentHTML('afterbegin', LES.lineIcon(el.dataset.icon, 24, 1.6)); } };
 
   // ---- The info panel ----

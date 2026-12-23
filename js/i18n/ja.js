@@ -5,14 +5,12 @@ LES.I18n.add('ja', {
   'app.title': "人生進化シミュレーター",
   'common.language': "言語",
   'setup.newWorld': "新しい世界を作成",
-  'setup.chooseWorld': "世界を選択",
   'setup.yourTown': "あなたの町",
   'setup.advanced': "詳細設定",
   'setup.advancedMore': "ほかに{count}項目：地図、目標、物価、家族、社会、司法、行政",
   'setup.load': "📂 保存した世界を読み込む",
   'setup.cancel': "キャンセル",
   'setup.start': "シミュレーション開始",
-  'setup.replace': "世界を選び、町を設定してください。現在の世界は置き換えられます。",
   'setup.langNote': "変わるのは表示言語だけです。町とその歴史は一切変わりません。",
   'ev.TE-EDU-001.title': "進学先の中学校を選ぶ",
   'ev.TE-EDU-001.body': "{name}は小学校を卒業した。両親にどの学校を選んでほしい？",
@@ -22,10 +20,8 @@ LES.I18n.add('ja', {
   'ev.TE-EDU-001.prestige': "名門貴族学校",
   'ev.TE-EDU-001.result': "両親は{count}日間話し合った。",
   'play.title': "人生をプレイ",
-  'play.new': "新",
   'play.tagline': "町の住民の一人となり、その人生を体験します。選択を重ね、町全体がどう変わるか見届けましょう。",
   'play.random': "ランダムな住民",
-  'play.randomHelp': "生まれ持った能力を備えた、町に実在する住民",
   'play.stage': "人生段階",
   'play.stage.any': "全年齢",
   'play.stage.baby': "乳幼児（0～2歳）",
@@ -34,10 +30,8 @@ LES.I18n.add('ja', {
   'play.stage.adult': "成人（18～59歳）",
   'play.stage.senior': "高齢者（60歳以上）",
   'play.cast': "自作キャラクター",
-  'play.castHelp': "外見、能力、性格を自分で設定した人物",
   'play.noCast': "保存済みのキャラクターはまだいません。",
   'play.create': "＋ キャラクターを作成",
-  'play.preview': "操作するキャラクターの選択はあなたが行い、ほかの住民は自分で決めます。",
   'life.baby': "乳幼児",
   'life.child': "子ども",
   'life.teen': "十代",
@@ -190,13 +184,10 @@ LES.I18n.add('ja', {
   'learn.askChores': "家事をしてお小遣いをもらう",
   'learn.note': "学習ペースやクラブは将来の能力に少し影響します（成長してから表れます）。熱心な勉強は幸福度を少し下げます。",
   'friends.none': "まだ友達はいません。",
-  'friends.since': "{date}から友達",
 });
 // translations/ja/ja-02.js — Japanese interface texts, en.js lines 243-482
 LES.I18n.add('ja', {
-  'friends.suggest': "町に住む同年代の子ども：",
   'friends.ask': "あいさつする",
-  'friends.note': "ほかの子どもも自分で判断します。",
   'school.public': "公立学校",
   'school.private': "私立学校",
   'school.international': "インターナショナルスクール",
@@ -343,8 +334,6 @@ LES.I18n.add('ja', {
   'love.ended': "{other}との関係が終わった。",
   'love.foundLeft': "{other}に浮気が発覚し、去っていった。",
   'love.foundStayed': "{other}に浮気が発覚した。相手は残ったが、深く傷ついている。",
-  'love.married': "配偶者：",
-  'love.partner': "パートナー：",
   'love.wedding': "プロポーズ：結婚式（{cost}）",
   'love.civil': "プロポーズ：民事婚（{cost}）",
   'love.counsel': "カウンセリングを提案する",
@@ -360,7 +349,6 @@ LES.I18n.add('ja', {
   'love.ask': "デートに誘う（{cost}）",
   'love.kids': "あなたの子ども",
   'love.time': "一緒に過ごす",
-  'love.school': "学校を選ぶ…",
   'love.family': "両親と成人した子ども",
   'love.visit': "訪ねる",
   'love.gift': "お金を贈る",
@@ -555,8 +543,6 @@ LES.I18n.add('ja', {
   'queue.title': "明日の行動予定",
   'queue.cancel': "キャンセル",
   'queue.hours': "{count}時間",
-  'queue.note': "これらは翌日の開始時に実行されます（{max}時間中{hours}時間）。変更したい予定はキャンセルしてください。",
-  'queue.over': "合計{hours}時間ですが、一日に使えるのは{max}時間です。最後の予定は実行されません。一部をキャンセルするか、明日もう一度申請してください。",
   'money.indexFund': "インデックスファンド",
   'money.shares': "株式とインデックスファンド",
   'money.own': "保有数{shares}（評価額{value}）",
@@ -784,13 +770,11 @@ LES.I18n.add('ja', {
   'ui.appTitle': "人生進化シミュレーター",
   'ui.step': "＋1日",
   'ui.step.tip': "1日進める（S）",
-  'ui.cast': "＋ 人物",
   'ui.cast.tip': "自分で人物を作成し、今すぐ町に追加します（P）。保存済みの人物は「ランキング」タブ → ★ 自作キャラにあります。",
   'ui.report': "レポート",
   'ui.report.tip': "シミュレーションのレポートを新しいタブで開く",
   'ui.save': "保存",
   'ui.save.tip': "この世界をファイルに保存する（「新しい世界」画面から読み込めます）",
-  'ui.new': "新しい世界",
   'ui.new.tip': "新しい世界を作成する",
   'ui.cancel': "キャンセル",
   'ui.map.aria': "町の地図。人物をクリックすると詳細を表示します。",
@@ -802,9 +786,7 @@ LES.I18n.add('ja', {
   'ui.vol.music': "音楽の音量",
   'ui.vol.sfx': "効果音の音量",
   'ui.overlay': "地図の表示レイヤー",
-  'ui.director': "ディレクターモード",
   'ui.director.tip': "ディレクターモード：注目の出来事へカメラが自動移動します",
-  'ui.room': "室内ビュー",
   'ui.room.tip': "室内ビュー：追跡中の人物が家にいるとき、家の中を表示します",
   'ui.room.speed': "60×以下の速度で室内ビューに戻ります",
   'ui.album': "アルバム",
@@ -824,21 +806,13 @@ LES.I18n.add('ja', {
   'ui.regionHint': "町をクリックするか拡大すると町の画面に入ります · Escで戻る",
   'ui.rename.tip': "クリックして町の名前を変更",
   'ui.tab.life.tip': "人生をプレイ：操作する人物",
-  'ui.tab.person': "人物",
   'ui.tab.person.tip': "選択中の人物",
-  'ui.tab.leaders': "ランキング",
   'ui.tab.leaders.tip': "ランキングと検索",
-  'ui.tab.feed': "出来事",
   'ui.tab.feed.tip': "町で起きていること",
-  'ui.tab.place': "場所",
   'ui.tab.place.tip': "選択中の建物",
-  'ui.tab.stats': "統計",
   'ui.tab.stats.tip': "町の統計とグラフ",
-  'ui.tab.society': "社会",
   'ui.tab.society.tip': "社会階層、民族、宗教",
-  'ui.tab.crime': "犯罪",
   'ui.tab.crime.tip': "犯罪、警察、司法",
-  'ui.tab.gov': "行政",
   'ui.tab.gov.tip': "行政、議会、財政",
   'ui.search': "名前で人物を検索…",
   'ui.lb.alive': "💰 現在の富豪",
@@ -871,13 +845,7 @@ LES.I18n.add('ja', {
   'speed.night': "低速時は夜間23:00-06:00を早送り",
   'speed.turbo': "ターボ表示（T）：10d/s以上では毎フレームではなく約毎秒4回だけ地図を再描画します。大きな町でもより多くの日数を高速にシミュレーションできます。すべての出来事と結果は同じです。",
   'speed.label.0': "1×",
-  'speed.label.1': "10×",
-  'speed.label.2': "60×",
   'speed.label.3': "1d/s",
-  'speed.label.4': "ストーリー",
-  'speed.label.5': "10d/s",
-  'speed.label.6': "100d/s",
-  'speed.label.7': "最大",
   'speed.tip.0': "毎秒1分",
   'speed.tip.1': "毎秒10分",
   'speed.tip.2': "毎秒1時間",
@@ -1005,8 +973,6 @@ LES.I18n.add('ja', {
   'pn.fees': "費用：月額{amt}",
   'pn.firstTo': "最初に{amt}を達成",
   'pn.glance': "{town}の概要",
-  'pn.goal': "目標{amt}",
-  'pn.goalReal': "目標{amt}（1年目の貨幣価値）",
   'pn.goal.tip': "次の節目{amt}を目指す最も裕福な人物：達成率{pct}%（目標の{share}）",
   'pn.goalNote': "目標達成率{pct}% · 幸福度{happy}/100（2年平均{avg}）",
   'pn.goalReached': "目標達成",
@@ -2321,8 +2287,6 @@ LES.I18n.add('ja', {
   "mon.10": "11",
   "mon.11": "12",
   "su.watch": "注目ポイント",
-  "su.options": "選択肢",
-  "su.sets": "設定：{list}。",
   "su.nat.short": "現在の{country}を公式データに合わせて再現した、見知らぬ人々の町。",
   "su.nat.descA": "{adj}の物価、賃金、税金、家族生活、宗教、犯罪、任命制の市政府を再現します。初めての世界なら、ここから始めましょう。",
   "su.nat.descE": "{adj}の物価、賃金、税金、家族生活、宗教、犯罪、選挙制の町政府を再現します。初めての世界なら、ここから始めましょう。",
@@ -2336,8 +2300,6 @@ LES.I18n.add('ja', {
   "su.c.none": "未選択",
   "su.c.empty": "保存済みの人物はまだいません。外見、能力、性格、家族を設定したキャラクターを作り、見知らぬ人々と一緒に町を創設させましょう。",
   "su.c.again": "前回の実行中に追加した{count}人も同じ日に再登場させる",
-  "su.c.note": "自作キャラクターもほかの住民と同じルールで暮らします。実行中もランキングタブ → ★ 自作キャラクターから人物を追加・編集できます。",
-  "su.lead": "それぞれ異なる素質を持って生まれ、{goal}を追い求める見知らぬ人々の町。世界を選び、町を設定し、誰が目標を達成するのか、その理由を見届けましょう。",
   "ui.aria.town": "町",
   "ui.aria.speed": "シミュレーション速度",
   "ex.age": "{n}歳",
@@ -2383,18 +2345,17 @@ LES.I18n.add("ja", {"pz.broke": "🪙 一文無し", "pz.tip.broke": "ほとん�
 LES.I18n.add("ja", {"remember.kids": "{count}", "remember.grand": "{count}"}); // "1 child", not "1 children"
 LES.I18n.add("ja", {"cat.passion": "スポーツと芸術", "tile.passion.none": "まだなし：スポーツか芸術を始めてみよう", "passion.young": "6歳から芸術、7歳からスポーツを始められる。", "sport.city": "街のコーチのもとで練習する（月{fee}）", "sport.cityNow": "街のコーチ（月{fee}）", "sport.cityEnd": "街での練習は終わった：費用が払えなかった。", "sport.cityCoach": "街のコーチ", "sport.noCoachWhy": "町には{sport}を教えられるほどの人がいない。町のほかの選手は{count}人。", "sport.noCoachFull": "町の{sport}のコーチはみな満員だ。", "act.TRAIN_IN_CITY": "街のコーチのもとで練習する", "cmd.TRAIN_IN_CITY.ok": "街のコーチのもとで練習を始めた（月{fee}）。", "cmd.TRAIN_IN_CITY.off": "この町ではスポーツキャリアがオフになっている。", "cmd.TRAIN_IN_CITY.no_sport": "スポーツをしていない。", "cmd.TRAIN_IN_CITY.already": "もう街で練習している。", "cmd.TRAIN_IN_CITY.has_coach": "もうコーチがいる。", "cmd.TRAIN_IN_CITY.academy": "アカデミーで指導を受けている。", "cmd.TRAIN_IN_CITY.town_has": "町のコーチに空きがある：まずそちらに頼もう。", "cmd.TRAIN_IN_CITY.no_payer": "練習費を払える人がいない。", "cmd.TRAIN_IN_CITY.cant_afford": "練習費（月{fee}）が今は高すぎる。"}); // sports and arts tile, coach in the city
 // New interface (Dec 2026 redesign): speed control, menu, sections, sub-tabs, view menu, tour, setup steps
-LES.I18n.add("ja", {"speed.name.0": "1秒で1分", "speed.name.1": "1秒で10分", "speed.name.2": "1秒で1時間", "speed.name.3": "1秒で1日", "speed.name.4": "ストーリー速度", "speed.name.5": "1秒で10日", "speed.name.6": "1秒で100日", "speed.name.7": "最高速", "speed.title": "速度", "speed.slower": "遅く", "speed.faster": "速く", "speed.choose": "速度を選ぶ", "speed.nightOn": "低速時は夜をスキップ", "speed.turboOn": "ターボ表示：描画を減らしてシミュレーションを進める", "menu.open": "メニュー", "menu.new": "新しい世界", "menu.save": "この世界を保存", "menu.load": "保存した世界を開く", "menu.person": "人物を追加", "menu.sound": "音楽と効果音", "menu.lang": "言語", "menu.help": "遊び方（短いツアー）", "sec.sel": "選択中", "sec.people": "人々", "sec.town": "町", "sec.news": "ニュース", "sec.tip.life": "あなたのキャラクター：決断、予定、生活の各分野", "sec.tip.sel": "地図でクリックした人や場所", "sec.tip.people": "ランキング、検索、保存したキャラクター", "sec.tip.town": "町全体の様子", "sec.tip.news": "町で起きたすべて", "sec.help.life": "あなたのキャラクターの人生：待っている決断、明日の予定、生活の各分野のページ。", "sec.help.sel": "地図で最後にクリックした人や建物。地図上の人をクリックするとここに表示されます。", "sec.help.people": "資産・健康などのランキング、検索、★ マイキャスト（あなたが作ったキャラクター）。", "sec.help.town": "町全体の様子：主な数字、社会、犯罪、行政。", "sec.help.news": "町で起きたすべての出来事（新しい順）。分野で絞り込んだり、月刊の新聞を読んだりできます。", "sub.person": "人物", "sub.place": "場所", "sub.stats": "概要", "sub.society": "社会", "sub.crime": "犯罪", "sub.gov": "行政", "p.grp.overview": "概要", "p.grp.money": "お金", "p.grp.story": "人生の記録", "p.grp.family": "家族と関係", "p.grp.details": "詳細", "view.open": "表示", "view.overlay": "地図の色分け", "view.director": "カメラが見どころを追う", "view.room": "室内表示（家の中）", "view.zoom": "ズーム", "news.all": "すべてのニュース", "help.what": "これは何？", "tour.1.t": "町", "tour.1": "これがあなたの町です。人や建物をクリックすると誰なのかがわかります。ドラッグで移動、スクロールでズーム。", "tour.2.t": "時間", "tour.2": "ここで再生・一時停止し、矢印で遅く・速くします。スペースキーでも一時停止できます。", "tour.3.t": "セクション", "tour.3": "ほかのものはこれらのセクションにあります：クリックした人、人々、町、ニュース。", "tour.4.t": "メニュー", "tour.4": "新しい世界、保存、読み込み、音、言語、このツアーはメニューにあります。", "tour.next": "次へ", "tour.skip": "スキップ", "tour.done": "わかった", "setup.s1": "どう遊びますか？", "setup.step1": "遊び方", "setup.step2": "世界", "setup.step3": "あなたの町", "setup.watch.t": "町を見守る", "setup.watch.d": "見知らぬ人々がそれぞれ {goal} を目指します。あなたがルールを決め、誰がなぜ成功するのかを見守ります。", "setup.next": "次へ", "setup.back": "戻る", "setup.quick": "いつもの設定ですぐ始める", "setup.or": "または"});
-LES.I18n.add("ja", {"ui.cast.tip": "自分で人物を作成し、今すぐ町に追加します（P）。保存済みの人物は「人々」→ ★ 自作キャラにあります。", "pn.tb.mark.tip": "この人物を登録（このシードの情報はブラウザーに保存されます。「人々」→「ブックマーク」を参照）", "rp.next3": "「町 → 概要」から<b>データをエクスポート</b>（CSV）し、Excelで分析してください。", "su.c.note": "自作キャラクターもほかの住民と同じルールで暮らします。実行中も「人々」→ ★ 自作キャラクターから人物を追加・編集できます。"}); // the tabs' new names (Dec 2026 redesign)
+LES.I18n.add("ja", {"speed.name.0": "1秒で1分", "speed.name.1": "1秒で10分", "speed.name.2": "1秒で1時間", "speed.name.3": "1秒で1日", "speed.name.4": "ストーリー速度", "speed.name.5": "1秒で10日", "speed.name.6": "1秒で100日", "speed.name.7": "最高速", "speed.title": "速度", "speed.slower": "遅く", "speed.faster": "速く", "speed.choose": "速度を選ぶ", "speed.nightOn": "低速時は夜をスキップ", "speed.turboOn": "ターボ表示：描画を減らしてシミュレーションを進める", "menu.open": "メニュー", "menu.new": "新しい世界", "menu.save": "この世界を保存", "menu.load": "保存した世界を開く", "menu.person": "人物を追加", "menu.sound": "音楽と効果音", "menu.lang": "言語", "menu.help": "遊び方（短いツアー）", "sec.sel": "選択中", "sec.people": "人々", "sec.town": "町", "sec.news": "ニュース", "sec.tip.life": "あなたのキャラクター：決断、予定、生活の各分野", "sec.tip.sel": "地図でクリックした人や場所", "sec.tip.people": "ランキング、検索、保存したキャラクター", "sec.tip.town": "町全体の様子", "sec.tip.news": "町で起きたすべて", "sec.help.life": "あなたのキャラクターの人生：待っている決断、明日の予定、生活の各分野のページ。", "sec.help.sel": "地図で最後にクリックした人や建物。地図上の人をクリックするとここに表示されます。", "sec.help.people": "資産・健康などのランキング、検索、★ マイキャスト（あなたが作ったキャラクター）。", "sec.help.town": "町全体の様子：主な数字、社会、犯罪、行政。", "sec.help.news": "町で起きたすべての出来事（新しい順）。分野で絞り込んだり、月刊の新聞を読んだりできます。", "sub.person": "人物", "sub.place": "場所", "sub.stats": "概要", "sub.society": "社会", "sub.crime": "犯罪", "sub.gov": "行政", "p.grp.overview": "概要", "p.grp.money": "お金", "p.grp.story": "人生の記録", "p.grp.family": "家族と関係", "p.grp.details": "詳細", "view.open": "表示", "view.overlay": "地図の色分け", "view.director": "カメラが見どころを追う", "view.room": "室内表示（家の中）", "view.zoom": "ズーム", "news.all": "すべてのニュース", "help.what": "これは何？", "tour.1.t": "町", "tour.1": "これがあなたの町です。人や建物をクリックすると誰なのかがわかります。ドラッグで移動、スクロールでズーム。", "tour.2.t": "時間", "tour.2": "ここで再生・一時停止し、矢印で遅く・速くします。スペースキーでも一時停止できます。", "tour.3.t": "セクション", "tour.3": "ほかのものはこれらのセクションにあります：クリックした人、人々、町、ニュース。", "tour.4.t": "メニュー", "tour.4": "新しい世界、保存、読み込み、音、言語、このツアーはメニューにあります。", "tour.next": "次へ", "tour.skip": "スキップ", "tour.done": "わかった", "setup.s1": "どう遊びますか？", "setup.step1": "遊び方", "setup.step2": "世界", "setup.step3": "あなたの町", "setup.watch.t": "町を見守る", "setup.watch.d": "見知らぬ人々がそれぞれ {goal} を目指します。あなたがルールを決め、誰がなぜ成功するのかを見守ります。", "setup.next": "次へ", "setup.back": "戻る", "setup.quick": "いつもの設定ですぐ始める"});
+LES.I18n.add("ja", {"ui.cast.tip": "自分で人物を作成し、今すぐ町に追加します（P）。保存済みの人物は「人々」→ ★ 自作キャラにあります。", "pn.tb.mark.tip": "この人物を登録（このシードの情報はブラウザーに保存されます。「人々」→「ブックマーク」を参照）", "rp.next3": "「町 → 概要」から<b>データをエクスポート</b>（CSV）し、Excelで分析してください。"}); // the tabs' new names (Dec 2026 redesign)
 LES.I18n.add("ja", {"ui.aria.sections": "セクション"});
 // Appearance: colour themes, text size, colour-blind colours (Dec 2026)
-LES.I18n.add("ja", {"menu.look": "外観", "look.title": "外観", "look.lead": "このパソコンでの色と文字サイズ。ゲームの見た目だけが変わり、ゲームの中の出来事は変わりません。", "look.t.contrast": "ハイコントラスト", "look.d.contrast": "黒・白・黄色。いちばん読みやすい", "look.size": "文字サイズ", "look.normal": "標準", "look.large": "大きい", "look.cb": "色覚に配慮した色", "look.cbNote": "意味のある色（生活の分野、良い・悪い、グラフ）を、誰でも見分けやすい色に変えます。", "look.off": "オフ", "look.on": "オン", "look.done": "完了"});
+LES.I18n.add("ja", {"menu.look": "外観", "look.title": "外観", "look.lead": "このパソコンでの色と文字サイズ。ゲームの見た目だけが変わり、ゲームの中の出来事は変わりません。", "look.t.contrast": "ハイコントラスト", "look.d.contrast": "黒・白・黄色。いちばん読みやすい。パネル、文字、地図の印に使い、町の色は変わりません", "look.size": "文字サイズ", "look.normal": "標準", "look.large": "大きい", "look.cb": "色覚に配慮した色", "look.cbNote": "意味のある色（生活の分野、良い・悪い、グラフ）を、誰でも見分けやすい色に変えます。", "look.off": "オフ", "look.on": "オン", "look.done": "完了"});
 // Play a Life: the road to a sport career (player-sport-path.js, Dec 2026).
 LES.I18n.add("ja", {"sp.path.academy": "評価 {rating}（アカデミー入りには約 {need} が必要、入団テストは13歳から）", "sp.path.club": "評価 {rating}（町のクラブ入りには {need} が必要）", "sp.path.ready.academy": "評価 {rating}：アカデミーの入団テストを受けられる（約 {need}）", "sp.path.ready.club": "評価 {rating}：クラブの入団テストを受けられる（{need} から）", "sp.path.noClub": "町にはまだスポーツクラブがない（約450人必要）ので、町にプロ契約はない。", "sp.path.otherClub": "町のクラブの競技は{club}。自分の競技でプロになるには、その競技のクラブが必要。", "sp.tip.ceiling": "生まれ持った能力の上限は約 {n} で、目標に届かない。", "sp.tip.coach": "コーチがいれば約 {time} で届く。", "sp.tip.hard": "ハードな練習は上達が速いが、けがをしやすい。", "sp.tip.scouts": "学校の大会に来るスカウトも、優秀な10代をアカデミーに選ぶ。"});
 // Loading a save (Dec 2026 playtest fixes).
 LES.I18n.add("ja", {"err.load": "{file} を読み込めませんでした：{msg}", "err.loadDamaged": "ファイルが壊れているか、手で書き換えられています。今の町はそのままです。"});
 // Overnight report (Dec 2026): the Story speed name; other countries' new housing names in the growth news.
 LES.I18n.add("ja", {"speed.story": "ストーリー", "g:cottages": "コテージ", "g:council flats": "公営住宅", "g:a terrace estate": "テラスハウス街", "g:apartment blocks": "アパート棟", "g:houses on the hill": "丘の上の家々", "g:a new parade of shops": "新しい商店の並び", "g:small frame houses": "小さな木造住宅", "g:public housing apartments": "公営アパート", "g:a row of townhouses": "タウンハウスの並び", "g:condo towers": "コンドミニアムの塔", "g:homes on the hill": "丘の上の住宅", "g:a new strip of shops": "新しい商店の列", "g:village houses": "村の家", "g:affordable housing blocks": "保障性住宅", "g:high-rise apartment towers": "高層マンション", "g:villas on the hill": "丘の上の別荘", "g:a new row of shopfronts": "新しい店舗の並び"});
-LES.I18n.add("ja", {"pn.goal.next": "バー：次の目標 {amt} まで {pct}%"});
 LES.I18n.add("ja", {"pn.race.title": "{amt}へのレース", "pn.race.legendTitle": "伝説へのレース：{amt}", "pn.race.year": "{year}年目", "pn.race.tip": "首位は{amt}まで{pct}%", "pn.race.legend": "伝説：{amt} · 町の記録 {of}件中{taken}件達成", "rec.title": "町の記録", "rec.count": "{of}件中{taken}件", "rec.million": "最初の百万長者（{amt}）", "rec.tenMillion": "最初の大富豪（{amt}）", "rec.family": "最初の百万長者の家族", "rec.athlete": "最初のプロ選手", "rec.artist": "最初のプロの芸術家", "rec.graduate": "この町生まれ初の大卒", "rec.hundred": "最初に100歳になった人", "rec.legend": "伝説：{amt}", "rec.open": "まだ誰も", "rec.leads": "{name}が首位、{pct}%", "rec.toast": "{town}の新記録：{what}、{name}！", "rec.rp": "{what}：{name}（{year}年目、{age}歳）", "rec.rpNone": "まだ誰も達成していません"}); // the town records and the race box (milestone race, Dec 2026)
 LES.I18n.add("ja", {"yr.title": "{town}の{year}年目", "yr.quiet": "静かな一年。大きなニュースはありませんでした。", "yr.record": "町の新記録：{what}、", "yr.people": "人口", "yr.median": "資産の中央値", "yr.happy": "幸福度", "yr.richest": "最も裕福", "yr.rose": "最も伸びた人：", "yr.fell": "最も減った人：", "yr.mine": "{name}の一年（{age}歳）：", "yr.brief": "誕生 {born} · 死亡 {died} · 新しい事業 {biz} · 町の記録 {rec}", "yr.story": "これまでの物語：{from}〜{to}年目", "yr.close": "閉じる", "yr.archive": "一年の振り返り", "yr.none": "最初の振り返りは1年目の終わりに届きます。", "yr.nOf": "{total}年中{n}年目", "view.yearcard": "一年の振り返り", "view.yearcard.tip": "新年ごとに、終わった一年を短いカードで振り返ります", "ui.years": "年ごと", "ui.years.tip": "各年の振り返りをもう一度見る"}); // the year in review (Dec 2026)
 LES.I18n.add("ja", {"hl.title": "町の健康", "hl.k.safety": "治安", "hl.k.prison": "刑務所", "hl.k.jobs": "仕事", "hl.k.money": "町の財政", "hl.k.mood": "気分", "hl.w.calm": "穏やか", "hl.w.lively": "やや不安", "hl.w.dangerous": "危険", "hl.w.normal": "普通", "hl.w.high": "多い", "hl.w.veryHigh": "とても多い", "hl.w.plenty": "十分", "hl.w.tight": "少なめ", "hl.w.scarce": "不足", "hl.w.healthy": "健全", "hl.w.borrowing": "借入中", "hl.w.strained": "ひっ迫", "hl.w.austerity": "緊縮", "hl.w.happy": "幸せ", "hl.w.mixed": "まちまち", "hl.w.unhappy": "不幸せ", "hl.n.safety": "国の犯罪の{x}倍", "hl.n.prison": "大人の{pct}%", "hl.n.jobs": "{pct}%が無職", "hl.n.debt": "一人あたり借金{amt}", "hl.n.noDebt": "借金なし", "hl.n.mood": "大半は{lo}〜{hi}", "hl.tip.safety": "町の犯罪を国全体の水準と比べたもの（この町の犯罪設定で）", "hl.tip.prison": "今刑務所にいる大人の割合", "hl.tip.jobs": "働いているか仕事を探している人のうち、仕事を探している人の割合", "hl.tip.money": "町役場の借金。財政自身の基準（一年の収入と比べた借金）で", "hl.tip.mood": "大人の幸福度：真ん中の値と大半の人の幅", "hl.worse.safety.lively": "犯罪が増えています。町の人々が不安を感じ始めています。", "hl.worse.safety.dangerous": "町が危険になりました。", "hl.worse.prison.high": "刑務所にいる人がいつもより多くなりました。", "hl.worse.prison.veryHigh": "町のとても多くの人が刑務所にいます。", "hl.worse.jobs.tight": "仕事が見つけにくくなっています。", "hl.worse.jobs.scarce": "仕事が不足し、多くの人が職を見つけられません。", "hl.worse.money.borrowing": "町役場が借金を始めました。", "hl.worse.money.strained": "町の財政がひっ迫：議会は採用を止めました。", "hl.worse.money.austerity": "緊縮：町の借金が多すぎて、議会がサービスを削っています。", "hl.worse.mood.mixed": "町の気分が下がってきています。", "hl.worse.mood.unhappy": "町の大半の人が不幸せです。"}); // the town health strip (Dec 2026)
@@ -2404,7 +2365,7 @@ LES.I18n.add("ja", {"ui.map.keys": "矢印キーで地図を動かし、+と-で
 LES.I18n.add("ja", {"legacy.title": "残したもの", "legacy.stars": "5つ星中{n}", "legacy.goal": "人生の目標：{goal}、{pct}%達成", "legacy.noGoal": "人生の目標は選ばなかった", "legacy.done": "目標達成 {n}件", "legacy.happy": "生涯の幸福度 {n}", "legacy.ask": "人生の目標を選べる年になりました。人生で何を望みますか？"}); // life goal + legacy (Dec 2026)
 LES.I18n.add("ja", {"rival.line": "ライバル：{name} · 先に達成 自分{mine}・相手{theirs}", "rival.picked": "{name}は同い年で、いつも一歩先か一歩後ろにいる。ライバル関係の始まりだ。", "rival.left": "昔のライバル、{name}が引っ越していった。", "rival.died": "昔のライバル、{name}が亡くなった。寂しく感じる自分に気づく。", "rival.ahead.job": "ライバルの{name}が初めての仕事に就いた。", "rival.ahead.degree": "ライバルの{name}が大学を卒業した。", "rival.ahead.partner": "ライバルの{name}にパートナーができた。", "rival.ahead.home": "ライバルの{name}が家を買った。", "rival.ahead.child": "ライバルの{name}に最初の子どもが生まれた。", "rival.ahead.million": "ライバルの{name}が百万長者になった。", "rival.first.job": "{name}より先に働き始めた。", "rival.first.degree": "{name}より先に卒業した。", "rival.first.partner": "{name}より先にパートナーができた。", "rival.first.home": "{name}より先に家を持った。", "rival.first.child": "{name}より先に親になった。", "rival.first.million": "{name}より先に百万に達した。"}); // the childhood rival (Dec 2026)
 LES.I18n.add("ja", {"view.storycam": "物語の瞬間", "view.storycam.tip": "大きな瞬間（町の記録、キャストの結婚や死）には少しだけ遅くなり、カメラが飛んでいきます", "rec.capt": "町の新記録：{what}"}); // story moments (Dec 2026)
-LES.I18n.add("ja", {"ov.k.calm": "穏やか", "ov.k.some": "少しストレス", "ov.k.stressed": "強いストレス", "ov.k.elite": "エリート", "ov.k.record": "前科あり", "ov.k.user": "薬物使用", "ov.k.afraid": "犯罪を恐れている", "ov.k.gang": "ギャングの一員（そのギャングの色）", "ov.k.selected": "選んだ人", "ov.k.family": "その近い家族", "tip.lives": "{n}人が住んでいます", "tip.click": "クリックで詳細"}); // map colour key and building tips (Dec 2026)
+LES.I18n.add("ja", {"ov.k.calm": "穏やか", "ov.k.some": "少しストレス", "ov.k.stressed": "強いストレス", "ov.k.elite": "エリート", "ov.k.record": "前科あり", "ov.k.user": "薬物使用", "ov.k.afraid": "犯罪を恐れている", "ov.k.gang": "ギャングの一員（そのギャングの色）", "ov.k.selected": "選んだ人", "ov.k.family": "その近い家族", "tip.lives": "{n}人が住んでいます"}); // map colour key and building tips (Dec 2026)
 LES.I18n.add("ja", {"menu.challenges": "チャレンジ", "ch.title": "チャレンジ", "ch.lead": "目標つきの町を用意しました。勝っても負けても、コードを共有すれば友だちが同じ町で遊べます。", "ch.start": "このチャレンジを始める", "ch.codeIn": "コードで遊ぶ：", "ch.play": "遊ぶ", "ch.badCode": "挑戦コードではありません。", "ch.yours": "この町のコード：", "ch.started": "チャレンジ開始：{what}", "ch.won": "達成！", "ch.lost": "今回は失敗", "ch.msg.won": "チャレンジ達成：{what}！", "ch.msg.lost": "チャレンジ終了：{what}。もう一度、または別のシードで。", "ch.p.lead": "首位 {pct}% · {of}年中{year}年目", "ch.p.happy": "幸福度 {n}（必要60）· {of}年中{year}年目", "ch.p.gini": "格差 {g}（0.55未満を保つ）· {of}年中{year}年目", "ch.p.prison": "{pct}%が刑務所（5%未満を保つ）· {of}年中{year}年目", "ch.million15.t": "15年目までに百万長者", "ch.million15.g": "15年目の終わりまでに、町の誰かが百万を超える。", "ch.tenmillion30.t": "30年目までに大富豪", "ch.tenmillion30.g": "30年目の終わりまでに、誰かが一千万を超える。", "ch.small.t": "小さな町の大きな夢", "ch.small.g": "創設住民は40人だけ。それでも25年目の終わりまでに誰かが百万を超える。", "ch.nogov.t": "政府なしの50年", "ch.nogov.g": "町の政府は一切なし。50年後も町が満足していて（幸福度60以上）、残っていること。", "ch.equal.t": "20年後も平等", "ch.equal.g": "全員が同じ条件で始まる。20年後も格差（ジニ係数）が0.55未満。", "ch.lawless.t": "無法の町の秩序", "ch.lawless.g": "犯罪は「無法」。20年後、刑務所にいる大人が5%未満。", "guide.title": "最初の一歩", "guide.follow": "住民を追いかける（誰かをクリックしてF）", "guide.people": "一番の大金持ちを探す（人々の欄）", "guide.report": "レポートを開く", "guide.festival": "町のお祭りを見る"}); // challenges and first steps (Dec 2026)
 LES.I18n.add("ja", {"god.WINDFALL": "思わぬ大金", "god.WINDFALL.tip": "町の外からこの人に10万（1年目の貨幣価値）の大金を与えます。", "god.RUIN": "破産", "god.RUIN.tip": "この人の現金の半分が町の外へ消えます。", "god.CURE": "治す", "god.CURE.tip": "この人を完全に健康にし、ストレスを減らします。", "god.AFFLICT": "病気", "god.AFFLICT.tip": "この人が重い病気にかかります（健康が40減る）。", "god.SPARK": "才能のひらめき", "god.SPARK.tip": "この人が今までになかった才能（音楽・美術・演技・eスポーツ）に目覚めます。", "god.go": "実行する", "god.queued": "次の日の始めに{name}に起こります。"}); // more God Mode actions (Dec 2026)
 LES.I18n.add("ja", {"ca.story": "キャストのこれまでの物語", "ca.storyLine": "あなたの登場人物 {n}人 · 存命の子と孫 {desc}人 · 資産合計 {worth}"}); // your cast's story (Dec 2026)
@@ -2418,12 +2379,13 @@ LES.I18n.add("ja", {"ca.face": "顔の形", "ca.ear": "イヤリング", "ca.nec
 LES.I18n.glossary("ja", {"Bob": "ボブ", "Pixie cut": "ピクシーカット", "Undercut": "ツーブロック", "Quiff": "クイッフ", "Messy hair": "無造作ヘア", "Afro": "アフロ", "Locs": "ロックス", "Half-up bun": "ハーフアップ", "Two bunches": "ツインテール", "Mohawk": "モヒカン", "Bald": "スキンヘッド", "Half frames": "ハーフリム", "Cat-eye glasses": "キャットアイ眼鏡", "Sunglasses": "サングラス", "Long beard": "長いひげ", "Straw hat": "麦わら帽子", "Bucket hat": "バケットハット", "Beret": "ベレー帽", "Headband": "ヘアバンド", "Flower in the hair": "髪飾りの花", "By chance": "おまかせ", "Oval face": "たまご型", "Round face": "丸顔", "Square face": "四角顔", "Heart-shaped face": "ハート型", "Long face": "面長", "Ear studs": "スタッドピアス", "Hoop earrings": "フープピアス", "Drop earrings": "ドロップピアス", "Gold chain": "金のチェーン", "Pearl necklace": "真珠のネックレス", "Neck scarf": "スカーフ", "Bow tie": "蝶ネクタイ", "Headphones": "ヘッドホン", "Freckles": "そばかす", "Beauty spot": "ほくろ", "Plaster": "ばんそうこう", "Rosy cheeks": "赤いほっぺ"});
 LES.I18n.add("ja", {"su.tab.town": "町", "su.tab.life": "お金と犯罪", "su.tab.people": "マイキャスト", "su.rules": "この世界のルール", "su.size": "町の大きさ", "su.size.n": "{n}人", "su.years": "{n}年"});
 LES.I18n.glossary("ja", {"Hamlet": "集落", "Metro": "大都市圏"});
-LES.I18n.add("ja", {"su.intro": "見知らぬ人々が町をつくります。誰が{goal}に届くかを見守るか、その一人の人生を生きましょう。", "su.replace": "今の世界は置き換えられます。", "su.people.note": "作った人物も、ほかの住民と同じルールで暮らします。", "su.changes": "変わる設定", "su.goto": "確認：{what}", "su.fewer": "人数を減らす", "su.more1": "人数を増やす", "su.look": "これから始まる町", "sv.range": "{min}から{max}までの数字を入れてください。", "sv.whole": "整数を入れてください。", "sv.seed": "シードを入力するか、サイコロを振ってください。", "sv.name": "1～40文字で入力してください。", "sv.choice": "この中から選んでください。", "sv.limit": "すべての町で合計{n}人です。上限は1,500人です。", "sv.limitOff": "上限をなくす", "sv.order": "最小は最大より小さくしてください。", "sv.slow": "1,500人を超えると、ゲームが遅くなります。", "sv.rich": "{name}は最初から大金持ちなので、この町での勝利は記録されません。", "sv.small": "この地図は{n}人には小さく、住宅が混み合います。", "sv.auto": "大きさを自動で選ぶ", "sh.townName": "省略できます。町の名前は後で変えられます。", "sh.founders": "人数に合わせて地図も広がります。800人を超えると少し遅くなります。", "sh.goalRM": "試した町では、40年後に一番の金持ちが約{sym}{n}万でした。", "sh.fertility": "高いと町は急に大きくなります。", "sh.tfr": "約2.1で人口は安定します。低いと減り、高いと増えます。", "sh.safetyNet": "オフ：食べ物を買えない人は亡くなることがあります。", "sh.inflMax": "10%を超えると、貯金の価値が急に下がります。", "sh.goalMode": "1年目の価値なら難しさは変わりません。そうでなければ物価とともに易しくなります。", "sh.migration": "仕事は人を呼び、高い家賃は人を遠ざけます。高いと新しい住民が創設者より多くなることもあります。", "sh.seasons": "学校の休み、天気、祭りの仕事が毎日の暮らしを変えます。", "sh.homeBuy": "安定した仕事と頭金があれば、ローンで家を買えます。", "sh.ties": "住民はけんかや仲直りをし、味方を助けます。", "sh.talent": "音楽、美術、演技、eスポーツを練習します。プロになるのは少数です。", "sh.sport": "子どもがスポーツを始めて練習します。プロになるのは少数です。", "sh.founderAges": "全年齢：今の国と同じように、家族、子ども、高齢者がいます。", "sh.econModel": "調整済み：店や会社は、町の大きさに合った市場を分け合います。", "sh.scenery": "走ったり、ピクニックや山歩きをしたりでき、近くの家は落ち着きます。", "sh.climate": "洪水と猛暑が少しずつ増え、50年後には最大で2倍起こりやすくなります。", "sh.towns": "町どうしは一つの経済を共有し、人も行き来します。", "sh.groupWealth": "国の公式統計があれば使います。グループの能力に差はありません。"});
+LES.I18n.add("ja", {"su.intro": "見知らぬ人々が町をつくります。誰が{goal}に届くかを見守るか、その一人の人生を生きましょう。", "su.replace": "今の世界は置き換えられます。", "su.people.note": "作った人物も、ほかの住民と同じルールで暮らします。", "su.changes": "変わる設定", "su.goto": "確認：{what}", "su.fewer": "人数を減らす", "su.more1": "人数を増やす", "sv.range": "{min}から{max}までの数字を入れてください。", "sv.whole": "整数を入れてください。", "sv.seed": "シードを入力するか、サイコロを振ってください。", "sv.name": "1～40文字で入力してください。", "sv.choice": "この中から選んでください。", "sv.limit": "すべての町で合計{n}人です。上限は1,500人です。", "sv.limitOff": "上限をなくす", "sv.order": "最小は最大より小さくしてください。", "sv.slow": "1,500人を超えると、ゲームが遅くなります。", "sv.rich": "{name}は最初から大金持ちなので、この町での勝利は記録されません。", "sv.small": "この地図は{n}人には小さく、住宅が混み合います。", "sv.auto": "大きさを自動で選ぶ", "sh.townName": "省略できます。町の名前は後で変えられます。", "sh.founders": "人数に合わせて地図も広がります。800人を超えると少し遅くなります。", "sh.goalRM": "試した町では、40年後に一番の金持ちが約{sym}{n}万でした。", "sh.fertility": "高いと町は急に大きくなります。", "sh.tfr": "約2.1で人口は安定します。低いと減り、高いと増えます。", "sh.safetyNet": "オフ：食べ物を買えない人は亡くなることがあります。", "sh.inflMax": "10%を超えると、貯金の価値が急に下がります。", "sh.goalMode": "1年目の価値なら難しさは変わりません。そうでなければ物価とともに易しくなります。", "sh.migration": "仕事は人を呼び、高い家賃は人を遠ざけます。高いと新しい住民が創設者より多くなることもあります。", "sh.seasons": "学校の休み、天気、祭りの仕事が毎日の暮らしを変えます。", "sh.homeBuy": "安定した仕事と頭金があれば、ローンで家を買えます。", "sh.ties": "住民はけんかや仲直りをし、味方を助けます。", "sh.talent": "音楽、美術、演技、eスポーツを練習します。プロになるのは少数です。", "sh.sport": "子どもがスポーツを始めて練習します。プロになるのは少数です。", "sh.founderAges": "全年齢：今の国と同じように、家族、子ども、高齢者がいます。", "sh.econModel": "調整済み：店や会社は、町の大きさに合った市場を分け合います。", "sh.scenery": "走ったり、ピクニックや山歩きをしたりでき、近くの家は落ち着きます。", "sh.climate": "洪水と猛暑が少しずつ増え、50年後には最大で2倍起こりやすくなります。", "sh.towns": "町どうしは一つの経済を共有し、人も行き来します。", "sh.groupWealth": "国の公式統計があれば使います。グループの能力に差はありません。"});
 LES.I18n.glossary("ja", {"County town": "県城"});
-LES.I18n.add("ja", {"look.design": "デザイン", "look.designNote": "ゲーム全体に使える3種類の見た目です。いつでも切り替えられます。", "look.t.heritage": "伝統家屋", "look.d.heritage": "象牙色の板、深緑、真鍮。昼の光", "look.t.evening": "夕暮れ", "look.d.evening": "暗いガラスとランプの明かり"});
+LES.I18n.add("ja", {"look.design": "デザイン", "look.designNote": "ゲーム全体に使える3種類の見た目です。いつでも切り替えられます。", "look.t.heritage": "伝統家屋", "look.d.heritage": "象牙色の板、深緑、真鍮。昼の光", "look.t.evening": "夕暮れ", "look.d.evening": "暗いガラスとランプの明かり。日付とセクションボタンは下に移ります"});
 LES.I18n.add("ja", {"rv.people": "{n}人", "rv.jobless": "失業率 {p}%", "rv.crime": "犯罪 {n}件（10万人あたり）", "rv.gangs": "ギャング：{n}", "rv.chapters": "支部：{n}", "rv.ill": "感染者 {n}人", "rv.open": "クリックしてこの町を開く", "tw.find": "自分のキャラクターを地図に表示", "tw.areas": "生活の分野", "tw.prev": "前の決断", "tw.next": "次の決断", "tw.close": "このパネルを閉じる", "tw.fanShow": "セクションのボタンを表示", "tw.fanHide": "セクションのボタンを隠す"});
 LES.I18n.add("ja", {"chart.none": "まだデータがありません", "pn.lb.sub0": "{age}歳 · {what}"}); // playtest report, Dec 23 2026
 LES.I18n.add("ja", {"so.wait": "最初の数字は月末に出ます。"}); // playtest report, Dec 23 2026
 LES.I18n.add("ja", {"tour.3.touch": "ほかのものはこれらのセクションにあります：タップした人、人々、町、ニュース。", "sec.help.sel.touch": "地図で最後にタップした人や建物。地図上の人をタップするとここに表示されます。", "pl.intro.touch": "地図上または下の建物をタップすると、所有者、居住者、勤務者、現在いる人が確認できます。{name}を選ぶと株式市場が開きます。", "nw.lead.touch": "町の新聞です。今月の主なニュースと統計を掲載しています。記事をタップすると登場人物を追跡できます。", "ca.note.touch": "自作キャラクターもほかの新住民と同じく列車で到着し、ランキングに★で表示されます。タップすると追跡できます。", "pn.clickName.touch": "名前、または地図上の人物をタップすると人生を追跡できます。", "ui.mapHint.touch": "人物や建物をタップ · ドラッグで移動 · 2本指で拡大縮小", "ui.regionHint.touch": "町をタップすると町の画面に入ります", "tour.1.touch": "これがあなたの町です。人や建物をタップすると誰なのかがわかります。ドラッグで移動、2本指でズーム。", "tour.2.touch": "ここで再生・一時停止し、矢印で遅く・速くします。", "guide.follow.touch": "住民を追いかける（誰かをタップして追跡ボタン）", "pn.help2Html.touch": "地図上の人物をタップするか、一覧から選ぶと人生を見られます。丸いボタンで各セクションを開きます。", "speed.keyTip.touch": "{tip}", "pc.saved": "ポストカードを保存しました：{file}"}); // playtest report, Dec 23 2026
 LES.I18n.add("ja", {"ui.mapFail": "この町の地図を読み込めませんでした。接続を確認して、もう一度お試しください。"}); // playtest report, Dec 23 2026
 LES.I18n.add("ja", {"rp.h1.days": "{town}：最初の{n}日間のレポート", "rp.k.pop2": "町の人口（開始から：誕生{born}、死亡{died}、転入{came}、転出{left}）"}); // playtest report, Dec 23 2026
+LES.I18n.add("ja", {"sv.region": "開始時の人口：{list} = {n}人。2つ目からの町は最初の町より小さくなります。", "sv.tiny": "これほど小さな町では、何年も誕生や開業がないことがあります。40人以上がにぎやかです。", "sv.birth": "次に生まれる赤ちゃんとして始まります。これほど小さな町では何年もかかることがあります。60人以上なら早くなります。", "sv.goal": "開始時からこの目標に近い住民がいるため、数日で決着することがあります。", "cr.small": "過去12か月に記録された事件は{n}件です。人口{pop}人の町では1件で10万人あたりの年間率が{step}変わるため、目安としてご覧ください。", "cr.over": "{n}超", "gv.debtNow": "町の借金は{debt}で、年間収入の約{pct}%です。利息は毎月約{int}です。", "gv.debtFreeze": "借金のため、教師・看護師・警察官の採用を減らしています。", "gv.debtCuts": "借金が1年分の収入を超えています。議会はサービスの削減や増税も段階的に行います。"}); // playtest report, Dec 23 2026
