@@ -72,7 +72,8 @@ if (mode === 'hash') {
   const runFile = rel => vm.runInThisContext(fs.readFileSync(path.join(__dirname, '..', rel), 'utf8'), { filename: rel });
   const head = { appendChild(el) { try { runFile(el.src); } catch (e) { if (el.onerror) { el.onerror(e); return; } throw e; } if (el.onload) el.onload(); } };
   globalThis.document = {
-    getElementById: () => out, createElement: () => ({ className: '', textContent: '', setAttribute() {} }), title: '',
+    // createElement: a plain stand-in; a canvas has no drawing surface here, so getContext gives null (as a browser without one would).
+    getElementById: () => out, createElement: () => ({ className: '', textContent: '', style: {}, dataset: {}, classList: { add() {}, toggle() {}, contains: () => false }, width: 0, height: 0, setAttribute() {}, getAttribute: () => null, appendChild() {}, addEventListener() {}, querySelector: () => null, querySelectorAll: () => [], getContext: () => null }), title: '', addEventListener() {},
     head, body: head, documentElement: {}, querySelectorAll: () => [], hidden: true,
   };
   globalThis.window = globalThis; globalThis.location = { search: '' };
@@ -85,8 +86,27 @@ if (mode === 'hash') {
   const which = args.only ? args.only.split(',') : null;
   (async () => {
     // only=invariantSweep:3:60 passes arguments
-    if (which) { for (const k of which) { const [name, ...a] = k.split(":"); await globalThis.LES_TESTS[name](...a.map(Number)); } } else await globalThis.LES_TESTS.runAll();
-    process.exitCode = /FAIL/.test(out.textContent) ? 1 : 0;
+    // Each group on its own: a crash is reported and the next one still runs. A group that needs the drawn page (a canvas)
+    // cannot pass or fail here: it is listed as "needs the browser", and so is a group that made no check at all, so a
+    // clean exit never hides that something did not run (playtest report, Dec 23 2026). The full suite is the browser's.
+    const src = String(globalThis.LES_TESTS.runAll), all = [...src.matchAll(/grp\((\w+)((?:,[^)]*)?)\)/g)].filter(m => globalThis.LES_TESTS[m[1]]).map(m => [m[1], ...m[2].split(',').slice(1).map(x => x.trim())].join(':'));
+    const crashed = [], page = [], empty = [], t0 = Date.now();
+    for (const k of which || all) {
+      const [name, ...a] = k.split(':'), before = out.textContent.length;
+      if (!globalThis.LES_TESTS[name]) { crashed.push(`${name}: no such group`); continue; }
+      try { await globalThis.LES_TESTS[name](...a.map(Number)); } catch (e) {
+        // Stopped inside the engine (js/core, data, sim): a real crash. Stopped in the test or a screen file: the page is missing.
+        const where = String(e.stack || e).split('\n'), engine = /[ (](?:core|data|sim)\//.test(where[1] || '');
+        (engine ? crashed : page).push(`${name}: ${where[0]} ${(where[1] || '').trim()}`); continue;
+      }
+      if (!/PASS|FAIL/.test(out.textContent.slice(before))) empty.push(name);
+    }
+    const n = re => (out.textContent.match(re) || []).length, fails = n(/^\s*FAIL/gm);
+    console.log(`\n${n(/^\s*PASS/gm)} passed, ${fails} failed, ${crashed.length} crashed in ${((Date.now() - t0) / 1000).toFixed(0)}s`);
+    if (crashed.length) console.log(`CRASHED\n  ${crashed.join('\n  ')}`);
+    if (page.length) console.log(`Needs the browser (stopped part-way: ${page.length})\n  ${page.join('\n  ')}`);
+    if (empty.length) console.log(`Needs the browser (no check ran: ${empty.length}): ${empty.join(', ')}`);
+    process.exitCode = fails || crashed.length ? 1 : page.length || empty.length ? 2 : 0; // 2: nothing failed, but not everything could run here
   })();
 } else if (mode === 'bench') {
   const founders = Number(args.founders || 100), years = Number(args.years || 30);

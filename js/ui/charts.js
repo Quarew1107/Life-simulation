@@ -53,7 +53,7 @@
       const { g, w, h } = setup(canvas);
       const pad = { l: 52, r: 10, t: 22, b: 20 };
       const series = opts.series.filter(s => s.data.length);
-      if (!series.length) { g.fillStyle = AXIS; g.fillText('No data yet', pad.l, h / 2); return; }
+      if (!series.length) { g.fillStyle = AXIS; g.fillText(LES.I18n.t('chart.none'), pad.l, h / 2); return; }
       // Lay the legend out first, wrapping onto extra rows, and make room for it.
       const legend = [];
       let lx = pad.l, ly = 9;
@@ -124,7 +124,7 @@
     bars(canvas, items, fmt) {
       const { g, w, h } = setup(canvas);
       const valid = items.filter(i => i.value !== null && Number.isFinite(i.value));
-      if (!valid.length) { g.fillStyle = AXIS; g.fillText('No data yet', 10, h / 2); return; }
+      if (!valid.length) { g.fillStyle = AXIS; g.fillText(LES.I18n.t('chart.none'), 10, h / 2); return; }
       const max = Math.max(...valid.map(i => i.value), 1);
       const rowH = Math.min(24, (h - 6) / items.length);
       const lw = Math.min(180, Math.max(60, ...items.map(i => g.measureText(i.label).width)) + 8), rw = 74; // label column fits the longest label

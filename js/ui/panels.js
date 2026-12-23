@@ -65,6 +65,10 @@
     $('side').addEventListener('keydown', e => { // list rows that act as buttons
       const bl = (e.key === 'Enter' || e.key === ' ') && e.target.closest('[data-bid]');
       if (bl) { e.preventDefault(); e.stopPropagation(); UI.showBuilding(Number(bl.dataset.bid)); }
+      const row = (e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.lb-row, .feed-row[tabindex]') ? e.target : null; // (a person in a list)
+      if (row) { e.preventDefault(); e.stopPropagation(); app.select(Number(row.dataset.pid), true); const h = document.querySelector('#subtabs button.active, #subtabs button'); if (h) h.focus({ preventScroll: true }); }
+      const step = { ArrowDown: 1, ArrowUp: -1 }[e.key], cur = step && e.target.closest && e.target.closest('.lb-row, .feed-row[tabindex]'); // up and down go through the list
+      if (cur) { let q = cur; do q = step > 0 ? q.nextElementSibling : q.previousElementSibling; while (q && !q.matches('.lb-row, .feed-row[tabindex]')); if (q) { e.preventDefault(); q.focus(); } }
     });
     // The More menu closes on a click elsewhere, and Esc closes it before Esc deselects the person.
     document.addEventListener('pointerdown', e => { if (UI.moreOpen && !e.target.closest('.p-more')) UI.closeMore(false); });
@@ -144,7 +148,16 @@
   };
 
   // Called from the main loop; throttles each panel independently.
+  const FOCUS = 'button, [href], input, select, textarea, summary, [tabindex]:not([tabindex="-1"])';
   UI.update = function (force) {
+    const a = document.activeElement, side = $('side'), list = a && a !== document.body && side.contains(a) && a.closest('.tab');
+    const at = list ? [...list.querySelectorAll(FOCUS)].indexOf(a) : -1, tab = UI.tab, was = a && a.outerHTML.slice(0, 160);
+    UI.redraw(force);
+    if (at < 0 || a.isConnected || tab !== UI.tab || (document.activeElement && document.activeElement !== document.body)) return; // (still there, or the focus was moved on purpose)
+    const now = [...list.querySelectorAll(FOCUS)], q = now.find(x => x.outerHTML.slice(0, 160) === was) || now[Math.min(at, now.length - 1)];
+    if (q) q.focus({ preventScroll: true });
+  };
+  UI.redraw = function (force) {
     const app = UI.app, now = performance.now();
     if (!app || !app.world) return;
     const due = (k, ms) => { if (force || !UI.last[k] || now - UI.last[k] > ms) { UI.last[k] = now; return true; } return false; };
@@ -224,7 +237,7 @@
       [millionaires, T('pn.kpi.millionaires'), T(w.cfg.goalMode === 'real' ? 'pn.kpi.millionaires.tipReal' : 'pn.kpi.millionaires.tip', { sym: U.sym() })],
       [h ? h.gini.toFixed(2) : '–', T('pn.kpi.gini'), T('pn.kpi.gini.tip')],
       [`${(w.infl * 100).toFixed(1)}%`, T('pn.kpi.inflation'), T('pn.kpi.inflation.tip', { x: w.price.toFixed(2) })],
-      [`${(w.mkt.idx).toFixed(0)}`, LES.Countries.pack.names.exchangeShort, T('pn.kpi.index.tip', { name: LES.Countries.pack.names.exchange, pct: (w.mkt.alpha * 100).toFixed(0) })],
+      [`${(w.mkt.idx).toFixed(0)}`, T('pn.ch.index', { name: LES.Countries.pack.names.exchangeShort }), T('pn.kpi.index.tip', { name: LES.Countries.pack.names.exchange, pct: (w.mkt.alpha * 100).toFixed(0) })],
     ].map(([v, l, t]) => `<div class="kpi" title="${U.esc(t)}"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('');
     const rich = app.richest();
     const goalEl = $('goal');
@@ -234,16 +247,16 @@
       goalEl.innerHTML = `<div class="row"><span>🏆 ${T('pn.goalWon', { name: `<a class="plink" data-pid="${win.id}">${esc(P.name(win))}</a>` })}</span><span class="muted">${esc(T('pn.yearAge', { year: U.dayToDate(w.winner.day).year, age: w.winner.age }))}</span></div><div class="bar"><i style="width:100%"></i></div>`;
     } else {
       // The race box (milestone race, Dec 2026): the next money record nobody holds yet, the three closest, and the legend.
-      const R = LES.Records, race = R.race(w), cnt = R.count(w), top = race.top, ld = top[0], yr = U.dayToDate(Math.max(0, w.day)).year;
+      const R = LES.Records, race = R.race(w), cnt = R.count(w), top = race.top, ld = top[0];
       const who = x => `<a class="plink" data-pid="${x.p.id}">${esc(P.name(x.p))}</a>`;
       goalEl.className = 'goal race';
-      goalEl.innerHTML = `<div class="row"><span>🏁 ${esc(T(race.legend ? 'pn.race.legendTitle' : 'pn.race.title', { amt: U.fmtMoney(race.th) }))}${w.cfg.goalMode === 'real' ? ` <small class="muted">${esc(T('pn.st.y1'))}</small>` : ''}</span><span class="muted">${esc(T('pn.race.year', { year: yr }))}</span></div>`
+      goalEl.innerHTML = `<div class="row"><span>🏁 ${esc(T(race.legend ? 'pn.race.legendTitle' : 'pn.race.title', { amt: U.fmtMoney(race.th) }))}${w.cfg.goalMode === 'real' ? ` <small class="muted">${esc(T('pn.st.y1'))}</small>` : ''}</span></div>`
         + (ld ? `<div class="row race-lead"><span>1 ${who(ld)} <span class="muted">${Math.floor(P.age(w, ld.p))}</span></span><span>${U.fmtMoney(ld.gw)} · ${Math.round(ld.frac * 100)}%</span></div><div class="bar" title="${esc(T('pn.race.tip', { pct: Math.round(ld.frac * 100), amt: U.fmtMoney(race.th) }))}"><i style="width:${(ld.frac * 100).toFixed(1)}%"></i></div>` : '')
-        + (top.length > 1 ? `<div class="race-rest">${top.slice(1).map((x, k) => `${k + 2} ${who(x)} ${U.fmtMoney(x.gw)}`).join(' · ')}</div>` : '')
+        + (top.length > 1 ? top.slice(1).map((x, k) => `<div class="race-rest race-row"><span>${k + 2} ${who(x)}</span><span>${U.fmtMoney(x.gw)}</span></div>`).join('') : '')
         + ((t) => (t ? `<div class="race-rest">${esc(t)}</div>` : ''))(LES.Challenges && LES.Challenges.of(w) ? LES.Challenges.line(w) : ((sc) => (sc && sc.status ? `${LES.icon ? '' : ''}${G(sc.name)}: ${String(sc.status(w)).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim()}` : ''))(LES.Scenarios && LES.Scenarios.current ? LES.Scenarios.current(w) : null)) // (a challenge's progress, else the scenario's own line: evening retest Add 7, Add 14)
         + `<div class="goal-next">🏆 ${esc(T('pn.race.legend', { amt: U.fmtMoney(w.goal), taken: cnt.taken, of: cnt.of }))}</div>`; // (the full list: Town -> Town records)
     }
-    { const h = $('map-hint'); if (h && goalEl.offsetParent === h.offsetParent) h.style.top = `${goalEl.offsetTop + goalEl.offsetHeight + 6}px`; } // (the hint sits just under the goal box, however tall its caption is)
+    if (UI.placeHint) UI.placeHint(); // (the hint sits just under the race box, however tall it is: js/ui/town.js)
     goalEl.onclick = e => { const l = e.target.closest('[data-pid]'); if (l) app.select(Number(l.dataset.pid), true); else if (e.target.closest('.goal-next') && UI.setTab) UI.setTab('stats'); else if (rich) app.select(rich.id, true); }; // (the legend line opens the Town records)
   };
 
@@ -508,11 +521,12 @@
     if (w.winner) raceHtml = `<p style="margin:0">🏆 ${T('pn.reachedGoal', { name: UI.plink(w, w.winner.pid), year: U.dayToDate(w.winner.day).year, age: w.winner.age })}</p>`;
     else raceHtml = `<ul class="list-plain glance-race">${race.map(p => `<li><span>${UI.plink(w, p.id)} <span class="muted">${Math.floor(P.age(w, p))} · ${esc(G(C.STRATEGY_NAMES[p.strategy]))}</span></span><span>${U.fmtMoney(P.goalWorth(w, p))} <span class="muted">${UI.goalShare(w, P.goalWorth(w, p))}</span></span></li>`).join('')}</ul>`;
     // Big events: the last 7 days, or else the most recent ones.
-    const big = w.feed.filter(e => e.imp >= 2);
+    let big = w.feed.filter(e => e.imp >= 2);
+    { const again = LES.News.repeats(), keep = new Set(big.slice().reverse().filter(e => !again(e))); big = big.filter(e => keep.has(e)); }
     let recent = big.filter(e => e.day >= w.lastDay - 6), evTitle = T('pn.thisWeek');
     if (!recent.length) { recent = big; evTitle = T('pn.latestBig'); }
     recent = recent.slice(-4).reverse();
-    const evHtml = recent.length ? `<ul class="list-plain glance-ev">${recent.map(e => `<li${e.pid >= 0 ? ` data-pid="${e.pid}" class="clickable"` : ''}><span>${CAT_ICON[e.cat] || '•'} ${e.pid >= 0 ? `<b>${esc(P.name(w.people[e.pid]))}</b>: ` : ''}${esc(LES.I18n.render(e.text))}</span><span class="muted">${U.fmtDate(e.day)}</span></li>`).join('')}</ul>` : `<p class="muted" style="margin:0">${esc(T('pn.nothingBig'))}</p>`;
+    const evHtml = recent.length ? `<ul class="list-plain glance-ev">${recent.map(e => `<li${e.pid >= 0 ? ` data-pid="${e.pid}" class="clickable"` : ''}><span>${CAT_ICON[e.cat] || '•'} ${e.pid >= 0 && !e.text.includes(P.name(w.people[e.pid])) ? `<b>${esc(P.name(w.people[e.pid]))}</b>: ` : ''}${esc(LES.I18n.render(e.text))}</span><span class="muted">${U.fmtDate(e.day)}</span></li>`).join('')}</ul>` : `<p class="muted" style="margin:0">${esc(T('pn.nothingBig'))}</p>`;
     // Trends: now vs. about a year ago (monthly snapshots).
     const h = w.history, last = h[h.length - 1], then = h[Math.max(0, h.length - 13)];
     const empRate = r => { const lf = r.employed + r.unemployed + r.owners; return lf ? (r.employed + r.owners) / lf : 0; };
@@ -640,13 +654,21 @@
   // ---------------- Leaderboard ----------------
   // Key to the coloured squares in the lists: each person's money strategy.
   UI.strategyLegend = () => `<div class="lb-legend" title="${esc(T('pn.legend.tip'))}"><b>${esc(T('pn.legend'))}</b> ${C.STRATEGIES.map(st => `<span><i style="background:${C.STRATEGY_COLORS[st]}"></i>${esc(G(C.STRATEGY_NAMES[st]))}</span>`).join('')}</div>`;
+  // A list drawn again keeps the keyboard on the same row (the same person, the same entry of theirs).
+  UI.keepRow = function (el, html) {
+    const a = document.activeElement, row = a && el.contains(a) && a.closest('[data-pid]'), at = row ? [...el.querySelectorAll('[data-pid]')].indexOf(row) : -1, pid = row && row.dataset.pid, key = row && row.dataset.day;
+    el.innerHTML = html;
+    if (!row) return;
+    const all = [...el.querySelectorAll('[data-pid][tabindex]')], q = all.find(x => x.dataset.pid === pid && x.dataset.day === key) || all[Math.min(at, all.length - 1)];
+    if (q) q.focus({ preventScroll: true });
+  };
   UI.renderLeaders = function (force) {
     const app = UI.app, w = app.world;
     if (UI.lbMode === 'cast' && UI.renderCast) { UI.renderCast(force); return; } // My cast (js/ui/cast-ui.js)
     if (UI.lbMode === 'marks' && LES.Spectator) { // bookmarks (spectator tools)
       LES.Spectator.sync(w);
       const ms = LES.Spectator.marks.filter(m => w.people[m.id]);
-      $('lb-list').innerHTML = ms.length ? UI.strategyLegend() + ms.map(m => { const p = w.people[m.id]; return `<div class="lb-row ${p.id === app.selected ? 'sel' : ''}" data-pid="${p.id}"><span class="rank">🔖</span><span class="dot" style="background:${C.STRATEGY_COLORS[p.strategy]}"></span><span><div class="nm">${esc(P.name(p))}${m.family ? ` <span class="muted">${esc(T('pn.lb.plusFam'))}</span>` : ''}</div><div class="sub">${esc(T('pn.lb.marked', { age: Math.floor(P.age(w, p)), year: U.dayToDate(m.day).year }))}</div></span><span class="val">${p.alive ? (p.away ? esc(T('pn.lb.away')) : U.fmtMoney(p.nw)) : esc(T('pn.lb.died'))}</span></div>`; }).join('') : `<p class="note">${esc(T('pn.lb.noMarks'))}</p>`;
+      UI.keepRow($('lb-list'), ms.length ? UI.strategyLegend() + ms.map(m => { const p = w.people[m.id]; return `<div class="lb-row ${p.id === app.selected ? 'sel' : ''}" data-pid="${p.id}" role="button" tabindex="0"><span class="rank">🔖</span><span class="who">${LES.Portrait.img(w, p)}<span class="dot" style="background:${C.STRATEGY_COLORS[p.strategy]}"></span></span><span><div class="nm">${esc(P.name(p))}${m.family ? ` <span class="muted">${esc(T('pn.lb.plusFam'))}</span>` : ''}</div><div class="sub">${esc(T('pn.lb.marked', { age: Math.floor(P.age(w, p)), year: U.dayToDate(m.day).year }))}</div></span><span class="val">${p.alive ? (p.away ? esc(T('pn.lb.away')) : U.fmtMoney(p.nw)) : esc(T('pn.lb.died'))}</span></div>`; }).join('') : `<p class="note">${esc(T('pn.lb.noMarks'))}</p>`);
       return;
     }
     const q = $('search').value.trim().toLowerCase();
@@ -677,29 +699,30 @@
       }
     };
     const legend = UI.strategyLegend();
-    $('lb-list').innerHTML = (list.length ? legend : '') + list.map((p, i) => `
-      <div class="lb-row ${p.id === app.selected ? 'sel' : ''}" data-pid="${p.id}">
+    UI.keepRow($('lb-list'), (list.length ? legend : '') + list.map((p, i) => `
+      <div class="lb-row ${p.id === app.selected ? 'sel' : ''}" data-pid="${p.id}" role="button" tabindex="0">
         <span class="rank ${i < 3 && !q ? 'top' : ''}">${q ? '' : i + 1}</span>
-        <span class="dot" style="background:${C.STRATEGY_COLORS[p.strategy]}" title="${esc(G(C.STRATEGY_NAMES[p.strategy]))}"></span>
+        <span class="who">${LES.Portrait.img(w, p)}<span class="dot" style="background:${C.STRATEGY_COLORS[p.strategy]}" title="${esc(G(C.STRATEGY_NAMES[p.strategy]))}"></span></span>
         <span><div class="nm">${p.custom ? `<span class="pos" title="${esc(T('pn.lb.cast'))}">★</span> ` : ''}${esc(P.name(p))}${p.alive ? '' : ' <span class="muted">†</span>'}</div>
-          <div class="sub">${esc(T('pn.lb.sub', { age: Math.floor(P.age(w, p)), what: p.goal ? `${LES.Goals.DEFS[p.goal.id].icon} ${G(LES.Goals.DEFS[p.goal.id].name)}` : G(C.STRATEGY_NAMES[p.strategy]), via: UI.mainSource(p) }))}${p.gen ? ` · ${esc(T('pn.lb.gen', { gen: p.gen }))}` : ''}</div></span>
+          <div class="sub">${esc(T(UI.mainSource(p) === '—' ? 'pn.lb.sub0' : 'pn.lb.sub', { age: Math.floor(P.age(w, p)), what: p.goal ? `${LES.Goals.DEFS[p.goal.id].icon} ${G(LES.Goals.DEFS[p.goal.id].name)}` : G(C.STRATEGY_NAMES[p.strategy]), via: UI.mainSource(p) }))}${p.gen ? ` · ${esc(T('pn.lb.gen', { gen: p.gen }))}` : ''}</div></span>
         <span class="val">${val(p)}</span>
-      </div>`).join('') || `<p class="muted">${esc(T('pn.lb.none'))}</p>`;
+      </div>`).join('') || `<p class="muted">${esc(T('pn.lb.none'))}</p>`);
   };
 
   // ---------------- Events feed ----------------
   UI.renderFeed = function () {
     const w = UI.app.world;
     const f = UI.feedFilter;
-    const rows = [];
+    const rows = [], once = LES.News.repeats();
     for (let i = w.feed.length - 1; i >= 0 && rows.length < 250; i--) {
       const e = w.feed[i];
       if (f === 'cast' ? !(e.pid >= 0 && w.people[e.pid].custom) : f !== 'all' && !(e.cat === f || (f === 'wealth' && e.cat === 'money'))) continue;
       if (f === 'all' && e.cat === 'money' && CUTBACK.test(e.text)) continue; // (old saves) these are under Wealth
-      const name = e.pid >= 0 ? `<span class="nm">${esc(P.name(w.people[e.pid]))}</span> — ` : '';
-      rows.push(`<div class="feed-row imp${e.imp}" data-pid="${e.pid}"><span class="when">${U.fmtMonthYear(e.day)}</span><span>${CAT_ICON[e.cat] || '•'}</span><span class="txt">${name}${esc(LES.I18n.render(e.text))}</span></div>`);
+      if (once(e)) continue;
+      const name = e.pid >= 0 && !e.text.includes(P.name(w.people[e.pid])) ? `<span class="nm">${esc(P.name(w.people[e.pid]))}</span> — ` : '';
+      rows.push(`<div class="feed-row imp${e.imp}" data-pid="${e.pid}"${e.pid >= 0 ? ` role="button" tabindex="0" data-day="${e.day}"` : ''}><span class="when">${U.fmtMonthYear(e.day)}</span><span>${CAT_ICON[e.cat] || '•'}</span><span class="txt">${name}${esc(LES.I18n.render(e.text))}</span></div>`);
     }
-    $('feed-list').innerHTML = rows.join('') || `<p class="muted">${esc(T('pn.feed.empty'))}</p>`;
+    UI.keepRow($('feed-list'), rows.join('') || `<p class="muted">${esc(T('pn.feed.empty'))}</p>`);
   };
 
   // ---------------- Stats ----------------
@@ -712,7 +735,7 @@
       const h = t.history[t.history.length - 1] || {}, a = t.living.filter(p => p.alive && p.adult);
       const wages = a.filter(p => p.job).map(p => p.job.salary).sort((x, y) => x - y);
       const inn = moves.filter(m => m.to === i).reduce((s, m) => s + m.n, 0), out = moves.filter(m => m.from === i).reduce((s, m) => s + m.n, 0);
-      const crime = t.crime ? Math.round(LES.Crime.rates(t).index) : null;
+      const crime = t.crime ? (LES.Crime.rates(t).index > 10000 ? T('cr.over', { n: '10,000' }) : Math.round(LES.Crime.rates(t).index)) : null;
       return `<tr class="${t === w ? 'on' : ''}"><td><a href="#" data-xtown="${i}" data-xid="-1">${U.esc(LES.townName(t))}</a></td><td>${t.counts.living}</td><td>${h.unemployed !== undefined ? (h.unemployed / Math.max(1, h.unemployed + h.employed + h.owners) * 100).toFixed(1) + '%' : '–'}</td><td>${wages.length ? U.fmtMoney(U.quantile(wages, 0.5)) : '–'}</td><td>${U.fmtMoney(h.median || 0)}</td><td>${t.rentMult ? Math.round(t.rentMult[1] * 100) : 100}</td><td>${crime === null ? '–' : crime}</td><td>${gangCell(t)}</td><td>${com[i]}</td><td>+${inn} / −${out}</td></tr>`;
     }).join('');
     const th = (k, tip) => `<th${tip ? ` title="${esc(T(`pn.rg.${k}.tip`))}"` : ''}>${esc(T(`pn.rg.${k}`))}</th>`;

@@ -98,7 +98,7 @@
   // Called from the main loop (throttled): new feed events become pop-ups, director shots, sounds.
   UI.checkToasts = function () {
     const app = UI.app, w = app.world;
-    const news = w.feed.filter(e => e.seq > UI.feedSeqShown), fresh = news.filter(e => e.imp >= 2);
+    const news = w.feed.filter(e => e.seq > UI.feedSeqShown), again = LES.News.repeats(), rep = new Set(news.slice().reverse().filter(again)), fresh = news.filter(e => e.imp >= 2 && !rep.has(e));
     for (const e of fresh) if (e.pid >= 0) UI.director.queue.push(e);
     // Story shots (Dec 2026, evening retest "Add 4"): your cast's wedding or death gets a shot even with the director off.
     for (const e of fresh) { const q = e.pid >= 0 ? w.people[e.pid] : null; if (q && q.custom && /^(Married|Died aged)/.test(String(e.text))) UI.director.story.push(e); }

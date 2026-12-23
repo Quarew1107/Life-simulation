@@ -63,9 +63,11 @@
     return v[form] !== undefined ? v[form] : v.other !== undefined ? v.other : null;
   }
 
+  I.touch = typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches;
   // Translate a key. Falls back to English, then to the key (recorded once in I.missing()).
   I.t = function (key, params) {
     if (params && params.vr && /^ev\.[^.]+\.(title|body)$/.test(key) && (I.has(`${key}.v${params.vr}`) || I.has(`${key}.v${params.vr}`, 'en'))) key = `${key}.v${params.vr}`; // (another wording of a moment that comes back: Player.VARIANTS)
+    if (I.touch && I.has(`${key}.touch`, 'en')) key = `${key}.touch`; // (a phone or a tablet: "tap" and "pinch", no keys)
     let s = pick((dict[lang] || {})[key], params, lang);
     if (s === null) {
       s = pick(dict.en[key], params, 'en');
@@ -148,14 +150,13 @@
       if (done) done(code);
     };
     if (code === 'en' || I.loaded(code) || typeof document === 'undefined') { finish(); return; }
-    const s = document.createElement('script');
-    s.src = `js/i18n/${code}.js`;
-    s.onload = () => { // then its sentence patterns, then the life moments' texts (js/i18n/<code>-moments.js)
-      const more = (src, next) => { const s2 = document.createElement('script'); s2.src = src; s2.onload = next; s2.onerror = next; document.head.appendChild(s2); };
-      more(`js/i18n/${code}-sentences.js`, () => more(`js/i18n/${code}-moments.js`, finish));
-    };
-    s.onerror = () => { code = I.DEFAULT; finish(); };
-    document.head.appendChild(s);
+    // The texts, the sentence patterns and the life moments' texts are fetched side by side (async = false: they still run in this order).
+    let failed = false;
+    const add = (src, ok, bad) => { const s = document.createElement('script'); s.src = src; s.async = false; s.onload = ok; s.onerror = bad; document.head.appendChild(s); };
+    const last = () => { if (failed) code = I.DEFAULT; finish(); };
+    add(`js/i18n/${code}.js`, null, () => { failed = true; });
+    add(`js/i18n/${code}-sentences.js`, null, null);
+    add(`js/i18n/${code}-moments.js`, last, last);
   };
   I.saved = () => { try { return localStorage.getItem('les-lang') || I.DEFAULT; } catch (e) { return I.DEFAULT; } };
 

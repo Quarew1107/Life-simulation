@@ -288,8 +288,14 @@
     const totalFounders = LES.regionFounders ? LES.regionFounders(cfg).reduce((a, b) => a + b, 0) : cfg.founders;
     if (cfg.towns !== '1' && cfg.removeLimits !== 'yes' && totalFounders > 1500) block(`All towns together would start with ${totalFounders} people; the limit is 1,500 (lower the population or turn on "Remove population limits").`, 'founders', 'limit', { n: totalFounders.toLocaleString('en-US') });
 
+    // A goal some founders nearly own on day 1, a town so small that little happens, a newborn start where few babies come (playtest Dec 23 2026;
+    // measured over 8 years: 20 founders = 2-4 births and 1-2 businesses, 60 founders = 4-6 births and 7-10 businesses).
     // Only what the player would want to know before starting (docs/NEW_UI_IDEAS.md, section 2); the rest is a help line under its setting.
     if (!blockers.length) {
+      if (cfg.towns !== '1' && totalFounders <= 1500 && LES.regionFounders && Number(cfg.towns) > 1) warn(`All towns together start with ${totalFounders} people.`, 'towns', 'region', { list: LES.regionFounders(cfg).map(n => n.toLocaleString('en-US')).join(' + '), n: totalFounders.toLocaleString('en-US') });
+      if (cfg.play === 'random' && cfg.playStage === 'newborn' && cfg.founders < 60) warn('In a town this small the next baby may take years.', 'founders', 'birth');
+      else if (cfg.founders < 40) warn('In a town this small, years can pass without a birth or a new business.', 'founders', 'tiny');
+      if (cfg.goalRM < 500000) warn('Some founders start close to this goal: the race may end in days.', 'goalRM', 'goal');
       if (totalFounders > 1500) warn('Over 1,500 people: the game will run slowly.', 'founders', 'slow');
       const rich = LES.God && LES.God.richStart(cfg) && LES.Cast.list(cfg.cast).find(x => x.cash >= LES.God.RICH_SHARE * (cfg.goalRM || Infinity));
       if (rich) warn(`${rich.first} starts very rich (sandbox start), so a win will not count in this town.`, 'cast', 'rich', { name: rich.first });

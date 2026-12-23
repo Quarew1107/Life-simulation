@@ -114,6 +114,9 @@
       const lamp = f(o.dir > 0 ? L : 0, W * 0.5, 0.35); e.beginPath(); e.arc(lamp[0], lamp[1], 0.3, 0, TAU); e.fillStyle = 'rgba(255,240,184,.8)'; e.fill();
     }],
   };
+  const OPEN_ON = { farming: ['padi'], industrial: ['factory', 'warehouse'], university: ['university', 'kolej'], resort: ['golf', 'spa', 'finedine'] };
+  // Closed shops: [the shutter, the board above it].
+  const SHUT = LES.SHUT = [['#7FA8A0', '#4F7F78'], ['#C98B6B', '#A5593F'], ['#8E9BB5', '#56678C'], ['#B9A06A', '#8C7340'], ['#9AAE7C', '#66804A']];
   class Sprites {
     constructor() { this.m = new Map(); this.bytes = 0; this.cap = 24e6; this.night = false; const c = document.createElement('canvas'); c.width = c.height = 1; this.none = c.getContext('2d'); }
     // The picture of a thing at a zoom step; made the first time it is needed, the least used ones dropped at the cap.
@@ -312,7 +315,7 @@
   const CH = 512;
   class Ground {
     constructor() { this.m = new Map(); this.cap = 40; }
-    setTown(town, version, rot) { this.town = town; this.version = version; this.rot = rot || 0; this.reset(); }
+    setTown(town, version, rot) { this.town = town; Object.defineProperty(town, '_view', { value: rot || 0, enumerable: false, configurable: true, writable: true }); this.version = version; this.rot = rot || 0; this.reset(); }
     reset() { for (const c of this.m.values()) c.width = 0; this.m.clear(); this.over = null; this.look = null; }
     refresh() {}
     get theme() {
@@ -359,7 +362,8 @@
       const see0 = (x, y, ww, hh, m = 0) => x + ww - y + m > ox && x - y - hh - m < x1 && (x + y + ww + hh) / 2 + m > oy && (x + y) / 2 - m < y1;
       const see = !r ? see0 : (x, y, ww, hh, m) => { const q = TR.box(r, W, H, x, y, x + ww, y + hh); return see0(q[0], q[1], q[2] - q[0], q[3] - q[1], m); }, fv = TR.unbox(r, W, H, oy + ox / 2, oy - x1 / 2, y1 + x1 / 2, y1 - ox / 2);
       const R = (x, y, ww, hh, col) => { if (!see(x, y, ww, hh)) return; g.fillStyle = col; g.fillRect(x, y, ww, hh); };
-      GR.water(g, town, W, H, { x0: fv[0], y0: fv[1], x1: fv[2], y1: fv[3] });
+      GR.country(g, town, W, H, L, see, { x0: fv[0], y0: fv[1], x1: fv[2], y1: fv[3] }, s);
+      GR.water(g, town, W, H, { x0: fv[0], y0: fv[1], x1: fv[2], y1: fv[3] }, L);
       const P0 = town.real;
       for (const o of (P0 && P0.open) || []) R(o.px * T, o.py * T, o.pw * T, o.ph * T, o.wild === 'padi' ? FLAT.padi : FLAT.forest);
       for (const b of base.extra.length ? town.buildings.concat(base.extra) : town.buildings) {
@@ -484,7 +488,23 @@
       y: ((x + y) / 2 - (h || 0) - this.cy) * this.z }; }
     toMap(sx, sy) { const u = this.cx + sx / this.z, v = this.cy + sy / this.z, q = TR.un(this.rot, this.town.W * T, this.town.H * T, v + u / 2, v - u / 2); return { x: q[0], y: q[1] }; }
     coverZoom() { return Math.max(this.fitZoom(), U.clamp(this.vw / 2100, 0.36, 0.62)); }
-    fit() { const t = this.town, c = (t.real && t.real.centre) || { x: t.W * T / 2, y: t.H * T / 2 }; this.z = this.coverZoom(); this.centerOn(c.x, c.y, 1); }
+    // The opening view, and the "fit" button. It looks at the middle of the town and, in a town with a trade, moves towards the
+    // nearest place of that trade (fields, factories, campus, seaside and golf). Big towns open a little farther out. "Fit" pressed
+    // again in that view shows the whole town.
+    fit(again) {
+      const t = this.town, c = this.openAt(), z = Math.max(this.fitZoom(), this.coverZoom() * ({ metropolis: 0.74, bandaraya: 0.86 }[t.size] || 1)), m = this.toMap(this.midX, this.midY);
+      if (again && Math.abs(this.z / z - 1) < 0.02 && Math.hypot(m.x - c.x, m.y - c.y) < 3 * T) { this.z = this.fitZoom(); this.centerOn(t.W * T / 2, t.H * T / 2, 1); return; }
+      this.z = z; this.centerOn(c.x, c.y, 1);
+    }
+    openAt() {
+      const t = this.town, c = (t.real && t.real.centre) || { x: t.W * T / 2, y: t.H * T / 2 }, cfg = this.w && this.w.cfg, kinds = t.real && t.real.designed && cfg && OPEN_ON[String(t.map || '').split('-')[0]];
+      if (!kinds) return c;
+      let best = null, far = Infinity; // the nearest group of such places: one place, and how many stand close to it
+      const all = t.buildings.filter(b => kinds.includes(b.kind)), mid = b => ({ x: (b.x + b.w / 2) * T, y: (b.y + b.h / 2) * T });
+      for (const b of all) { const p = mid(b), near = all.filter(q => Math.abs(q.x - b.x) + Math.abs(q.y - b.y) < 34).length, d = Math.hypot(p.x - c.x, p.y - c.y) / Math.sqrt(near); if (d < far) { far = d; best = p; } }
+      if (!best) return c;
+      const dx = best.x - c.x, dy = best.y - c.y, k = Math.max(0, 1 - 230 / Math.max(1, Math.hypot(dx - dy, (dx + dy) / 2))); return { x: c.x + dx * k, y: c.y + dy * k };
+    }
     clampCam() { // the middle of the screen stays on the map
       if (!this.town) return;
       this.z = U.clamp(this.z, this.fitZoom() * 0.9, 5);
@@ -569,7 +589,7 @@
       if (this.sky0 !== skyOf(today) || this.bgVersion !== w.townVersion) { this.buildStatic(); this.anim.clear(); } else if (WORK && !fast && this.tiles.look && this.tiles.look.month !== undefined && WORK.stage(this.tiles.look.month) !== WORK.stage(monthOf(today)) && w.town.buildings.concat((this.scene && this.scene.extra) || []).some(b => b.kind === 'padi')) this.tiles.reset(); // (the rice has grown)
       if (this.follow && this.selectedId >= 0) {
         const p = w.people[this.selectedId];
-        if (p && p.alive && !p.away) { const pos = this.posOf(p, t, fast); if (!pos.riding) this.centerOn(pos.x, pos.y, 0.15); }
+        if (p && p.alive && !p.away) { const pos = this.posOf(p, t, fast); this.centerOn(pos.x, pos.y, 0.15); }
       }
       const room = LES.Room ? LES.Room.target(this, t, fast) : null;
       this.roomState = room ? (room.paused ? 'paused' : 'on') : null;
@@ -689,6 +709,9 @@
       return v >= Math.max(a.x0, a.y0 + u) - u / 2 - a.h && v <= Math.min(a.x1, a.y1 + u) - u / 2;
     }
 
+    // People keep a size the eye can find: their true size close up, up to 1.7 times it when the view is far out.
+    manK() { return 1 + 0.7 * U.clamp((1.35 - this.z) / 0.75, 0, 1); }
+
     // One moving thing: a person, a vehicle, a bus, a train carriage, a traffic light...
     mover(g, it, put, lv, dots, tm, now, fast, today, kit) {
       const spr = this._spr, u = (it.x - it.y) / T, v = (it.x + it.y) / 2 / T, w = this.w, blink = 1 + Math.floor((now || 0) / 250) % 2;
@@ -709,8 +732,8 @@
       if (it.train) { put(spr.shape('car', lv, { kind: 'train', len: 1.85, wid: 1, high: 1.8, col: it.col, axis: 'x' }, `train|${it.col}`), u, v); return; }
       if (dots) {
         if (it.police) return;
-        const oc = this.overlay && this.overlay !== 'none' ? LES.Extras.overlayColour(w, it.p, this.overlay, this.selectedId >= 0 ? w.people[this.selectedId] : null) : null, q = this.scr(it.x, it.y, 6), d = 4 * this.dpr;
-        g.fillStyle = INK; g.fillRect(q.x * this.dpr - d / 2 - 1, q.y * this.dpr - d / 2 - 1, d + 2, d + 2);
+        const oc = this.overlay && this.overlay !== 'none' ? LES.Extras.overlayColour(w, it.p, this.overlay, this.selectedId >= 0 ? w.people[this.selectedId] : null) : null, q = this.scr(it.x, it.y, 6), d = 4.5 * this.dpr, o = 1.2 * this.dpr;
+        g.fillStyle = INK; g.fillRect(q.x * this.dpr - d / 2 - 2 * o, q.y * this.dpr - d / 2 - 2 * o, d + 4 * o, d + 4 * o); g.fillStyle = '#FFFDF4'; g.fillRect(q.x * this.dpr - d / 2 - o, q.y * this.dpr - d / 2 - o, d + 2 * o, d + 2 * o); // (a pale ring inside a dark one: seen on grass, roads and roofs)
         g.fillStyle = oc || (it.mode > 0 ? '#f4f1e8' : it.p.look.shirt); g.fillRect(q.x * this.dpr - d / 2, q.y * this.dpr - d / 2, d, d);
         if (it.p.custom) this.star(g, q.x * this.dpr, q.y * this.dpr - 8 * this.dpr);
         this.screenPos.push({ id: it.p.id, x: q.x, y: q.y });
@@ -743,8 +766,8 @@
         const [pose, seat, st] = PE.doing(it, act, out, age, now, this.z < 1.2), dx = it.dx || 0, dy = dx ? 0 : it.dy || 0, away = it.moving && !it.sit ? dx < 0 || dy < 0 : !it.sit && it.face === 'back', right = it.moving && !it.sit ? dx > 0 || dy < 0 : p.id % 2 === 1, F = PE.figure(w, p, age, out, pose, away ? 'back' : 'front', right, st);
         // Past the time a frame allows, the last picture of the same person stands in (a plain figure for someone new).
         const was = this._was || (this._was = new Map()), pic = kit(seat ? `${F.key}|${seat}` : F.key, seat === 'bench' ? BENCH : PE.box, c => PE.draw(c, F.o(), seat), 0.65, c => PE.shadow(c, age < 13 ? 0.75 : 1), () => { const s = was.get(p.id); return s && s.img.width > 1 && (s.lit || !spr.night) ? s : peg(); });
-        was.set(p.id, pic); put(pic, u, v);
-      } else put(peg(), u, v - step);
+        was.set(p.id, pic); put(pic, u, v, this.manK());
+      } else put(peg(), u, v - step, this.manK());
       if (g.globalAlpha !== 1) g.globalAlpha = 1;
       this.at(it, 12);
       this.crown(g, it, 1.95);
@@ -765,15 +788,19 @@
       const e = b.side === 'e', s = a.s || 1, f = (u, v) => { const q = e ? this.scr(a.x1 * T, (a.y1 - u * s) * T, v * s * T) : this.scr((a.x0 + u * s) * T, a.y1 * T, v * s * T); return [q.x * this.dpr, q.y * this.dpr]; };
       return [f(u0, v0), f(u1, v0), f(u1, v1), f(u0, v1)];
     }
+    // A town has more shops than businesses. A "to let" board on every empty one made it look deserted (playtest report,
+    // Dec 23 2026), so one in six has the board; the others are shops closed for the day: a painted shutter, a plain board.
+    toLet(b) { return hash(b.id * 53 + 7) % 6 === 0; }
     // The shop's sign: who rents it now, in the colour of its trade.
-    trade(b) { const id = this.w.shoplotOwner[b.id], z = id === undefined ? null : this.w.biz[id]; return !z ? 'none' : ['restaurant', 'retail', 'workshop'].includes(z.type) ? z.type : 'other'; }
+    trade(b) { const id = this.w.shoplotOwner[b.id], z = id === undefined ? null : this.w.biz[id]; return !z ? (this.toLet(b) ? 'none' : `shut${hash(b.id * 53 + 7) % 5}`) : ['restaurant', 'retail', 'workshop'].includes(z.type) ? z.type : 'other'; }
     sign(g, a, b, k, e) {
       const w = this.w, id = w.shoplotOwner[b.id], biz = id === undefined ? null : w.biz[id], S = a.s || 1, len = (b.side === 'e' ? a.y1 - a.y0 : a.x1 - a.x0) / S, K0 = k * S;
-      const col = !biz ? '#D9CDB2' : biz.type === 'restaurant' ? '#C23A34' : biz.type === 'workshop' ? '#2F5D94' : biz.type === 'retail' ? '#12806F' : '#6A479C', [z0, z1] = (LD && LD.of('town', 'shoplot') || {}).board || [1.8, 2.93], f = (z1 - z0) / 1.13, K1 = K0 * f, q = this.wall(a, b, 0.04, len - 0.04, z0, z1), half = p => p.map(c => [c[0] / 2, c[1] / 2]);
+      const shut = !biz && !this.toLet(b) ? hash(b.id * 53 + 7) % 5 : -1, col = shut >= 0 ? SHUT[shut][1] : !biz ? '#D9CDB2' : biz.type === 'restaurant' ? '#C23A34' : biz.type === 'workshop' ? '#2F5D94' : biz.type === 'retail' ? '#12806F' : '#6A479C', [z0, z1] = (LD && LD.of('town', 'shoplot') || {}).board || [1.8, 2.93], f = (z1 - z0) / 1.13, K1 = K0 * f, q = this.wall(a, b, 0.04, len - 0.04, z0, z1), half = p => p.map(c => [c[0] / 2, c[1] / 2]);
       poly(g, q, col); g.strokeStyle = INK; g.lineWidth = Math.max(1.2, 0.07 * K0); g.lineJoin = 'round'; g.stroke();
       if (e) poly(e, half(q), mix(col, '#FFE9B0', 0.45)); // (lit at night)
       if (this.z < 0.75) return;
       const p = this.wall(a, b, 0.13, len - 0.13, z0 + 0.09 * f, z1 - 0.09 * f); g.beginPath(); for (const c of p) g.lineTo(c[0], c[1]); g.closePath(); g.strokeStyle = biz ? '#FFE3A0' : '#8A745A'; g.lineWidth = Math.max(0.8, 0.035 * K0); g.stroke();
+      if (shut >= 0) return; // (closed: a plain painted board)
       const sg = LES.Countries.pack.town.signs, text = biz ? biz.name.toUpperCase() : (sg && sg.SEWA) || 'SEWA', sl = b.side === 'e' ? -0.5 : 0.5, L = (len - 0.08) * K0, mark = SIG && biz ? 0.95 : 0;
       for (const [c, z] of e ? [[g, 1], [e, 0.5]] : [[g, 1]]) {
         c.save(); c.setTransform(z, sl * z, 0, z, q[3][0] * z, q[3][1] * z); c.textBaseline = 'middle'; c.textAlign = 'center'; c.fillStyle = biz ? '#FFF8E6' : '#4A3728';
@@ -836,7 +863,7 @@
     drawLabels(g, w) {
       g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
       const at = id => this.screenPos.find(q => q.id === id), label = (id, c, text) => { const q = at(id); if (q) AIR.chip(g, Math.round(q.x), Math.round(q.y - 20 * this.z - 13), text, c, INK); };
-      this.richIds.slice(0, 3).forEach((id, i) => { if (id !== this.selectedId) label(id, '#FFD34D', `${['👑', '2nd', '3rd'][i]} ${w.people[id].first} ${U.fmtMoney(w.people[id].nw)}`); });
+      this.richIds.slice(0, 3).forEach((id, i) => { if (id !== this.selectedId) label(id, '#FFD34D', `${['👑', '#2', '#3'][i]} ${w.people[id].first} ${U.fmtMoney(w.people[id].nw)}`); });
       if (this.hoverId >= 0 && this.hoverId !== this.selectedId) label(this.hoverId, '#FFF6E3', P.name(w.people[this.hoverId]));
       const sp = this.selectedId >= 0 ? at(this.selectedId) : null;
       if (sp) {

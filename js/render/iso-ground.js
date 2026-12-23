@@ -128,7 +128,55 @@
       const ix = d > 0 ? x0 - 17 : X + 3; g.beginPath(); g.roundRect(ix, my - 4, 14, 8, 4); g.fillStyle = C.ivory; g.fill(); g.strokeStyle = INK; g.lineWidth = 0.8; g.stroke(); g.beginPath(); g.roundRect(ix + 2, my - 2, 10, 4, 2); g.fillStyle = C.leaf; g.fill();
     }
   };
-  G.water = function (g, town, W, H, view) {
+  // Beyond the last street the town used to end like a cut slab. Here lie fields, hedges and small woods, thinner with the distance.
+  const FIELD = { green: ['#B4DD78', '#CBE394', '#7DBB55', '#E3DC8C', '#A3CC5E'], autumn: ['#CBCB74', '#D9CC82', '#B6B85C', '#E0C27A', '#C2B062'], winter: ['#B5C28C', '#C2CB9E', '#A3B07A', '#CFC9A0', '#B0B888'] };
+  G.country = function (g, town, W, H, L, see, view, s) {
+    if (!town.real || !town.real.designed) return; // (older towns end in their own coast and hills)
+    const C0 = 20 * T, out = 120 * T, cols = L.snow ? ['#F3F7F9', '#E2EAEE', '#EDF2F4', '#DCE6EA', '#F7FAFB'] : FIELD[L.season] || FIELD.green, crown = L.snow ? '#B9CBC4' : L.season === 'autumn' ? '#C98B3F' : L.season === 'winter' ? '#8E9C68' : '#5FA848';
+    const river = G.wet(town).polys, dry = (x, y, m) => !river.some(q => { let a = Infinity, b = -Infinity; for (let i = 0; i < q.length; i++) { const p = q[i], n = q[(i + 1) % q.length]; if ((p[1] <= y) !== (n[1] <= y)) { const v = p[0] + (y - p[1]) / (n[1] - p[1]) * (n[0] - p[0]); a = Math.min(a, v); b = Math.max(b, v); } } return x > a - m && x < b + m; });
+    const rails = town.buildings.filter(b => b.kind === 'rail' || b.rail), roads = town.real.segs, open = (x, y, m) => { // not on the river, the railway or a road that leaves the town
+      if (x > -m && x < W + m && y > -m && y < H + m) return false;
+      if (rails.some(b => x < b.x * T && y > b.y * T - m && y < (b.y + b.h) * T + m)) return false;
+      return dry(x, y, m + 8);
+    };
+    const x0 = Math.max(-out, view.x0), y0 = Math.max(-out, view.y0), x1 = Math.min(W + out, view.x1), y1 = Math.min(H + out, view.y1);
+    for (let j = Math.floor(y0 / C0) - 1; j <= y1 / C0; j++) for (let i = Math.floor(x0 / C0) - 1; i <= x1 / C0; i++) {
+      const X = i * C0, Y = j * C0, away = Math.max(-X - C0, X - W, -Y - C0, Y - H, 0) / out, k = at(i * 3 + 1, j * 3 + 2); if (away > 1 || !see(X, Y, C0, C0, 40)) continue;
+      const fade = Math.max(0, 1 - away * away), half = (k >>> 5) % 2, parts = (k >>> 7) % 3 ? [[X, Y, half ? C0 / 2 : C0, half ? C0 : C0 / 2], [half ? X + C0 / 2 : X, half ? Y : Y + C0 / 2, half ? C0 / 2 : C0, half ? C0 : C0 / 2]] : [[X, Y, C0, C0]];
+      parts.forEach(([a, b, w, h], n) => {
+        const f = 9, z = hash(k + n * 77), clear = [[a, b], [a + w, b], [a, b + h], [a + w, b + h], [a + w / 2, b + h / 2]].every(p => open(p[0], p[1], T)); if (!clear || z % 5 === 0) return;
+        g.globalAlpha = fade; g.beginPath(); g.roundRect(a + f, b + f, w - 2 * f, h - 2 * f, 7); g.fillStyle = cols[(z >>> 4) % 5]; g.fill(); g.strokeStyle = 'rgba(59,42,29,.28)'; g.lineWidth = 1.2; g.stroke();
+        if (!L.snow && z % 3) { g.strokeStyle = 'rgba(59,42,29,.13)'; g.lineWidth = 2.4; g.beginPath(); if (z % 2) for (let q = f + 12; q < w - f; q += 14) { g.moveTo(a + q, b + f + 5); g.lineTo(a + q, b + h - f - 5); } else for (let q = f + 12; q < h - f; q += 14) { g.moveTo(a + f + 5, b + q); g.lineTo(a + w - f - 5, b + q); } g.stroke(); }
+        g.globalAlpha = 1;
+      });
+      // Trees: along the field's edge, or a small wood. Round crowns, drawn upright on the tilted ground.
+      const wood = k % 5 === 1, n = Math.round((wood ? 22 : 9) * (0.35 + 0.65 * fade)), list = [];
+      for (let q = 0; q < n; q++) { const z = hash(k + q * 131 + 7), u = wood ? 30 + z % (C0 - 60) : z % C0, v = wood ? 30 + (z >>> 10) % (C0 - 60) : (z >>> 10) % 10 - 5, x = wood || q % 2 ? X + u : X + v, y = wood || q % 2 ? Y + (wood ? v : v) : Y + u; if (open(x, y, 1.6 * T)) list.push([x, y, 1.1 + (z >>> 20) % 40 / 50]); }
+      const R = town._view || 0;
+      for (const [x, y, r] of list.sort((a, b) => a[0] + a[1] - b[0] - b[1])) {
+        g.save(); g.translate(x, y); g.fillStyle = 'rgba(74,47,107,.18)'; g.beginPath(); g.ellipse(3, 3, 11 * r, 11 * r, 0, 0, TAU); g.fill();
+        g.rotate(-R * Math.PI / 2); g.transform(0.5, -0.5, 1, 1, 0, 0); // (upright: the canvas is tilted 2:1 here)
+        g.strokeStyle = INK; g.lineWidth = 0.9; g.fillStyle = '#A9714B'; g.fillRect(-1.6 * r, -12 * r, 3.2 * r, 12 * r); g.fillStyle = crown; g.beginPath(); g.arc(-5 * r, -14 * r, 7 * r, 0, TAU); g.arc(5 * r, -14 * r, 7 * r, 0, TAU); g.arc(0, -21 * r, 8 * r, 0, TAU); g.stroke(); g.fill(); g.fillStyle = 'rgba(255,255,255,.22)'; g.beginPath(); g.arc(-3 * r, -23 * r, 3.4 * r, 0, TAU); g.fill(); g.restore();
+      }
+    }
+  };
+  // Grass that hangs over the bank, stones and reeds, so the river does not run in a straight sandy frame.
+  G.banks = function (g, q, L, view) {
+    let area = 0; for (let i = 0; i < q.length; i++) { const a = q[i], b = q[(i + 1) % q.length]; area += a[0] * b[1] - b[0] * a[1]; }
+    const o = area > 0 ? 1 : -1;
+    for (let i = 0; i < q.length; i++) {
+      const a = q[i], b = q[(i + 1) % q.length], len = Math.hypot(b[0] - a[0], b[1] - a[1]); if (!len || (a[1] < 0 && b[1] < 0 && a[1] === b[1])) continue;
+      const ux = (b[0] - a[0]) / len, uy = (b[1] - a[1]) / len, nx = uy * o, ny = -ux * o;
+      for (let d = 6 + hash(i * 31) % 12; d < len; d += 17) {
+        const x = a[0] + ux * d, y = a[1] + uy * d; if (x < view.x0 - 30 || x > view.x1 + 30 || y < view.y0 - 30 || y > view.y1 + 30) continue;
+        const k = hash(Math.round(x * 3 + y * 7)), out = 7.5 + (k >>> 3) % 4, r = 4.5 + (k >>> 7) % 5;
+        if (k % 5 < 3) { g.beginPath(); g.ellipse(x + nx * out, y + ny * out, r * 1.5, r, Math.atan2(uy, ux), 0, TAU); g.fillStyle = L.patch[k % 2] || L.grass; g.fill(); }
+        else if (k % 5 === 3) { for (const [e, c] of [[0, '#B8AFA4'], [4.6, '#CFC7BB']]) { g.beginPath(); g.ellipse(x + nx * 2 + ux * e, y + ny * 2 + uy * e, 3.2, 2.4, 0, 0, TAU); g.fillStyle = c; g.fill(); g.strokeStyle = INK; g.lineWidth = 0.6; g.stroke(); } }
+        else if (!L.snow) { g.strokeStyle = '#4F8F45'; g.lineWidth = 1.3; g.beginPath(); for (let e = -4; e <= 4; e += 2) { g.moveTo(x + ux * e, y + uy * e); g.lineTo(x + ux * e - 5, y + uy * e - 5); } g.stroke(); }
+      }
+    }
+  };
+  G.water = function (g, town, W, H, view, L) {
     const { polys, wood } = G.wet(town); g.lineJoin = 'round';
     if (wood) { g.fillStyle = '#5FA848'; trace(g, wood); g.fill(); }
     for (const q of polys) {
@@ -137,6 +185,7 @@
       g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 1.1; g.lineCap = 'round'; g.beginPath(); // small ripples
       for (let y = Math.floor(view.y0 / 34); y <= view.y1 / 34; y++) for (let x = Math.floor(view.x0 / 34); x <= view.x1 / 34; x++) { const k = at(x, y); if (k % 3) continue; const a = x * 34 + (k >>> 4) % 26, b = y * 34 + (k >>> 9) % 26; g.moveTo(a, b); g.quadraticCurveTo(a + 4, b - 6, a + 8, b - 8); g.moveTo(a + 5, b + 3); g.quadraticCurveTo(a + 8, b - 1, a + 11, b - 3); }
       g.stroke(); g.restore();
+      if (L) G.banks(g, q, L, view);
     }
   };
   G.lake = function (g, X, Y, W, H) { const e = (rx, ry, c, lw, st) => { g.beginPath(); for (let i = 0; i <= 24; i++) { const a = i / 24 * TAU, r = 1 + Math.sin(a * 3 + X) * 0.04; g.lineTo(X + W / 2 + Math.cos(a) * rx * r, Y + H / 2 + Math.sin(a) * ry * r); } g.closePath(); if (st) { g.strokeStyle = st; g.lineWidth = lw; g.stroke(); } if (c) { g.fillStyle = c; g.fill(); } }; e(W * 0.45, H * 0.43, null, 13, INK); e(W * 0.45, H * 0.43, '#6EC3DB', 11.4, '#EBD9A8'); e(W * 0.43, H * 0.41, null, 3, '#4FA6C4'); e(W * 0.26, H * 0.2, 'rgba(255,255,255,.25)'); };

@@ -437,7 +437,7 @@
         if (refresh().blockers.length) return;
         const cfg = readForm(base);
         cfg.seed = cfg.seed.trim();
-        if (app.newWorld(cfg)) LES.Setup.close();
+        app.startWorld(cfg, () => LES.Setup.close());
       };
       card.scrollTop = 0;
       const on = focusTo || (step === 3 ? '#set-start' : '#set-next'); focusTo = '';

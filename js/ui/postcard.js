@@ -23,6 +23,6 @@
     if (!app || !app.world) return;
     const c = PC.make(app), a = document.createElement('a');
     a.download = `${String(LES.townName(app.world)).replace(/[^A-Za-z0-9-]+/g, '-')}-year-${U.dayToDate(Math.max(0, app.world.day)).year}.png`;
-    c.toBlob(b => { if (!b) return; a.href = URL.createObjectURL(b); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); });
+    c.toBlob(b => { if (!b) return; a.href = URL.createObjectURL(b); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); const UI = LES.UI; if (UI && UI.toast) UI.toast(`🖼️ ${U.esc(T('pc.saved', { file: a.download }))}`); });
   };
 })(globalThis.LES = globalThis.LES || {});

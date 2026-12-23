@@ -77,8 +77,11 @@ those first.
   (`js/ui/health-ui.js`), continue as your child (`Pl.bestHeir`), 6 memory callbacks, the Lab menu (Compare moved there). All read-only
   where they touch the town (no fingerprint moved). Next ("later, bigger" in `docs/EVENING_FIX_PLAN.md`): life goal at 16-18, ~12 plan
   buttons, Pursuits merge, story camera, challenge cards, God Mode verbs; prison calibration only with the owner's yes.
-- **Waiting on the owner (Dec 16):** installing Node; the skip-nights default; the Zakat fund outside Malaysia; four balance
-  questions (RM100M goal reachability, RM1bn cast founders, prisoners 2-3x target, towns shrinking in long runs).
+- **Waiting on the owner (Dec 24):** the skip-nights default; recalibrating prison (2.5-3.7x the real rate; moves fingerprints);
+  towns shrinking in long runs. (Zakat abroad, the RM100M goal and RM1bn founders are decided, see `docs/PLAYTEST_DEC23_PLAN.md`.)
+- **Dec 24 2026: the Dec 23 playtest report is done and merged into `main`** (three batches; plan, results and the 13 decisions in `docs/PLAYTEST_DEC23_PLAN.md`; the owner let
+  Claude decide them). For code: start towns with `app.startWorld` (maps load on demand), new view settings go into `stillKey()` in `main.js`,
+  and report wording changes go behind the `show` flag so the check values stay.
 - **Dec 11 2026:** all 13 short sound effects made by code and in the game (`tools/make-sfx.py`, compare on
   `tools/sound-board.html`); every sound is now commercially usable (music: Gemini, see `Sound effects/CREDITS.md`).
 - **Waiting on the owner:** listening to the new sounds and music in game, publishing (`docs/WEBSITE.md`), and a

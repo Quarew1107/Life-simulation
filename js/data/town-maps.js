@@ -19,7 +19,22 @@
   'use strict';
   const T = 16, TM = LES.TownMaps = { maps: {} };
   TM.add = (type, size, text) => { TM.maps[`${type}-${size}`] = text; };
-  TM.has = (type, size) => !!TM.maps[`${type || 'mixed'}-${LES.MAP_ALIASES[size] || size}`];
+  // Every map of the game. The page itself loads those of a mixed town; LES.TownMaps.ready(settings, then) brings the others.
+  const TYPES = ['mixed', 'capital', 'industrial', 'university', 'resort', 'farming'], SIZES = ['kampung', 'pekan', 'bandar', 'bandaraya', 'metropolis'];
+  TM.has = (type, size) => TYPES.includes(type || 'mixed') && SIZES.includes(LES.MAP_ALIASES[size] || size);
+  TM.missing = cfg => { // the maps these settings (one town, or up to three) can ask for and that are not here yet
+    const n = cfg.townType ? 1 : Math.max(1, Number(cfg.towns) || 1), types = cfg.townType ? [cfg.townType] : [cfg.town1Type, cfg.town2Type, cfg.town3Type].slice(0, n).map(t => t || 'mixed');
+    return [...new Set(types)].filter(t => TYPES.includes(t)).flatMap(t => SIZES.map(z => `${t}-${z}`)).filter(id => !TM.maps[id]);
+  };
+  // Calls then() at once when everything is here, otherwise when it has arrived (then(false) when a file could not be read).
+  TM.ready = function (cfg, then) {
+    const ids = (cfg.layout || LES.DEFAULTS.layout) === 'designed' ? TM.missing(cfg) : []; let left = ids.length, ok = true;
+    if (!left || typeof document === 'undefined') { then(true); return; }
+    for (const id of ids) {
+      const el = document.createElement('script'), done = good => { ok = ok && good; if (!--left) then(ok); };
+      el.onload = () => done(true); el.onerror = () => done(false); el.src = `js/data/maps/${id}.js`; document.head.appendChild(el);
+    }
+  };
 
   // Footprints (tiles, with the door on the south wall) and what each kind is; the same numbers as LES.fillBlock.
   const home = (tier, cap) => ({ tier, cap, home: true }), venue = { venue: true }, decor = { decor: true }, scenery = { scenery: true };
@@ -76,7 +91,8 @@
 
   TM.build = function (type, size) {
     size = LES.MAP_ALIASES[size] || size;
-    const id = `${type || 'mixed'}-${size}`, M = TM.read(TM.maps[id]);
+    const id = `${type || 'mixed'}-${size}`; if (!TM.maps[id]) throw new Error(`The map ${id} is not loaded.`);
+    const M = TM.read(TM.maps[id]);
     const real = { W: M.W, H: M.H, designed: true, segs: M.segs, parcels: [], river: M.river, sea: null, hills: [], open: [], shape: 'designed', trees: M.trees, centre: M.centre };
     const town = { size, T, W: M.W, H: M.H, cols: 0, rows: 0, roadsY: [], roadsX: [], real, map: id, buildings: [], byKind: {}, kinds: {}, homesByTier: [[], [], [], [], []], shoplots: [], lots: [], blocks: [] };
     town.add = LES.townAdder(town);

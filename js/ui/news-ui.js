@@ -29,10 +29,10 @@
   }
   const link = (w, s) => (s.pid >= 0 && w.people[s.pid] ? ` data-pid="${s.pid}"` : '');
 
-  NU.frontPage = function (w, idx, compact) {
+  NU.frontPage = function (w, idx, compact, plain) {
     const is = (w.news && w.news.issues) || [], iss = is[idx];
     if (!iss) return `<p class="note">${t('nw.none')}</p>`;
-    const [lead, ...rest] = iss.stories, d = U.dayToDate(iss.day);
+    const [lead, ...rest] = (!plain && iss.varied) || iss.stories, d = U.dayToDate(iss.day);
     const fest = LES.Calendar.festival(iss.day);
     return `<div class="paper${compact ? ' compact' : ''}">
       <div class="paper-mast"><span>${t('nw.no', { n: iss.no })}</span><b>${esc(LES.News.name(w))}</b><span>${t('nw.month', { month: { key: `mon.${d.month}` }, year: d.year })}</span></div>

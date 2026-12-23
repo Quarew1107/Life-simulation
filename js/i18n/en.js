@@ -3,14 +3,12 @@ LES.I18n.add('en', {
   'app.title': 'Life Evolution Simulator',
   'common.language': 'Language',
   'setup.newWorld': 'Create a new world',
-  'setup.chooseWorld': 'Choose a world',
   'setup.yourTown': 'Your town',
   'setup.advanced': 'Advanced settings',
   'setup.advancedMore': '{count} more: map, goal, prices, families, society, justice, government',
   'setup.load': '📂 Load saved world',
   'setup.cancel': 'Cancel',
   'setup.start': 'Start simulation',
-  'setup.replace': 'Pick a world and set up the town. The current world will be replaced.',
   'setup.langNote': 'Only words change; the town and its history stay exactly the same.',
   // Sample Play a Life content (PL-01 smoke test of the event key scheme; the real events arrive from PL-03).
   'ev.TE-EDU-001.title': 'Choosing a secondary school',
@@ -21,10 +19,8 @@ LES.I18n.add('en', {
   'ev.TE-EDU-001.prestige': 'Aristocratic school',
   'ev.TE-EDU-001.result': { one: 'Your parents talked it over for {count} day.', other: 'Your parents talked it over for {count} days.' },
   'play.title': "Play a Life",
-  'play.new': "NEW",
   'play.tagline': "Live one resident’s life from the inside. Make their choices, and watch the whole town respond.",
   'play.random': "A random resident",
-  'play.randomHelp': "a real person in town, with the abilities they were born with",
   'play.stage': "Life stage",
   'play.stage.any': "Any age",
   'play.stage.baby': "Baby (0-2)",
@@ -33,10 +29,8 @@ LES.I18n.add('en', {
   'play.stage.adult': "Adult (18-59)",
   'play.stage.senior': "Senior (60+)",
   'play.cast': "My character",
-  'play.castHelp': "someone you design: looks, abilities, personality",
   'play.noCast': "No saved characters yet.",
   'play.create': "＋ Create my character",
-  'play.preview': "You make your character’s choices; everyone else in town decides for themselves.",
   'life.baby': "Baby",
   'life.child': "Child",
   'life.teen': "Teen",
@@ -189,10 +183,7 @@ LES.I18n.add('en', {
   'learn.askChores': "Offer chores for pocket money",
   'learn.note': "Study pace and clubs shape your potential a little (it shows when you grow up); hard study costs some happiness.",
   'friends.none': "No friends yet.",
-  'friends.since': "friends since {date}",
-  'friends.suggest': "Children your age in town:",
   'friends.ask': "Say hi",
-  'friends.note': "Other children decide for themselves.",
   'school.public': "the government school",
   'school.private': "the private school",
   'school.international': "an international school",
@@ -336,8 +327,6 @@ LES.I18n.add('en', {
   'love.ended': "Your relationship with {other} has ended.",
   'love.foundLeft': "{other} found out about the affair and left you.",
   'love.foundStayed': "{other} found out about the affair. They stayed, but the hurt is deep.",
-  'love.married': "Married to",
-  'love.partner': "Partner:",
   'love.wedding': "Propose: wedding ({cost})",
   'love.civil': "Propose: civil ceremony ({cost})",
   'love.counsel': "Suggest counselling",
@@ -353,7 +342,6 @@ LES.I18n.add('en', {
   'love.ask': "Ask out ({cost})",
   'love.kids': "Your children",
   'love.time': "Spend time",
-  'love.school': "Choose a school…",
   'love.family': "Parents and grown children",
   'love.visit': "Visit",
   'love.gift': "Give money",
@@ -545,8 +533,6 @@ LES.I18n.add('en', {
   'queue.title': "Planned for tomorrow",
   'queue.cancel': "Cancel",
   'queue.hours': {"one": "{count} hour", "other": "{count} hours"},
-  'queue.note': "These happen when the next day starts ({hours} of {max} hours). Cancel any you change your mind about.",
-  'queue.over': "That is {hours} hours, but a day has only {max}: the last ones will be turned down. Cancel some, or ask again tomorrow.",
   'money.indexFund': "Index fund",
   'money.shares': "Shares and the index fund",
   'money.own': "You own {shares} ({value})",
@@ -756,13 +742,11 @@ LES.I18n.add('en', {
   'ui.appTitle': "Life Evolution Simulator",
   'ui.step': "+1 day",
   'ui.step.tip': "Advance one day (S)",
-  'ui.cast': "＋ Person",
   'ui.cast.tip': "Create your own person and add them to the town now (P). Your saved people are in the Leaders tab → ★ My cast.",
   'ui.report': "Report",
   'ui.report.tip': "Open the simulation report in a new tab",
   'ui.save': "Save",
   'ui.save.tip': "Save this world to a file (load it from the New world screen)",
-  'ui.new': "New world",
   'ui.new.tip': "Create a new world",
   'ui.cancel': "Cancel",
   'ui.map.aria': "Town map. Click a person to inspect them.",
@@ -774,9 +758,7 @@ LES.I18n.add('en', {
   'ui.vol.music': "Music volume",
   'ui.vol.sfx': "Sound effects volume",
   'ui.overlay': "Map overlay",
-  'ui.director': "Director mode",
   'ui.director.tip': "Director mode: the camera jumps to the most interesting moments",
-  'ui.room': "Inside view",
   'ui.room.tip': "Inside view: while you follow someone who is at home, see inside their home",
   'ui.room.speed': "Inside view resumes at 60× or slower",
   'ui.album': "Album",
@@ -796,21 +778,13 @@ LES.I18n.add('en', {
   'ui.regionHint': "Click or scroll in on a town to open it · Esc goes back",
   'ui.rename.tip': "Click to rename this town",
   'ui.tab.life.tip': "Play a Life: your character",
-  'ui.tab.person': "Person",
   'ui.tab.person.tip': "The selected person",
-  'ui.tab.leaders': "Leaders",
   'ui.tab.leaders.tip': "Leaderboards and search",
-  'ui.tab.feed': "Events",
   'ui.tab.feed.tip': "What is happening in town",
-  'ui.tab.place': "Place",
   'ui.tab.place.tip': "The selected building",
-  'ui.tab.stats': "Stats",
   'ui.tab.stats.tip': "Town statistics and charts",
-  'ui.tab.society': "Society",
   'ui.tab.society.tip': "Class, ethnicity and religion",
-  'ui.tab.crime': "Crime",
   'ui.tab.crime.tip': "Crime, police and justice",
-  'ui.tab.gov': "Gov't",
   'ui.tab.gov.tip': "Government, council and treasury",
   'ui.search': "Search people by name…",
   'ui.lb.alive': "💰 Richest",
@@ -840,13 +814,7 @@ LES.I18n.add('en', {
   'speed.night': "Fast-forward nights 23:00-06:00 at slow speeds",
   'speed.turbo': "Turbo view (T): at 10d/s and faster the map is redrawn about 4 times a second instead of every frame, so a big town simulates more days per second. Every event and result is exactly the same.",
   'speed.label.0': "1×",
-  'speed.label.1': "10×",
-  'speed.label.2': "60×",
   'speed.label.3': "1d/s",
-  'speed.label.4': "Story",
-  'speed.label.5': "10d/s",
-  'speed.label.6': "100d/s",
-  'speed.label.7': "MAX",
   'speed.tip.0': "1 minute per second",
   'speed.tip.1': "10 minutes per second",
   'speed.tip.2': "1 hour per second",
@@ -854,7 +822,7 @@ LES.I18n.add('en', {
   'speed.tip.4': "Story pace for Play a Life: 5 days per second, an 80-year life in about 2 hours",
   'speed.tip.5': "10 days per second",
   'speed.tip.6': "100 days per second",
-  'speed.tip.7': "As fast as your laptop can go",
+  'speed.tip.7': "As fast as your device can go",
   'fate.title': "Fate: {name}",
   'fate.who': "{name}, aged {age}, lives in {town}",
   'fate.partner': ", partner of {other}",
@@ -974,8 +942,6 @@ LES.I18n.add('en', {
   'pn.fees': "Fees {amt}/mo",
   'pn.firstTo': "First to {amt}",
   'pn.glance': "{town} at a glance",
-  'pn.goal': "Goal {amt}",
-  'pn.goalReal': "Goal {amt} (Y1 money)",
   'pn.goal.tip': "Richest person on the way to the next milestone, {amt}: {pct}% ({share} of the goal)",
   'pn.goalNote': "{pct}% there · happiness {happy}/100 (2-year average {avg})",
   'pn.goalReached': "Goal reached",
@@ -1881,7 +1847,7 @@ LES.I18n.add('en', {
   'rp.h.noBiz': "no businesses",
   'rp.h.inherit': "recorded cash inheritance and gifts were {pct} of their tracked lifetime receipts (inherited business stakes are not counted)",
   'rp.h.noRecord': "no record of their receipts",
-  'rp.h.nobody': "Nobody reached the {goal} goal in {years} years. The richest person ever was {name} with a peak of {peak} in Year-1 money — {pct}% of the goal. In this run nobody got there: under these rules a salary alone cannot reach it, and only rare business breakthroughs come close.",
+  'rp.h.nobody': {"one": "Nobody reached the {goal} goal in {years} year. The richest person ever was {name} with a peak of {peak} in Year-1 money — {pct}% of the goal. In this run nobody got there: under these rules a salary alone cannot reach it, and only rare business breakthroughs come close.", "other": "Nobody reached the {goal} goal in {years} years. The richest person ever was {name} with a peak of {peak} in Year-1 money — {pct}% of the goal. In this run nobody got there: under these rules a salary alone cannot reach it, and only rare business breakthroughs come close."},
   'rp.ms.title': "Milestones.",
   'rp.ms.first': "First to {amt}: {name} in Year {year}, aged {age}",
   'rp.ms.nobody': "Nobody passed {amt}",
@@ -2275,8 +2241,6 @@ LES.I18n.add('en', {
   'mon.10': "Nov",
   'mon.11': "Dec",
   'su.watch': "What to watch",
-  'su.options': "Options",
-  'su.sets': "Sets: {list}.",
   'su.nat.short': "A town of strangers in today's {country}, calibrated to official data.",
   'su.nat.descA': "{adj} prices, wages, taxes, family life, religion, crime and an appointed city government. Start here if this is your first world.",
   'su.nat.descE': "{adj} prices, wages, taxes, family life, religion, crime and an elected town government. Start here if this is your first world.",
@@ -2290,8 +2254,6 @@ LES.I18n.add('en', {
   'su.c.none': "none chosen",
   'su.c.empty': "You have no saved people yet. Design your own characters (looks, abilities, personality, family) and they found the town with the strangers.",
   'su.c.again': {"one": "Also bring back the {count} person you added during the last run (on the same days)", "other": "Also bring back the {count} people you added during the last run (on the same days)"},
-  'su.c.note': "Your cast lives by the same rules as everyone else. During a run you can also add or edit people in the Leaders tab → ★ My cast.",
-  'su.lead': "A town of strangers, each born different, each chasing {goal}. Pick a world, set up your town, then watch who makes it, and why.",
   'ui.aria.town': "Town",
   'ui.aria.speed': "Simulation speed",
   'ex.age': "{n}y",
@@ -2335,28 +2297,27 @@ LES.I18n.add("en", {"pz.broke": "🪙 Broke", "pz.tip.broke": "Almost nothing le
 LES.I18n.add("en", {"remember.kids": {"one": "{count} child", "other": "{count} children"}, "remember.grand": {"one": "{count} grandchild", "other": "{count} grandchildren"}, "remember.family": "{kids}, {grand}"}); // "1 child", not "1 children"
 LES.I18n.add("en", {"cat.passion": "Sports & arts", "tile.passion.none": "Nothing yet: try a sport or an art", "passion.young": "From age 6 you can take up an art, and from 7 a sport.", "sport.city": "Train with a coach in the city ({fee} a month)", "sport.cityNow": "Coach in the city ({fee} a month)", "sport.cityEnd": "Training in the city stopped: it could not be paid.", "sport.cityCoach": "your coach in the city", "sport.noCoachWhy": {"one": "No one in town has played {sport} well enough to coach. {count} other player in town.", "other": "No one in town has played {sport} well enough to coach. {count} other players in town."}, "sport.noCoachFull": "Every {sport} coach in town is full.", "act.TRAIN_IN_CITY": "Train with a coach in the city", "cmd.TRAIN_IN_CITY.ok": "You started training with a coach in the city ({fee} a month).", "cmd.TRAIN_IN_CITY.off": "Sport careers are switched off in this town.", "cmd.TRAIN_IN_CITY.no_sport": "You don't play a sport.", "cmd.TRAIN_IN_CITY.already": "You already train in the city.", "cmd.TRAIN_IN_CITY.has_coach": "You already have a coach.", "cmd.TRAIN_IN_CITY.academy": "Your academy already coaches you.", "cmd.TRAIN_IN_CITY.town_has": "A coach in town has a place: ask them first.", "cmd.TRAIN_IN_CITY.no_payer": "Nobody can pay for the training.", "cmd.TRAIN_IN_CITY.cant_afford": "The training ({fee} a month) costs too much right now."}); // sports and arts tile, coach in the city
 // New interface (Dec 2026 redesign): speed control, menu, sections, sub-tabs, view menu, tour, setup steps
-LES.I18n.add("en", {"speed.name.0": "1 minute a second", "speed.name.1": "10 minutes a second", "speed.name.2": "1 hour a second", "speed.name.3": "1 day a second", "speed.name.4": "Story pace", "speed.name.5": "10 days a second", "speed.name.6": "100 days a second", "speed.name.7": "As fast as possible", "speed.title": "Speed", "speed.slower": "Slower", "speed.faster": "Faster", "speed.choose": "Choose a speed", "speed.nightOn": "Skip nights at slow speeds", "speed.turboOn": "Turbo view: draw less often, simulate more", "menu.open": "Menu", "menu.new": "New world", "menu.save": "Save this world", "menu.load": "Load a saved world", "menu.person": "Add a person", "menu.sound": "Music and sound", "menu.lang": "Language", "menu.help": "How to play (short tour)", "sec.sel": "Selected", "sec.people": "People", "sec.town": "Town", "sec.news": "News", "sec.tip.life": "Your character: decisions, plans and each part of life", "sec.tip.sel": "Whoever or whatever you clicked on the map", "sec.tip.people": "Leaderboards, search and your saved characters", "sec.tip.town": "How the whole town is doing", "sec.tip.news": "Everything that happens in town", "sec.help.life": "Your character's life: decisions waiting for you, tomorrow's plan, and a page for each part of life.", "sec.help.sel": "Whoever or whatever you last clicked on the map: a person or a building. Click someone on the map to see them here.", "sec.help.people": "Leaderboards of the richest, healthiest and more, a search box, and ★ My cast (characters you designed).", "sec.help.town": "How the whole town is doing: the main numbers, society, crime and the government.", "sec.help.news": "Everything that happens in town, newest first. Pick a topic, or read the monthly newspaper.", "sub.person": "Person", "sub.place": "Place", "sub.stats": "Overview", "sub.society": "Society", "sub.crime": "Crime", "sub.gov": "Government", "p.grp.overview": "Overview", "p.grp.money": "Money", "p.grp.story": "Life story", "p.grp.family": "Family & ties", "p.grp.details": "Details", "view.open": "View", "view.overlay": "Map colours", "view.director": "Camera follows the action", "view.room": "Inside view (homes)", "view.zoom": "Zoom", "news.all": "All news", "help.what": "What is this?", "tour.1.t": "The town", "tour.1": "This is your town. Click anyone or any building to see who they are. Drag to move around, scroll to zoom.", "tour.2.t": "Time", "tour.2": "Play or pause here, and use the arrows to go slower or faster. The space bar pauses too.", "tour.3.t": "Sections", "tour.3": "Everything else is in these sections: the person you clicked, people, the town and the news.", "tour.4.t": "Menu", "tour.4": "New world, save, load, sound, language and this tour are in the menu.", "tour.next": "Next", "tour.skip": "Skip", "tour.done": "Got it", "setup.s1": "How do you want to play?", "setup.step1": "How to play", "setup.step2": "World", "setup.step3": "Your town", "setup.watch.t": "Watch a town", "setup.watch.d": "Strangers each chase {goal}. You set the rules and watch who makes it, and why.", "setup.next": "Next", "setup.back": "Back", "setup.quick": "Start now with the usual settings", "setup.or": "or"});
-LES.I18n.add("en", {"ui.cast.tip": "Create your own person and add them to the town now (P). Your saved people are under People → ★ My cast.", "pn.tb.mark.tip": "Bookmark this person (kept in this browser for this seed; see People → Bookmarks)", "su.c.note": "Your cast lives by the same rules as everyone else. During a run you can also add or edit people under People → ★ My cast."}); // the tabs' new names (Dec 2026 redesign)
+LES.I18n.add("en", {"speed.name.0": "1 minute a second", "speed.name.1": "10 minutes a second", "speed.name.2": "1 hour a second", "speed.name.3": "1 day a second", "speed.name.4": "Story pace", "speed.name.5": "10 days a second", "speed.name.6": "100 days a second", "speed.name.7": "As fast as possible", "speed.title": "Speed", "speed.slower": "Slower", "speed.faster": "Faster", "speed.choose": "Choose a speed", "speed.nightOn": "Skip nights at slow speeds", "speed.turboOn": "Turbo view: draw less often, simulate more", "menu.open": "Menu", "menu.new": "New world", "menu.save": "Save this world", "menu.load": "Load a saved world", "menu.person": "Add a person", "menu.sound": "Music and sound", "menu.lang": "Language", "menu.help": "How to play (short tour)", "sec.sel": "Selected", "sec.people": "People", "sec.town": "Town", "sec.news": "News", "sec.tip.life": "Your character: decisions, plans and each part of life", "sec.tip.sel": "Whoever or whatever you clicked on the map", "sec.tip.people": "Leaderboards, search and your saved characters", "sec.tip.town": "How the whole town is doing", "sec.tip.news": "Everything that happens in town", "sec.help.life": "Your character's life: decisions waiting for you, tomorrow's plan, and a page for each part of life.", "sec.help.sel": "Whoever or whatever you last clicked on the map: a person or a building. Click someone on the map to see them here.", "sec.help.people": "Leaderboards of the richest, healthiest and more, a search box, and ★ My cast (characters you designed).", "sec.help.town": "How the whole town is doing: the main numbers, society, crime and the government.", "sec.help.news": "Everything that happens in town, newest first. Pick a topic, or read the monthly newspaper.", "sub.person": "Person", "sub.place": "Place", "sub.stats": "Overview", "sub.society": "Society", "sub.crime": "Crime", "sub.gov": "Government", "p.grp.overview": "Overview", "p.grp.money": "Money", "p.grp.story": "Life story", "p.grp.family": "Family & ties", "p.grp.details": "Details", "view.open": "View", "view.overlay": "Map colours", "view.director": "Camera follows the action", "view.room": "Inside view (homes)", "view.zoom": "Zoom", "news.all": "All news", "help.what": "What is this?", "tour.1.t": "The town", "tour.1": "This is your town. Click anyone or any building to see who they are. Drag to move around, scroll to zoom.", "tour.2.t": "Time", "tour.2": "Play or pause here, and use the arrows to go slower or faster. The space bar pauses too.", "tour.3.t": "Sections", "tour.3": "Everything else is in these sections: the person you clicked, people, the town and the news.", "tour.4.t": "Menu", "tour.4": "New world, save, load, sound, language and this tour are in the menu.", "tour.next": "Next", "tour.skip": "Skip", "tour.done": "Got it", "setup.s1": "How do you want to play?", "setup.step1": "How to play", "setup.step2": "World", "setup.step3": "Your town", "setup.watch.t": "Watch a town", "setup.watch.d": "Strangers each chase {goal}. You set the rules and watch who makes it, and why.", "setup.next": "Next", "setup.back": "Back", "setup.quick": "Start now with the usual settings"});
+LES.I18n.add("en", {"ui.cast.tip": "Create your own person and add them to the town now (P). Your saved people are under People → ★ My cast.", "pn.tb.mark.tip": "Bookmark this person (kept in this browser for this seed; see People → Bookmarks)"}); // the tabs' new names (Dec 2026 redesign)
 LES.I18n.add("en", {"ui.aria.sections": "Sections"});
 // Appearance: colour themes, text size, colour-blind colours (Dec 2026)
-LES.I18n.add("en", {"menu.look": "Appearance", "look.title": "Appearance", "look.lead": "Colours and text size for this computer. They change only how the game looks, never what happens in it.", "look.t.contrast": "High contrast", "look.d.contrast": "Black, white and yellow, easiest to read", "look.size": "Text size", "look.normal": "Normal", "look.large": "Large", "look.cb": "Colour-blind friendly colours", "look.cbNote": "Colours that carry meaning (areas of life, good and bad, charts) switch to ones everyone can tell apart.", "look.off": "Off", "look.on": "On", "look.done": "Done"});
+LES.I18n.add("en", {"menu.look": "Appearance", "look.title": "Appearance", "look.lead": "Colours and text size for this computer. They change only how the game looks, never what happens in it.", "look.t.contrast": "High contrast", "look.d.contrast": "Black, white and yellow, easiest to read. Panels, texts and marks on the map; the town keeps its colours", "look.size": "Text size", "look.normal": "Normal", "look.large": "Large", "look.cb": "Colour-blind friendly colours", "look.cbNote": "Colours that carry meaning (areas of life, good and bad, charts) switch to ones everyone can tell apart.", "look.off": "Off", "look.on": "On", "look.done": "Done"});
 // Play a Life: the road to a sport career (player-sport-path.js, Dec 2026).
 LES.I18n.add("en", {"sp.path.academy": "Rating {rating} of about {need} needed for an academy place (try-outs from 13)", "sp.path.club": "Rating {rating} of the {need} needed for a place at the town club", "sp.path.ready.academy": "Rating {rating}: good enough for an academy try-out (about {need})", "sp.path.ready.club": "Rating {rating}: good enough for a club try-out (from {need})", "sp.path.noClub": "The town has no sports club yet (it needs about 450 people), so there are no paid contracts in town.", "sp.path.otherClub": "The town club plays {club}. A paid career in your sport needs a club of your sport.", "sp.tip.ceiling": "Your natural ability tops out around {n}. That is below the target.", "sp.tip.coach": "A coach would get you there in about {time}.", "sp.tip.hard": "Training hard is faster, but you get injured more often.", "sp.tip.scouts": "Scouts at the school games also pick the best teens for the academy."});
 // Loading a save (Dec 2026 playtest fixes).
 LES.I18n.add("en", {"err.load": "Could not load {file}: {msg}", "err.loadDamaged": "the file is damaged or was changed by hand. Your current town is unchanged."});
 // Overnight report (Dec 2026): the Story speed name; other countries' new housing names in the growth news.
 LES.I18n.add("en", {"speed.story": "Story", "g:cottages": "cottages", "g:council flats": "council flats", "g:a terrace estate": "a terrace estate", "g:apartment blocks": "apartment blocks", "g:houses on the hill": "houses on the hill", "g:a new parade of shops": "a new parade of shops", "g:small frame houses": "small frame houses", "g:public housing apartments": "public housing apartments", "g:a row of townhouses": "a row of townhouses", "g:condo towers": "condo towers", "g:homes on the hill": "homes on the hill", "g:a new strip of shops": "a new strip of shops", "g:village houses": "village houses", "g:affordable housing blocks": "affordable housing blocks", "g:high-rise apartment towers": "high-rise apartment towers", "g:villas on the hill": "villas on the hill", "g:a new row of shopfronts": "a new row of shopfronts"});
-LES.I18n.add("en", {"pn.goal.next": "Bar: {pct}% of the way to the next milestone, {amt}"});
 LES.I18n.add("en", {"pn.race.title": "Race to {amt}", "pn.race.legendTitle": "Race to the legend: {amt}", "pn.race.year": "Year {year}", "pn.race.tip": "The leader is {pct}% of the way to {amt}", "pn.race.legend": "Legend: {amt} · {taken} of {of} town records taken", "rec.title": "Town records", "rec.count": "{taken} of {of} taken", "rec.million": "First millionaire ({amt})", "rec.tenMillion": "First big fortune ({amt})", "rec.family": "First millionaire family", "rec.athlete": "First pro athlete", "rec.artist": "First pro artist", "rec.graduate": "First graduate born here", "rec.hundred": "First to turn 100", "rec.legend": "The legend: {amt}", "rec.open": "open", "rec.leads": "{name} leads, {pct}%", "rec.toast": "New town record in {town}: {what}, {name}!", "rec.rp": "{what}: {name} (Year {year}, age {age})", "rec.rpNone": "none taken yet"}); // the town records and the race box (milestone race, Dec 2026)
 LES.I18n.add("en", {"yr.title": "Year {year} in {town}", "yr.quiet": "A quiet year: no big news.", "yr.record": "New town record: {what},", "yr.people": "People", "yr.median": "Median wealth", "yr.happy": "Happiness", "yr.richest": "Richest", "yr.rose": "Rose most:", "yr.fell": "Fell most:", "yr.mine": "{name}'s year ({age}):", "yr.brief": "{born} born · {died} died · {biz} new businesses · {rec} town records", "yr.story": "The story so far: years {from} to {to}", "yr.close": "Close", "yr.archive": "Years in review", "yr.none": "The first year in review comes at the end of Year 1.", "yr.nOf": "{n} of {total}", "view.yearcard": "Year in review", "view.yearcard.tip": "A short card each New Year about the year that ended", "ui.years": "Years", "ui.years.tip": "Every year in review again"}); // the year in review (Dec 2026)
-LES.I18n.add("en", {"hl.title": "Town health", "hl.k.safety": "Safety", "hl.k.prison": "Prison", "hl.k.jobs": "Jobs", "hl.k.money": "Town finances", "hl.k.mood": "Mood", "hl.w.calm": "Calm", "hl.w.lively": "Lively", "hl.w.dangerous": "Dangerous", "hl.w.normal": "Normal", "hl.w.high": "High", "hl.w.veryHigh": "Very high", "hl.w.plenty": "Plenty", "hl.w.tight": "Tight", "hl.w.scarce": "Scarce", "hl.w.healthy": "Healthy", "hl.w.borrowing": "Borrowing", "hl.w.strained": "Strained", "hl.w.austerity": "Austerity", "hl.w.happy": "Happy", "hl.w.mixed": "Mixed", "hl.w.unhappy": "Unhappy", "hl.n.safety": "{x}× the country's crime", "hl.n.prison": "{pct}% of adults", "hl.n.jobs": "{pct}% without work", "hl.n.debt": "{amt} debt a head", "hl.n.noDebt": "no debt", "hl.n.mood": "most {lo}-{hi}", "hl.tip.safety": "Crimes in town compared with the country's own rate (at this town's crime setting)", "hl.tip.prison": "Share of adults in prison right now", "hl.tip.jobs": "Working-age adults looking for work, out of everyone working or looking", "hl.tip.money": "The town government's debt, by the treasury's own measure (debt against a year's income)", "hl.tip.mood": "How happy the adults are: the middle and the range of most people", "hl.worse.safety.lively": "Crime is rising: the town is getting lively.", "hl.worse.safety.dangerous": "The town has become dangerous.", "hl.worse.prison.high": "More people are in prison than usual.", "hl.worse.prison.veryHigh": "A very large share of the town is in prison.", "hl.worse.jobs.tight": "Jobs are getting harder to find.", "hl.worse.jobs.scarce": "Jobs are scarce: many people cannot find work.", "hl.worse.money.borrowing": "The town government has started borrowing.", "hl.worse.money.strained": "Town finances strained: the council has stopped hiring.", "hl.worse.money.austerity": "Austerity: the town's debt is so high that the council is cutting services.", "hl.worse.mood.mixed": "The town's mood is slipping.", "hl.worse.mood.unhappy": "Most people in town are unhappy."}); // the town health strip (Dec 2026)
+LES.I18n.add("en", {"hl.title": "Town health", "hl.k.safety": "Safety", "hl.k.prison": "Prison", "hl.k.jobs": "Jobs", "hl.k.money": "Town finances", "hl.k.mood": "Mood", "hl.w.calm": "Calm", "hl.w.lively": "Uneasy", "hl.w.dangerous": "Dangerous", "hl.w.normal": "Normal", "hl.w.high": "High", "hl.w.veryHigh": "Very high", "hl.w.plenty": "Plenty", "hl.w.tight": "Tight", "hl.w.scarce": "Scarce", "hl.w.healthy": "Healthy", "hl.w.borrowing": "Borrowing", "hl.w.strained": "Strained", "hl.w.austerity": "Austerity", "hl.w.happy": "Happy", "hl.w.mixed": "Mixed", "hl.w.unhappy": "Unhappy", "hl.n.safety": "{x}× the country's crime", "hl.n.prison": "{pct}% of adults", "hl.n.jobs": "{pct}% without work", "hl.n.debt": "{amt} debt a head", "hl.n.noDebt": "no debt", "hl.n.mood": "most {lo}-{hi}", "hl.tip.safety": "Crimes in town compared with the country's own rate (at this town's crime setting)", "hl.tip.prison": "Share of adults in prison right now", "hl.tip.jobs": "Working-age adults looking for work, out of everyone working or looking", "hl.tip.money": "The town government's debt, by the treasury's own measure (debt against a year's income)", "hl.tip.mood": "How happy the adults are: the middle and the range of most people", "hl.worse.safety.lively": "Crime is rising: people in town are getting uneasy.", "hl.worse.safety.dangerous": "The town has become dangerous.", "hl.worse.prison.high": "More people are in prison than usual.", "hl.worse.prison.veryHigh": "A very large share of the town is in prison.", "hl.worse.jobs.tight": "Jobs are getting harder to find.", "hl.worse.jobs.scarce": "Jobs are scarce: many people cannot find work.", "hl.worse.money.borrowing": "The town government has started borrowing.", "hl.worse.money.strained": "Town finances strained: the council has stopped hiring.", "hl.worse.money.austerity": "Austerity: the town's debt is so high that the council is cutting services.", "hl.worse.mood.mixed": "The town's mood is slipping.", "hl.worse.mood.unhappy": "Most people in town are unhappy."}); // the town health strip (Dec 2026)
 LES.I18n.add("en", {"succ.best": "Carry on the family story as {name}, your {rel} ({age}).", "succ.rel.child": "child", "succ.rel.grandchild": "grandchild"}); // continue as your child (Dec 2026)
 LES.I18n.add("en", {"menu.lab": "Lab: compare with other rules", "menu.lab.tip": "Run this town again under other rules and compare (a tool for testing ideas)", "menu.lab.region": "The Lab compares one town at a time, not a group of towns."}); // the Lab menu item (Dec 2026)
 LES.I18n.add("en", {"ui.map.keys": "Arrow keys move the map, + and - zoom, 0 fits the town"}); // map keys (Dec 2026)
 LES.I18n.add("en", {"legacy.title": "Legacy", "legacy.stars": "{n} of 5 stars", "legacy.goal": "Life goal: {goal}, {pct}% reached", "legacy.noGoal": "No life goal chosen", "legacy.done": "{n} goals reached", "legacy.happy": "lifetime happiness {n}", "legacy.ask": "You are old enough to choose a life goal. What do you want from life?"}); // life goal + legacy (Dec 2026)
 LES.I18n.add("en", {"rival.line": "Rival: {name} · you first {mine}, them first {theirs}", "rival.picked": "{name} is in your year, and somehow always one step ahead or behind. A rivalry begins.", "rival.left": "Your old rival {name} has moved away.", "rival.died": "Your old rival {name} has died. You find you miss them.", "rival.ahead.job": "{name}, your rival, has started their first job.", "rival.ahead.degree": "{name}, your rival, has graduated.", "rival.ahead.partner": "{name}, your rival, has found a partner.", "rival.ahead.home": "{name}, your rival, just bought a home.", "rival.ahead.child": "{name}, your rival, has had their first child.", "rival.ahead.million": "{name}, your rival, is now a millionaire.", "rival.first.job": "You started work before {name} did.", "rival.first.degree": "You graduated before {name}.", "rival.first.partner": "You found a partner before {name}.", "rival.first.home": "You owned a home before {name}.", "rival.first.child": "You became a parent before {name}.", "rival.first.million": "You reached a million before {name}."}); // the childhood rival (Dec 2026)
 LES.I18n.add("en", {"view.storycam": "Story moments", "view.storycam.tip": "Big moments (a town record, your cast's wedding or death) slow the game briefly and the camera flies there", "rec.capt": "New town record: {what}"}); // story moments (Dec 2026)
-LES.I18n.add("en", {"ov.k.calm": "calm", "ov.k.some": "some stress", "ov.k.stressed": "very stressed", "ov.k.elite": "the elite", "ov.k.record": "has a criminal record", "ov.k.user": "uses drugs", "ov.k.afraid": "afraid of crime", "ov.k.gang": "gang member (the gang's colour)", "ov.k.selected": "the person you selected", "ov.k.family": "their close family", "tip.lives": { "one": "1 person lives here", "other": "{n} people live here" }, "tip.click": "Click for details"}); // map colour key and building tips (Dec 2026)
+LES.I18n.add("en", {"ov.k.calm": "calm", "ov.k.some": "some stress", "ov.k.stressed": "very stressed", "ov.k.elite": "the elite", "ov.k.record": "has a criminal record", "ov.k.user": "uses drugs", "ov.k.afraid": "afraid of crime", "ov.k.gang": "gang member (the gang's colour)", "ov.k.selected": "the person you selected", "ov.k.family": "their close family", "tip.lives": { "one": "1 person lives here", "other": "{n} people live here" }}); // map colour key and building tips (Dec 2026)
 LES.I18n.add("en", {"menu.challenges": "Challenges", "ch.title": "Challenges", "ch.lead": "A ready-made town with a goal. Win it, lose it, and share its code so a friend can play the very same town.", "ch.start": "Start this challenge", "ch.codeIn": "Play a code:", "ch.play": "Play", "ch.badCode": "That code is not a challenge code.", "ch.yours": "This town's code:", "ch.started": "Challenge started: {what}", "ch.won": "won!", "ch.lost": "not this time", "ch.msg.won": "Challenge won: {what}!", "ch.msg.lost": "Challenge over: {what}. Try again, or try another seed.", "ch.p.lead": "leader at {pct}% · year {year} of {of}", "ch.p.happy": "happiness {n} (need 60) · year {year} of {of}", "ch.p.gini": "inequality {g} (keep under 0.55) · year {year} of {of}", "ch.p.prison": "{pct}% in prison (keep under 5%) · year {year} of {of}", "ch.million15.t": "A millionaire by year 15", "ch.million15.g": "Someone in town passes 1 million before the end of year 15.", "ch.tenmillion30.t": "A big fortune by year 30", "ch.tenmillion30.g": "Someone passes 10 million before the end of year 30.", "ch.small.t": "Small town, big dream", "ch.small.g": "Only 40 founders. Someone still passes 1 million before year 25 ends.", "ch.nogov.t": "Fifty years without a government", "ch.nogov.g": "No town government at all. After 50 years the town is still content (happiness 60 or more) and still there.", "ch.equal.t": "Still equal at twenty", "ch.equal.g": "Everyone starts with the same. After 20 years inequality (Gini) is still under 0.55.", "ch.lawless.t": "Order in a lawless town", "ch.lawless.g": "Crime is set to lawless. After 20 years fewer than 5% of adults are in prison.", "guide.title": "First steps", "guide.follow": "Follow a resident (click someone, then F)", "guide.people": "Find the richest people (People section)", "guide.report": "Open the report", "guide.festival": "See a festival in town"}); // challenges and first steps (Dec 2026)
 LES.I18n.add("en", {"god.WINDFALL": "Windfall", "god.WINDFALL.tip": "Give this person a windfall of 100,000 (Year-1 money) from outside town.", "god.RUIN": "Ruin", "god.RUIN.tip": "Half of this person's cash goes out of town.", "god.CURE": "Cure", "god.CURE.tip": "Full health and little stress for this person.", "god.AFFLICT": "Illness", "god.AFFLICT.tip": "This person falls seriously ill (40 health lost).", "god.SPARK": "Spark of talent", "god.SPARK.tip": "This person discovers a talent (music, art, acting or e-sports) they did not have.", "god.go": "Do it", "god.queued": "It happens to {name} at the start of the next day."}); // more God Mode actions (Dec 2026)
 LES.I18n.add("en", {"ca.story": "Your cast's story so far", "ca.storyLine": "{n} of your people · {desc} children and grandchildren alive · worth {worth} together"}); // your cast's story (Dec 2026)
@@ -2368,6 +2329,12 @@ LES.I18n.add("en", {"view.signs": "Building names", "view.signs.tip": "The name 
 LES.I18n.add("en", {"ca.any": "Any colour", "ca.mood": "Mood"});
 LES.I18n.add("en", {"ca.face": "Face shape", "ca.ear": "Earrings", "ca.neck": "Round the neck", "ca.mark": "On the face", "ca.tab.hair": "Hair", "ca.tab.face": "Face", "ca.tab.extras": "Extras", "ca.tab.clothes": "Clothes"}); // the appearance page (Dec 2026)
 LES.I18n.add("en", {"su.tab.town": "Town", "su.tab.life": "Money and crime", "su.tab.people": "My people", "su.rules": "Rules of this world", "su.size": "How big?", "su.size.n": {"one": "{n} person", "other": "{n} people"}, "su.years": {"one": "{n} year", "other": "{n} years"}});
-LES.I18n.add("en", {"su.intro": "Strangers found a town. Watch who reaches {goal}, or live one of their lives.", "su.replace": "The current world will be replaced.", "su.people.note": "Your people live by the same rules as everyone else.", "su.changes": "What this changes", "su.goto": "Check: {what}", "su.fewer": "Fewer people", "su.more1": "More people", "su.look": "The town you will get", "sv.range": "Use a number from {min} to {max}.", "sv.whole": "Use a whole number.", "sv.seed": "Type a seed, or roll the dice.", "sv.name": "Use 1 to 40 letters.", "sv.choice": "Choose one of these.", "sv.limit": "All towns together: {n} people. The limit is 1,500.", "sv.limitOff": "Remove the limit", "sv.order": "The lowest must be below the highest.", "sv.slow": "Over 1,500 people: the game will run slowly.", "sv.rich": "{name} starts very rich, so a win won't count in this town.", "sv.small": "This map is too small for {n} people: homes will be crowded.", "sv.auto": "Choose a size for me", "sh.townName": "Optional. You can rename the town later.", "sh.founders": "The map grows with it. Over 800 people, the game slows down a little.", "sh.goalRM": "In test towns, the richest person had about {sym}{n} million after 40 years.", "sh.fertility": "High makes the town grow fast.", "sh.tfr": "About 2.1 keeps the town steady. Lower shrinks it, higher grows it.", "sh.safetyNet": "Off: people who can't afford food can die.", "sh.inflMax": "Above 10%, savings quickly lose value.", "sh.goalMode": "Year-1 money keeps the goal equally hard. Otherwise prices make it easier over time.", "sh.migration": "Jobs bring people in, high rents push them out. High: newcomers can outnumber founders.", "sh.seasons": "School holidays, weather and festival jobs change daily life.", "sh.homeBuy": "People with a steady job and a deposit can buy a home with a loan.", "sh.ties": "Townspeople fall out, make up, and help their allies.", "sh.talent": "People practise music, art, acting or e-sports. A few turn professional.", "sh.sport": "Children take up a sport and train. A few turn professional.", "sh.founderAges": "All ages: families, children and elderly people, as in the country today.", "sh.econModel": "Calibrated: businesses share a market as big as the town.", "sh.scenery": "People jog, picnic and hike there, and nearby homes are calmer.", "sh.climate": "Floods and heatwaves slowly become more common, up to twice as likely after 50 years.", "sh.towns": "The towns share one economy, and people move between them.", "sh.groupWealth": "Uses official figures where the country has them. Groups never differ in ability."});
-LES.I18n.add("en", {"look.design": "Design", "look.designNote": "Three looks for the whole game. You can switch at any time.", "look.t.heritage": "Heritage house", "look.d.heritage": "Ivory plaques, bottle green and brass, by daylight", "look.t.evening": "Evening", "look.d.evening": "Dark glass and lamp light"});
+LES.I18n.add("en", {"su.intro": "Strangers found a town. Watch who reaches {goal}, or live one of their lives.", "su.replace": "The current world will be replaced.", "su.people.note": "Your people live by the same rules as everyone else.", "su.changes": "What this changes", "su.goto": "Check: {what}", "su.fewer": "Fewer people", "su.more1": "More people", "sv.range": "Use a number from {min} to {max}.", "sv.whole": "Use a whole number.", "sv.seed": "Type a seed, or roll the dice.", "sv.name": "Use 1 to 40 letters.", "sv.choice": "Choose one of these.", "sv.limit": "All towns together: {n} people. The limit is 1,500.", "sv.limitOff": "Remove the limit", "sv.order": "The lowest must be below the highest.", "sv.slow": "Over 1,500 people: the game will run slowly.", "sv.rich": "{name} starts very rich, so a win won't count in this town.", "sv.small": "This map is too small for {n} people: homes will be crowded.", "sv.auto": "Choose a size for me", "sh.townName": "Optional. You can rename the town later.", "sh.founders": "The map grows with it. Over 800 people, the game slows down a little.", "sh.goalRM": "In test towns, the richest person had about {sym}{n} million after 40 years.", "sh.fertility": "High makes the town grow fast.", "sh.tfr": "About 2.1 keeps the town steady. Lower shrinks it, higher grows it.", "sh.safetyNet": "Off: people who can't afford food can die.", "sh.inflMax": "Above 10%, savings quickly lose value.", "sh.goalMode": "Year-1 money keeps the goal equally hard. Otherwise prices make it easier over time.", "sh.migration": "Jobs bring people in, high rents push them out. High: newcomers can outnumber founders.", "sh.seasons": "School holidays, weather and festival jobs change daily life.", "sh.homeBuy": "People with a steady job and a deposit can buy a home with a loan.", "sh.ties": "Townspeople fall out, make up, and help their allies.", "sh.talent": "People practise music, art, acting or e-sports. A few turn professional.", "sh.sport": "Children take up a sport and train. A few turn professional.", "sh.founderAges": "All ages: families, children and elderly people, as in the country today.", "sh.econModel": "Calibrated: businesses share a market as big as the town.", "sh.scenery": "People jog, picnic and hike there, and nearby homes are calmer.", "sh.climate": "Floods and heatwaves slowly become more common, up to twice as likely after 50 years.", "sh.towns": "The towns share one economy, and people move between them.", "sh.groupWealth": "Uses official figures where the country has them. Groups never differ in ability."});
+LES.I18n.add("en", {"look.design": "Design", "look.designNote": "Three looks for the whole game. You can switch at any time.", "look.t.heritage": "Heritage house", "look.d.heritage": "Ivory plaques, bottle green and brass, by daylight", "look.t.evening": "Evening", "look.d.evening": "Dark glass and lamp light. The date and the section buttons move to the bottom"});
 LES.I18n.add("en", {"rv.people": "{n} people", "rv.jobless": "{p}% jobless", "rv.crime": "crime {n} per 100k", "rv.gangs": "gangs: {n}", "rv.chapters": "branches: {n}", "rv.ill": "{n} ill", "rv.open": "Click to open this town", "tw.find": "Show my character on the map", "tw.areas": "Areas of life", "tw.prev": "Previous decision", "tw.next": "Next decision", "tw.close": "Close this panel", "tw.fanShow": "Show the section buttons", "tw.fanHide": "Hide the section buttons"});
+LES.I18n.add("en", {"chart.none": "No data yet", "pn.lb.sub0": "{age} yrs · {what}"}); // playtest report, Dec 23 2026
+LES.I18n.add("en", {"so.wait": "The first figures come at the end of the month."}); // playtest report, Dec 23 2026
+LES.I18n.add("en", {"tour.3.touch": "Everything else is in these sections: the person you tapped, people, the town and the news.", "sec.help.sel.touch": "Whoever or whatever you last tapped on the map: a person or a building. Tap someone on the map to see them here.", "pl.intro.touch": "Tap any building on the map, or one below, to see who owns it, who lives or works there, and who is there right now. The {name} opens the stock market.", "nw.lead.touch": "The town paper: the month's biggest stories and numbers. Tap a story to follow the person in it.", "ca.note.touch": "Cast members arrive by train like any newcomer and are marked ★ on the leaderboards. Tap one to follow them.", "pn.clickName.touch": "Tap a name, or anyone on the map, to follow their life.", "ui.mapHint.touch": "Tap a person or building · drag to move · pinch to zoom", "ui.regionHint.touch": "Tap a town to open it", "tour.1.touch": "This is your town. Tap anyone or any building to see who they are. Drag to move around, pinch to zoom.", "tour.2.touch": "Play or pause here, and use the arrows to go slower or faster.", "guide.follow.touch": "Follow a resident (tap someone, then the follow button)", "pn.help2Html.touch": "Tap anyone on the map, or pick someone from a list, to see their life. The round button opens the sections.", "speed.keyTip.touch": "{tip}", "pc.saved": "Postcard saved: {file}"}); // playtest report, Dec 23 2026
+LES.I18n.add("en", {"ui.mapFail": "The map of this town could not be loaded. Check your connection and try again."}); // playtest report, Dec 23 2026
+LES.I18n.add("en", {"rp.h1.days": {"one": "{town}: report on the first day", "other": "{town}: report on the first {n} days"}, "rp.k.pop2": "people in town (since the start: {born} born, {died} died, {came} moved in, {left} moved away)"}); // playtest report, Dec 23 2026
+LES.I18n.add("en", {"sv.region": "People at the start: {list} = {n}. Each further town is smaller than the first.", "sv.tiny": "In a town this small, years can pass without a birth or a new business. 40 or more is livelier.", "sv.birth": "You start as the next baby born. In a town this small that may take years; 60 or more people is quicker.", "sv.goal": "Some founders start close to this goal, so the race may end within days.", "cr.small": {"one": "{n} offence was recorded in the last 12 months. In a town of {pop}, one case changes the yearly rate by {step} per 100,000, so read these rates as a rough guide.", "other": "{n} offences were recorded in the last 12 months. In a town of {pop}, one case changes the yearly rate by {step} per 100,000, so read these rates as a rough guide."}, "cr.over": "over {n}", "gv.debtNow": "The town owes {debt}: about {pct}% of a year of income. Interest costs about {int} a month.", "gv.debtFreeze": "Because of the debt the town hires fewer teachers, nurses and police.", "gv.debtCuts": "The debt is larger than a year of income: the council also cuts services or raises taxes, one step at a time."}); // playtest report, Dec 23 2026

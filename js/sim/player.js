@@ -259,6 +259,7 @@
     baby('BA-044', 'moneyTight', [story('share'), ask('cuddles'), story('outdoor')], { chance: 0.5 }),
   );
   Pl.eventById = id => Pl.EVENTS.find(e => e.id === id);
+  Pl.REPEAT_IMPORTANT = 6; // an important one at most this often (playtest Dec 2026: the same question came 9-14 times in one life)
   Pl.REPEAT_ASK = 4; // a repeating moment asks the player at most this many times, then the character decides (evening retest)
   // How often life events come (the player's choice; it only changes which events are offered): important ones
   // only (imp 2: work, family, money turning points), balanced, or detailed (more small moments).
@@ -301,7 +302,7 @@
     // A moment that keeps coming back waits longer each time (2x, 3x, then 4x its pause), and from the 5th time the character
     // settles it themselves: a journal line, no stop (evening retest: market, festival, check-up 20-42 times in one life).
     const num = s.evNum = s.evNum || {}, k = num[e.id] = (num[e.id] || 0) + 1;
-    if (k > Pl.REPEAT_ASK) item.quiet = true;
+    if (k > ((e.imp || 1) >= 2 ? Pl.REPEAT_IMPORTANT : Pl.REPEAT_ASK)) item.quiet = true;
     s.inbox.push(item);
     s.evCool[e.id] = w.day + e.cooldown * Math.min(k, 4);
     journal(w, { kind: 'event', ev: e.id, key: 'evt.offered', params: { title: { key: `ev.${e.id}.title`, params: item.params } }, imp: item.quiet ? 1 : (e.imp || 1) });

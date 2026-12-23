@@ -5,14 +5,12 @@ LES.I18n.add('ko', {
   "app.title": "인생 진화 시뮬레이터",
   "common.language": "언어",
   "setup.newWorld": "새로운 세계 만들기",
-  "setup.chooseWorld": "세계 선택",
   "setup.yourTown": "나의 마을",
   "setup.advanced": "고급 설정",
   "setup.advancedMore": "추가 {count}개 항목: 지도, 목표, 물가, 가족, 사회, 사법, 정부",
   "setup.load": "📂 저장한 세계 불러오기",
   "setup.cancel": "취소",
   "setup.start": "시뮬레이션 시작",
-  "setup.replace": "세계를 선택하고 마을을 설정하세요. 현재 세계는 새 세계로 대체됩니다.",
   "setup.langNote": "표시되는 글자만 바뀌며 마을과 그 역사는 그대로 유지됩니다.",
   "ev.TE-EDU-001.title": "중학교 선택",
   "ev.TE-EDU-001.body": "{name}의 초등학교 생활이 끝났다. 부모님께 어떤 학교를 선택해 달라고 할까?",
@@ -22,10 +20,8 @@ LES.I18n.add('ko', {
   "ev.TE-EDU-001.prestige": "귀족학교",
   "ev.TE-EDU-001.result": "부모님은 {count}일 동안 상의했다.",
   "play.title": "인생 플레이",
-  "play.new": "신규",
   "play.tagline": "마을 주민 한 명의 삶을 직접 살아 보세요. 선택을 내리고 마을 전체가 어떻게 반응하는지 지켜보세요.",
   "play.random": "무작위 주민",
-  "play.randomHelp": "태어날 때부터 지닌 능력을 가진 실제 마을 주민",
   "play.stage": "생애 단계",
   "play.stage.any": "모든 연령",
   "play.stage.baby": "아기 (0~2세)",
@@ -34,10 +30,8 @@ LES.I18n.add('ko', {
   "play.stage.adult": "성인 (18~59세)",
   "play.stage.senior": "노년 (60세 이상)",
   "play.cast": "내 캐릭터",
-  "play.castHelp": "외모, 능력, 성격을 직접 설계한 인물",
   "play.noCast": "저장된 캐릭터가 아직 없습니다.",
   "play.create": "＋ 내 캐릭터 만들기",
-  "play.preview": "내 캐릭터의 선택은 직접 내리고 다른 주민들은 스스로 결정합니다.",
   "life.baby": "아기",
   "life.child": "어린이",
   "life.teen": "청소년",
@@ -190,13 +184,10 @@ LES.I18n.add('ko', {
   "learn.askChores": "집안일을 돕고 용돈 받기",
   "learn.note": "학습 속도와 동아리는 잠재력에 조금씩 영향을 줍니다(성장한 뒤 드러납니다). 공부를 지나치게 열심히 하면 행복도가 조금 낮아집니다.",
   "friends.none": "아직 친구가 없습니다.",
-  "friends.since": "{date}부터 친구",
 });
 // translations/ko/ko-02.js — Korean interface texts, en.js lines 243-482
 LES.I18n.add('ko', {
-  "friends.suggest": "마을에 사는 또래 아이들:",
   "friends.ask": "인사하기",
-  "friends.note": "다른 아이들은 스스로 결정합니다.",
   "school.public": "공립학교",
   "school.private": "사립학교",
   "school.international": "국제학교",
@@ -343,8 +334,6 @@ LES.I18n.add('ko', {
   "love.ended": "{other}와의 관계가 끝났다.",
   "love.foundLeft": "{other}이(가) 불륜을 알게 되어 떠났다.",
   "love.foundStayed": "{other}이(가) 불륜을 알게 되었다. 함께 남았지만 상처가 깊다.",
-  "love.married": "배우자:",
-  "love.partner": "연인:",
   "love.wedding": "청혼: 결혼식({cost})",
   "love.civil": "청혼: 민사 혼인식({cost})",
   "love.counsel": "상담 제안하기",
@@ -360,7 +349,6 @@ LES.I18n.add('ko', {
   "love.ask": "데이트 신청({cost})",
   "love.kids": "내 자녀",
   "love.time": "함께 시간 보내기",
-  "love.school": "학교 선택…",
   "love.family": "부모와 성인 자녀",
   "love.visit": "방문",
   "love.gift": "돈 주기",
@@ -555,8 +543,6 @@ LES.I18n.add('ko', {
   "queue.title": "내일의 계획",
   "queue.cancel": "취소",
   "queue.hours": "{count}시간",
-  "queue.note": "이 행동들은 다음 날 시작 시 실행됩니다(총 {max}시간 중 {hours}시간). 마음이 바뀐 항목은 취소하세요.",
-  "queue.over": "총 {hours}시간이 필요하지만 하루에는 {max}시간밖에 없습니다. 마지막 항목들은 거절됩니다. 일부를 취소하거나 내일 다시 시도하세요.",
   "money.indexFund": "인덱스 펀드",
   "money.shares": "주식과 인덱스 펀드",
   "money.own": "{shares}주 보유({value})",
@@ -784,13 +770,11 @@ LES.I18n.add('ko', {
   "ui.appTitle": "인생 진화 시뮬레이터",
   "ui.step": "＋1일",
   "ui.step.tip": "하루 진행(S)",
-  "ui.cast": "＋ 사람",
   "ui.cast.tip": "직접 인물을 만들어 지금 마을에 추가합니다(P). 저장한 인물은 지도자 탭 → ★ 내 캐릭터에서 볼 수 있습니다.",
   "ui.report": "보고서",
   "ui.report.tip": "새 탭에서 시뮬레이션 보고서 열기",
   "ui.save": "저장",
   "ui.save.tip": "이 세계를 파일로 저장합니다(새로운 세계 화면에서 불러올 수 있음).",
-  "ui.new": "새로운 세계",
   "ui.new.tip": "새로운 세계 만들기",
   "ui.cancel": "취소",
   "ui.map.aria": "마을 지도. 인물을 클릭하면 상세정보를 볼 수 있습니다.",
@@ -802,9 +786,7 @@ LES.I18n.add('ko', {
   "ui.vol.music": "음악 음량",
   "ui.vol.sfx": "효과음 음량",
   "ui.overlay": "지도 오버레이",
-  "ui.director": "감독 모드",
   "ui.director.tip": "감독 모드: 가장 흥미로운 순간으로 카메라가 자동 이동합니다.",
-  "ui.room": "실내 보기",
   "ui.room.tip": "실내 보기: 따라가는 사람이 집에 있으면 집 안을 보여 줍니다",
   "ui.room.speed": "60× 이하 속도에서 실내 보기가 다시 표시됩니다",
   "ui.album": "앨범",
@@ -820,25 +802,17 @@ LES.I18n.add('ko', {
   "keep.photoOf": "{name}의 사진",
   "keep.family": "가족사진",
   "keep.wedding": "{a}와 {b}의 결혼사진",
-  "ui.mapHint": "인물이나 건물을 클릭 · 드래그로 이동 · 스크롤로 확대/축소 · Space로 일시정지",
+  "ui.mapHint": "인물이나 건물을 클릭 · 드래그로 이동 · 스크롤로 확대/축소 · 스페이스 키로 일시정지",
   "ui.regionHint": "마을을 클릭하거나 확대해서 열기 · Esc로 돌아가기",
   "ui.rename.tip": "클릭하여 마을 이름 바꾸기",
   "ui.tab.life.tip": "인생 플레이: 내 캐릭터",
-  "ui.tab.person": "인물",
   "ui.tab.person.tip": "선택한 인물",
-  "ui.tab.leaders": "지도자",
   "ui.tab.leaders.tip": "순위표와 검색",
-  "ui.tab.feed": "사건",
   "ui.tab.feed.tip": "마을에서 일어나는 일",
-  "ui.tab.place": "장소",
   "ui.tab.place.tip": "선택한 건물",
-  "ui.tab.stats": "통계",
   "ui.tab.stats.tip": "마을 통계와 그래프",
-  "ui.tab.society": "사회",
   "ui.tab.society.tip": "계층, 민족, 종교",
-  "ui.tab.crime": "범죄",
   "ui.tab.crime.tip": "범죄, 경찰, 사법",
-  "ui.tab.gov": "정부",
   "ui.tab.gov.tip": "정부, 의회, 재정",
   "ui.search": "이름으로 주민 검색…",
   "ui.lb.alive": "💰 부자 순위",
@@ -866,18 +840,12 @@ LES.I18n.add('ko', {
   "ui.news.tip": "마을 신문: 매달 새 1면 발행",
   "ui.sheet.raise": "패널 올리기",
   "ui.sheet.lower": "패널 내리기",
-  "speed.pause": "재생 / 일시정지(Space)",
+  "speed.pause": "재생 / 일시정지(스페이스 키)",
   "speed.keyTip": "{tip}(키 {n})",
   "speed.night": "저속에서 밤 23:00~06:00 빨리 넘기기",
   "speed.turbo": "터보 보기(T): 초당 10일 이상에서는 매 프레임 대신 약 초당 4회 지도를 다시 그려 큰 마을에서 더 빠르게 시뮬레이션합니다. 모든 사건과 결과는 정확히 같습니다.",
   "speed.label.0": "1×",
-  "speed.label.1": "10×",
-  "speed.label.2": "60×",
   "speed.label.3": "1일/초",
-  "speed.label.4": "스토리",
-  "speed.label.5": "10일/초",
-  "speed.label.6": "100일/초",
-  "speed.label.7": "최대",
   "speed.tip.0": "초당 1분",
   "speed.tip.1": "초당 10분",
   "speed.tip.2": "초당 1시간",
@@ -885,7 +853,7 @@ LES.I18n.add('ko', {
   "speed.tip.4": "인생 플레이용 스토리 속도: 초당 5일, 80년의 인생에 약 2시간",
   "speed.tip.5": "초당 10일",
   "speed.tip.6": "초당 100일",
-  "speed.tip.7": "노트북이 허용하는 최대 속도",
+  "speed.tip.7": "기기가 허용하는 최대 속도",
   "fate.title": "운명: {name}",
   "fate.who": "{name}, {age}세, 거주지 {town}",
   "fate.partner": ", {other}의 연인",
@@ -1005,8 +973,6 @@ LES.I18n.add('ko', {
   "pn.fees": "월 수수료 {amt}",
   "pn.firstTo": "{amt} 최초 달성",
   "pn.glance": "{town} 한눈에 보기",
-  "pn.goal": "목표 {amt}",
-  "pn.goalReal": "목표 {amt}(1년 차 화폐가치)",
   "pn.goal.tip": "다음 이정표 {amt}에 가장 가까운 부자: {pct}%(목표의 {share})",
   "pn.goalNote": "목표의 {pct}% 달성 · 행복도 {happy}/100(2년 평균 {avg})",
   "pn.goalReached": "목표 달성",
@@ -1018,7 +984,7 @@ LES.I18n.add('ko', {
   "pn.held": "보유 주식: {list}",
   "pn.help.tip": "관찰 방법: 간단한 도움말",
   "pn.help1": "낯선 사람 {count}명이 각자 {goal}에 도전합니다. 누구도 직접 조종되지 않으며, 모든 선택은 성격, 전략, 필요, 자금에 따른 가중 확률로 결정됩니다.",
-  "pn.help2Html": "지도에서 인물을 클릭하거나 목록에서 선택하세요. 키: <b>Space</b> 재생/일시정지, <b>1–8</b> 속도, <b>S</b> 하루 진행, <b>F</b> 선택 인물 추적, <b>T</b> 터보, <b>P</b> 인물 추가, <b>Q</b>/<b>E</b> 2.5D 시점 돌리기, <b>Esc</b> 닫기.",
+  "pn.help2Html": "지도에서 인물을 클릭하거나 목록에서 선택하세요. 키: <b>스페이스</b> 재생/일시정지, <b>1–8</b> 속도, <b>S</b> 하루 진행, <b>F</b> 선택 인물 추적, <b>T</b> 터보, <b>P</b> 인물 추가, <b>Q</b>/<b>E</b> 2.5D 시점 돌리기, <b>Esc</b> 닫기.",
   "pn.hunger": "배고픔",
   "pn.idx": "인덱스 펀드",
   "pn.job": "직업",
@@ -2321,8 +2287,6 @@ LES.I18n.add('ko', {
   "mon.10": "11",
   "mon.11": "12",
   "su.watch": "관찰할 것",
-  "su.options": "옵션",
-  "su.sets": "설정 항목: {list}.",
   "su.nat.short": "공식 자료에 맞춰 보정한 오늘날 {country}의 낯선 주민들이 모인 마을.",
   "su.nat.descA": "{adj}의 물가, 임금, 세금, 가족생활, 종교, 범죄와 임명제 도시정부를 적용합니다. 처음 세계를 만든다면 여기서 시작하세요.",
   "su.nat.descE": "{adj}의 물가, 임금, 세금, 가족생활, 종교, 범죄와 선출제 마을정부를 적용합니다. 처음 세계를 만든다면 여기서 시작하세요.",
@@ -2336,8 +2300,6 @@ LES.I18n.add('ko', {
   "su.c.none": "선택 없음",
   "su.c.empty": "아직 저장된 인물이 없습니다. 외모, 능력, 성격, 가족을 설정해 직접 캐릭터를 만들면 낯선 주민들과 함께 마을을 설립합니다.",
   "su.c.again": "지난 실행 중 추가한 사람 {count}명을 같은 날짜에 다시 데려오기",
-  "su.c.note": "내 캐릭터도 다른 주민과 같은 규칙으로 살아갑니다. 실행 중에는 지도자 탭 → ★ 내 캐릭터에서 인물을 추가하거나 편집할 수도 있습니다.",
-  "su.lead": "서로 다른 능력으로 태어나 각자의 {goal}을(를) 추구하는 낯선 이들의 마을. 세계를 선택하고 마을을 설정한 뒤 누가 어떤 이유로 성공하는지 지켜보세요.",
   "ui.aria.town": "마을",
   "ui.aria.speed": "시뮬레이션 속도",
   "ex.age": "{n}년",
@@ -2383,28 +2345,27 @@ LES.I18n.add("ko", {"pz.broke": "🪙 빈털터리", "pz.tip.broke": "거의 남
 LES.I18n.add("ko", {"remember.kids": "{count}", "remember.grand": "{count}"}); // "1 child", not "1 children"
 LES.I18n.add("ko", {"cat.passion": "스포츠와 예술", "tile.passion.none": "아직 없음: 스포츠나 예술을 시작해 보자", "passion.young": "6살부터 예술, 7살부터 스포츠를 시작할 수 있다.", "sport.city": "도시의 코치에게 훈련받기 (월 {fee})", "sport.cityNow": "도시의 코치 (월 {fee})", "sport.cityEnd": "도시 훈련이 끝났다: 비용을 낼 수 없었다.", "sport.cityCoach": "도시의 코치", "sport.noCoachWhy": "마을에 {sport}를 가르칠 만큼 잘하는 사람이 없다. 마을의 다른 선수는 {count}명.", "sport.noCoachFull": "마을의 {sport} 코치는 모두 꽉 찼다.", "act.TRAIN_IN_CITY": "도시의 코치에게 훈련받기", "cmd.TRAIN_IN_CITY.ok": "도시의 코치에게 훈련을 시작했다 (월 {fee}).", "cmd.TRAIN_IN_CITY.off": "이 마을은 스포츠 커리어가 꺼져 있다.", "cmd.TRAIN_IN_CITY.no_sport": "하는 스포츠가 없다.", "cmd.TRAIN_IN_CITY.already": "이미 도시에서 훈련 중이다.", "cmd.TRAIN_IN_CITY.has_coach": "이미 코치가 있다.", "cmd.TRAIN_IN_CITY.academy": "아카데미에서 이미 지도를 받고 있다.", "cmd.TRAIN_IN_CITY.town_has": "마을 코치에게 자리가 있다: 먼저 부탁해 보자.", "cmd.TRAIN_IN_CITY.no_payer": "훈련비를 낼 사람이 없다.", "cmd.TRAIN_IN_CITY.cant_afford": "훈련비(월 {fee})가 지금은 너무 비싸다."}); // sports and arts tile, coach in the city
 // New interface (Dec 2026 redesign): speed control, menu, sections, sub-tabs, view menu, tour, setup steps
-LES.I18n.add("ko", {"speed.name.0": "1초에 1분", "speed.name.1": "1초에 10분", "speed.name.2": "1초에 1시간", "speed.name.3": "1초에 1일", "speed.name.4": "스토리 속도", "speed.name.5": "1초에 10일", "speed.name.6": "1초에 100일", "speed.name.7": "최대한 빠르게", "speed.title": "속도", "speed.slower": "느리게", "speed.faster": "빠르게", "speed.choose": "속도 고르기", "speed.nightOn": "느린 속도에서는 밤 건너뛰기", "speed.turboOn": "터보 보기: 덜 그리고 더 많이 시뮬레이션", "menu.open": "메뉴", "menu.new": "새 세계", "menu.save": "이 세계 저장", "menu.load": "저장한 세계 열기", "menu.person": "인물 추가", "menu.sound": "음악과 효과음", "menu.lang": "언어", "menu.help": "플레이 방법 (짧은 둘러보기)", "sec.sel": "선택됨", "sec.people": "사람들", "sec.town": "마을", "sec.news": "뉴스", "sec.tip.life": "내 캐릭터: 결정, 계획, 삶의 각 분야", "sec.tip.sel": "지도에서 클릭한 사람이나 장소", "sec.tip.people": "순위, 검색, 저장한 캐릭터", "sec.tip.town": "마을 전체의 상황", "sec.tip.news": "마을에서 일어나는 모든 일", "sec.help.life": "내 캐릭터의 삶: 기다리는 결정, 내일의 계획, 삶의 각 분야별 페이지.", "sec.help.sel": "지도에서 마지막으로 클릭한 사람이나 건물. 지도에서 사람을 클릭하면 여기에 보입니다.", "sec.help.people": "가장 부유한 사람, 가장 건강한 사람 등의 순위, 검색창, ★ 내 캐스트(직접 만든 캐릭터).", "sec.help.town": "마을 전체의 상황: 주요 수치, 사회, 범죄, 정부.", "sec.help.news": "마을에서 일어나는 모든 일, 최신순. 주제별로 고르거나 월간 신문을 읽을 수 있습니다.", "sub.person": "인물", "sub.place": "장소", "sub.stats": "개요", "sub.society": "사회", "sub.crime": "범죄", "sub.gov": "정부", "p.grp.overview": "개요", "p.grp.money": "돈", "p.grp.story": "인생 이야기", "p.grp.family": "가족과 관계", "p.grp.details": "자세히", "view.open": "보기", "view.overlay": "지도 색", "view.director": "카메라가 흥미로운 순간을 따라감", "view.room": "실내 보기 (집 안)", "view.zoom": "확대/축소", "news.all": "모든 뉴스", "help.what": "이게 뭐예요?", "tour.1.t": "마을", "tour.1": "여기가 당신의 마을입니다. 사람이나 건물을 클릭하면 누구인지 볼 수 있어요. 끌어서 이동, 스크롤로 확대/축소.", "tour.2.t": "시간", "tour.2": "여기서 재생하거나 멈추고, 화살표로 느리게 또는 빠르게 합니다. 스페이스 키로도 멈출 수 있어요.", "tour.3.t": "섹션", "tour.3": "나머지는 이 섹션들에 있습니다: 클릭한 사람, 사람들, 마을, 뉴스.", "tour.4.t": "메뉴", "tour.4": "새 세계, 저장, 불러오기, 소리, 언어, 이 둘러보기는 메뉴에 있습니다.", "tour.next": "다음", "tour.skip": "건너뛰기", "tour.done": "알겠어요", "setup.s1": "어떻게 플레이할까요?", "setup.step1": "플레이 방법", "setup.step2": "세계", "setup.step3": "내 마을", "setup.watch.t": "마을 지켜보기", "setup.watch.d": "낯선 사람들이 각자 {goal}을(를) 좇습니다. 규칙을 정하고 누가, 왜 성공하는지 지켜보세요.", "setup.next": "다음", "setup.back": "뒤로", "setup.quick": "평소 설정으로 바로 시작", "setup.or": "또는"});
-LES.I18n.add("ko", {"ui.cast.tip": "직접 인물을 만들어 지금 마을에 추가합니다(P). 저장한 인물은 사람들 → ★ 내 캐릭터에서 볼 수 있습니다.", "pn.tb.mark.tip": "이 인물을 즐겨찾기에 추가(이 시드의 브라우저에 저장; 사람들 → 즐겨찾기)", "rp.next3": "마을 → 개요에서 <b>자료 내보내기</b>(CSV)를 사용하고 Excel로 분석하세요.", "su.c.note": "내 캐릭터도 다른 주민과 같은 규칙으로 살아갑니다. 실행 중에는 사람들 → ★ 내 캐릭터에서 인물을 추가하거나 편집할 수도 있습니다."}); // the tabs' new names (Dec 2026 redesign)
+LES.I18n.add("ko", {"speed.name.0": "1초에 1분", "speed.name.1": "1초에 10분", "speed.name.2": "1초에 1시간", "speed.name.3": "1초에 1일", "speed.name.4": "스토리 속도", "speed.name.5": "1초에 10일", "speed.name.6": "1초에 100일", "speed.name.7": "최대한 빠르게", "speed.title": "속도", "speed.slower": "느리게", "speed.faster": "빠르게", "speed.choose": "속도 고르기", "speed.nightOn": "느린 속도에서는 밤 건너뛰기", "speed.turboOn": "터보 보기: 덜 그리고 더 많이 시뮬레이션", "menu.open": "메뉴", "menu.new": "새 세계", "menu.save": "이 세계 저장", "menu.load": "저장한 세계 열기", "menu.person": "인물 추가", "menu.sound": "음악과 효과음", "menu.lang": "언어", "menu.help": "플레이 방법 (짧은 둘러보기)", "sec.sel": "선택됨", "sec.people": "사람들", "sec.town": "마을", "sec.news": "뉴스", "sec.tip.life": "내 캐릭터: 결정, 계획, 삶의 각 분야", "sec.tip.sel": "지도에서 클릭한 사람이나 장소", "sec.tip.people": "순위, 검색, 저장한 캐릭터", "sec.tip.town": "마을 전체의 상황", "sec.tip.news": "마을에서 일어나는 모든 일", "sec.help.life": "내 캐릭터의 삶: 기다리는 결정, 내일의 계획, 삶의 각 분야별 페이지.", "sec.help.sel": "지도에서 마지막으로 클릭한 사람이나 건물. 지도에서 사람을 클릭하면 여기에 보입니다.", "sec.help.people": "가장 부유한 사람, 가장 건강한 사람 등의 순위, 검색창, ★ 내 캐스트(직접 만든 캐릭터).", "sec.help.town": "마을 전체의 상황: 주요 수치, 사회, 범죄, 정부.", "sec.help.news": "마을에서 일어나는 모든 일, 최신순. 주제별로 고르거나 월간 신문을 읽을 수 있습니다.", "sub.person": "인물", "sub.place": "장소", "sub.stats": "개요", "sub.society": "사회", "sub.crime": "범죄", "sub.gov": "정부", "p.grp.overview": "개요", "p.grp.money": "돈", "p.grp.story": "인생 이야기", "p.grp.family": "가족과 관계", "p.grp.details": "자세히", "view.open": "보기", "view.overlay": "지도 색", "view.director": "카메라가 흥미로운 순간을 따라감", "view.room": "실내 보기 (집 안)", "view.zoom": "확대/축소", "news.all": "모든 뉴스", "help.what": "이게 뭐예요?", "tour.1.t": "마을", "tour.1": "여기가 당신의 마을입니다. 사람이나 건물을 클릭하면 누구인지 볼 수 있어요. 끌어서 이동, 스크롤로 확대/축소.", "tour.2.t": "시간", "tour.2": "여기서 재생하거나 멈추고, 화살표로 느리게 또는 빠르게 합니다. 스페이스 키로도 멈출 수 있어요.", "tour.3.t": "섹션", "tour.3": "나머지는 이 섹션들에 있습니다: 클릭한 사람, 사람들, 마을, 뉴스.", "tour.4.t": "메뉴", "tour.4": "새 세계, 저장, 불러오기, 소리, 언어, 이 둘러보기는 메뉴에 있습니다.", "tour.next": "다음", "tour.skip": "건너뛰기", "tour.done": "알겠어요", "setup.s1": "어떻게 플레이할까요?", "setup.step1": "플레이 방법", "setup.step2": "세계", "setup.step3": "내 마을", "setup.watch.t": "마을 지켜보기", "setup.watch.d": "낯선 사람들이 각자 {goal}을(를) 좇습니다. 규칙을 정하고 누가, 왜 성공하는지 지켜보세요.", "setup.next": "다음", "setup.back": "뒤로", "setup.quick": "평소 설정으로 바로 시작"});
+LES.I18n.add("ko", {"ui.cast.tip": "직접 인물을 만들어 지금 마을에 추가합니다(P). 저장한 인물은 사람들 → ★ 내 캐릭터에서 볼 수 있습니다.", "pn.tb.mark.tip": "이 인물을 즐겨찾기에 추가(이 시드의 브라우저에 저장; 사람들 → 즐겨찾기)", "rp.next3": "마을 → 개요에서 <b>자료 내보내기</b>(CSV)를 사용하고 Excel로 분석하세요."}); // the tabs' new names (Dec 2026 redesign)
 LES.I18n.add("ko", {"ui.aria.sections": "섹션"});
 // Appearance: colour themes, text size, colour-blind colours (Dec 2026)
-LES.I18n.add("ko", {"menu.look": "화면 모양", "look.title": "화면 모양", "look.lead": "이 컴퓨터에서 쓰는 색과 글자 크기입니다. 게임의 겉모습만 바뀌고, 게임 속 일은 바뀌지 않습니다.", "look.t.contrast": "고대비", "look.d.contrast": "검정, 흰색, 노랑: 가장 읽기 쉬움", "look.size": "글자 크기", "look.normal": "보통", "look.large": "크게", "look.cb": "색각 이상자를 위한 색", "look.cbNote": "의미가 있는 색(삶의 분야, 좋음과 나쁨, 그래프)을 누구나 구별할 수 있는 색으로 바꿉니다.", "look.off": "끄기", "look.on": "켜기", "look.done": "완료"});
+LES.I18n.add("ko", {"menu.look": "화면 모양", "look.title": "화면 모양", "look.lead": "이 컴퓨터에서 쓰는 색과 글자 크기입니다. 게임의 겉모습만 바뀌고, 게임 속 일은 바뀌지 않습니다.", "look.t.contrast": "고대비", "look.d.contrast": "검정, 흰색, 노랑: 가장 읽기 쉬움. 패널, 글자, 지도 표시에 적용되며 마을 색은 그대로입니다", "look.size": "글자 크기", "look.normal": "보통", "look.large": "크게", "look.cb": "색각 이상자를 위한 색", "look.cbNote": "의미가 있는 색(삶의 분야, 좋음과 나쁨, 그래프)을 누구나 구별할 수 있는 색으로 바꿉니다.", "look.off": "끄기", "look.on": "켜기", "look.done": "완료"});
 // Play a Life: the road to a sport career (player-sport-path.js, Dec 2026).
 LES.I18n.add("ko", {"sp.path.academy": "평점 {rating} (아카데미 입단에는 약 {need} 필요, 입단 테스트는 13세부터)", "sp.path.club": "평점 {rating} (마을 클럽 입단에는 {need} 필요)", "sp.path.ready.academy": "평점 {rating}: 아카데미 입단 테스트를 볼 수 있다 (약 {need})", "sp.path.ready.club": "평점 {rating}: 클럽 입단 테스트를 볼 수 있다 ({need}부터)", "sp.path.noClub": "마을에 아직 스포츠 클럽이 없어서(약 450명 필요) 마을에는 프로 계약이 없다.", "sp.path.otherClub": "마을 클럽의 종목은 {club}이다. 자기 종목으로 프로가 되려면 그 종목의 클럽이 필요하다.", "sp.tip.ceiling": "타고난 능력의 한계는 약 {n}으로 목표보다 낮다.", "sp.tip.coach": "코치가 있으면 약 {time} 만에 도달한다.", "sp.tip.hard": "강도 높은 훈련은 실력이 빨리 늘지만 더 자주 다친다.", "sp.tip.scouts": "학교 대회의 스카우트도 가장 뛰어난 10대를 아카데미로 뽑는다."});
 // Loading a save (Dec 2026 playtest fixes).
 LES.I18n.add("ko", {"err.load": "{file} 파일을 불러올 수 없습니다: {msg}", "err.loadDamaged": "파일이 손상되었거나 직접 수정되었습니다. 지금의 마을은 그대로입니다."});
 // Overnight report (Dec 2026): the Story speed name; other countries' new housing names in the growth news.
 LES.I18n.add("ko", {"speed.story": "스토리", "g:cottages": "작은 집들", "g:council flats": "공공 임대 아파트", "g:a terrace estate": "테라스 주택 단지", "g:apartment blocks": "아파트 동", "g:houses on the hill": "언덕 위의 집들", "g:a new parade of shops": "새 상가 거리", "g:small frame houses": "작은 목조 주택", "g:public housing apartments": "공공 임대 아파트", "g:a row of townhouses": "타운하우스 단지", "g:condo towers": "콘도 타워", "g:homes on the hill": "언덕 위의 주택", "g:a new strip of shops": "새 상가 줄", "g:village houses": "마을 주택", "g:affordable housing blocks": "보장성 주택 단지", "g:high-rise apartment towers": "고층 아파트", "g:villas on the hill": "언덕 위의 별장", "g:a new row of shopfronts": "새 상점가"});
-LES.I18n.add("ko", {"pn.goal.next": "막대: 다음 목표 {amt}까지 {pct}%"});
 LES.I18n.add("ko", {"pn.race.title": "{amt} 레이스", "pn.race.legendTitle": "전설을 향한 레이스: {amt}", "pn.race.year": "{year}년 차", "pn.race.tip": "선두는 {amt}까지 {pct}% 왔습니다", "pn.race.legend": "전설: {amt} · 마을 기록 {of}개 중 {taken}개 달성", "rec.title": "마을 기록", "rec.count": "{of}개 중 {taken}개", "rec.million": "첫 백만장자 ({amt})", "rec.tenMillion": "첫 큰 부자 ({amt})", "rec.family": "첫 백만장자 가족", "rec.athlete": "첫 프로 선수", "rec.artist": "첫 프로 예술가", "rec.graduate": "이 마을 출신 첫 대졸자", "rec.hundred": "처음으로 100세가 된 사람", "rec.legend": "전설: {amt}", "rec.open": "아직 없음", "rec.leads": "{name} 선두, {pct}%", "rec.toast": "{town} 새 기록: {what}, {name}!", "rec.rp": "{what}: {name} ({year}년 차, {age}세)", "rec.rpNone": "아직 아무도 없음"}); // the town records and the race box (milestone race, Dec 2026)
 LES.I18n.add("ko", {"yr.title": "{town}의 {year}년 차", "yr.quiet": "조용한 한 해: 큰 소식이 없었습니다.", "yr.record": "마을 새 기록: {what},", "yr.people": "인구", "yr.median": "재산 중앙값", "yr.happy": "행복도", "yr.richest": "최고 부자", "yr.rose": "가장 크게 오른 사람:", "yr.fell": "가장 크게 떨어진 사람:", "yr.mine": "{name}의 한 해 ({age}세):", "yr.brief": "출생 {born} · 사망 {died} · 새 사업 {biz} · 마을 기록 {rec}", "yr.story": "지금까지의 이야기: {from}~{to}년 차", "yr.close": "닫기", "yr.archive": "연도별 돌아보기", "yr.none": "첫 연도 돌아보기는 1년 차가 끝날 때 나옵니다.", "yr.nOf": "{total}개 중 {n}번째", "view.yearcard": "연도 돌아보기", "view.yearcard.tip": "새해마다 지난 한 해를 짧은 카드로 돌아봅니다", "ui.years": "연도", "ui.years.tip": "모든 연도 돌아보기를 다시 보기"}); // the year in review (Dec 2026)
-LES.I18n.add("ko", {"hl.title": "마을 상태", "hl.k.safety": "치안", "hl.k.prison": "교도소", "hl.k.jobs": "일자리", "hl.k.money": "마을 재정", "hl.k.mood": "분위기", "hl.w.calm": "평온", "hl.w.lively": "소란", "hl.w.dangerous": "위험", "hl.w.normal": "보통", "hl.w.high": "높음", "hl.w.veryHigh": "매우 높음", "hl.w.plenty": "충분", "hl.w.tight": "빠듯함", "hl.w.scarce": "부족", "hl.w.healthy": "건전", "hl.w.borrowing": "차입 중", "hl.w.strained": "압박", "hl.w.austerity": "긴축", "hl.w.happy": "행복", "hl.w.mixed": "엇갈림", "hl.w.unhappy": "불행", "hl.n.safety": "전국 범죄의 {x}배", "hl.n.prison": "성인의 {pct}%", "hl.n.jobs": "{pct}% 무직", "hl.n.debt": "1인당 부채 {amt}", "hl.n.noDebt": "부채 없음", "hl.n.mood": "대부분 {lo}~{hi}", "hl.tip.safety": "전국 수준과 비교한 마을의 범죄 (이 마을의 범죄 설정 기준)", "hl.tip.prison": "현재 교도소에 있는 성인의 비율", "hl.tip.jobs": "일하거나 일을 찾는 사람 중 일을 찾는 사람의 비율", "hl.tip.money": "마을 정부의 부채, 재정 담당의 기준(1년 수입 대비 부채)", "hl.tip.mood": "성인의 행복도: 중간값과 대부분의 범위", "hl.worse.safety.lively": "범죄가 늘고 있습니다: 마을이 소란해지고 있습니다.", "hl.worse.safety.dangerous": "마을이 위험해졌습니다.", "hl.worse.prison.high": "평소보다 많은 사람이 교도소에 있습니다.", "hl.worse.prison.veryHigh": "마을의 아주 많은 사람이 교도소에 있습니다.", "hl.worse.jobs.tight": "일자리를 찾기가 어려워지고 있습니다.", "hl.worse.jobs.scarce": "일자리가 부족합니다: 많은 사람이 일을 찾지 못합니다.", "hl.worse.money.borrowing": "마을 정부가 빚을 내기 시작했습니다.", "hl.worse.money.strained": "마을 재정 압박: 의회가 채용을 멈췄습니다.", "hl.worse.money.austerity": "긴축: 마을 부채가 너무 많아 의회가 서비스를 줄이고 있습니다.", "hl.worse.mood.mixed": "마을 분위기가 가라앉고 있습니다.", "hl.worse.mood.unhappy": "마을 사람 대부분이 불행합니다."}); // the town health strip (Dec 2026)
+LES.I18n.add("ko", {"hl.title": "마을 상태", "hl.k.safety": "치안", "hl.k.prison": "교도소", "hl.k.jobs": "일자리", "hl.k.money": "마을 재정", "hl.k.mood": "분위기", "hl.w.calm": "평온", "hl.w.lively": "불안", "hl.w.dangerous": "위험", "hl.w.normal": "보통", "hl.w.high": "높음", "hl.w.veryHigh": "매우 높음", "hl.w.plenty": "충분", "hl.w.tight": "빠듯함", "hl.w.scarce": "부족", "hl.w.healthy": "건전", "hl.w.borrowing": "차입 중", "hl.w.strained": "압박", "hl.w.austerity": "긴축", "hl.w.happy": "행복", "hl.w.mixed": "엇갈림", "hl.w.unhappy": "불행", "hl.n.safety": "전국 범죄의 {x}배", "hl.n.prison": "성인의 {pct}%", "hl.n.jobs": "{pct}% 무직", "hl.n.debt": "1인당 부채 {amt}", "hl.n.noDebt": "부채 없음", "hl.n.mood": "대부분 {lo}~{hi}", "hl.tip.safety": "전국 수준과 비교한 마을의 범죄 (이 마을의 범죄 설정 기준)", "hl.tip.prison": "현재 교도소에 있는 성인의 비율", "hl.tip.jobs": "일하거나 일을 찾는 사람 중 일을 찾는 사람의 비율", "hl.tip.money": "마을 정부의 부채, 재정 담당의 기준(1년 수입 대비 부채)", "hl.tip.mood": "성인의 행복도: 중간값과 대부분의 범위", "hl.worse.safety.lively": "범죄가 늘고 있습니다. 마을 사람들이 불안해하기 시작했습니다.", "hl.worse.safety.dangerous": "마을이 위험해졌습니다.", "hl.worse.prison.high": "평소보다 많은 사람이 교도소에 있습니다.", "hl.worse.prison.veryHigh": "마을의 아주 많은 사람이 교도소에 있습니다.", "hl.worse.jobs.tight": "일자리를 찾기가 어려워지고 있습니다.", "hl.worse.jobs.scarce": "일자리가 부족합니다: 많은 사람이 일을 찾지 못합니다.", "hl.worse.money.borrowing": "마을 정부가 빚을 내기 시작했습니다.", "hl.worse.money.strained": "마을 재정 압박: 의회가 채용을 멈췄습니다.", "hl.worse.money.austerity": "긴축: 마을 부채가 너무 많아 의회가 서비스를 줄이고 있습니다.", "hl.worse.mood.mixed": "마을 분위기가 가라앉고 있습니다.", "hl.worse.mood.unhappy": "마을 사람 대부분이 불행합니다."}); // the town health strip (Dec 2026)
 LES.I18n.add("ko", {"succ.best": "{name}(당신의 {rel}, {age}세)로 가족 이야기를 이어 가세요.", "succ.rel.child": "자녀", "succ.rel.grandchild": "손주"}); // continue as your child (Dec 2026)
 LES.I18n.add("ko", {"menu.lab": "실험실: 다른 규칙과 비교", "menu.lab.tip": "이 마을을 다른 규칙으로 다시 돌려 비교합니다 (아이디어를 시험하는 도구)", "menu.lab.region": "실험실은 한 번에 한 마을만 비교합니다. 여러 마을 묶음은 안 됩니다."}); // the Lab menu item (Dec 2026)
 LES.I18n.add("ko", {"ui.map.keys": "화살표 키로 지도 이동, +와 -로 확대/축소, 0은 마을 전체"}); // map keys (Dec 2026)
 LES.I18n.add("ko", {"legacy.title": "남긴 것", "legacy.stars": "별 5개 중 {n}개", "legacy.goal": "인생 목표: {goal}, {pct}% 달성", "legacy.noGoal": "인생 목표를 고르지 않음", "legacy.done": "목표 {n}개 달성", "legacy.happy": "평생 행복도 {n}", "legacy.ask": "인생 목표를 고를 수 있는 나이가 되었습니다. 인생에서 무엇을 원하나요?"}); // life goal + legacy (Dec 2026)
 LES.I18n.add("ko", {"rival.line": "라이벌: {name} · 내가 먼저 {mine}, 상대가 먼저 {theirs}", "rival.picked": "{name}은(는) 같은 또래인데, 늘 한 발 앞서거나 뒤처진다. 라이벌 관계가 시작된다.", "rival.left": "오랜 라이벌 {name}이(가) 이사를 갔다.", "rival.died": "오랜 라이벌 {name}이(가) 세상을 떠났다. 그리워진다.", "rival.ahead.job": "라이벌 {name}이(가) 첫 직장을 얻었다.", "rival.ahead.degree": "라이벌 {name}이(가) 졸업했다.", "rival.ahead.partner": "라이벌 {name}에게 짝이 생겼다.", "rival.ahead.home": "라이벌 {name}이(가) 집을 샀다.", "rival.ahead.child": "라이벌 {name}에게 첫아이가 생겼다.", "rival.ahead.million": "라이벌 {name}이(가) 백만장자가 되었다.", "rival.first.job": "{name}보다 먼저 일을 시작했다.", "rival.first.degree": "{name}보다 먼저 졸업했다.", "rival.first.partner": "{name}보다 먼저 짝을 만났다.", "rival.first.home": "{name}보다 먼저 집을 가졌다.", "rival.first.child": "{name}보다 먼저 부모가 되었다.", "rival.first.million": "{name}보다 먼저 백만에 도달했다."}); // the childhood rival (Dec 2026)
 LES.I18n.add("ko", {"view.storycam": "이야기 순간", "view.storycam.tip": "큰 순간(마을 기록, 캐스트의 결혼이나 죽음)에는 잠시 느려지고 카메라가 그곳으로 갑니다", "rec.capt": "마을 새 기록: {what}"}); // story moments (Dec 2026)
-LES.I18n.add("ko", {"ov.k.calm": "평온", "ov.k.some": "약간 스트레스", "ov.k.stressed": "스트레스 심함", "ov.k.elite": "엘리트", "ov.k.record": "전과 있음", "ov.k.user": "약물 사용", "ov.k.afraid": "범죄가 두려움", "ov.k.gang": "조직원 (조직의 색)", "ov.k.selected": "선택한 사람", "ov.k.family": "가까운 가족", "tip.lives": "{n}명이 살고 있습니다", "tip.click": "클릭하면 자세히"}); // map colour key and building tips (Dec 2026)
+LES.I18n.add("ko", {"ov.k.calm": "평온", "ov.k.some": "약간 스트레스", "ov.k.stressed": "스트레스 심함", "ov.k.elite": "엘리트", "ov.k.record": "전과 있음", "ov.k.user": "약물 사용", "ov.k.afraid": "범죄가 두려움", "ov.k.gang": "조직원 (조직의 색)", "ov.k.selected": "선택한 사람", "ov.k.family": "가까운 가족", "tip.lives": "{n}명이 살고 있습니다"}); // map colour key and building tips (Dec 2026)
 LES.I18n.add("ko", {"menu.challenges": "도전 과제", "ch.title": "도전 과제", "ch.lead": "목표가 있는 준비된 마을입니다. 이기든 지든, 코드를 공유하면 친구가 똑같은 마을을 플레이할 수 있습니다.", "ch.start": "이 도전 시작", "ch.codeIn": "코드로 플레이:", "ch.play": "플레이", "ch.badCode": "도전 과제 코드가 아닙니다.", "ch.yours": "이 마을의 코드:", "ch.started": "도전 시작: {what}", "ch.won": "성공!", "ch.lost": "이번엔 실패", "ch.msg.won": "도전 성공: {what}!", "ch.msg.lost": "도전 종료: {what}. 다시 하거나 다른 시드로 해 보세요.", "ch.p.lead": "선두 {pct}% · {of}년 중 {year}년 차", "ch.p.happy": "행복도 {n} (필요 60) · {of}년 중 {year}년 차", "ch.p.gini": "불평등 {g} (0.55 미만 유지) · {of}년 중 {year}년 차", "ch.p.prison": "{pct}% 수감 (5% 미만 유지) · {of}년 중 {year}년 차", "ch.million15.t": "15년 차까지 백만장자", "ch.million15.g": "15년 차가 끝나기 전에 마을의 누군가가 백만을 넘깁니다.", "ch.tenmillion30.t": "30년 차까지 큰 부자", "ch.tenmillion30.g": "30년 차가 끝나기 전에 누군가가 천만을 넘깁니다.", "ch.small.t": "작은 마을, 큰 꿈", "ch.small.g": "창립 주민은 40명뿐. 그래도 25년 차가 끝나기 전에 누군가 백만을 넘깁니다.", "ch.nogov.t": "정부 없는 50년", "ch.nogov.g": "마을 정부가 전혀 없습니다. 50년 뒤에도 마을이 만족하고(행복도 60 이상) 남아 있어야 합니다.", "ch.equal.t": "20년 뒤에도 평등", "ch.equal.g": "모두 같은 조건에서 시작합니다. 20년 뒤에도 불평등(지니계수)이 0.55 미만이어야 합니다.", "ch.lawless.t": "무법 마을의 질서", "ch.lawless.g": "범죄는 무법 수준. 20년 뒤 교도소에 있는 성인이 5% 미만이어야 합니다.", "guide.title": "첫걸음", "guide.follow": "주민 따라가기 (누군가를 클릭한 뒤 F)", "guide.people": "가장 부자인 사람 찾기 (사람 섹션)", "guide.report": "보고서 열기", "guide.festival": "마을 축제 보기"}); // challenges and first steps (Dec 2026)
 LES.I18n.add("ko", {"god.WINDFALL": "뜻밖의 횡재", "god.WINDFALL.tip": "마을 밖에서 이 사람에게 100,000(1년 차 화폐가치)의 횡재를 줍니다.", "god.RUIN": "파산", "god.RUIN.tip": "이 사람 현금의 절반이 마을 밖으로 사라집니다.", "god.CURE": "치료", "god.CURE.tip": "이 사람을 완전히 건강하게, 스트레스는 낮게 합니다.", "god.AFFLICT": "질병", "god.AFFLICT.tip": "이 사람이 중병에 걸립니다 (건강 40 감소).", "god.SPARK": "재능의 불꽃", "god.SPARK.tip": "이 사람이 없던 재능(음악, 미술, 연기, e스포츠)을 발견합니다.", "god.go": "실행", "god.queued": "다음 날이 시작될 때 {name}에게 일어납니다."}); // more God Mode actions (Dec 2026)
 LES.I18n.add("ko", {"ca.story": "내 캐스트의 지금까지 이야기", "ca.storyLine": "내 인물 {n}명 · 살아 있는 자녀와 손주 {desc}명 · 재산 합계 {worth}"}); // your cast's story (Dec 2026)
@@ -2418,7 +2379,13 @@ LES.I18n.add("ko", {"ca.face": "얼굴형", "ca.ear": "귀걸이", "ca.neck": "�
 LES.I18n.glossary("ko", {"Bob": "단발머리", "Pixie cut": "픽시 컷", "Undercut": "투블럭", "Quiff": "퀴프", "Messy hair": "헝클어진 머리", "Afro": "아프로", "Locs": "드레드록", "Half-up bun": "반묶음 머리", "Two bunches": "양갈래 머리", "Mohawk": "모히칸", "Bald": "대머리", "Half frames": "반무테 안경", "Cat-eye glasses": "캣아이 안경", "Sunglasses": "선글라스", "Long beard": "긴 수염", "Straw hat": "밀짚모자", "Bucket hat": "벙거지 모자", "Beret": "베레모", "Headband": "머리띠", "Flower in the hair": "머리 꽃 장식", "By chance": "무작위", "Oval face": "계란형", "Round face": "둥근형", "Square face": "각진형", "Heart-shaped face": "하트형", "Long face": "긴 얼굴형", "Ear studs": "스터드 귀걸이", "Hoop earrings": "링 귀걸이", "Drop earrings": "드롭 귀걸이", "Gold chain": "금목걸이", "Pearl necklace": "진주 목걸이", "Neck scarf": "목도리", "Bow tie": "나비넥타이", "Headphones": "헤드폰", "Freckles": "주근깨", "Beauty spot": "점", "Plaster": "반창고", "Rosy cheeks": "발그레한 볼"});
 LES.I18n.add("ko", {"su.tab.town": "마을", "su.tab.life": "돈과 범죄", "su.tab.people": "내 인물", "su.rules": "이 세계의 규칙", "su.size": "마을 크기", "su.size.n": "{n}명", "su.years": "{n}년"});
 LES.I18n.glossary("ko", {"Hamlet": "작은 마을", "Metro": "대도시"});
-LES.I18n.add("ko", {"su.intro": "낯선 사람들이 마을을 세웁니다. 누가 {goal}에 이르는지 지켜보거나 그중 한 사람의 삶을 살아 보세요.", "su.replace": "지금 세계는 새 세계로 바뀝니다.", "su.people.note": "내 인물도 다른 주민과 같은 규칙으로 살아갑니다.", "su.changes": "달라지는 설정", "su.goto": "확인: {what}", "su.fewer": "인원 줄이기", "su.more1": "인원 늘리기", "su.look": "만들어질 마을", "sv.range": "{min}부터 {max}까지의 숫자를 쓰세요.", "sv.whole": "정수를 쓰세요.", "sv.seed": "시드를 입력하거나 주사위를 굴리세요.", "sv.name": "1~40자로 쓰세요.", "sv.choice": "이 중에서 고르세요.", "sv.limit": "모든 마을을 합쳐 {n}명입니다. 한도는 1,500명입니다.", "sv.limitOff": "한도 없애기", "sv.order": "최솟값은 최댓값보다 작아야 합니다.", "sv.slow": "1,500명이 넘으면 게임이 느려집니다.", "sv.rich": "{name}: 처음부터 큰 부자라서 이 마을의 승리는 기록되지 않습니다.", "sv.small": "이 지도는 {n}명에게 너무 작아 집이 붐빕니다.", "sv.auto": "크기를 자동으로 고르기", "sh.townName": "선택 사항입니다. 마을 이름은 나중에 바꿀 수 있습니다.", "sh.founders": "인원에 맞춰 지도도 커집니다. 800명이 넘으면 게임이 조금 느려집니다.", "sh.goalRM": "시험한 마을에서는 40년 뒤 가장 부유한 사람이 약 {sym}{n}만을 가졌습니다.", "sh.fertility": "높으면 마을이 빠르게 커집니다.", "sh.tfr": "약 2.1이면 인구가 유지됩니다. 낮으면 줄고 높으면 늘어납니다.", "sh.safetyNet": "끔: 음식을 살 수 없는 사람은 죽을 수 있습니다.", "sh.inflMax": "10%를 넘으면 저축의 가치가 빠르게 떨어집니다.", "sh.goalMode": "1년 차 가치로 하면 난이도가 같습니다. 아니면 물가가 올라 점점 쉬워집니다.", "sh.migration": "일자리는 사람을 부르고 비싼 집세는 내보냅니다. 높으면 새 주민이 창립자보다 많아질 수 있습니다.", "sh.seasons": "방학, 날씨, 축제 일자리가 하루하루를 바꿉니다.", "sh.homeBuy": "안정된 직장과 계약금이 있으면 대출로 집을 살 수 있습니다.", "sh.ties": "주민들은 다투고 화해하며 자기편을 돕습니다.", "sh.talent": "음악, 미술, 연기, e스포츠를 연습합니다. 몇몇은 프로가 됩니다.", "sh.sport": "아이들이 운동을 시작해 훈련합니다. 몇몇은 프로가 됩니다.", "sh.founderAges": "모든 연령: 오늘날 이 나라처럼 가족, 아이, 노인이 함께 삽니다.", "sh.econModel": "보정됨: 사업체들이 마을 크기에 맞는 시장을 나눕니다.", "sh.scenery": "달리기, 소풍, 등산을 할 수 있고 가까운 집은 더 평온합니다.", "sh.climate": "홍수와 폭염이 서서히 늘어 50년 뒤에는 최대 두 배까지 잦아집니다.", "sh.towns": "마을들은 하나의 경제를 나누고 사람들도 오갑니다.", "sh.groupWealth": "공식 통계가 있는 나라는 그 수치를 씁니다. 집단 간 능력 차이는 없습니다."});
+LES.I18n.add("ko", {"su.intro": "낯선 사람들이 마을을 세웁니다. 누가 {goal}에 이르는지 지켜보거나 그중 한 사람의 삶을 살아 보세요.", "su.replace": "지금 세계는 새 세계로 바뀝니다.", "su.people.note": "내 인물도 다른 주민과 같은 규칙으로 살아갑니다.", "su.changes": "달라지는 설정", "su.goto": "확인: {what}", "su.fewer": "인원 줄이기", "su.more1": "인원 늘리기", "sv.range": "{min}부터 {max}까지의 숫자를 쓰세요.", "sv.whole": "정수를 쓰세요.", "sv.seed": "시드를 입력하거나 주사위를 굴리세요.", "sv.name": "1~40자로 쓰세요.", "sv.choice": "이 중에서 고르세요.", "sv.limit": "모든 마을을 합쳐 {n}명입니다. 한도는 1,500명입니다.", "sv.limitOff": "한도 없애기", "sv.order": "최솟값은 최댓값보다 작아야 합니다.", "sv.slow": "1,500명이 넘으면 게임이 느려집니다.", "sv.rich": "{name}: 처음부터 큰 부자라서 이 마을의 승리는 기록되지 않습니다.", "sv.small": "이 지도는 {n}명에게 너무 작아 집이 붐빕니다.", "sv.auto": "크기를 자동으로 고르기", "sh.townName": "선택 사항입니다. 마을 이름은 나중에 바꿀 수 있습니다.", "sh.founders": "인원에 맞춰 지도도 커집니다. 800명이 넘으면 게임이 조금 느려집니다.", "sh.goalRM": "시험한 마을에서는 40년 뒤 가장 부유한 사람이 약 {sym}{n}만을 가졌습니다.", "sh.fertility": "높으면 마을이 빠르게 커집니다.", "sh.tfr": "약 2.1이면 인구가 유지됩니다. 낮으면 줄고 높으면 늘어납니다.", "sh.safetyNet": "끔: 음식을 살 수 없는 사람은 죽을 수 있습니다.", "sh.inflMax": "10%를 넘으면 저축의 가치가 빠르게 떨어집니다.", "sh.goalMode": "1년 차 가치로 하면 난이도가 같습니다. 아니면 물가가 올라 점점 쉬워집니다.", "sh.migration": "일자리는 사람을 부르고 비싼 집세는 내보냅니다. 높으면 새 주민이 창립자보다 많아질 수 있습니다.", "sh.seasons": "방학, 날씨, 축제 일자리가 하루하루를 바꿉니다.", "sh.homeBuy": "안정된 직장과 계약금이 있으면 대출로 집을 살 수 있습니다.", "sh.ties": "주민들은 다투고 화해하며 자기편을 돕습니다.", "sh.talent": "음악, 미술, 연기, e스포츠를 연습합니다. 몇몇은 프로가 됩니다.", "sh.sport": "아이들이 운동을 시작해 훈련합니다. 몇몇은 프로가 됩니다.", "sh.founderAges": "모든 연령: 오늘날 이 나라처럼 가족, 아이, 노인이 함께 삽니다.", "sh.econModel": "보정됨: 사업체들이 마을 크기에 맞는 시장을 나눕니다.", "sh.scenery": "달리기, 소풍, 등산을 할 수 있고 가까운 집은 더 평온합니다.", "sh.climate": "홍수와 폭염이 서서히 늘어 50년 뒤에는 최대 두 배까지 잦아집니다.", "sh.towns": "마을들은 하나의 경제를 나누고 사람들도 오갑니다.", "sh.groupWealth": "공식 통계가 있는 나라는 그 수치를 씁니다. 집단 간 능력 차이는 없습니다."});
 LES.I18n.glossary("ko", {"County town": "현 소재지"});
-LES.I18n.add("ko", {"look.design": "디자인", "look.designNote": "게임 전체에 쓰이는 세 가지 모습입니다. 언제든지 바꿀 수 있습니다.", "look.t.heritage": "전통 가옥", "look.d.heritage": "상아색 판, 짙은 녹색과 황동, 낮의 빛", "look.t.evening": "저녁", "look.d.evening": "어두운 유리와 등불 빛"});
+LES.I18n.add("ko", {"look.design": "디자인", "look.designNote": "게임 전체에 쓰이는 세 가지 모습입니다. 언제든지 바꿀 수 있습니다.", "look.t.heritage": "전통 가옥", "look.d.heritage": "상아색 판, 짙은 녹색과 황동, 낮의 빛", "look.t.evening": "저녁", "look.d.evening": "어두운 유리와 등불 빛. 날짜와 섹션 버튼이 아래로 이동합니다"});
 LES.I18n.add("ko", {"rv.people": "{n}명", "rv.jobless": "실업률 {p}%", "rv.crime": "범죄 {n}건(10만 명당)", "rv.gangs": "갱단: {n}", "rv.chapters": "지부: {n}", "rv.ill": "환자 {n}명", "rv.open": "클릭하면 이 마을이 열립니다", "tw.find": "내 캐릭터를 지도에 표시", "tw.areas": "삶의 영역", "tw.prev": "이전 결정", "tw.next": "다음 결정", "tw.close": "이 패널 닫기", "tw.fanShow": "섹션 버튼 보이기", "tw.fanHide": "섹션 버튼 숨기기"});
+LES.I18n.add("ko", {"chart.none": "아직 데이터가 없습니다", "pn.lb.sub0": "{age}세 · {what}"}); // playtest report, Dec 23 2026
+LES.I18n.add("ko", {"so.wait": "첫 수치는 월말에 나옵니다."}); // playtest report, Dec 23 2026
+LES.I18n.add("ko", {"tour.3.touch": "나머지는 이 섹션들에 있습니다: 탭한 사람, 사람들, 마을, 뉴스.", "sec.help.sel.touch": "지도에서 마지막으로 탭한 사람이나 건물. 지도에서 사람을 탭하면 여기에 보입니다.", "pl.intro.touch": "지도 또는 아래 목록의 건물을 탭하면 소유자, 거주자, 근무자와 현재 방문자를 볼 수 있습니다. {name}을(를) 탭하면 주식시장이 열립니다.", "nw.lead.touch": "마을 신문: 이달의 주요 사건과 통계. 기사를 탭하면 해당 인물을 따라갑니다.", "ca.note.touch": "내 캐릭터는 다른 이주민과 마찬가지로 기차로 도착하며 순위표에 ★가 표시됩니다. 탭하면 인생을 따라갈 수 있습니다.", "pn.clickName.touch": "이름이나 지도에서 인물을 탭해 인생을 따라가세요.", "ui.mapHint.touch": "인물이나 건물을 탭 · 끌어서 이동 · 두 손가락으로 확대/축소", "ui.regionHint.touch": "마을을 탭해서 열기", "tour.1.touch": "여기가 당신의 마을입니다. 사람이나 건물을 탭하면 누구인지 볼 수 있어요. 끌어서 이동, 두 손가락으로 확대/축소.", "tour.2.touch": "여기서 재생하거나 멈추고, 화살표로 느리게 또는 빠르게 합니다.", "guide.follow.touch": "주민 따라가기 (누군가를 탭한 뒤 따라가기 버튼)", "pn.help2Html.touch": "지도에서 인물을 탭하거나 목록에서 선택하면 그 인생을 볼 수 있습니다. 둥근 버튼으로 섹션을 엽니다.", "speed.keyTip.touch": "{tip}", "pc.saved": "엽서를 저장했습니다: {file}"}); // playtest report, Dec 23 2026
+LES.I18n.add("ko", {"ui.mapFail": "이 마을의 지도를 불러오지 못했습니다. 연결을 확인하고 다시 시도하세요."}); // playtest report, Dec 23 2026
+LES.I18n.add("ko", {"rp.h1.days": "{town}: 첫 {n}일 보고서", "rp.k.pop2": "마을 인구 (시작 이후: 출생 {born}, 사망 {died}, 전입 {came}, 전출 {left})"}); // playtest report, Dec 23 2026
+LES.I18n.add("ko", {"sv.region": "시작 인구: {list} = {n}명. 두 번째 마을부터는 첫 마을보다 작습니다.", "sv.tiny": "이렇게 작은 마을에서는 몇 년 동안 출생이나 창업이 없을 수 있습니다. 40명 이상이 더 활기찹니다.", "sv.birth": "다음에 태어나는 아기로 시작합니다. 이렇게 작은 마을에서는 몇 년이 걸릴 수 있고, 60명 이상이면 더 빠릅니다.", "sv.goal": "시작부터 이 목표에 가까운 주민이 있어 며칠 만에 끝날 수 있습니다.", "cr.small": "지난 12개월 동안 {n}건이 기록되었습니다. 인구 {pop}명의 마을에서는 한 건만으로 10만 명당 연간 비율이 {step}만큼 바뀌므로 대략적인 참고로만 보세요.", "cr.over": "{n} 초과", "gv.debtNow": "마을의 빚은 {debt}로 1년 수입의 약 {pct}%입니다. 이자는 매달 약 {int}입니다.", "gv.debtFreeze": "빚 때문에 교사, 간호사, 경찰을 덜 채용합니다.", "gv.debtCuts": "빚이 1년 수입보다 많습니다. 의회가 서비스를 줄이거나 세금을 올리는 조치도 단계적으로 합니다."}); // playtest report, Dec 23 2026

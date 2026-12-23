@@ -41,7 +41,7 @@
       ${cur ? `<p class="note">${esc(T('ch.yours'))} <code>${esc(CH.code(w))}</code></p>` : ''}</div>
       <div class="modal-actions"><span class="spacer"></span><button class="ghost" data-close>${esc(T('yr.close'))}</button></div>`;
     $('modal').classList.remove('hidden');
-    const start = (id, seed) => { $('modal').classList.add('hidden'); if (app.newWorld(CH.config(id, seed))) { CH._seen = new WeakMap(); if (UI.toast) UI.toast(`🎯 ${esc(T('ch.started', { what: T(`ch.${id}.t`) }))}`, '', -1, true); } };
+    const start = (id, seed) => { $('modal').classList.add('hidden'); app.startWorld(CH.config(id, seed), () => { CH._seen = new WeakMap(); if (UI.toast) UI.toast(`🎯 ${esc(T('ch.started', { what: T(`ch.${id}.t`) }))}`, '', -1, true); }); };
     for (const b of card.querySelectorAll('[data-ch]')) b.onclick = () => start(b.dataset.ch);
     $('ch-go').onclick = () => { const c = CH.parse($('ch-code').value); if (c) start(c.id, c.seed); else $('ch-err').textContent = T('ch.badCode'); };
     card.querySelector('[data-close]').onclick = () => $('modal').classList.add('hidden');

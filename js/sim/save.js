@@ -72,7 +72,11 @@
     if (!data || data.app !== 'LES' || !Array.isArray(data.table)) throw bad('Not a Life Evolution Simulator save file.');
     if (Number(data.version) !== S.VERSION) throw bad(`This save comes from another version of the game (file version ${data.version}, this game reads ${S.VERSION}).`);
     if (!LES.Countries.get(data.country || LES.Countries.DEFAULT)) throw bad(`This save is from a country this version does not have (${data.country}).`);
+    const was = LES.Countries.active;
     LES.Countries.use(data.country || LES.Countries.DEFAULT); // content tables of the save's country
+    try { return S.rebuild(data); } catch (e) { if (was && LES.Countries.active !== was) LES.Countries.use(was); throw e; } // (a file that cannot be read changes nothing)
+  };
+  S.rebuild = function (data) {
     const ci = contentIndex(), K = classes(), T = data.table, out = new Array(T.length);
     const fns = [];
     // Pass 1: create empty shells, so references can point at them in any order.

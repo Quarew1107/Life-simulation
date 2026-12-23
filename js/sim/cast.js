@@ -200,6 +200,8 @@
   const mine = w => (Array.isArray(owner(w).castArrivals) ? owner(w).castArrivals : []).filter(a => a && typeof a === 'object' && (a.town || 0) === townOf(w));
   // Add a household during a run: they arrive now and are recorded in the settings.
   Cast.arrive = function (w, specs) {
+    specs = Cast.list(specs); // made safe like the founders, so a half-filled person cannot stop the town and a replay adds exactly the same people
+    if (!specs.length) return [];
     const o = owner(w);
     o.castArrivals = (o.castArrivals || []).concat([{ day: w.day, town: townOf(w), specs: JSON.parse(JSON.stringify(specs)) }]);
     w.castDone = mine(w).length;

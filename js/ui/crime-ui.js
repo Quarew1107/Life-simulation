@@ -26,25 +26,25 @@
     }
     const st = w.crime, k = CR.INTENSITY[w.cfg.crime], rates = CR.rates(w), h = w.history.filter(r => r.cr), last = h[h.length - 1];
     const xs = x => T('rp.yr', { n: Math.floor(x) + 1 });
-    const row = (label, sim, my) => `<tr><td>${t(label)}</td><td>${f0(sim)}</td><td class="muted">${f0(my * k)}${k !== 1 ? ` <span class="muted">(${f0(my)} ×${k})</span>` : ''}</td></tr>`;
+    const cap = v => (v > 10000 ? t('cr.over', { n: f0(10000) }) : f0(v)), row = (label, sim, my) => `<tr><td>${t(label)}</td><td>${cap(sim)}</td><td class="muted">${f0(my * k)}${k !== 1 ? ` <span class="muted">(${f0(my)} ×${k})</span>` : ''}</td></tr>`;
     const live = st.gangs.filter(g => g.alive);
     const prisoners = w.living.filter(p => p.alive && p.inst && p.inst.kind === 'prison'), inRehab = w.living.filter(p => p.alive && p.inst && p.inst.kind === 'rehab');
     const users = w.living.filter(p => p.alive && p.cr && p.cr.user).length;
     const vic = st.victimsByClass, vicTotal = Object.values(vic).reduce((a, b) => a + b, 0) || 1;
     el.innerHTML = `
       <div class="stat-grid">
-        ${((hm) => (hm ? `<div class="stat hl-${hm.band === 0 ? 'good' : hm.band === 1 ? 'mid' : 'bad'}"><div class="v">${esc(LES.Health.word(hm))}</div><div class="l">${esc(hm.num)} · ${t('cr.s.index', { country: G(LES.Countries.pack.name), ref: CR.REF.index })}${k !== 1 ? ` ×${k}` : ''}): ${f0(rates.index)}</div></div>` : `<div class="stat"><div class="v">${f0(rates.index)}</div><div class="l">${t('cr.s.index', { country: G(LES.Countries.pack.name), ref: CR.REF.index })}${k !== 1 ? ` ×${k}` : ''})</div></div>`))(LES.Health && LES.Health.measure(w).find(m => m.key === 'safety'))}
+        ${((hm) => (hm ? `<div class="stat hl-${hm.band === 0 ? 'good' : hm.band === 1 ? 'mid' : 'bad'}"><div class="v">${esc(LES.Health.word(hm))}</div><div class="l">${esc(hm.num)} · ${t('cr.s.index', { country: G(LES.Countries.pack.name), ref: CR.REF.index })}${k !== 1 ? ` ×${k}` : ''}): ${cap(rates.index)}</div></div>` : `<div class="stat"><div class="v">${cap(rates.index)}</div><div class="l">${t('cr.s.index', { country: G(LES.Countries.pack.name), ref: CR.REF.index })}${k !== 1 ? ` ×${k}` : ''})</div></div>`))(LES.Health && LES.Health.measure(w).find(m => m.key === 'safety'))}
         <div class="stat"><div class="v">${prisoners.length}</div><div class="l">${t('cr.s.prison', { n: inRehab.length })}</div></div>
         <div class="stat"><div class="v">${users}</div><div class="l">${t('cr.s.users')}</div></div>
         <div class="stat"><div class="v">${st.total.murder || 0}</div><div class="l">${t('cr.s.murders')}</div></div>
-        <div class="stat"><div class="v">${st.arrests ? Math.round(st.convictions / st.arrests * 100) : 0}%</div><div class="l">${t('cr.s.conv')}</div></div>
+        <div class="stat"><div class="v">${st.arrests ? `${Math.round(st.convictions / st.arrests * 100)}%` : '–'}</div><div class="l">${t('cr.s.conv')}</div></div>
         <div class="stat"><div class="v">${live.length}</div><div class="l">${t('cr.s.gangs')}</div></div>
       </div>
       <div class="card"><h3>${t('cr.rates')} <small class="muted">${t('cr.ratesSub', { v: G(w.cfg.crime) })}</small></h3>
         <table class="cmp"><tr><th></th><th>${t('cr.thisTown')}</th><th>${esc(G(LES.Countries.pack.name))}${k !== 1 ? ' ×' + k : ''}</th></tr>
           ${row('cr.r.index', rates.index, CR.REF.index)}${row('cr.r.property', rates.property, CR.REF.property)}${row('cr.r.violent', rates.violent, CR.REF.violent)}
           ${row('cr.r.murder', rates.murder, CR.REF.murder)}${row('cr.r.users', last ? last.cr.users : 0, CR.REF.users)}${row('cr.r.prison', last ? last.cr.prison : 0, CR.REF.prison)}</table>
-        <div class="note">${t('cr.ratesNote', { adj: G(LES.Countries.pack.adj) })}</div></div>
+        <div class="note">${w.counts.living < 20000 ? `${t('cr.small', { n: Math.round(rates.index * w.counts.living / 1e5), count: Math.round(rates.index * w.counts.living / 1e5), pop: w.counts.living, step: f0(1e5 / Math.max(1, w.counts.living)) })} ` : ''}${t('cr.ratesNote', { adj: G(LES.Countries.pack.adj) })}</div></div>
       <div class="card"><h3>${t('cr.overTime')} <small class="muted">${t('cr.per100k')}</small></h3><canvas class="chart" id="cr-rate"></canvas></div>
       ${policeCard(w, st)}
       <div class="card"><h3>${t('cr.prisonDrugs')}</h3><canvas class="chart" id="cr-pris"></canvas>

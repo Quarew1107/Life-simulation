@@ -31,6 +31,19 @@
     const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); LES.InkPortrait.draw(g, q.o, W, { mood, blink: opts && opts.blink }); c._por = { pid: p.id, expr: mood }; return true;
   };
 
+  // A small still face for a list, as an <img>. Kept until the person looks different (mood, five more years, death).
+  const small = new WeakMap(); let pad = null;
+  PT.img = function (w, p) {
+    if (typeof document === 'undefined' || !LES.InkPortrait) return '';
+    let m = small.get(w); if (!m) small.set(w, m = new Map());
+    const mood = PT.expression(w, p), key = `${mood}|${Math.floor(LES.P.age(w, p) / 5)}|${p.alive}|${p.custom ? JSON.stringify(p.look) : ''}`; let q = m.get(p.id);
+    if (!q || q.key !== key) {
+      pad = pad || document.createElement('canvas'); pad.width = 64; pad.height = 74; const g = pad.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0);
+      LES.InkPortrait.draw(g, LES.InkPortrait.of(w, p).o, 64, { mood }); m.set(p.id, q = { key, url: pad.toDataURL() }); if (m.size > 400) m.delete(m.keys().next().value);
+    }
+    return `<img class="face" src="${q.url}" alt="" width="32" height="37">`;
+  };
+
   // Now and then every portrait on screen blinks (only the face changes; nothing else is redrawn).
   let blinkTimer = 0;
   PT.startBlinking = function (getWorld) {

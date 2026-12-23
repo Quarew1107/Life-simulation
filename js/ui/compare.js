@@ -91,7 +91,7 @@
   CMP.run = function (w, onProgress, kind) {
     const K = LES.Countries;
     const guarded = fn => { const before = K.active; try { return fn(); } finally { if (K.active !== before) K.use(before); } };
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve, reject) => LES.TownMaps.ready(w.cfg, () => { // (a loaded town may be of a type whose map is not here yet)
       let b;
       try { b = guarded(() => new LES.World(CMP.config(w.cfg, kind))); } catch (e) { reject(e); return; }
       const end = w.day, slice = () => {
@@ -107,7 +107,7 @@
         if (s) resolve(s); else setTimeout(slice, 0);
       };
       setTimeout(slice, 0);
-    });
+    }));
   };
 
   // kind: which comparison (see CMP.targets); without one, the last one run for this world or the first option.
