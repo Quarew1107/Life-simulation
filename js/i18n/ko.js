@@ -885,7 +885,7 @@ LES.I18n.add('ko', {
   "speed.tip.4": "인생 플레이용 스토리 속도: 초당 5일, 80년의 인생에 약 2시간",
   "speed.tip.5": "초당 10일",
   "speed.tip.6": "초당 100일",
-  "speed.tip.7": "노트북이 허용하는 최대 속도",
+  "speed.tip.7": "기기가 허용하는 최대 속도",
   "fate.title": "운명: {name}",
   "fate.who": "{name}, {age}세, 거주지 {town}",
   "fate.partner": ", {other}의 연인",
@@ -2424,3 +2424,6 @@ LES.I18n.add("ko", {"look.design": "디자인", "look.designNote": "게임 전�
 LES.I18n.add("ko", {"rv.people": "{n}명", "rv.jobless": "실업률 {p}%", "rv.crime": "범죄 {n}건(10만 명당)", "rv.gangs": "갱단: {n}", "rv.chapters": "지부: {n}", "rv.ill": "환자 {n}명", "rv.open": "클릭하면 이 마을이 열립니다", "tw.find": "내 캐릭터를 지도에 표시", "tw.areas": "삶의 영역", "tw.prev": "이전 결정", "tw.next": "다음 결정", "tw.close": "이 패널 닫기", "tw.fanShow": "섹션 버튼 보이기", "tw.fanHide": "섹션 버튼 숨기기"});
 LES.I18n.add("ko", {"chart.none": "아직 데이터가 없습니다", "pn.lb.sub0": "{age}세 · {what}"}); // playtest report, Dec 23 2026
 LES.I18n.add("ko", {"so.wait": "첫 수치는 월말에 나옵니다."}); // playtest report, Dec 23 2026
+LES.I18n.add("ko", {"tour.3.touch": "나머지는 이 섹션들에 있습니다: 탭한 사람, 사람들, 마을, 뉴스.", "sec.help.sel.touch": "지도에서 마지막으로 탭한 사람이나 건물. 지도에서 사람을 탭하면 여기에 보입니다.", "pl.intro.touch": "지도 또는 아래 목록의 건물을 탭하면 소유자, 거주자, 근무자와 현재 방문자를 볼 수 있습니다. {name}을(를) 탭하면 주식시장이 열립니다.", "nw.lead.touch": "마을 신문: 이달의 주요 사건과 통계. 기사를 탭하면 해당 인물을 따라갑니다.", "ca.note.touch": "내 캐릭터는 다른 이주민과 마찬가지로 기차로 도착하며 순위표에 ★가 표시됩니다. 탭하면 인생을 따라갈 수 있습니다.", "pn.clickName.touch": "이름이나 지도에서 인물을 탭해 인생을 따라가세요.", "ui.mapHint.touch": "인물이나 건물을 탭 · 끌어서 이동 · 두 손가락으로 확대/축소", "ui.regionHint.touch": "마을을 탭해서 열기", "tour.1.touch": "여기가 당신의 마을입니다. 사람이나 건물을 탭하면 누구인지 볼 수 있어요. 끌어서 이동, 두 손가락으로 확대/축소.", "tour.2.touch": "여기서 재생하거나 멈추고, 화살표로 느리게 또는 빠르게 합니다.", "guide.follow.touch": "주민 따라가기 (누군가를 탭한 뒤 따라가기 버튼)", "pn.help2Html.touch": "지도에서 인물을 탭하거나 목록에서 선택하면 그 인생을 볼 수 있습니다. 둥근 버튼으로 섹션을 엽니다.", "speed.keyTip.touch": "{tip}", "pc.saved": "엽서를 저장했습니다: {file}"}); // playtest report, Dec 23 2026
+LES.I18n.add("ko", {"ui.mapFail": "이 마을의 지도를 불러오지 못했습니다. 연결을 확인하고 다시 시도하세요."}); // playtest report, Dec 23 2026
+LES.I18n.add("ko", {"rp.h1.days": "{town}: 첫 {n}일 보고서", "rp.k.pop2": "마을 인구 (시작 이후: 출생 {born}, 사망 {died}, 전입 {came}, 전출 {left})"}); // playtest report, Dec 23 2026

@@ -204,3 +204,43 @@ body:has(.pop:not(.hidden), #modal:not(.hidden), #report-overlay:not(.hidden)) #
 /* The race box: one name on a line */
 #app#app #goal .race-row { white-space: nowrap; } #app#app #goal .race-row > :first-child { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 #app#app :is(.lb-row, .feed-row):focus-visible { outline: 3px solid var(--rg); outline-offset: -3px; }
+/* Phones with a notch or a home bar: what stands at an edge moves in by the safe area (0 on every other screen) */
+:root { --sa-t: env(safe-area-inset-top, 0px); --sa-r: env(safe-area-inset-right, 0px); --sa-b: env(safe-area-inset-bottom, 0px); --sa-l: env(safe-area-inset-left, 0px); }
+#app#app#app #topbar { margin-bottom: var(--sa-b); margin-right: var(--sa-r); } #me { margin-bottom: var(--sa-b); margin-left: var(--sa-l); }
+html:not([data-design="evening"]) #app#app #tabs button { margin-bottom: var(--sa-b); margin-left: var(--sa-l); }
+#app#app #side-main { margin-bottom: var(--sa-b); margin-right: var(--sa-r); } #app#app .tb-left { margin-top: var(--sa-t); margin-left: var(--sa-l); }
+#app#app #goal, #map-hint { margin-left: var(--sa-l); } #map-tools > * { margin-top: var(--sa-t); margin-right: var(--sa-r); } #toasts { margin-left: var(--sa-l); }
+#map-wrap #minimap { margin-bottom: calc(4px + var(--sa-b)); } #app#app #caption { margin-bottom: var(--sa-b); }
+@media (max-width: 760px), (max-width: 1100px) and (orientation: portrait) {
+  html[data-design="evening"] #app#app#app #topbar { margin-top: var(--sa-t); margin-bottom: 0; } html[data-design="evening"] body #side#side#side { height: calc(68px + var(--sa-b)); padding-bottom: var(--sa-b); } html[data-design="evening"] #me { margin-bottom: 0; }
+  #map-wrap :is(.life-story, .life-planner) { margin-bottom: var(--sa-b); }
+}
+@media (max-width: 960px) { #modal .modal-card.su { padding-top: calc(8px + var(--sa-t)); padding-bottom: var(--sa-b); } }
+/* Fingers: everything to press is at least 44 px high or wide */
+@media (max-width: 760px), (max-width: 1100px) and (orientation: portrait), (hover: none) and (pointer: coarse) {
+  #app#app#app #topbar :is(#speed > button, .spd-step > button:not(.spd-now), #btn-menu) { min-width: 44px; width: 44px; height: 46px; }
+  #app #side-main .sheet-grip { min-height: 44px; margin: -14px 0 -8px; }
+  #app#app #goal .plink { display: inline-block; padding: 12px 0; margin: -12px 0; }
+  :is(#app#app .tab:not(#zz), #modal .modal-card:not(.su):not(.cast-card)) :is(.seg button, .chip, button.ghost, button.primary, #feed-filter button), #app#app :is(.subtabs button, #town-switch button, #sec-head button) { min-height: 44px; min-width: 44px; }
+  #app#app#app #play-badge { min-height: 44px; }
+}
+@media (max-width: 374px) { #app#app#app #topbar :is(#speed > button, .spd-step > button, #btn-menu) { min-width: 42px; width: 42px; } #app#app#app #topbar .spd-now { min-width: 68px; width: 68px; } }
+/* Pictures with their word under them (Report, Menu, View) */
+@media (min-width: 761px) and (orientation: landscape), (min-width: 1101px) {
+  #app#app #topbar :is(#btn-report, #btn-menu) { grid-template-rows: 24px auto; align-content: center; gap: 0; padding: 0 10px !important; } #btn-report span, #btn-menu span { display: block; font: 600 12px/1.1 var(--bf); white-space: nowrap; }
+  #app#app #map-tools #btn-view { display: grid; grid-template-rows: 22px auto; place-items: center; align-content: center; gap: 1px; height: 52px; padding: 2px 0; } #btn-view span { display: block; font: 600 12px/1.1 var(--bf); max-width: 46px; overflow: hidden; text-overflow: ellipsis; }
+  #map-tools .turn-wrap { margin-top: calc(5px + var(--sa-t)); }
+}
+/* Long dialogs: their buttons stay in view */
+#modal .modal-card:not(.su):not(.cast-card):not(.cr) .modal-actions { position: sticky; bottom: -8px; background: var(--pn); padding: 8px 0; z-index: 2; }
+/* Faces in the People list, with the colour of the person's money strategy as a small mark */
+.lb-row .who { position: relative; display: block; width: 32px; height: 37px; } .lb-row .who .face { display: block; border-radius: 4px; } .lb-row .who .dot { position: absolute; right: -3px; bottom: -2px; width: 12px; height: 12px; border: 1.5px solid var(--pn); }
+@media (max-width: 760px), (max-width: 1100px) and (orientation: portrait) { #app#app#app #topbar .spd-now { min-width: 76px; width: 76px; } }
+@media (max-width: 374px) { #app#app#app #topbar .spd-now { min-width: 68px; width: 68px; } }
+/* A phone on its side: the race box stands beside the date, clear of the section buttons */
+@media (max-height: 480px) and (orientation: landscape) { #app#app #goal { left: calc(284px + var(--sa-l)); top: 14px; width: 250px; margin: 0; } #app#app #goal :is(.race-rest, .race-legend, .race-yr) { display: none; } }
+/* The bar above the report, in the chosen look */
+#report-overlay { background: var(--pn2); } #report-overlay .report-bar { background: var(--pn); color: var(--tx); border-bottom: 1px solid var(--edge); padding: 8px 14px; gap: 8px; } #report-overlay .report-title { font: 600 17px/1.2 var(--hd) !important; color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+#report-overlay .report-bar button { min-height: 44px; padding: 6px 14px; font: 600 14px/1.15 var(--bf); color: var(--tx); background: none; border: 1px solid var(--edge) !important; border-radius: 2px !important; box-shadow: none !important; clip-path: none; white-space: nowrap; } #report-overlay .report-bar button:hover { background: var(--pn2); }
+#report-overlay .report-bar button.primary { background: var(--ac); color: var(--acx); } #report-overlay .report-bar button.primary:hover { background: var(--ach); } #report-overlay .report-bar button:focus-visible { outline: 3px solid var(--rg); outline-offset: 2px; }
+@media (max-width: 560px) { #report-overlay .report-bar { flex-wrap: wrap; } #report-overlay .report-title { flex: 1 0 100%; } #report-overlay .report-bar button { flex: 1 1 0; padding: 6px; } #report-overlay .report-bar .spacer { display: none; } }

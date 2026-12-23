@@ -854,7 +854,7 @@ LES.I18n.add('en', {
   'speed.tip.4': "Story pace for Play a Life: 5 days per second, an 80-year life in about 2 hours",
   'speed.tip.5': "10 days per second",
   'speed.tip.6': "100 days per second",
-  'speed.tip.7': "As fast as your laptop can go",
+  'speed.tip.7': "As fast as your device can go",
   'fate.title': "Fate: {name}",
   'fate.who': "{name}, aged {age}, lives in {town}",
   'fate.partner': ", partner of {other}",
@@ -2373,3 +2373,6 @@ LES.I18n.add("en", {"look.design": "Design", "look.designNote": "Three looks for
 LES.I18n.add("en", {"rv.people": "{n} people", "rv.jobless": "{p}% jobless", "rv.crime": "crime {n} per 100k", "rv.gangs": "gangs: {n}", "rv.chapters": "branches: {n}", "rv.ill": "{n} ill", "rv.open": "Click to open this town", "tw.find": "Show my character on the map", "tw.areas": "Areas of life", "tw.prev": "Previous decision", "tw.next": "Next decision", "tw.close": "Close this panel", "tw.fanShow": "Show the section buttons", "tw.fanHide": "Hide the section buttons"});
 LES.I18n.add("en", {"chart.none": "No data yet", "pn.lb.sub0": "{age} yrs · {what}"}); // playtest report, Dec 23 2026
 LES.I18n.add("en", {"so.wait": "The first figures come at the end of the month."}); // playtest report, Dec 23 2026
+LES.I18n.add("en", {"tour.3.touch": "Everything else is in these sections: the person you tapped, people, the town and the news.", "sec.help.sel.touch": "Whoever or whatever you last tapped on the map: a person or a building. Tap someone on the map to see them here.", "pl.intro.touch": "Tap any building on the map, or one below, to see who owns it, who lives or works there, and who is there right now. The {name} opens the stock market.", "nw.lead.touch": "The town paper: the month's biggest stories and numbers. Tap a story to follow the person in it.", "ca.note.touch": "Cast members arrive by train like any newcomer and are marked ★ on the leaderboards. Tap one to follow them.", "pn.clickName.touch": "Tap a name, or anyone on the map, to follow their life.", "ui.mapHint.touch": "Tap a person or building · drag to move · pinch to zoom", "ui.regionHint.touch": "Tap a town to open it", "tour.1.touch": "This is your town. Tap anyone or any building to see who they are. Drag to move around, pinch to zoom.", "tour.2.touch": "Play or pause here, and use the arrows to go slower or faster.", "guide.follow.touch": "Follow a resident (tap someone, then the follow button)", "pn.help2Html.touch": "Tap anyone on the map, or pick someone from a list, to see their life. The round button opens the sections.", "speed.keyTip.touch": "{tip}", "pc.saved": "Postcard saved: {file}"}); // playtest report, Dec 23 2026
+LES.I18n.add("en", {"ui.mapFail": "The map of this town could not be loaded. Check your connection and try again."}); // playtest report, Dec 23 2026
+LES.I18n.add("en", {"rp.h1.days": {"one": "{town}: report on the first day", "other": "{town}: report on the first {n} days"}, "rp.k.pop2": "people in town (since the start: {born} born, {died} died, {came} moved in, {left} moved away)"}); // playtest report, Dec 23 2026

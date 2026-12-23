@@ -885,7 +885,7 @@ LES.I18n.add('ja', {
   'speed.tip.4': "「人生をプレイ」用ストーリー速度：毎秒5日、80年間の人生を約2時間で体験",
   'speed.tip.5': "毎秒10日",
   'speed.tip.6': "毎秒100日",
-  'speed.tip.7': "PCの処理能力が許す最高速度",
+  'speed.tip.7': "端末の処理能力が許す最高速度",
   'fate.title': "運命：{name}",
   'fate.who': "{name}（{age}歳）は{town}に住んでいる",
   'fate.partner': "、{other}のパートナー",
@@ -2424,3 +2424,6 @@ LES.I18n.add("ja", {"look.design": "デザイン", "look.designNote": "ゲーム
 LES.I18n.add("ja", {"rv.people": "{n}人", "rv.jobless": "失業率 {p}%", "rv.crime": "犯罪 {n}件（10万人あたり）", "rv.gangs": "ギャング：{n}", "rv.chapters": "支部：{n}", "rv.ill": "感染者 {n}人", "rv.open": "クリックしてこの町を開く", "tw.find": "自分のキャラクターを地図に表示", "tw.areas": "生活の分野", "tw.prev": "前の決断", "tw.next": "次の決断", "tw.close": "このパネルを閉じる", "tw.fanShow": "セクションのボタンを表示", "tw.fanHide": "セクションのボタンを隠す"});
 LES.I18n.add("ja", {"chart.none": "まだデータがありません", "pn.lb.sub0": "{age}歳 · {what}"}); // playtest report, Dec 23 2026
 LES.I18n.add("ja", {"so.wait": "最初の数字は月末に出ます。"}); // playtest report, Dec 23 2026
+LES.I18n.add("ja", {"tour.3.touch": "ほかのものはこれらのセクションにあります：タップした人、人々、町、ニュース。", "sec.help.sel.touch": "地図で最後にタップした人や建物。地図上の人をタップするとここに表示されます。", "pl.intro.touch": "地図上または下の建物をタップすると、所有者、居住者、勤務者、現在いる人が確認できます。{name}を選ぶと株式市場が開きます。", "nw.lead.touch": "町の新聞です。今月の主なニュースと統計を掲載しています。記事をタップすると登場人物を追跡できます。", "ca.note.touch": "自作キャラクターもほかの新住民と同じく列車で到着し、ランキングに★で表示されます。タップすると追跡できます。", "pn.clickName.touch": "名前、または地図上の人物をタップすると人生を追跡できます。", "ui.mapHint.touch": "人物や建物をタップ · ドラッグで移動 · 2本指で拡大縮小", "ui.regionHint.touch": "町をタップすると町の画面に入ります", "tour.1.touch": "これがあなたの町です。人や建物をタップすると誰なのかがわかります。ドラッグで移動、2本指でズーム。", "tour.2.touch": "ここで再生・一時停止し、矢印で遅く・速くします。", "guide.follow.touch": "住民を追いかける（誰かをタップして追跡ボタン）", "pn.help2Html.touch": "地図上の人物をタップするか、一覧から選ぶと人生を見られます。丸いボタンで各セクションを開きます。", "speed.keyTip.touch": "{tip}", "pc.saved": "ポストカードを保存しました：{file}"}); // playtest report, Dec 23 2026
+LES.I18n.add("ja", {"ui.mapFail": "この町の地図を読み込めませんでした。接続を確認して、もう一度お試しください。"}); // playtest report, Dec 23 2026
+LES.I18n.add("ja", {"rp.h1.days": "{town}：最初の{n}日間のレポート", "rp.k.pop2": "町の人口（開始から：誕生{born}、死亡{died}、転入{came}、転出{left}）"}); // playtest report, Dec 23 2026

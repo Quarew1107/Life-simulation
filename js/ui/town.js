@@ -75,6 +75,7 @@
     const m = r.cv.getBoundingClientRect(), top = Math.max(0, tb.getBoundingClientRect().bottom - m.top), cover = m.bottom - main.getBoundingClientRect().top;
     return Object.assign(none, { t: Math.round(top), b: Math.round(Math.min(Math.max(0, cover), Math.max(0, m.height - top - 190))) });
   }
+  if (!phone() && innerWidth <= 900) body.classList.add('panel-off'); // (a small window: the panel would cover more than half of the town)
   UI.layout = function () {
     const W = innerWidth, H = innerHeight, set = (k, v) => root.style.setProperty(k, `${Math.round(v)}px`), box = el => el.getBoundingClientRect(), small = phone();
     const z = root.dataset.size === 'large' ? 1.14 : 1, open = !small && !body.classList.contains('panel-off'), date = box(document.querySelector('.tb-left')), bar = box($('topbar'));

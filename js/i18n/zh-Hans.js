@@ -854,7 +854,7 @@ LES.I18n.add('zh-Hans', {
   'speed.tip.4': "体验人生的故事节奏：每秒 5 天，80 年人生约 2 小时",
   'speed.tip.5': "每秒 10 天",
   'speed.tip.6': "每秒 100 天",
-  'speed.tip.7': "以你电脑的最快速度运行",
+  'speed.tip.7': "以设备能达到的最快速度",
   'fate.title': "命运：{name}",
   'fate.who': "{name}，{age} 岁，住在{town}",
   'fate.partner': "，是{other}的伴侣",
@@ -2375,3 +2375,6 @@ LES.I18n.add("zh-Hans", {"look.design": "设计", "look.designNote": "整个游�
 LES.I18n.add("zh-Hans", {"rv.people": "{n} 人", "rv.jobless": "失业率 {p}%", "rv.crime": "每 10 万人犯罪 {n} 起", "rv.gangs": "帮派：{n}", "rv.chapters": "分支：{n}", "rv.ill": "{n} 人患病", "rv.open": "点击打开这个城镇", "tw.find": "在地图上显示我的角色", "tw.areas": "生活的各个方面", "tw.prev": "上一个决定", "tw.next": "下一个决定", "tw.close": "关闭此面板", "tw.fanShow": "显示栏目按钮", "tw.fanHide": "隐藏栏目按钮"});
 LES.I18n.add("zh-Hans", {"chart.none": "暂无数据", "pn.lb.sub0": "{age} 岁 · {what}"}); // playtest report, Dec 23 2026
 LES.I18n.add("zh-Hans", {"so.wait": "首批数据将在月底公布。"}); // playtest report, Dec 23 2026
+LES.I18n.add("zh-Hans", {"tour.3.touch": "其他内容都在这些分区里：你点选的人、人物、小镇和新闻。", "sec.help.sel.touch": "你最近在地图上点选的人或建筑。在地图上点一个人，就能在这里看到他。", "pl.intro.touch": "点击地图上或下面的任何建筑，查看谁拥有它、谁住在或在那里工作、此刻谁在那里。{name} 可打开股票市场。", "nw.lead.touch": "小镇报纸：本月最大的新闻和数字。点击新闻可跟随其中的人物。", "ca.note.touch": "角色像其他新来者一样坐火车到达，在排行榜上标有 ★。点击即可跟随。", "pn.clickName.touch": "点击名字或地图上的任何人，跟随他们的人生。", "ui.mapHint.touch": "点按人物或建筑 · 拖动平移 · 双指缩放", "ui.regionHint.touch": "点按小镇即可打开", "tour.1.touch": "这是你的小镇。点按任何人或建筑，看看他们是谁。拖动可移动，双指可缩放。", "tour.2.touch": "在这里播放或暂停，用箭头调慢或调快。", "guide.follow.touch": "跟随一位居民（点按某人，再点跟随按钮）", "pn.help2Html.touch": "点按地图上的任何人，或从列表中选择，即可查看其人生。圆形按钮可打开各个栏目。", "speed.keyTip.touch": "{tip}", "pc.saved": "明信片已保存：{file}"}); // playtest report, Dec 23 2026
+LES.I18n.add("zh-Hans", {"ui.mapFail": "无法加载这座小镇的地图。请检查网络连接后再试。"}); // playtest report, Dec 23 2026
+LES.I18n.add("zh-Hans", {"rp.h1.days": "{town}：最初 {n} 天的报告", "rp.k.pop2": "镇上人口（开局至今：出生 {born}，去世 {died}，迁入 {came}，迁出 {left}）"}); // playtest report, Dec 23 2026
