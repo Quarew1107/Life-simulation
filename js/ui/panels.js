@@ -668,7 +668,7 @@
     if (UI.lbMode === 'marks' && LES.Spectator) { // bookmarks (spectator tools)
       LES.Spectator.sync(w);
       const ms = LES.Spectator.marks.filter(m => w.people[m.id]);
-      UI.keepRow($('lb-list'), ms.length ? UI.strategyLegend() + ms.map(m => { const p = w.people[m.id]; return `<div class="lb-row ${p.id === app.selected ? 'sel' : ''}" data-pid="${p.id}" role="button" tabindex="0"><span class="rank">🔖</span><span class="dot" style="background:${C.STRATEGY_COLORS[p.strategy]}"></span><span><div class="nm">${esc(P.name(p))}${m.family ? ` <span class="muted">${esc(T('pn.lb.plusFam'))}</span>` : ''}</div><div class="sub">${esc(T('pn.lb.marked', { age: Math.floor(P.age(w, p)), year: U.dayToDate(m.day).year }))}</div></span><span class="val">${p.alive ? (p.away ? esc(T('pn.lb.away')) : U.fmtMoney(p.nw)) : esc(T('pn.lb.died'))}</span></div>`; }).join('') : `<p class="note">${esc(T('pn.lb.noMarks'))}</p>`);
+      UI.keepRow($('lb-list'), ms.length ? UI.strategyLegend() + ms.map(m => { const p = w.people[m.id]; return `<div class="lb-row ${p.id === app.selected ? 'sel' : ''}" data-pid="${p.id}" role="button" tabindex="0"><span class="rank">🔖</span><span class="who">${LES.Portrait.img(w, p)}<span class="dot" style="background:${C.STRATEGY_COLORS[p.strategy]}"></span></span><span><div class="nm">${esc(P.name(p))}${m.family ? ` <span class="muted">${esc(T('pn.lb.plusFam'))}</span>` : ''}</div><div class="sub">${esc(T('pn.lb.marked', { age: Math.floor(P.age(w, p)), year: U.dayToDate(m.day).year }))}</div></span><span class="val">${p.alive ? (p.away ? esc(T('pn.lb.away')) : U.fmtMoney(p.nw)) : esc(T('pn.lb.died'))}</span></div>`; }).join('') : `<p class="note">${esc(T('pn.lb.noMarks'))}</p>`);
       return;
     }
     const q = $('search').value.trim().toLowerCase();
@@ -702,7 +702,7 @@
     UI.keepRow($('lb-list'), (list.length ? legend : '') + list.map((p, i) => `
       <div class="lb-row ${p.id === app.selected ? 'sel' : ''}" data-pid="${p.id}" role="button" tabindex="0">
         <span class="rank ${i < 3 && !q ? 'top' : ''}">${q ? '' : i + 1}</span>
-        <span class="dot" style="background:${C.STRATEGY_COLORS[p.strategy]}" title="${esc(G(C.STRATEGY_NAMES[p.strategy]))}"></span>
+        <span class="who">${LES.Portrait.img(w, p)}<span class="dot" style="background:${C.STRATEGY_COLORS[p.strategy]}" title="${esc(G(C.STRATEGY_NAMES[p.strategy]))}"></span></span>
         <span><div class="nm">${p.custom ? `<span class="pos" title="${esc(T('pn.lb.cast'))}">★</span> ` : ''}${esc(P.name(p))}${p.alive ? '' : ' <span class="muted">†</span>'}</div>
           <div class="sub">${esc(T(UI.mainSource(p) === '—' ? 'pn.lb.sub0' : 'pn.lb.sub', { age: Math.floor(P.age(w, p)), what: p.goal ? `${LES.Goals.DEFS[p.goal.id].icon} ${G(LES.Goals.DEFS[p.goal.id].name)}` : G(C.STRATEGY_NAMES[p.strategy]), via: UI.mainSource(p) }))}${p.gen ? ` · ${esc(T('pn.lb.gen', { gen: p.gen }))}` : ''}</div></span>
         <span class="val">${val(p)}</span>

@@ -217,7 +217,7 @@ canvas.chart { width: 100%; height: 150px; display: block; }
 canvas.chart.tall { height: 190px; }
 
 /* Leaderboard */
-.lb-row { display: grid; grid-template-columns: 26px 22px 1fr auto; gap: 8px; align-items: center; padding: 7px 8px; border-radius: 8px; cursor: pointer; }
+.lb-row { display: grid; grid-template-columns: 26px 34px 1fr auto; gap: 8px; align-items: center; padding: 7px 8px; border-radius: 8px; cursor: pointer; }
 .lb-row:hover { background: var(--panel-2); }
 .lb-row.sel { background: var(--gold-bg); }
 .lb-row .rank { font: 700 11px var(--pixel); color: var(--muted); text-align: right; }

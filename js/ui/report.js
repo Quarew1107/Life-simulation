@@ -439,6 +439,31 @@ ${cal ? `<tr><td>${T('rp.wk.outside')}</td><td>${st.vacOutside || 0}</td></tr>` 
   // The report in three parts: head (title and subtitle), tools (the file's own Download and Print
   // buttons) and body (everything else), plus the page title and style of the stand-alone file.
   // R.html joins them into the file; R.open shows head and body inside the app.
+  // The style of the report a player reads: the colours and letters of the chosen look (Heritage house, Evening or High contrast), only
+  // fonts that every computer has. It is written into the file, so a downloaded report looks the same and needs no connection.
+  function pageCss() {
+    const K = { heritage: ['#F3EEDF', '#26241D', '#5F5949', '#FAF7EE', '#C9BD9C', '#C0A062', '#1F5145', 'light'], evening: ['#0F1A1F', '#F3EDE0', '#B7C1BC', '#15242A', '#3E5058', '#EFBA62', '#F4C678', 'dark'], contrast: ['#000', '#FFF', '#E4E4E4', '#0B0B0B', '#FFF', '#FFE600', '#FFE600', 'dark'] };
+    const d = typeof document === 'undefined' ? {} : document.documentElement.dataset, id = d.theme === 'contrast' ? 'contrast' : d.design === 'evening' ? 'evening' : 'heritage', k = K[id], lang = LES.I18n.lang();
+    const body = { ja: "'Yu Gothic UI','Hiragino Sans','Segoe UI'", 'zh-Hans': "'Microsoft YaHei UI','PingFang SC'", ko: "'Malgun Gothic','Apple SD Gothic Neo'" }[lang] || "'Segoe UI',system-ui", head = lang === 'ja' ? "'Yu Mincho','Hiragino Mincho ProN',serif" : lang === 'en' || lang === 'es' ? (id === 'heritage' ? "'Sitka Heading',Constantia,Georgia,serif" : "'Segoe UI Variable Display','Segoe UI',system-ui,sans-serif") : `${body},sans-serif`;
+    const big = d.size === 'large' ? 17 : 15;
+    return `:root{--bg:${k[0]};--fg:${k[1]};--muted:${k[2]};--card:${k[3]};--line:${k[4]};--acc:${k[5]};--link:${k[6]};color-scheme:${k[7]}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:${big}px/1.6 ${body},sans-serif;overflow-wrap:break-word}
+main{max-width:1000px;margin:0 auto;padding:34px 20px 70px}
+h1,h2{font-family:${head};font-weight:600;text-wrap:balance}h1{font-size:30px;line-height:1.2;margin:0 0 6px}h2{font-size:21px;line-height:1.3;margin:38px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line);position:relative}h2::after{content:"";position:absolute;left:0;bottom:-2px;width:54px;height:3px;background:var(--acc)}
+.sub,.note{color:var(--muted)}.note{font-size:.9em}section{margin-top:8px}p{margin:8px 0;max-width:78ch}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:22px 0}
+.kpi,.card{background:var(--card);border:1px solid var(--line);padding:13px 15px;border-radius:3px}.card{overflow-x:auto}.kpi{border-top:3px solid var(--acc)}.kpi b{display:block;font:600 21px/1.25 ${head};font-variant-numeric:tabular-nums}.kpi span{color:var(--muted);font-size:13px;line-height:1.4;display:block;margin-top:3px}
+.why p{max-width:none;background:var(--card);border:1px solid var(--line);border-left:3px solid var(--link);border-radius:3px;padding:11px 15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+svg.chart{width:100%;height:auto;color:var(--fg)}${k[7] === 'dark' ? 'svg.chart [stroke="#555"]{stroke:#C9D2D6}svg.chart [fill="#555"]{fill:#C9D2D6}svg.chart [stroke="#3a86ff"]{stroke:#7DB2FF}svg.chart [fill="#3a86ff"]{fill:#7DB2FF}' : 'svg.chart [fill="#f4a261"]{fill:#A85A12}svg.chart [fill="#c9971c"]{fill:#86630A}svg.chart [fill="#2a9d8f"]{fill:#1C7268}svg.chart [fill="#e76f51"]{fill:#B4432A}'}
+section{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}td,th{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--muted);font-weight:600}
+ul{padding-left:20px}li{margin:3px 0}.bio ul{max-height:260px;overflow:auto}
+.disc{border:1px dashed var(--line);color:var(--muted);padding:11px 15px;border-radius:3px;margin-top:26px}
+.paper{background:#f4efe2;color:#1f1d1a;border-radius:3px;padding:12px 16px;font-family:Georgia,serif}.paper .note,.paper .muted{color:#5b554a}.paper-mast{display:flex;justify-content:space-between;gap:8px;border-bottom:3px double #1f1d1a;font-size:12px;margin-bottom:6px}.paper-mast b{font-size:18px;flex:1;text-align:center}.paper small{text-transform:uppercase;letter-spacing:.6px;font:700 11px system-ui;color:#8a2c1f}.paper-h{font:700 17px/1.3 Georgia,serif;margin:2px 0 6px}.paper-cols{display:grid;gap:6px 14px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));font-size:13px}
+button{font:600 14px/1.2 ${body},sans-serif;min-height:44px;padding:8px 16px;border-radius:3px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}button:hover{border-color:var(--link)}button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media print{:root{--bg:#fff;--fg:#111;--muted:#444;--card:#fff;--line:#bbb;color-scheme:light}button{display:none}main{max-width:none;padding:0}.card,.kpi,.paper{break-inside:avoid}.bio ul{max-height:none}}
+`;
+  }
   R.parts = function (w, prev, show) {
     const a = R.analyse(w, show), h = w.history, cfg = w.cfg;
     const yr = r => r.day / 365;
@@ -456,7 +481,7 @@ ${cal ? `<tr><td>${T('rp.wk.outside')}</td><td>${st.vacOutside || 0}</td></tr>` 
     const ap = LES.UI && LES.UI.app, cm = ap && ap.compare && ap.compare.seed === cfg.seed && ap.compare.day === w.day && LES.Compare ? ap.compare : null;
     const compareNormal = cm ? `<section><h2>${T('rp.pv.with', { label: esc(G(cm.label)) })}</h2>${LES.Compare.table(LES.Compare.summary(w), cm.base, cm.label)}</section>` : '';
     const title = T('rp.title', { town: esc(LES.townName(w)) });
-    const css = `:root{--bg:#f6f3ec;--fg:#1d232b;--muted:#5d6875;--card:#fff;--line:#e3ddd0;--acc:#b8862b;--pixel:Silkscreen,'Press Start 2P',monospace;color-scheme:light}
+    const css = show ? pageCss() : `:root{--bg:#f6f3ec;--fg:#1d232b;--muted:#5d6875;--card:#fff;--line:#e3ddd0;--acc:#b8862b;--pixel:Silkscreen,'Press Start 2P',monospace;color-scheme:light}
 @media (prefers-color-scheme:dark){:root{--bg:#0f141a;--fg:#e8edf2;--muted:#8c9aab;--card:#161d25;--line:#2a3542;--acc:#f2c14e;color-scheme:dark}}
 html.app{--bg:#0f141a;--fg:#e8edf2;--muted:#8c9aab;--card:#161d25;--line:#2a3542;--acc:#f2c14e;color-scheme:dark}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 Inter,system-ui,Segoe UI,sans-serif}
@@ -472,7 +497,7 @@ svg.chart{width:100%;height:auto;color:var(--fg)}table{border-collapse:collapse;
 button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
 @media print{button{display:none}}
 `;
-    const head = `<h1>${T('rp.h1', { town: esc(LES.townName(w)), years: a.years })}</h1>
+    const head = `<h1>${show && w.day < 365 ? T('rp.h1.days', { town: esc(LES.townName(w)), n: w.day, count: w.day }) : T('rp.h1', { town: esc(LES.townName(w)), years: a.years })}</h1>
 <div class="sub">${T('rp.sub', { seed: esc(cfg.seed), founders: cfg.founders, map: esc(G(LES.MAP_SIZES[w.mapSize].name)), date: esc(U.fmtDate(Math.max(0, w.lastDay))) })} ${T(w.ended ? 'rp.finished' : 'rp.inProgress')}</div>
 `;
     const tools = `<p><button onclick="(function(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([document.documentElement.outerHTML],{type:'text/html'}));a.download='les-report-${esc(cfg.seed).replace(/[^a-z0-9-]/gi, '_')}.html';a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},1000);})()">${T('rp.download')}</button> <button onclick="print()">${T('rp.print')}</button></p>`;
@@ -481,7 +506,7 @@ button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--li
 <div class="kpi"><b>${w.winner ? '🏆 ' + esc(P.name(w.people[w.winner.pid])) : T('rp.k.noWinner')}</b><span>${w.winner ? T('rp.k.reached', { amt: U.fmtMoney(w.goal), year: U.dayToDate(w.winner.day).year }) : T('rp.k.goal', { amt: U.fmtMoney(w.goal) })}</span></div>
 <div class="kpi"><b>${a.top[0] ? U.fmtMoney(a.top[0].peakReal) : '—'}</b><span>${T('rp.k.richest')}</span></div>
 <div class="kpi"><b>${U.fmtMoney(h[h.length - 1].median)}</b><span>${T('rp.k.median')}</span></div>
-<div class="kpi"><b>${h[h.length - 1].pop}</b><span>${T('rp.k.pop', { born: w.stats.births, died: w.stats.deaths })}</span></div>
+<div class="kpi"><b>${h[h.length - 1].pop}</b><span>${show ? T('rp.k.pop2', { born: w.stats.births, died: w.stats.deaths, came: w.stats.immigrants || 0, left: w.stats.emigrants || 0 }) : T('rp.k.pop', { born: w.stats.births, died: w.stats.deaths })}</span></div>
 <div class="kpi"><b>${w.stats.bizStarted} / ${w.stats.bizFailed}</b><span>${T('pn.st.biz')}</span></div>
 <div class="kpi"><b>×${w.price.toFixed(2)}</b><span>${T('rp.k.price')}</span></div>
 </div>
@@ -523,8 +548,8 @@ ${govSection(w)}
     const r = R.parts(w, prev, show);
     return `<!doctype html><html lang="${LES.I18n.lang()}"${inApp ? ' class="app"' : ''}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${r.title}</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
-<style>
+${show ? '' : `<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+`}<style>
 ${r.css}</style></head><body><main>
 ${r.head}${inApp ? '' : r.tools}${r.body}
 </main></body></html>`;
