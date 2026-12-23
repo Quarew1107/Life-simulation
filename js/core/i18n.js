@@ -148,14 +148,13 @@
       if (done) done(code);
     };
     if (code === 'en' || I.loaded(code) || typeof document === 'undefined') { finish(); return; }
-    const s = document.createElement('script');
-    s.src = `js/i18n/${code}.js`;
-    s.onload = () => { // then its sentence patterns, then the life moments' texts (js/i18n/<code>-moments.js)
-      const more = (src, next) => { const s2 = document.createElement('script'); s2.src = src; s2.onload = next; s2.onerror = next; document.head.appendChild(s2); };
-      more(`js/i18n/${code}-sentences.js`, () => more(`js/i18n/${code}-moments.js`, finish));
-    };
-    s.onerror = () => { code = I.DEFAULT; finish(); };
-    document.head.appendChild(s);
+    // The texts, the sentence patterns and the life moments' texts are fetched side by side (async = false: they still run in this order).
+    let failed = false;
+    const add = (src, ok, bad) => { const s = document.createElement('script'); s.src = src; s.async = false; s.onload = ok; s.onerror = bad; document.head.appendChild(s); };
+    const last = () => { if (failed) code = I.DEFAULT; finish(); };
+    add(`js/i18n/${code}.js`, null, () => { failed = true; });
+    add(`js/i18n/${code}-sentences.js`, null, null);
+    add(`js/i18n/${code}-moments.js`, last, last);
   };
   I.saved = () => { try { return localStorage.getItem('les-lang') || I.DEFAULT; } catch (e) { return I.DEFAULT; } };
 

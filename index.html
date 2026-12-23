@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Life Evolution Simulator</title>
+<title data-i18n="app.title">Life Evolution Simulator</title>
 <link rel="stylesheet" href="assets/fonts/fonts.css">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/skin.css">
@@ -14,7 +14,9 @@
 <link rel="stylesheet" href="css/town.css">
 <link rel="stylesheet" href="css/life.css">
 <link rel="stylesheet" href="css/character.css">
-<script>/* the saved Appearance (theme, text size, colour-blind colours) before the first paint: js/ui/shell.js */ try { const L = JSON.parse(localStorage.getItem('les-look') || '{}'), h = document.documentElement; if (L.theme === 'contrast') h.dataset.theme = 'contrast'; else if (L.design === 'evening') h.dataset.design = 'evening'; else h.dataset.theme = 'storybook'; if (L.size === 'large') h.dataset.size = 'large'; if (L.cb) h.dataset.cb = 'on'; } catch (e) { document.documentElement.dataset.theme = 'storybook'; /* private window */ }</script>
+<script>/* the saved Appearance (theme, text size, colour-blind colours) before the first paint: js/ui/shell.js */ try { const L = JSON.parse(localStorage.getItem('les-look') || '{}'), h = document.documentElement; if (L.theme === 'contrast') h.dataset.theme = 'contrast'; else if (L.design === 'evening') h.dataset.design = 'evening'; else h.dataset.theme = 'storybook'; if (L.size === 'large') h.dataset.size = 'large'; if (L.cb) h.dataset.cb = 'on'; } catch (e) { document.documentElement.dataset.theme = 'storybook'; /* private window */ }
+/* a saved language other than English: the page appears once its texts are here (no flash of English; 4 seconds at most) */ try { const l = localStorage.getItem('les-lang'), h = document.documentElement; if (l && l !== 'en') { h.dataset.wait = '1'; setTimeout(() => delete h.dataset.wait, 4000); } } catch (e) { /* private window */ }</script>
+<style>html[data-wait] body { visibility: hidden; } html[data-wait] { background: #C6C4B5; } html[data-wait][data-design="evening"], html[data-wait][data-theme="contrast"] { background: #0F1A1F; }</style>
 </head>
 <body>
 <div id="app">
@@ -46,7 +48,7 @@
     <div class="tb-right">
       <button id="btn-report" class="ghost" data-icon="chart" title="Open the simulation report in a new tab" data-i18n-title="ui.report.tip" data-i18n-aria="ui.report"><span data-i18n="ui.report">Report</span></button>
       <div class="menu-wrap" id="menu-wrap">
-        <button id="btn-menu" class="ghost" type="button" data-icon="menu" aria-haspopup="true" aria-expanded="false" aria-controls="menu-pop"><span data-i18n="menu.open">Menu</span></button>
+        <button id="btn-menu" class="ghost" type="button" data-i18n-aria="menu.open" data-icon="menu" aria-haspopup="true" aria-expanded="false" aria-controls="menu-pop"><span data-i18n="menu.open">Menu</span></button>
         <div id="menu-pop" class="pop hidden" role="menu">
           <button id="btn-new" class="menu-item primary-item" role="menuitem" type="button" title="Create a new world" data-i18n-title="ui.new.tip"><span data-i18n="menu.new">New world</span></button>
           <button id="btn-save" class="menu-item" role="menuitem" type="button" title="Save this world to a file (load it from the New world screen)" data-i18n-title="ui.save.tip"><span data-i18n="menu.save">Save this world</span></button>
@@ -76,7 +78,7 @@
       <canvas id="map" tabindex="0" aria-label="Town map. Click a person to inspect them." data-i18n-aria="ui.map.aria" title="Arrow keys move the map, + and - zoom, 0 fits the town" data-i18n-title="ui.map.keys"></canvas>
       <div id="map-tools">
         <div class="view-wrap">
-          <button id="btn-view" class="map-btn" type="button" data-icon="map" aria-haspopup="true" aria-expanded="false"><span data-i18n="view.open">View</span></button>
+          <button id="btn-view" class="map-btn" type="button" data-i18n-aria="view.open" data-i18n-title="view.open" data-icon="map" aria-haspopup="true" aria-expanded="false"><span data-i18n="view.open">View</span></button>
           <div id="view-pop" class="pop hidden">
             <label class="menu-row"><span data-i18n="view.overlay">Map colours</span><select id="overlay" title="Map overlay" aria-label="Map overlay" data-i18n-title="ui.overlay" data-i18n-aria="ui.overlay"></select></label>
             <button data-z="director" id="btn-director" class="menu-item toggle" type="button" title="Director mode: the camera jumps to the most interesting moments" data-i18n-title="ui.director.tip"><span data-i18n="view.director">Camera follows the action</span></button>

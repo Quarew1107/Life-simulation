@@ -80,9 +80,7 @@ def rewrite(f, pairs):
 s = open(os.path.join(DIST, 'index.html'), encoding='utf-8', newline='').read()
 s = re.sub(r'(<script src="|<link rel="stylesheet" href=")([^"]+)"', lambda m: f'{m.group(1)}{m.group(2)}?v={version}"', s)
 open(os.path.join(DIST, 'index.html'), 'w', encoding='utf-8', newline='').write(s)
-rewrite('js/core/i18n.js', [("s.src = `js/i18n/${code}.js`;", f"s.src = `js/i18n/${{code}}.js?v={version}`;"),
-                            ("more(`js/i18n/${code}-sentences.js`, () => more(`js/i18n/${code}-moments.js`, finish));",
-                             f"more(`js/i18n/${{code}}-sentences.js?v={version}`, () => more(`js/i18n/${{code}}-moments.js?v={version}`, finish));")])
+rewrite('js/core/i18n.js', [(f"add(`js/i18n/${{code}}{x}.js`,", f"add(`js/i18n/${{code}}{x}.js?v={version}`,") for x in ('', '-sentences', '-moments')])
 fc = open(os.path.join(DIST, 'assets/fonts/fonts.css'), encoding='utf-8').read()
 open(os.path.join(DIST, 'assets/fonts/fonts.css'), 'w', encoding='utf-8').write(re.sub(r"url\(([^)]+\.woff2)\)", lambda m: f'url({m.group(1)}?v={version})', fc))
 
