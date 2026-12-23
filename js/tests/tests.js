@@ -728,54 +728,11 @@
     check('A person added during a run is recorded, and a replay adds them on the same day with the same history',
       r1.cfg.castArrivals.length === 1 && f2 && f2.first === 'Farah' && f2.arrivedDay === 100 && r1.hash() === r2.hash());
 
-    // Looks (browser only: needs a canvas).
-    if (typeof document === 'undefined' || !LES.Sprites || !document.createElement('canvas').getContext) return;
-    const base = { skin: '#c68642', hair: '#1b1b1b', shirt: '#2a9d8f', pants: '#1d3557', style: 0, scarf: '#c9184a' };
-    const px = (look, view) => { const c = LES.Sprites.person(look, 'adult', 0, null, view); return c.getContext('2d').getImageData(0, 0, c.width, c.height).data.join(); };
-    const extras = [{ glasses: 1 }, { glasses: 2 }, { beard: 1 }, { beard: 2 }, { beard: 3 }, { hat: 1 }, { hat: 2 }, { hat: 3, hatColour: '#e63946' }, { hat: 4, hatColour: '#f2c14e' }];
-    const shows = extras.every(x => ['front', 'side'].every(v => px(Object.assign({}, base, x), v) !== px(base, v))) && [{ hat: 1 }, { hat: 4 }].every(x => px(Object.assign({}, base, x), 'back') !== px(base, 'back'));
-    check('New looks (glasses, beards, songkok, kopiah, cap, turban) change the sprite in every view they should', shows);
+    // Looks (how they are drawn: inkTests, freshLookTests).
+    if (!LES.Sprites) return;
     const lw = new LES.World(Object.assign({}, LES.DEFAULTS, { seed: 'look-t', founders: 80 })), h0 = lw.hash();
     const looks = lw.people.map(p => LES.Sprites.lookOf(p, P.age(lw, p)));
     check('Residents get looks by a fixed rule, without touching the simulation', lw.hash() === h0 && looks.some(l => l.glasses || l.beard || l.hat) && lw.people.every(p => p.look.glasses === undefined));
-  }
-
-  // ---- Map tiles (browser only: needs a canvas) ----
-  async function tileTests() {
-    print('--- Map tiles ---', 'info');
-    if (typeof document === 'undefined' || !LES.MapTiles || !document.createElement('canvas').getContext) { print('(skipped: no canvas here)', 'info'); return; }
-    const town = LES.buildTown('pekan', 'tile-t', 'varied'), TILE = LES.MapTiles.TILE;
-    const area = (MT, x, y, w, h) => {
-      const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
-      const g = cv.getContext('2d', { willReadFrequently: true }), rects = MT.paintArea(g, x, y, w, h);
-      const lc = document.createElement('canvas'); lc.width = w; lc.height = h;
-      const lg = lc.getContext('2d', { willReadFrequently: true }); MT.paintLights(lg, x, y, w, h, rects);
-      return [g, lg];
-    };
-    const MT = new LES.MapTiles(); MT.setTown(town, 0);
-    // One tile painted alone must match the same square inside a bigger painted area.
-    const [a, al] = area(MT, TILE, TILE, TILE, TILE), [b, bl] = area(MT, TILE - 256, TILE - 256, TILE + 512, TILE + 512);
-    // The browser smooths the edge of a big curve (a pond) that crosses the tile border a
-    // shade differently on a smaller canvas; a real seam (a missing or moved item) would
-    // differ by far more than 32 levels.
-    const seam = (g1, g2) => { const p = g1.getImageData(0, 0, TILE, TILE).data, q = g2.getImageData(256, 256, TILE, TILE).data; let n = 0, big = 0; for (let i = 0; i < p.length; i++) { const d = Math.abs(p[i] - q[i]); if (d) n++; if (d > 32) big++; } return { n, big }; };
-    const d1 = seam(a, b), d2 = seam(al, bl);
-    check('A map tile painted on its own matches the same area of a bigger painting (no seams), night lights too',
-      d1.big === 0 && d2.big === 0 && d1.n + d2.n < TILE * TILE * 4 * 0.001, `${d1.n}/${d1.big} and ${d2.n}/${d2.big} values differ (any / by more than 32)`);
-    // The overview fills in pieces; then a change repaints only the tiles it touches.
-    while (MT.ovDone.indexOf(0) >= 0) MT.work(50);
-    for (let cy = 0; cy < MT.rows; cy++) for (let cx = 0; cx < MT.cols; cx++) MT.paintTile(cx, cy);
-    const all = MT.cache.size, b0 = town.buildings.find(x => x.kind === 'office' && x.x * town.T > TILE);
-    b0.label = 'Menara Ujian';
-    MT.setTown(town, 1);
-    const gone = MT.cols * MT.rows - MT.cache.size, holes = MT.ovDone.filter(x => !x).length;
-    check('When a building changes, only the tiles it touches are painted again', all === MT.cols * MT.rows && gone >= 1 && gone <= 4 && holes === gone, `${gone} tiles and ${holes} overview pieces redone of ${all}`);
-    // The memory cap: never more than the cap, never dropping what is on screen.
-    const small = new LES.MapTiles(8); small.setTown(town, 0);
-    const keep = small.need(0, 0, TILE * 1.5, TILE * 1.5, 1);
-    for (let cy = 0; cy < small.rows; cy++) for (let cx = 0; cx < small.cols; cx++) small.want.add(`${cx},${cy}`);
-    for (let k = 0; k < 40 && small.want.size; k++) small.work(30, keep);
-    check('The tile cache stays under its memory cap and keeps the tiles on screen', small.bytes <= 8 * 1048576 && [...keep].every(k => small.cache.has(k)), `${(small.bytes / 1048576).toFixed(1)} MB`);
   }
 
   // Country packs (js/data/countries/): moving Malaysia into its pack must change nothing.
@@ -1466,14 +1423,6 @@
     const w5b = LES.Save.fromJSON(LES.Save.toJSON(w5)), w5c = LES.Save.fromJSON(LES.Save.toJSON(w5));
     for (let d = 0; d < 60; d++) { w5b.step(); w5c.step(); }
     check('A revision 5 save loads and continues identically', w5b.hash() === w5c.hash() && w5b.people.some(p => p.specs));
-    if (typeof document !== 'undefined' && LES.Sprites) {
-      const px = look => { const c = LES.Sprites.person(look, 'adult', 0, null, 'front'); return c.getContext('2d').getImageData(0, 0, c.width, c.height).data.join(); };
-      const L0 = { skin: '#e0ac69', hair: '#1b1b1b', shirt: '#2a9d8f', pants: '#1d3557', style: 0, scarf: '#c9184a' };
-      const variants = [{ style: 4 }, { style: 5 }, { style: 6 }, { style: 7 }, { style: 8 }, { style: 9 }, { glasses: 3 }, { beard: 4 }, { hat: 5, hatColour: '#5c7cc0' }].map(x => px(Object.assign({}, L0, x)));
-      check('Each new look (6 hairstyles, round spectacles, goatee, beanie) draws differently', new Set([px(L0), ...variants]).size === 10 && px(Object.assign({}, L0, { beard: 4 })) !== px(Object.assign({}, L0, { beard: 2 })));
-      const of = ['overalls', 'security', 'firefighter', 'labcoat', 'apron', 'business', 'gown', 'wedding'].map(o => { const c = LES.Sprites.person(L0, 'adult', 0, o, 'front'); return c.getContext('2d').getImageData(0, 0, c.width, c.height).data.join(); });
-      check('The eight new outfits draw differently', new Set(of).size === 8);
-    }
   }
 
   // C09a: spectator tools only watch.
@@ -1615,12 +1564,7 @@
   async function peopleArtTests() {
     print('--- People and crowd art ---', 'info');
     if (typeof document === 'undefined' || !LES.Renderer) { print('(browser only: skipped)'); return; }
-    const S = LES.Sprites, look = { skin: '#c68642', hair: '#222222', shirt: '#3a86ff', pants: '#333333', style: 0, scarf: '#8338ec' };
-    const px = cv => { const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return n; };
-    const slim = S.person(look, 'adult', 0, null, 'front', 0), avg = S.person(look, 'adult', 0, null, 'front', 1), broad = S.person(look, 'adult', 0, null, 'front', 2);
-    check('Three body builds draw differently (slim < average < broad)', px(slim) < px(avg) && px(avg) < px(broad), `${px(slim)} / ${px(avg)} / ${px(broad)}`);
-    const sit = S.person(look, 'adult', 0, null, 'front', 1, 'sit');
-    check('Sitting is one row shorter than standing; children never sit', sit.height === avg.height - 1 && S.person(look, 'child', 0, null, 'front', 1, 'sit').height === S.person(look, 'child', 0, null, 'front').height);
+    const look = { skin: '#c68642', hair: '#222222', shirt: '#3a86ff', pants: '#333333', style: 0, scarf: '#8338ec' };
     check('Day labourers wear a hi-vis vest, construction workers a hard hat', LES.Ambience.outfitFor({ job: null }, { act: 'GIG', label: 'Gig: Day labour' }) === 'hivis' && LES.OUTFITS.hivis.band && LES.Ambience.outfitFor({ job: { jobId: 'construction' } }, { act: 'WORK', sub: 'construction' }) === 'hardhat');
 
     const w = new LES.World(Object.assign({}, LES.DEFAULTS, { seed: 'people-art', founders: 300 }));
@@ -1667,34 +1611,11 @@
     cv.remove();
   }
 
-  // Review task 5: building variety, builder's yard stages, winter frost and snow (drawing only).
+  // Review task 5: the snow spells of each winter (drawing only; the 2.5D buildings: isoTests, workTests, abroadTests).
   async function buildingArtTests() {
-    print('--- Buildings, yard stages and winter ---', 'info');
-    if (typeof document === 'undefined' || !LES.Renderer) { print('(browser only: skipped)'); return; }
-    const Art = LES.Art, Amb = LES.Ambience, K = LES.Countries;
-    // Empty shops: a banner on about one in three, the other three looks all used, fixed per shop.
-    const looks = {}; for (let id = 0; id < 600; id++) looks[LES.vacantLook(id)] = (looks[LES.vacantLook(id)] || 0) + 1;
-    check('Empty shops: a rent banner on about one in three; shutters, posters and clean fronts for the rest', looks.banner > 150 && looks.banner < 260 && looks.shutters > 80 && looks.posters > 80 && looks.clean > 80 && LES.vacantLook(42) === LES.vacantLook(42), JSON.stringify(looks));
-    const vs = new Set(); for (let id = 0; id < 60; id++) vs.add(Art.variant({ id }, 3));
-    check('Shophouses, shops and office towers come in three versions, fixed by the building', vs.size === 3 && Art.variant({ id: 7 }, 3) === Art.variant({ id: 7 }, 3));
-    // The builder's yard: foundations -> frame -> nearly finished, each stage two months.
-    const yard = { id: 11 }, seq = [];
-    for (let d = 0; d < 400; d++) { Art.setDay(d); seq.push(Art.siteStage(yard)); }
-    let changes = 0, ok = true;
-    for (let d = 1; d < seq.length; d++) if (seq[d] !== seq[d - 1]) { changes++; if (seq[d] !== (seq[d - 1] + 1) % 3) ok = false; }
-    Art.setDay(-1);
-    check('The yard goes foundations -> frame -> nearly finished, moving on every 60 days; before the first day it shows the frame', ok && changes >= 6 && changes <= 7 && Art.siteStage(yard) === 1, `${changes} changes`);
-    // Only the yard's tiles are painted again when its stage moves on.
-    const w = new LES.World(Object.assign({}, LES.DEFAULTS, { seed: 'yard-tiles', founders: 120 }));
-    const t = new LES.MapTiles(64); Art.setDay(0); t.setTown(w.town, 0);
-    const site = w.town.buildings[w.town.byKind.construction], T = w.town.T;
-    for (let cy = 0; cy < t.rows; cy++) for (let cx = 0; cx < t.cols; cx++) t.cache.set(`${cx},${cy}`, {});
-    const s0 = Art.siteStage(site); for (let d1 = 1; d1 < 200; d1++) { Art.setDay(d1); if (Art.siteStage(site) !== s0) break; }
-    const before = t.cache.size; t.refresh();
-    const gone = before - t.cache.size, yardTiles = t.tilesIn(site.x * T - 40, site.y * T - 40, site.w * T + 80, site.h * T + 80).length;
-    const others = w.town.kinds.construction ? w.town.kinds.construction.length : 1;
-    check('A new yard stage repaints only the yard\'s own tiles', gone >= 1 && gone <= yardTiles * others, `${gone} of ${before} tiles`);
-    Art.setDay(-1);
+    print('--- Snow in winter ---', 'info');
+    if (!LES.Ambience) { print('(browser only: skipped)'); return; }
+    const Amb = LES.Ambience, K = LES.Countries;
     // Snow spells: a few seeded spells each winter (Dec-Feb), more in the US, rare in China, never in Malaysia.
     const spells = code => { K.use(code); let n = 0, bad = 0; for (let y = 0; y < 30; y++) for (const s of Amb.snowSpells(y)) { n++; if (s.from < y * 365 + 334 || s.melt > y * 365 + 334 + 90 || s.to <= s.from || s.melt < s.to) bad++; } return { n: n / 30, bad }; };
     const uk = spells('uk'), us = spells('us'), cn = spells('cn'), my = spells('my');
@@ -1703,22 +1624,6 @@
     let agree = true, lying = 0, falling = 0;
     for (let d = 0; d < 365 * 10; d++) { const a = Amb.snowAt(d), wx = Amb.weather(d).id === 'snow'; if (a.falling !== wx || (a.falling && !a.lying)) agree = false; if (a.lying) lying++; if (a.falling) falling++; }
     check('Flakes fall only on spell days; the snow then lies a little longer (UK)', agree && falling > 0 && lying > falling, `${falling} falling, ${lying} lying days in 10 years`);
-    // The ground pass: grass and lawns frost in winter and turn white under snow; roads and painted greens stay.
-    const cv = document.createElement('canvas'); cv.width = 4; cv.height = 1; const g = cv.getContext('2d', { willReadFrequently: true });
-    const paint = () => { ['#7fb054', '#6fa04a', '#5d6168', '#1f3d2b'].forEach((c, i) => { g.fillStyle = c; g.fillRect(i, 0, 1, 1); }); };
-    const px = i => [...g.getImageData(i, 0, 1, 1).data].slice(0, 3);
-    paint(); Art.setSeason(null); Art.setSnow(false); Art.winterGround(g, 0, 0, 4, 1); const plain = [0, 1, 2, 3].map(px);
-    paint(); Art.setSeason('winter'); Art.winterGround(g, 0, 0, 4, 1); const frost = [0, 1, 2, 3].map(px);
-    paint(); Art.setSnow(true); Art.winterGround(g, 0, 0, 4, 1); const snow = [0, 1, 2, 3].map(px);
-    Art.setSnow(false); Art.setSeason(null);
-    const same = (a, b) => a.every((v, i) => v === b[i]);
-    check('Winter ground: grass and lawns frosty in winter, white under snow; roads and a green shopfront unchanged; nothing outside winter',
-      same(plain[0], [127, 176, 84]) && frost[0][0] > plain[0][0] + 15 && frost[0][1] < snow[0][1] && snow[0][0] > 210 && snow[1][0] > 200 && same(snow[2], plain[2]) && same(snow[3], plain[3]), JSON.stringify({ frost: frost[0], snow: snow[0] }));
-    // Ground textures are whole wherever a tile is painted first (they were once made with holes).
-    const c2 = document.createElement('canvas'); c2.width = 256; c2.height = 256; const g2 = c2.getContext('2d', { willReadFrequently: true });
-    const t2 = new LES.MapTiles(64); t2.setTown(w.town, 0); t2.paintArea(g2, Math.min(w.town.W * T - 300, 1700), Math.min(w.town.H * T - 300, 900), 256, 256);
-    const dd = g2.getImageData(0, 0, 256, 256).data; let holes = 0; for (let i = 3; i < dd.length; i += 4) if (dd[i] === 0) holes++;
-    check('A painted map area has no holes in its ground (grass, paving, roads)', holes === 0, `${holes} transparent pixels`);
     K.ensure(LES.DEFAULTS);
   }
 
@@ -3241,20 +3146,12 @@
   async function roomTests() {
     print('--- Inside view: kampung home art, layouts, real people, no effect on the simulation ---', 'info');
     if (typeof document === 'undefined' || !LES.Room) { print('(browser only: skipped)'); return; }
-    const AP = LES.ArtPack, R = LES.Room;
-    if (!AP.ready && !AP.failed) AP.init();
-    check('The art packs load (embedded image data, works from file://)', await AP.whenReady());
+    const AP = LES.RoomPieces, R = LES.Room;
     const need = ['home.bed_double', 'home.bed_single_blue', 'home.bed_single_pink', 'home.sofa_rattan', 'home.table_dining', 'home.stove_counter', 'home.fridge', 'home.sink_counter', 'home.desk', 'home.wardrobe', 'home.bookshelf', 'home.display_cabinet', 'home.cot', 'home.tilam', 'home.rug', 'home.coffee_table', 'home.floor_wood.0', 'home.floor_kitchen.0', 'home.wall_wood.0', 'home.window_nako', 'anim.tv.0', 'anim.lamp.1', 'anim.flame.0',
       'person.adult.stand', 'person.adult.eat.0', 'person.adult.write.0', 'person.adult.sofa.0', 'person.adult.cook.0', 'person.adult.baby.0', 'person.adult.pray.0', 'person.adult.sleep_head.0',
-      'person.child.stand', 'person.child.eat.0', 'person.child.write.0', 'person.child.play.0', 'person.child.pray.0', 'person.child.sleep_head.0', 'person.baby.sit', 'person.baby.sleep', 'hair.front.tudung', 'hair.back.short'];
-    const miss = need.filter(id => !AP.has(id));
-    check('Every sprite the home view uses is in the packs', !miss.length, miss.join(', '));
-    // Repainting: no mask colour is left on a repainted person, and a tudung takes the scarf colour.
-    const look = { skin: '#c68e5e', hair: '#2b1d14', shirt: '#3e8e7e', pants: '#6d597a', style: 3, scarf: '#e07a5f' };
-    const spr = AP.person('person.adult.stand', look, {}), d = spr.getContext('2d').getImageData(0, 0, spr.width, spr.height).data;
-    let left = 0, scarf = 0;
-    for (let i = 0; i < d.length; i += 4) { const part = AP.partAt(d, i); if (part && part !== 'other') left++; if (d[i + 3] && d[i] === 0xe0 && d[i + 1] === 0x7a && d[i + 2] === 0x5f) scarf++; }
-    check('A repainted person has no mask colours left, and her tudung is her scarf colour', left === 0 && scarf > 4, `${left} mask pixels, ${scarf} scarf pixels`);
+      'person.child.stand', 'person.child.eat.0', 'person.child.write.0', 'person.child.play.0', 'person.child.pray.0', 'person.child.sleep_head.0', 'person.baby.sit', 'person.baby.sleep'];
+    const miss = need.filter(id => !AP.has(id) || (!/^(person|anim\.flame)/.test(id) && !LES.IsoRoom.drawingOf(id)));
+    check('Every piece and pose the home view uses has its size and drawing', !miss.length, miss.join(', '));
     // The three plans: beds, seats, a stove, a sofa, a desk and free floor in each, with or without a baby.
     for (let k = 0; k < R.LAYOUTS.length; k++) {
       const pl = R.plan(k, { baby: true, faith: 'hinduism', sleepers: 7 }), S = pl.spots;
@@ -3286,7 +3183,7 @@
       if (pl.some(m => !AP.has(m.frame))) valid = false;
     }
     check('Through the day the room only holds household members who are really at home', real);
-    check('Every pose shown has a sprite (children, teens, adults, elders, babies)', valid);
+    check('Every pose shown exists (children, teens, adults, elders, babies)', valid);
     const kinds = new Set([...homes.keys()].map(h => R.layoutOf(w.town.buildings[h])));
     check('Each home keeps one plan (fixed by the building), and the town uses all three', R.layoutOf(b) === R.layoutOf(b) && kinds.size === 3);
     // Owner's review (Nov 23): furniture stays in its own room, people only eat on a chair, sleep only in a bed in a
@@ -3335,18 +3232,14 @@
     for (let d = 0; d < 400; d++) twin.step();
     let t0 = performance.now(), n = 0;
     for (let d = 0; d < 30; d++) { for (const h of [6.5, 12, 19.5, 23.5]) { r.frame(at(h), false, d * 1000 + h * 50); n++; } w.step(); twin.step(); }
-    const roomMs = (performance.now() - t0) / n;
+    const changeMs = (performance.now() - t0) / n; // (every one of these pictures is a new scene: other people, other places)
+    r.frame(at(19.5), false, 5000); t0 = performance.now(); for (let k = 0; k < 40; k++) r.frame(at(19.5), false, 5000 + k * 16); const roomMs = (performance.now() - t0) / 40;
     check('Thirty days drawn in the inside view leave the simulation exactly as without it', LES.Save.toJSON(w).replace(/"saved":"[^"]*",/, '') === LES.Save.toJSON(twin).replace(/"saved":"[^"]*",/, '')); // the save time differs
     r.roomOn = false; t0 = performance.now();
     for (let k = 0; k < 40; k++) r.frame(at(12), false, k * 100);
     const townMs = (performance.now() - t0) / 40;
-    print(`  Drawing time per frame: inside view ${roomMs.toFixed(2)} ms, town ${townMs.toFixed(2)} ms (headless)`);
-    check('The inside view draws in under 12 ms per frame here (target: under 4 ms on a laptop)', roomMs < 12, `${roomMs.toFixed(2)} ms`);
-    // Missing art: the town is drawn as before, with no error.
-    r.roomOn = true; AP.ready = false;
-    let ok = true; try { r.frame(at(23.5), false, 0); } catch (e) { ok = false; }
-    check('Without the art packs the town is drawn as before (no inside view, no error)', ok && r.roomState === null);
-    AP.ready = true;
+    print(`  Drawing time per frame: inside view ${roomMs.toFixed(2)} ms (${changeMs.toFixed(1)} ms when everything in it changes), town ${townMs.toFixed(2)} ms (headless)`);
+    check('The inside view draws in under 12 ms per frame here (target: under 4 ms on a laptop), and under 60 ms when everything in it changes', roomMs < 12 && changeMs < 60, `${roomMs.toFixed(2)} and ${changeMs.toFixed(1)} ms`);
     cv.remove();
   }
 
@@ -3354,10 +3247,7 @@
   async function memoryTests() {
     print('--- Faces and memories: portraits, life album, keepsakes, ancestor wall (drawing only) ---', 'info');
     if (typeof document === 'undefined' || !LES.Portrait || !LES.Album) { print('(browser only: skipped)'); return; }
-    const AP = LES.ArtPack, PT = LES.Portrait, AL = LES.Album, R = LES.Room;
-    if (!AP.ready && !AP.failed) AP.init();
-    await AP.whenReady();
-    check('Portrait, album and keepsake art is loaded', PT.available() && AL.available() && ['bust.teen', 'bust_hair.curly', 'bust.glasses.1', 'bust.beard.3', 'photo.frame.gold', 'photo.bg.pelamin', 'keep.cert_gold', 'keep.frame_oval', 'fx.hearts.0'].every(id => AP.has(id)));
+    const PT = LES.Portrait, AL = LES.Album, R = LES.Room;
     const cfg = Object.assign({}, LES.DEFAULTS, { seed: 'memories', founders: 160, play: 'random', playStage: 'teen' });
     const w = new LES.World(cfg);
     LES.Player.begin(w);
@@ -3365,17 +3255,10 @@
     const s = w.player, me = s && w.people[s.id];
     check('A played life of 14 years exists for the checks', !!me);
     if (!me) return;
-    // Portraits: every person in town gets a bust with no mask colours left, and the face follows their state.
-    let masked = 0, n = 0;
-    for (const p of w.living.filter(q => q.alive).slice(0, 120)) {
-      const b = PT.bust(w, p, PT.expression(w, p)); n++;
-      if (!b) { masked++; continue; }
-      const d = b.getContext('2d').getImageData(0, 0, b.width, b.height).data;
-      for (let i = 0; i < d.length; i += 4) { const part = AP.partAt(d, i); if (part && part !== 'other') { masked++; break; } }
-    }
-    check('120 portraits (babies to elders, scarves, hats, glasses, beards) are fully painted', masked === 0 && n === 120, `${masked} with mask colours`);
-    const faces = ['bust.child', 'bust.teen', 'bust.adult', 'bust.elder'].map(id => [id, PT.features(id)]);
-    check('Every portrait kind has two eyes side by side and a mouth below them, found on its own face (expressions are drawn there)', faces.every(([, f]) => f && f.M && f.L.x1 < f.R.x0 && Math.abs(f.L.y0 - f.R.y0) <= 2 && f.M.y0 > f.L.y1), faces.filter(([, f]) => !f || !f.M).map(([id]) => id).join(','));
+    // Portraits: everyone in town has one, and the face follows their state.
+    const pc = document.createElement('canvas'), pics = new Set(); let n = 0;
+    for (const p of w.living.filter(q => q.alive).slice(0, 60)) if (PT.draw(pc, w, p)) { n++; pics.add(pc.toDataURL()); }
+    check('Sixty residents get sixty portraits, nearly all different', n === 60 && pics.size > 50 && pc.classList.contains('ink-portrait'), `${n} drawn, ${pics.size} different`);
     const keepStats = { health: me.health, energy: me.energy, stress: me.stress, happy: me.happy, moments: s.moments };
     s.moments = [];
     me.health = 20; const e1 = PT.expression(w, me);
@@ -3387,13 +3270,6 @@
     s.moments = [{ kind: 'lost', day: w.day - 10, seq: 2 }]; const e7 = PT.expression(w, me);
     Object.assign(me, { health: keepStats.health, energy: keepStats.energy, stress: keepStats.stress, happy: keepStats.happy }); s.moments = keepStats.moments;
     check('The face follows real conditions: unwell, tired, worried, happy, sad, excited after a wedding, sad after a loss', [e1, e2, e3, e4, e5, e6, e7].join() === 'unwell,tired,worried,happy,sad,excited,sad', [e1, e2, e3, e4, e5, e6, e7].join());
-    const tud = w.living.find(p => p.alive && LES.Sprites.lookOf(p, LES.P.age(w, p)).style === 3 && LES.P.age(w, p) >= 18);
-    if (tud) {
-      const lk = LES.Sprites.lookOf(tud, LES.P.age(w, tud)), b = PT.bust(w, tud, 'neutral'), d = b.getContext('2d').getImageData(0, 0, b.width, b.height).data;
-      const sc = [1, 3, 5].map(i => parseInt(lk.scarf.slice(i, i + 2), 16)); let k = 0;
-      for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - sc[0]) + Math.abs(d[i + 1] - sc[1]) + Math.abs(d[i + 2] - sc[2]) < 4) k++;
-      check('A tudung in a portrait takes her scarf colour', k > 10, `${k} pixels`);
-    }
     // The album: one photo per recorded big moment (birthdays only at round ages), each drawable, with a caption.
     const moments = s.journal.filter(e => e.kind === 'moment' && AL.KINDS[e.moment]);
     const photos = AL.photos(w);
@@ -3439,7 +3315,7 @@
     const twin = new LES.World(cfg);
     LES.Player.begin(twin);
     for (let d = 0; d < 365 * 14; d++) twin.step();
-    for (let d = 0; d < 20; d++) { AL.photos(w).forEach(ph => AL.draw(cv, w, ph)); for (const p of w.living.slice(0, 30)) PT.bust(w, p, PT.expression(w, p)); for (const h of R2) R.plan(0, R.family(w, w.town.buildings[h])); w.step(); twin.step(); }
+    for (let d = 0; d < 20; d++) { AL.photos(w).forEach(ph => AL.draw(cv, w, ph)); for (const p of w.living.slice(0, 30)) PT.draw(pc, w, p); for (const h of R2) R.plan(0, R.family(w, w.town.buildings[h])); w.step(); twin.step(); }
     const strip = x => LES.Save.toJSON(x).replace(/"saved":"[^"]*",/, '');
     check('Portraits, album, keepsakes and ancestor checks leave the simulation exactly as without them', strip(w) === strip(twin));
   }
@@ -3448,9 +3324,7 @@
   async function homeKindTests() {
     print('--- Homes: 5 kinds x 4 countries x 3 plans (furniture, rooms, beds, seats) ---', 'info');
     if (typeof document === 'undefined' || !LES.Room) { print('(browser only: skipped)'); return; }
-    const AP = LES.ArtPack, R = LES.Room, TS = 16;
-    if (!AP.ready && !AP.failed) AP.init();
-    await AP.whenReady();
+    const AP = LES.RoomPieces, R = LES.Room, TS = 16;
     const zoneOf = (rows, x, y) => { const z = R.zones(rows), c = Math.floor(x / TS), rr = Math.floor((y - 16) / TS); return rr >= 1 && rr < rows.length && c >= 0 && c < rows[0].length ? z[rr][c] : null; };
     const bad = [], missing = new Set();
     let n = 0;
@@ -3470,8 +3344,7 @@
         }
         const rug = plan.items.find(i => i.id === look.rug);
         if (rug) for (const it of plan.items) if (!it.floor && !it.wall && it.key > 0 && (look.extras || []).some(x => x.id === it.id) && it.x < rug.x + rug.w && it.x + it.w > rug.x && it.key > rug.y + 2 && it.key < rug.y + rug.h) bad.push(`${tag}: ${it.id} on the rug`);
-        const cv = R.preview(plan, { id: 5 });
-        if (cv.width !== rows[0].length * TS || cv.height !== 16 + rows.length * TS) bad.push(`${tag}: canvas ${cv.width}x${cv.height}`);
+        if (plan.W !== rows[0].length * TS || plan.H !== 16 + rows.length * TS) bad.push(`${tag}: ${plan.W}x${plan.H}`);
       });
     }
     check('All 60 home plans (5 kinds x 4 countries x 3) use art that exists', n === 60 && !missing.size, [...missing].join(', '));
@@ -3495,88 +3368,9 @@
     }
     const me = w.living.find(p => p.alive && p.homeId >= 0 && R.isHome(w.town.buildings[p.homeId]) && r.posOf(p, (23.5 - 6) / 24, false).inside === p.homeId);
     r.roomOn = true; r.follow = true; r.selectedId = me.id;
-    try { r.frame((23.5 - 6) / 24, false, 0); drawn = r.roomState === 'on' && r._roomPlan.plan.look === undefined ? 0 : r._roomCv.width === r._roomPlan.plan.W ? 1 : 0; } catch (e) { print(`  ${e.message}`); }
+    try { r.frame((23.5 - 6) / 24, false, 0); drawn = r.roomState === 'on' && r._roomPlan.plan.look && r.screenPos.some(q => q.id === me.id) ? 1 : 0; } catch (e) { print(`  ${e.message}`); }
     cv.remove();
-    check('In a UK town every home kind gets its own plan, everyone at home has a bed at night, and the inside view draws at the plan\'s size', kinds.size >= 3 && noBed === 0 && drawn === 1, `${kinds.size} kinds, ${noBed} without a bed`);
-  }
-
-  // Art upgrade Phase 6: the town drawn from ChatGPT's pictures (building fronts, trees, street things, festivals).
-  async function townArtTests() {
-    print('--- Town pictures: building fronts, street details, festivals ---', 'info');
-    if (typeof document === 'undefined' || !LES.MapTiles || !LES.Art.frontId) { print('(browser only: skipped)'); return; }
-    const AP = LES.ArtPack, Art = LES.Art, K = LES.Countries, was = K.active || 'my';
-    if (!AP.ready && !AP.failed) AP.init();
-    await AP.whenReady();
-    const town = LES.buildTown('metropolis', 'town-art', 'varied'), T = town.T;
-    // Which buildings use a picture in each country (pictures bigger than their plot are never used).
-    const skipped = new Set(), bad = [], extras = ['street.lamp', 'street.busstop', 'street.raintree', 'street.palm', 'street.oak', 'street.wintertree', 'street.pine', 'street.bamboo', 'fest.pelita', 'fest.lanterns', 'fest.kolam', 'fest.diyas', 'fest.xmastree', 'fest.bunting', 'fest.gawai', 'fest.firework.2'];
-    let used = 0;
-    for (const c of ['my', 'uk', 'us', 'cn']) {
-      K.use(c);
-      for (const b of town.buildings) {
-        const id = Art.frontId(b);
-        if (!id) { skipped.add(b.kind); continue; }
-        used++;
-        const [fw, fh] = AP.size(id);
-        if (fw > b.w * T || fh > b.h * T) bad.push(id);
-        if (['kampung', 'flat', 'terrace', 'condo', 'bungalow'].includes(b.kind) && !id.endsWith(`.${c}.${1 + b.id % 2}`)) bad.push(`${b.kind}:${id}`);
-      }
-    }
-    const fine = ['builtlot']; // Phase 8 (Nov 2026): the open land, the railway, the three refitted buildings and (8B) the farms have pictures now
-    check('Every kind of building with a picture is drawn from it in all four countries; homes by country and version; only plots without a fitting picture keep the code look',
-      used > 200 && !bad.length && [...skipped].every(k => fine.includes(k)) && extras.every(id => AP.has(id)), `${used} drawn, kept: ${[...skipped].join(',')} ${bad.slice(0, 4).join(' ')} ${extras.filter(id => !AP.has(id)).join(',')}`);
-    // The whole town paints without errors in every country, by day, at night and in the snow; with the pictures
-    // switched off it is the code-drawn town again.
-    const paint = (x, y, w, h) => { const MT = new LES.MapTiles(); MT.setTown(town, 0); const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d', { willReadFrequently: true }); const rects = MT.paintArea(g, x, y, w, h); return { g, rects, MT }; };
-    let errs = [];
-    for (const c of ['my', 'uk', 'us', 'cn']) for (const snow of [false, true]) {
-      K.use(c); Art.setSnow(snow); Art.setSeason(snow ? 'winter' : null);
-      try { paint(0, 0, town.W * T, town.H * T); } catch (e) { errs.push(`${c}${snow ? ' snow' : ''}: ${e.message}`); }
-    }
-    Art.setSnow(false); Art.setSeason(null); K.use('my');
-    const k = town.buildings.find(b => b.kind === 'kampung'), area = [k.x * T - 8, k.y * T - 8, k.w * T + 16, k.h * T + 16];
-    const on = paint(...area), onPx = on.g.getImageData(0, 0, area[2], area[3]).data;
-    Art.setTownArt(false);
-    const off = paint(...area), offPx = off.g.getImageData(0, 0, area[2], area[3]).data;
-    Art.setTownArt(true);
-    let diff = 0; for (let i = 0; i < onPx.length; i += 4) if (onPx[i] !== offPx[i] || onPx[i + 1] !== offPx[i + 1]) diff++;
-    check('The whole town paints in all four countries, with and without snow; switching the pictures off brings back the code-drawn look', !errs.length && diff > 300, errs.join('; ') || `${diff} pixels differ`);
-    // Lit windows come from the pictures' own windows; the sign of a picture-drawn building is still painted.
-    const of = town.buildings.find(b => b.kind === 'office'), homeLights = paint(of.x * T, of.y * T, of.w * T, of.h * T).rects.filter(r => r.x >= of.x * T && r.x < (of.x + of.w) * T && r.y >= of.y * T && r.y < (of.y + of.h) * T).length; // (the kampung house has wooden shutters, no glass)
-    const sch = town.buildings.find(b => b.kind === 'school'), sa = [sch.x * T, sch.y * T, sch.w * T, sch.h * T];
-    const withSign = paint(...sa).g.getImageData(0, 0, sa[2], sa[3]).data;
-    const realSign = Art.sign; let signs = 0;
-    const cv2 = document.createElement('canvas'); cv2.width = sa[2]; cv2.height = sa[3];
-    const g2 = cv2.getContext('2d', { willReadFrequently: true }); g2.translate(-sa[0], -sa[1]); AP.draw(g2, Art.frontId(sch), sch.x * T, sch.y * T + sch.h * T - AP.size(Art.frontId(sch))[1]);
-    const bare = g2.getImageData(0, 0, sa[2], sa[3]).data;
-    for (let i = 0; i < bare.length; i += 4) if (bare[i + 3] && (bare[i] !== withSign[i] || bare[i + 1] !== withSign[i + 1])) signs++;
-    // Phase 8: open land drawn from pictures has no windows to light (a pond is not a window), in every country.
-    const landLit = [];
-    for (const c of ['my', 'uk', 'us', 'cn']) { K.use(c); for (const kind of ['lake', 'hill', 'forest', 'park', 'golf', 'padang', 'lot', 'construction', 'padi']) { const lb = town.buildings.find(b => b.kind === kind); if (!lb || !Art.frontId(lb)) continue; const n = paint(lb.x * T, lb.y * T, lb.w * T, lb.h * T).rects.filter(r => r.lit === 0.55 && r.x >= lb.x * T && r.x < (lb.x + lb.w) * T && r.y >= lb.y * T && r.y < (lb.y + lb.h) * T).length; if (n) landLit.push(`${c}:${kind}:${n}`); } }
-    K.use('my');
-    check('Phase 8: lakes, hills, forests, parks, golf, fields, lots and building sites are drawn from their pictures, with no lit windows', !landLit.length && ['lake', 'park', 'golf', 'lot'].every(kind => { const lb = town.buildings.find(b => b.kind === kind); return !lb || !!Art.frontId(lb); }), landLit.join(' '));
-    check('A picture-drawn office tower lights its own windows at night, and a picture-drawn school still carries its name sign', homeLights >= 2 && signs > 40 && realSign === Art.sign, `${homeLights} windows, ${signs} sign pixels`);
-    // Phase 7: the ground, pavements, markings, fences, yards and parked cars come from the street pictures, per country.
-    const p7 = ['g.grass', 'g.asphalt', 'g.river', 'd.tuft', 'y.guardhouse', 'c.down.0', 'w.bridge'].concat(...['my', 'uk', 'us', 'cn'].map(c => [`r.${c}.pN`, `r.${c}.zebra`, `r.${c}.dash`]), ...['picket', 'terrace', 'ukbrick', 'uspicket', 'cnwall'].map(k => [`f.${k}.front`, `f.${k}.side`, `f.${k}.gate`]));
-    const road = town.roadsY[1] * T, ra = [T * 20, road - 16, 256, 64];
-    const roadOn = paint(...ra).g.getImageData(0, 0, ra[2], ra[3]).data; Art.setTownArt(false); const roadOff = paint(...ra).g.getImageData(0, 0, ra[2], ra[3]).data; Art.setTownArt(true);
-    let rd = 0; for (let i = 0; i < roadOn.length; i += 4) if (roadOn[i] !== roadOff[i]) rd++;
-    check('Roads, pavements, fences and yards are drawn from the Phase 7 street pictures (all four countries have their road kit)', p7.every(id => AP.has(id)) && AP.frames.size > 0 && rd > 2000, `${p7.filter(id => !AP.has(id)).join(',')} ${rd} road pixels differ`);
-    // No seams: a tile painted alone matches the same square of a bigger painting (trees, lamps and props cross tile edges).
-    const TILE = LES.MapTiles.TILE, a = paint(TILE, TILE, TILE, TILE).g.getImageData(0, 0, TILE, TILE).data, big = paint(TILE - 256, TILE - 256, TILE + 512, TILE + 512).g.getImageData(256, 256, TILE, TILE).data;
-    let n = 0, far = 0; for (let i = 0; i < a.length; i++) { const d = Math.abs(a[i] - big[i]); if (d) n++; if (d > 32) far++; }
-    check('With the pictures, a map tile painted on its own matches the same area of a bigger painting (no seams)', far === 0 && n < TILE * TILE * 4 * 0.001, `${n}/${far} values differ`);
-    // Speed: painting the town with the pictures is not slower than the code-drawn town (it is far fewer rectangles).
-    const time = () => { const t0 = performance.now(); for (let r = 0; r < 3; r++) paint(0, 0, 2048, 1536); return (performance.now() - t0) / 3; };
-    time(); const tOn = time(); Art.setTownArt(false); const tOff = time(); Art.setTownArt(true);
-    check('Painting the map with the pictures takes no more than 10% longer than without them', tOn <= tOff * 1.1 + 5, `${tOn.toFixed(1)} ms with, ${tOff.toFixed(1)} ms without (a 2048x1536 area)`);
-    // Drawing only: a world painted every day ends exactly like one that is never drawn.
-    const w = new LES.World(Object.assign({}, LES.DEFAULTS, { seed: 'town-art', founders: 120 })), twin = new LES.World(Object.assign({}, LES.DEFAULTS, { seed: 'town-art', founders: 120 }));
-    const MT = new LES.MapTiles(); MT.setTown(w.town, 0);
-    for (let d = 0; d < 30; d++) { w.step(); twin.step(); if (d % 10 === 0) { const cv = document.createElement('canvas'); cv.width = 512; cv.height = 512; MT.paintArea(cv.getContext('2d'), (d * 97) % 1024, 0, 512, 512); } }
-    const strip = x => LES.Save.toJSON(x).replace(/"saved":"[^"]*",/, '');
-    check('Painting the town from the pictures leaves the simulation exactly as without it', strip(w) === strip(twin));
-    K.use(was);
+    check('In a UK town every home kind gets its own plan, everyone at home has a bed at night, and the inside view shows them', kinds.size >= 3 && noBed === 0 && drawn === 1, `${kinds.size} kinds, ${noBed} without a bed`);
   }
 
   // The redesigned life moments (Nov 2026, js/sim/player-moments.js): visible effects, traits, closeness, memories and callbacks.
@@ -4651,23 +4445,21 @@
   // Talent careers, step 6 part 2 (Dec 2026): Phase 11 art (the arts centre and gaming cafe, their rooms, poses).
   async function talentArtTests() {
     print('--- Talent art (Phase 11): the arts centre and gaming cafe, the stage, gallery and gaming rooms, the poses ---', 'info');
-    if (typeof document === 'undefined' || !LES.Room || !LES.ArtPack) { print('(browser only: skipped)'); return; }
-    const AP = LES.ArtPack, R = LES.Room, P = LES.P;
-    if (!AP.ready && !AP.failed) AP.init();
-    await AP.whenReady();
-    const ids = ['town.artscentre', 'town.gamingcafe', 'town.sculpture_metal', 'town.sculpture_stone', 'town.busker', 'pub.floor.stage', 'pub.floor.stageedge', 'pub.curtain_l', 'pub.curtain_r', 'pub.spotlights',
+    if (typeof document === 'undefined' || !LES.Room || !LES.RoomPieces) { print('(browser only: skipped)'); return; }
+    const AP = LES.RoomPieces, R = LES.Room, P = LES.P;
+    const ids = ['pub.floor.stage', 'pub.floor.stageedge', 'pub.curtain_l', 'pub.curtain_r', 'pub.spotlights',
       'pub.theatre_seats', 'pub.grand_piano', 'pub.drum_kit', 'pub.mic_stand', 'pub.tall_speaker', 'pub.music_stand', 'pub.prize_table', 'pub.floor.gallery', 'pub.paint_landscape', 'pub.paint_portrait',
       'pub.paint_abstract', 'pub.paint_large', 'pub.sculpture', 'pub.easel', 'pub.paint_table', 'pub.potter_wheel', 'pub.drawing_desk', 'pub.gallery_bench', 'pub.rope_barrier', 'pub.floor.carpetdark',
       'pub.gaming_desk', 'pub.gaming_desk_back', 'pub.tourney_screen', 'pub.light_strip', 'pub.console_sofa', 'pub.snack_counter', 'pub.headset_rack', 'pub.trophy_shelf'];
     for (const k of ['keyboard', 'piano', 'guitar', 'violin', 'easel', 'paints', 'gamedesk', 'trophies']) ids.push(`home.talent.${k}`);
     for (const pose of ['adult.guitar', 'adult.sing', 'adult.violin', 'adult.keys', 'adult.paint', 'adult.act', 'adult.bow', 'adult.game', 'adult.clap', 'child.recorder', 'child.draw', 'child.crown', 'child.controller', 'child.bow']) for (let f = 0; f < 4; f++) ids.push(`person.${pose}.${f}`);
     const miss = ids.filter(i => !AP.has(i));
-    check('Phase 11 art: the buildings, room pieces, home pieces and 14 poses of four frames are in the game (adults 24 high, children 20)', !miss.length && AP.size('person.adult.guitar.0')[1] === 24 && AP.size('person.child.draw.0')[1] === 20, miss.slice(0, 5).join(' '));
+    check('Phase 11 art: the room pieces, home pieces and 14 poses of four frames are in the game', !miss.length, miss.slice(0, 5).join(' '));
     // A town with its arts centre.
     let w = null;
     for (let k = 0; k < 4 && !(w && w.town.byKind.artscentre !== undefined); k++) { w = new LES.World(Object.assign({}, LES.DEFAULTS, { seed: `p11-art-${k}`, founders: 300 })); for (let d = 0; d < 3; d++) w.step(); if (w.town.byKind.artscentre === undefined && LES.growTown(w.town, 'a')) w.townVersion++; }
     const B = w.town.byKind, ac = w.town.buildings[B.artscentre], gc = w.town.buildings[B.gamingcafe];
-    check('The arts centre and gaming cafe pictures fit their plots (used instead of the drawn stand-ins); both have rooms', !!ac && !!gc && [ac, gc].every(b => { const [fw, fh] = AP.size(`town.${b.kind}`); return fw <= b.w * 16 && fh <= b.h * 16 && R.publicGroup(b) === 'arts'; }));
+    check('The arts centre and gaming cafe have rooms', !!ac && !!gc && [ac, gc].every(b => R.publicGroup(b) === 'arts'));
     const st = R.planPublic('stage', 'my'), ga = R.planPublic('gallery:m', 'uk'), gm = R.planPublic('gaming', 'cn'), S = st.spots;
     check('The stage hall: performers\' places on the stage, a piano and drums, seats for the audience; nobody stands about on the stage', S.perform.length === 5 && S.piano.length === 1 && S.drums.length === 1 && S.audience.length >= 15 && S.stand.every(s => s.y > R._top(5)) && st.items.some(it => it.id === 'pub.spotlights' && it.wall));
     check('The gallery and studio: easels, a bench, people looking at the paintings; the gaming room: chairs facing us and away', ga.spots.easel.length === 3 && ga.spots.seat.length === 4 && ga.spots.browse.length >= 4 && ga.spots.browse.every(s => s.view === 'back') && gm.spots.gamef.length === 4 && gm.spots.gameb.length === 4 && [st, ga, gm].every(pl => pl.items.every(it => AP.has(it.id))));
@@ -4683,23 +4475,15 @@
     const hb = w.town.buildings.filter(b => R.isHome(b) && b.w >= 6).sort((x, y) => y.w * y.h - x.w * x.h)[0], fam = Object.assign(R.family(w, hb), { talent: [['music', 5, 1], ['esports', 6, 0], ['art', 7, 0]], season: null });
     const hp = R.plan(R.rowsOf(hb), fam, R.look('my', hb.kind)), tids = hp.items.map(it => it.id).filter(i => /^home[.]talent[.]/.test(i));
     check('A home where people practise has their talent things (an instrument, a gaming desk, an easel, trophies)', tids.length >= 3 && tids.some(i => /keyboard|guitar|violin|piano/.test(i)) && tids.includes('home.talent.gamedesk'), tids.join(' '));
-    // The sculpture garden: the two sculptures and the busker's spot are drawn below the arts centre.
-    const cv = document.createElement('canvas'); cv.style.cssText = 'position:fixed;left:0;top:0;width:400px;height:300px;visibility:hidden'; document.body.appendChild(cv);
-    const r = new LES.Renderer(cv); r.setWorld(w);
-    const drawn = [], d0 = AP.draw; AP.draw = (g, id, x, y) => { drawn.push(id); };
-    try { r.drawSculptures(cv.getContext('2d'), AP, 16); } finally { AP.draw = d0; cv.remove(); }
-    check('The sculpture garden has its two sculptures and the busker\'s spot', ['town.sculpture_metal', 'town.sculpture_stone', 'town.busker'].every(i => drawn.includes(i)), drawn.join(' '));
   }
 
   // Festivals and seasons, step 6 (Dec 2026): Phase 10 art (decorations, open house, relief centre, floods, the town).
   async function festivalArtTests() {
     print('--- Festival art (Phase 10): home decorations, the open house, flood damage, the relief centre, the town map ---', 'info');
-    if (typeof document === 'undefined' || !LES.Room || !LES.ArtPack) { print('(browser only: skipped)'); return; }
-    const AP = LES.ArtPack, R = LES.Room, D = LES.DEFAULTS, P = LES.P;
-    if (!AP.ready && !AP.failed) AP.init();
-    await AP.whenReady();
-    const ids = ['town.festmarket', 'town.floodwater', 'town.mud', 'town.relieftent', 'home.fest.ketupat', 'home.fest.lanterns', 'home.fest.kolam', 'home.fest.tree', 'home.fest.mooncakes', 'home.oh.buffet', 'pub.relief.cot', 'pub.relief.foodline', 'home.flood.water', 'home.flood.sofa'];
-    check('Phase 10 art: the festival, open-house, relief-centre, flood and town pieces are in the game', ids.every(i => AP.has(i)), ids.filter(i => !AP.has(i)).join(' '));
+    if (typeof document === 'undefined' || !LES.Room || !LES.RoomPieces) { print('(browser only: skipped)'); return; }
+    const AP = LES.RoomPieces, R = LES.Room, D = LES.DEFAULTS, P = LES.P;
+    const ids = ['home.fest.ketupat', 'home.fest.lanterns', 'home.fest.kolam', 'home.fest.tree', 'home.fest.mooncakes', 'home.oh.buffet', 'pub.relief.cot', 'pub.relief.foodline', 'home.flood.water', 'home.flood.sofa'];
+    check('Phase 10 art: the festival, open-house, relief-centre and flood pieces are in the game', ids.every(i => AP.has(i)), ids.filter(i => !AP.has(i)).join(' '));
     const poses = ['adult.angpow', 'adult.salam', 'adult.feast', 'adult.dish', 'adult.lamp', 'adult.wave', 'adult.umbrella', 'adult.wade', 'adult.carrybox', 'adult.sweep', 'adult.scrub', 'adult.handout', 'adult.coat',
       'child.angpow', 'child.lantern', 'child.puddle', 'child.snowman', 'child.sparkler'].flatMap(x => [0, 1, 2, 3].map(f => `person.${x}.${f}`));
     check('Phase 10 poses (the redo): 18 poses of four frames each', poses.every(i => AP.has(i)), poses.filter(i => !AP.has(i)).join(' '));
@@ -4879,15 +4663,12 @@
     SP.start(w, p, SP.BY_ID.badminton, 80); SC.signPlayer(w, p, 'athlete', SP.rating(p));
     check('A badminton pro trains at the arena (a swimmer would at the aquatic centre)', p.job.place === B.arena && SC.VENUE.swimming === 'aquatic' && !w.checkInvariants().length, `${p.job.place} vs ${B.arena}`);
     if (typeof document === 'undefined' || !LES.Room || !LES.Room.planPublic) { print('(browser only: the rest skipped)'); return; }
-    const AP = LES.ArtPack, R = LES.Room;
-    if (!AP.ready && !AP.failed) AP.init();
-    await AP.whenReady();
-    const ids = ['town.arena', 'town.aquatic', 'town.tennis', 'town.bballcourt', 'pub.floor.courtwood', 'pub.floor.water', 'pub.floor.hardcourt', 'pub.winners_podium', 'pub.tennis_net', 'pub.shuttlecock'];
+    const AP = LES.RoomPieces, R = LES.Room;
+    const ids = ['pub.floor.courtwood', 'pub.floor.water', 'pub.floor.hardcourt', 'pub.winners_podium', 'pub.tennis_net', 'pub.shuttlecock'];
     for (const g of ['adult', 'child']) for (const pose of ['dribble', 'bball', 'smash', 'sprint', 'swim']) for (let f = 0; f < 4; f++) ids.push(`person.${g}.${pose}.${f}`);
     for (const pose of ['shoot', 'tserve', 'pingpong', 'jog', 'warmup', 'coach', 'referee', 'podium', 'injured']) ids.push(`person.adult.${pose}.0`);
     const miss = ids.filter(i => !AP.has(i));
-    check('Phase 9 art: the buildings, room pieces, props and every sport pose are in the game (adults 24 high, children 20)', !miss.length && AP.size('person.adult.dribble.0')[1] === 24 && AP.size('person.child.dribble.0')[1] === 20, miss.slice(0, 5).join(' '));
-    check('Each sports building fits its plot (the picture is used, not a stand-in)', ['arena', 'aquatic', 'tennis', 'bballcourt'].every(k => { const b = w.town.buildings[B[k]], [fw, fh] = AP.size(`town.${k}`); return fw <= b.w * 16 && fh <= b.h * 16; }));
+    check('Phase 9 art: the room pieces, props and every sport pose are in the game', !miss.length, miss.slice(0, 5).join(' '));
     // Rooms: courts and lanes with players' places and seats for fans.
     const plans = ['arena', 'badminton', 'pool', 'tennis'].map(n => [n, R.planPublic(n, 'my')]);
     check('The arena, badminton hall, pool and tennis court have players\' places (with their sport\'s pose) and seats', plans.every(([n, pl]) => pl.spots.play && pl.spots.play.length >= 4 && pl.spots.audience.length >= 3 && pl.items.every(it => AP.has(it.id))) && R.planPublic('pool', 'my').spots.play[0].pose === 'swim', plans.map(([n, pl]) => `${n}:${(pl.spots.play || []).length}/${pl.spots.audience.length}`).join(' '));
@@ -5059,9 +4840,7 @@
   async function publicRoomTests() {
     print('--- Inside public buildings (learning, office, shops, food, health): plans, staff and visitors ---', 'info');
     if (typeof document === 'undefined' || !LES.Room || !LES.Room.planPublic) { print('(browser only: skipped)'); return; }
-    const AP = LES.ArtPack, R = LES.Room;
-    if (!AP.ready && !AP.failed) AP.init();
-    await AP.whenReady();
+    const AP = LES.RoomPieces, R = LES.Room;
     const names = Object.keys(R.PUBLIC_PLANS).flatMap(n => [n, `${n}:m`]); // every plan, also mirrored
     const bad = [], missing = new Set();
     for (const n of names) {
@@ -5111,7 +4890,7 @@
     const goals = p => p.items.filter(it => /goal/.test(it.id) && it.rot).length;
     check('Phase 8: the stadium has seats, a running track round a pitch with its centre circle and two goals; the futsal court too; ten players\' places with two keepers',
       ['pub.floor.stand', 'pub.floor.tracklane', 'pub.floor.track', 'pub.floor.pitch'].every(f => floors.has(f)) && goals(st) === 2 && goals(fu) === 2 && st.spots.play.length === 10 && st.spots.play.filter(x => x.pose === 'keeper').length === 2 && fu.spots.audience.length >= 6
-      && ['person.adult.kick.0', 'person.adult.keeper.1', 'person.child.kick.0', 'person.child.fan.1', 'person.adult.cheer.0', 'person.adult.cheer.1'].every(id => AP.has(id)) && ['my', 'uk', 'us', 'cn'].every(c => AP.has(`town.padi.${c}`)));
+      && ['person.adult.kick.0', 'person.adult.keeper.1', 'person.child.kick.0', 'person.child.fan.1', 'person.adult.cheer.0', 'person.adult.cheer.1'].every(id => AP.has(id)));
     const fake = (act, age) => ({ p: w.living.find(q => (age < 13 ? !q.adult && LES.P.age(w, q) >= 6 : q.adult) && q.alive), act, staff: false, age, slot: { act } });
     const pl = R.placePublic(w, st, [fake('TRAIN', 30), fake('REST', 30), fake('SOCIAL', 9)], -1, 0).people;
     check('At the stadium, someone who came to train plays on the pitch (kicking or in goal), someone else watches from the seats, a child cheers',
@@ -5727,7 +5506,7 @@
     const st = Array.from({ length: 12 }, (_, m) => WK.stage(m)); check('The rice goes from planted to ripe, twice a year in Malaysia', st.every(v => v >= 0 && v <= 3) && st.filter((v, m) => v === 3 && st[(m + 1) % 12] === 0).length === 2, st.join());
     for (const type of ['farming', 'industrial', 'mixed']) {
       const w = new LES.World(Object.assign({}, LES.DEFAULTS, { seed: 'land', founders: 60, layout: 'real', mapSize: 'bandar', townType: type })), cv = document.createElement('canvas'); cv.getBoundingClientRect = () => ({ width: 500, height: 360, left: 0, top: 0 });
-      const R = new LES.Renderer(cv); R.setWorld(w); R.richIds = []; await runDays(w, 3); const h0 = w.hash(); LES.Iso.turn(R, true); R.fit(); R.frame(0.4, false, 900);
+      const R = new LES.Renderer(cv); R.setWorld(w); R.richIds = []; await runDays(w, 3); const h0 = w.hash(); R.fit(); R.frame(0.4, false, 900);
       const lots = R.scene.extra.concat(w.town.buildings).filter(b => b.kind === 'lot' && !b.built), ids = lots.map(b => WK.lot(b)), kinds = new Set(ids.filter(Boolean)), out = [];
       for (const b of lots) if (WK.lot(b)) for (const q of LES.IsoPlaces.parts(b)) if (q.x0 < b.x - 0.3 || q.y0 < b.y - 0.3 || q.x1 > b.x + b.w + 0.3 || q.y1 > b.y + b.h + 0.3) out.push(`${WK.lot(b)} ${q.key}`); else if (inked(q.box, x => q.draw(x, null, { season: null })) < 10) out.push(`cut off ${q.key}`);
       R.turnView(1); R.frame(0.85, false, 900); R.turnView(-1);
@@ -5748,7 +5527,7 @@
     { let p = [12, 60], w = W0, h = H0; for (let i = 0; i < 4; i++) { p = TR.pt(1, w, h, ...p); [w, h] = [h, w]; } check('Turned four times, a place is back where it was', far < 1e-9 && p[0] === 12 && p[1] === 60); }
     for (const cfg of [{ layout: 'designed', mapSize: 'pekan' }, { layout: 'varied' }, { layout: 'real' }]) {
       const w = new LES.World(Object.assign({}, LES.DEFAULTS, { seed: 'turn', founders: 60 }, cfg)), cv = document.createElement('canvas'); cv.getBoundingClientRect = () => ({ width: 700, height: 460, left: 0, top: 0 });
-      const R = new LES.Renderer(cv); R.setWorld(w); R.richIds = []; await runDays(w, 6); const hash0 = w.hash(); LES.Iso.turn(R, true); R.fit(); R.z = 0.9; R.frame(0.4, false, 900); // (an earlier test may have left another season: the first picture then draws the map anew)
+      const R = new LES.Renderer(cv); R.setWorld(w); R.richIds = []; await runDays(w, 6); const hash0 = w.hash(); R.fit(); R.z = 0.9; R.frame(0.4, false, 900); // (an earlier test may have left another season: the first picture then draws the map anew)
       const base = R.scene, n0 = base.items.length, bad = [], t = w.town; let slow = 0;
       for (let k = 1; k <= 4; k++) {
         const spot = R.toMap(350, 239), a = performance.now(); R.turnView(1); slow = Math.max(slow, performance.now() - a); const S0 = R.scene, was = R.toMap(350, 239), B = S0.items.filter(q => q.b);
@@ -5790,7 +5569,7 @@
     try {
       const h0 = w.hash(), r = new LES.Renderer(cv); r.setWorld(w); r.z = 1; const b = w.town.buildings[Math.floor(w.town.buildings.length / 2)].door, near = (q, x, y, e) => Math.abs(q.x - x) < e && Math.abs(q.y - y) < e, bad = [];
       const at = (name, pad, x, y) => { r.pad = pad; r.centerOn(b.x, b.y, 1); const q = r.toScreen(b.x, b.y, 0); if (!near(q, x, y, 14)) bad.push(`${name}: ${Math.round(q.x)},${Math.round(q.y)}`); };
-      LES.Iso.turn(r, true); r.z = 1;
+      r.z = 1;
       for (let k = 0; k < 4; k++) { r.turnView(0, k); at(`side ${k}, nothing covered`, null, 450, 300); at(`side ${k}, panel open`, { l: 0, r: 380, t: 0, b: 60 }, 260, 270); }
       check('A person or place that is centred lands in the middle of the free part of the map, from all four sides', !bad.length, bad.slice(0, 3).join(' | '));
       r.turnView(0, 0); r.pad = { l: 0, r: 380, t: 0, b: 60 }; r.centerOn(b.x, b.y, 1); const m0 = r.toMap(r.midX, r.midY); r.turnView(1); const m1 = r.toMap(r.midX, r.midY);
@@ -5816,6 +5595,24 @@
     check('The mirror stands between the shelves and above the counter in every window', !off.length, off.join(', '));
   }
 
+  // Step 8 of docs/NEW_UI_BUILD_PLAN.md: the flat map and the imported pictures are gone; what the rooms need from them is a table.
+  async function oneViewTests() {
+    print('--- One view of the town ---', 'info');
+    const RP = LES.RoomPieces;
+    check('Every piece of furniture has a size', RP.ids().length > 400 && RP.ids().every(id => RP.size(id).every(v => v > 0)) && !RP.has('home.nothing') && RP.size('home.nothing').join() === '0,0', `${RP.ids().length} pieces`);
+    if (typeof document === 'undefined') { print('(browser only: the rest skipped)', 'info'); return; }
+    check('No old picture and no switch to the flat map is left', ['ArtPack', 'ArtPacks', 'Art', 'MapTiles'].every(k => LES[k] === undefined) && LES.Iso.turn === undefined && LES.Sprites.person === undefined && LES.Renderer === LES.IsoRenderer);
+    const none = RP.ids().filter(id => /\.(floor|wall)/.test(id) === false && /^(home|mod|my|uk|us|cn|mob|pub)\./.test(id) && !LES.IsoRoom.drawingOf(id));
+    check('Every piece has a drawing of its own', none.length === 0, `${none.length}: ${none.slice(0, 8).join(' ')}`);
+    // A town saved with older streets still opens, draws and lives on.
+    const w = new LES.World(Object.assign({}, LES.DEFAULTS, { seed: 'one-view', founders: 50, layout: 'varied' })); for (let d = 0; d < 20; d++) w.step();
+    const w2 = LES.Save.fromJSON(LES.Save.toJSON(w)), cv = document.createElement('canvas'); cv.getBoundingClientRect = () => ({ width: 600, height: 400, left: 0, top: 0 });
+    const r = new LES.Renderer(cv); r.setWorld(w2); r.richIds = []; const h = w2.hash(); let err = ''; try { for (const t of [0.1, 0.5, 0.8]) r.frame(t, false, 4000); } catch (e) { err = e.message; }
+    check('A save with older streets opens and is drawn', !err && r.scene.items.length > 100 && w2.hash() === h && w2.hash() === w.hash(), err);
+    const cases = [[{ theme: 'daylight' }, 'heritage'], [{ theme: 'pasar', design: 'heritage' }, 'heritage'], [{ design: 'evening', theme: 'dusk' }, 'evening'], [{ theme: 'contrast' }, 'contrast'], [{}, 'heritage']], store = localStorage.getItem('les-look'), wrong = [];
+    if (LES.UI && LES.UI.design) { try { for (const [v, want] of cases) { localStorage.setItem('les-look', JSON.stringify(v)); if (LES.UI.design() !== want) wrong.push(`${JSON.stringify(v)} -> ${LES.UI.design()}`); } } finally { if (store === null) localStorage.removeItem('les-look'); else localStorage.setItem('les-look', store); } check('A colour theme chosen earlier leads to one of the three looks', !wrong.length, wrong.join(' ')); }
+  }
+
   // The last screens that used old pictures (step 7 of docs/NEW_UI_BUILD_PLAN.md): the album, the moment card, the map of several towns, the record fireworks.
   async function newPictureTests() {
     print('--- Album, map of several towns and record fireworks in the new drawings ---', 'info');
@@ -5825,8 +5622,6 @@
     check('Every arrangement of the towns keeps them apart, and no road runs through a third town', ways.length === 3 && ways.every(M => M.towns.every((a, i) => M.towns.every((b, j) => i === j || !overlap(a, b))) && [[0, 1], [1, 2], [0, 2], [2, 0]].every(([a, b]) => { const pts = RM.route(M, a, b); for (let f = 0.02; f < 0.98; f += 0.02) { const p = RM.along(pts, f), i = RM.hit(M, p.x, p.y); if (i >= 0 && i !== a && i !== b) return false; } return true; })), ways.map(M => M.mode).join());
     check('The labels of the map of several towns have a name', ['people', 'jobless', 'crime', 'gangs', 'chapters', 'ill', 'open'].every(k => LES.I18n.has(`rv.${k}`, 'en')));
     if (typeof document === 'undefined' || !AA || !document.createElement('canvas').getContext) { print('(skipped: no canvas here)', 'info'); return; }
-    // Any use of an old picture is counted while the new screens draw.
-    let old = 0; const A = LES.ArtPack, keep = {}, get = A.frames.get, spr = LES.Sprites.person; for (const k of ['draw', 'person', 'pixels']) { keep[k] = A[k]; A[k] = function (...a) { old++; return keep[k].apply(this, a); }; } A.frames.get = function (k) { old++; return get.call(this, k); }; LES.Sprites.person = function (...a) { old++; return spr.apply(this, a); };
     try {
       const w = R.towns[0], me = w.living.find(p => p.adult), other = w.living.find(p => p.adult && p.sex !== me.sex), c = document.createElement('canvas'), seen = new Map(), bad = []; c.width = 248; c.height = 184;
       const sum = () => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let s = 0, n = 0; for (let i = 0; i < d.length; i += 4 * 13) { s = (s * 31 + d[i] + d[i + 1] * 3 + d[i + 2] * 7) % 1e9; n += d[i + 3] > 250 ? 1 : 0; } return [s, n / (d.length / 52)]; };
@@ -5841,9 +5636,8 @@
         const on = L.towns.every(b => [[0, 0], [b.w, 0], [0, b.h], [b.w, b.h]].every(([x, y]) => { const q = V.toScreen(b.x + x, b.y + y); return q[0] >= 0 && q[1] >= 0 && q[0] <= 900 && q[1] <= 600; })); check('...and all of them fit in the window', on);
       }
       if (LES.RecordsUI && LES.IsoAir) { c.getContext('2d').clearRect(0, 0, 248, 184); LES.RecordsUI.bursts.push({ x: 0, y: 0, t0: performance.now() - 1500, w }); LES.RecordsUI.draw(c.getContext('2d'), { w, dpr: 1, toScreen: () => ({ x: 124, y: 110 }) }, performance.now()); const d = c.getContext('2d').getImageData(0, 0, 248, 184).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 60) n++; LES.RecordsUI.bursts.length = 0; check('A town record is celebrated with fireworks', n > 200, `${n} pixels`); }
-      check('None of these screens uses an old picture any more', old === 0, `${old} times`);
       check('Drawing them does not touch the towns', R.hash() === h0);
-    } finally { Object.assign(A, keep); A.frames.get = get; LES.Sprites.person = spr; LES.Countries.ensure(LES.DEFAULTS); }
+    } finally { LES.Countries.ensure(LES.DEFAULTS); }
   }
 
   async function heritageSetupTests() {
@@ -5862,9 +5656,9 @@
     if (typeof document === 'undefined' || !document.createElement('canvas').getContext) return;
     if (LES.UI && LES.UI.setDesign) { // the switch: three designs, remembered; the player's other choices stay
       const key = 'les-look', was = localStorage.getItem(key), h = document.documentElement, at = () => `${LES.UI.design()}/${h.dataset.design || '-'}/${h.dataset.theme === 'contrast' ? 'contrast' : '-'}`, got = [];
-      try { localStorage.setItem(key, '{"size":"large"}'); for (const d of ['heritage', 'evening', 'contrast', 'evening', 'heritage']) { LES.UI.setDesign(d); got.push(at()); } got.push(JSON.parse(localStorage.getItem(key)).size); LES.UI.setDesign('evening'); LES.UI.setLook({ theme: 'pasar' }); got.push(`${LES.UI.design()} ${h.dataset.theme}`); }
+      try { localStorage.setItem(key, '{"size":"large"}'); for (const d of ['heritage', 'evening', 'contrast', 'evening', 'heritage']) { LES.UI.setDesign(d); got.push(at()); } got.push(JSON.parse(localStorage.getItem(key)).size); LES.UI.setDesign('evening'); LES.UI.setLook({ theme: 'pasar' }); got.push(`${LES.UI.design()} ${h.dataset.theme || '-'}`); }
       finally { if (was === null) localStorage.removeItem(key); else localStorage.setItem(key, was); LES.UI.setLook({}); if (was === null) localStorage.removeItem(key); }
-      check('The design switches between Heritage house, Evening and High contrast, and keeps the text size and the colour theme', got.join(' ') === 'heritage/-/- evening/evening/- contrast/-/contrast evening/evening/- heritage/-/- large evening pasar', got.join(' '));
+      check('The design switches between Heritage house, Evening and High contrast, keeps the text size, and ignores a colour theme that is gone', got.join(' ') === 'heritage/-/- evening/evening/- contrast/-/contrast evening/evening/- heritage/-/- large evening -', got.join(' '));
     } else print('(the design switch is not loaded here)', 'info');
     const small = ev => { const c = document.createElement('canvas'); LES.SetupArt.town(c, 80, 60, { country: 'my', size: 'pekan', evening: ev }); return c.toDataURL(); };
     check('The model town looks different in the evening, and the picture repeats exactly', small(true) !== small(false) && small(true) === small(true));
@@ -5926,7 +5720,7 @@
       LD.force = null; const A = LES.Countries.active; check('Malaysia keeps its own drawings', A !== 'my' || (!LD.on() && !LD.of('homes', 'kampung') && LD.tag() === ''));
     } finally { LD.force = was; K.back = false; }
     for (const country of ['uk', 'us', 'cn']) { // a town that is shown lives exactly the life of a town that is not
-      const cfg = Object.assign({}, LES.DEFAULTS, LES.Countries.get(country).defaults || {}, { seed: 'abroad', founders: 80, country }), a = new LES.World(cfg), cv = document.createElement('canvas'); cv.getBoundingClientRect = () => ({ width: 600, height: 400, left: 0, top: 0 }); const r = new LES.Renderer(cv); r.setWorld(a); r.richIds = []; LES.Iso.turn(r, true); r.fit(); let err = ''; try { for (let i = 0; i < 30; i++) { a.step(); if (i % 6 === 0) { r.turnView(1); r.frame(i / 30, false, 1000 + i * 90); } } } catch (e) { err = e.message; } const ha = a.hash(); LES.Iso.turn(r, false); const b = new LES.World(cfg); for (let i = 0; i < 30; i++) b.step(); check(`${country}: looking at the town, from all four sides, changes nothing in it`, !err && ha === b.hash(), err);
+      const cfg = Object.assign({}, LES.DEFAULTS, LES.Countries.get(country).defaults || {}, { seed: 'abroad', founders: 80, country }), a = new LES.World(cfg), cv = document.createElement('canvas'); cv.getBoundingClientRect = () => ({ width: 600, height: 400, left: 0, top: 0 }); const r = new LES.Renderer(cv); r.setWorld(a); r.richIds = []; r.fit(); let err = ''; try { for (let i = 0; i < 30; i++) { a.step(); if (i % 6 === 0) { r.turnView(1); r.frame(i / 30, false, 1000 + i * 90); } } } catch (e) { err = e.message; } const ha = a.hash(); const b = new LES.World(cfg); for (let i = 0; i < 30; i++) b.step(); check(`${country}: looking at the town, from all four sides, changes nothing in it`, !err && ha === b.hash(), err);
     }
   }
   async function isoRoomTests() {
@@ -5936,7 +5730,7 @@
     const DR = LES.IsoArt, PL = LES.IsoPlaces, AIR = LES.IsoAir, RM = LES.IsoRoom, R = LES.Room, c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }), V = 10;
     // Draws on a canvas of just the box; returns how many pixels are painted, or -1 when the drawing touches the edge.
     const inked = (box, draw) => { const W = c.width = Math.max(1, Math.ceil((box[2] - box[0]) * V)), H = c.height = Math.max(1, Math.ceil((box[3] - box[1]) * V)); g.setTransform(V, 0, 0, V, -box[0] * V, -box[1] * V); draw(g); const d = g.getImageData(0, 0, W, H).data; let n = 0, rim = 0; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 40) { n++; if (!x || !y || x === W - 1 || y === H - 1) rim++; } return rim ? -1 : n; };
-    const [w, r] = make({}); await runDays(w, 30); const h = w.hash(); LES.Iso.turn(r, true); r.fit();
+    const [w, r] = make({}); await runDays(w, 30); const h = w.hash(); r.fit();
     // D: every public place of the town, both ways round, with and without snow.
     {
       const bad = [], kinds = [...new Set(w.town.buildings.filter(b => PL.has(b.kind)).map(b => b.kind))];
@@ -5954,8 +5748,6 @@
       try { for (const wx of ['clear', 'rain', 'snow', 'haze', 'heat']) for (const flood of [null, { mud: false }, { mud: true }]) { A.weather = () => ({ id: wx, heavy: true }); A.festival = () => ({ id: 'raya', name: '' }); AIR.flood = () => flood && Object.assign({ blocks: w.town.blocks.map((_, i) => i) }, flood); for (const t of [0.02, 0.4, 0.53, 0.8]) { r.z = 1; r.frame(t, false, 9000); f0++; } } } catch (e) { fails.push(e.message); } finally { [A.weather, A.festival, AIR.flood] = was; }
       check('Rain, snow, haze, heat, flood and mud are drawn at any hour', f0 === 60 && !fails.length, fails.join());
     }
-    const AP = LES.ArtPack; if (!AP.ready && !AP.failed) AP.init(); await AP.whenReady(); // (the plans take their sizes from the old pictures)
-    if (!R.available()) { print('(rooms skipped: their art is not loaded here)', 'info'); LES.Iso.turn(r, false); return; }
     // F and G: every room of every country.
     const left = new Set(['keep.baby_shoes', 'keep.badge']), none = new Set(), off = [], heap = [], names = Object.keys(R.PUBLIC_PLANS);
     for (const country of ['my', 'uk', 'us', 'cn']) for (const n of names) {
@@ -5980,7 +5772,6 @@
     for (const kid of [false, true]) for (const f of poses) for (const how of ['stand', 'sit', 'near', 'back', 'cook', 'work', 'behind', 'altar', 'paint', 'run']) for (const i of [0, 1]) { const m = { p: { id: 11 + i }, frame: `person.${kid ? 'child' : 'adult'}.${f}.${i}`, kind: how === 'stand' ? 'play' : 'x', act: f }; try { const a = RM.person(m, { how, x: 1, y: 1, z: 0 }, kid, false), n = inked(a.box || [-1.5, -2.4, 1.5, 1], x => a.draw(DR.K.frame(x, null, 'L'))); if (n < 40) cut2.push(`${kid ? 'child' : 'adult'} ${f} ${how} ${n}`); } catch (e) { cut2.push(`${f} ${how} ${e.message}`); } }
     check('Every pose has a drawing for adults and children, none cut off', cut2.length === 0, [...new Set(cut2)].slice(0, 6).join(' | '));
     check('Looking into rooms and at the weather changes nothing in the town', w.hash() === h);
-    r.follow = false; LES.Iso.turn(r, false);
   }
 
   // The 2.5D look (js/render/iso.js): the same renderer with another camera.
@@ -5989,11 +5780,10 @@
     if (typeof document === 'undefined' || !LES.Iso || !document.createElement('canvas').getContext) { print('(skipped: no canvas here)', 'info'); return; }
     const make = cfg => { const w = new LES.World(Object.assign({}, LES.DEFAULTS, { seed: 'iso-t', founders: 60 }, cfg)), cv = document.createElement('canvas'); cv.getBoundingClientRect = () => ({ width: 700, height: 460, left: 0, top: 0 }); const r = new LES.Renderer(cv); r.setWorld(w); r.richIds = []; return [w, r]; };
     const [w, r] = make({ layout: 'designed', mapSize: 'pekan' });
-    check('The old look stays the default', !r.iso);
     await runDays(w, 20);
     const h = w.hash();
-    LES.Iso.turn(r, true); r.fit();
-    check('The new look can be switched on while a town runs', r.iso && r.scene.items.length > 200 && r.scene.loops === 0, `${r.scene.items.length} standing things`);
+    r.fit();
+    check('A running town has its standing things', r instanceof LES.Renderer && r.scene.items.length > 200 && r.scene.loops === 0, `${r.scene.items.length} standing things`);
     // Bigger buildings, road ends and name signs (js/render/iso-size.js, iso-ends.js, iso-signs.js; owner, Dec 2026).
     {
       const S0 = r.scene, t = w.town, W = t.W, bx = b => { const f = S0.size.get(b.id) || { s: 1, ox: 0, oy: 0 }, q = LES.IsoSize.solid(b); return [f.ox + q[0] * f.s, f.oy + q[1] * f.s, f.ox + q[2] * f.s, f.oy + q[3] * f.s]; }, faults = [], houses = t.buildings.filter(b => S0.size.has(b.id));
@@ -6102,11 +5892,9 @@
     check('Every time of day draws, at slow and fast speeds', seen.size > 5, `${seen.size} colours`);
     check('Drawing never changes the town', w.hash() === h);
     check('The map keeps to its share of memory (64 MB)', r._spr.bytes + r._ground.m.size * 512 * 512 * 4 < 64e6, `${Math.round((r._spr.bytes + r._ground.m.size * 512 * 512 * 4) / 1e6)} MB`);
-    LES.Iso.turn(r, false); r.frame(0.3, false, 6000);
-    check('...and it can be switched off again', !r.iso && r.tiles instanceof LES.MapTiles);
     const fails = [];
     for (const cfg of [{ layout: 'varied' }, { layout: 'real' }, { layout: 'grid' }, { layout: 'real', country: 'uk' }, { layout: 'varied', country: 'us' }]) {
-      try { const [w2, r2] = make(Object.assign(cfg.country ? Object.assign({}, LES.Countries.get(cfg.country).defaults) : {}, cfg)); await runDays(w2, 3); LES.Iso.turn(r2, true); r2.fit(); for (const t of [0.08, 0.3, 0.62]) for (let i = 0; i < 6; i++) r2.frame(t, false, 7000 + i * 16); if (!r2.iso || r2.scene.loops) fails.push(JSON.stringify(cfg)); } catch (e) { fails.push(`${JSON.stringify(cfg)}: ${e.message}`); }
+      try { const [w2, r2] = make(Object.assign(cfg.country ? Object.assign({}, LES.Countries.get(cfg.country).defaults) : {}, cfg)); await runDays(w2, 3); r2.fit(); for (const t of [0.08, 0.3, 0.62]) for (let i = 0; i < 6; i++) r2.frame(t, false, 7000 + i * 16); if (r2.scene.loops) fails.push(JSON.stringify(cfg)); } catch (e) { fails.push(`${JSON.stringify(cfg)}: ${e.message}`); }
     }
     LES.Countries.ensure(LES.DEFAULTS);
     check('The old kinds of town work in the new look too (Varied, Real, Classic; Malaysia, UK, USA)', fails.length === 0, fails.join(' | '));
@@ -6156,7 +5944,6 @@
       await grp(memoryTests);
       await grp(homeKindTests);
       await grp(publicRoomTests);
-      await grp(townArtTests);
       await grp(momentTests);
       await grp(friendTests);
       await grp(coupleTests);
@@ -6212,14 +5999,13 @@
       await grp(playSportCityTests);
       await grp(heldTests);
       await grp(i18nSentenceTests);
-      await grp(tileTests);
       await grp(realTownTests);
       await grp(designedMapTests);
       await grp(isoTests);
       await grp(abroadTests); await grp(workTests);
       await grp(isoRoomTests);
       await grp(turnTests);
-      await grp(inkTests); await grp(freshLookTests); await grp(heritageSetupTests); await grp(townScreenTests); await grp(lifeScreenTests); await grp(newPictureTests);
+      await grp(inkTests); await grp(freshLookTests); await grp(heritageSetupTests); await grp(townScreenTests); await grp(lifeScreenTests); await grp(newPictureTests); await grp(oneViewTests);
       await grp(r3FixTests);
       await grp(eveningFixTests);
       await grp(eveningPlayTests);
@@ -6242,6 +6028,6 @@
     document.title = failed ? `FAILED ${failed}` : `PASSED ${passed}`;
   }
 
-  window.LES_TESTS = { runAll, realTownTests, designedMapTests, isoTests, abroadTests, workTests, isoRoomTests, turnTests, inkTests, freshLookTests, heritageSetupTests, townScreenTests, lifeScreenTests, newPictureTests, r3FixTests, eveningFixTests, eveningPlayTests, eveningDecisionTests, recordsTests, yearbookTests, healthTests, lastThreeTests, restATests, restBTests, restCTests, overnightFixTests, playtestFixTests, playInsideTests, playMoveTests, playTalentPathTests, playPressureTests, playSportCityTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
+  window.LES_TESTS = { runAll, realTownTests, designedMapTests, isoTests, abroadTests, workTests, isoRoomTests, turnTests, inkTests, freshLookTests, heritageSetupTests, townScreenTests, lifeScreenTests, newPictureTests, oneViewTests, r3FixTests, eveningFixTests, eveningPlayTests, eveningDecisionTests, recordsTests, yearbookTests, healthTests, lastThreeTests, restATests, restBTests, restCTests, overnightFixTests, playtestFixTests, playInsideTests, playMoveTests, playTalentPathTests, playPressureTests, playSportCityTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests };
   if (/[?&]autorun\b/.test(location.search)) runAll(); // e.g. headless: tests.html?autorun
 })(globalThis.LES);

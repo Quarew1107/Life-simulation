@@ -443,13 +443,13 @@
       for (const [k, x0, y0] of (town.real && town.real.trees) || []) { const [x, y] = TR.pt(sc.rot, town.W, town.H, x0, y0); if (k === 'bush' || !see(x * T, y * T, 40, 40, 40)) continue; const X = (x + 0.75) * T, Y = (y - 0.4) * T; g.moveTo(X + 20, Y); g.ellipse(X, Y, 20, 13, 0, 0, TAU); }
       g.fillStyle = 'rgba(74,47,107,.24)'; g.fill();
     }
-    // The night lights that were gathered while drawing (called by Ambience.drawScreen).
+    // The night lights that were gathered while drawing (called by js/render/iso-air.js).
     drawLights(g) { if (!this.lights) return; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = true; g.globalCompositeOperation = 'screen'; g.drawImage(this.lights, 0, 0, g.canvas.width, g.canvas.height); g.restore(); }
   }
   Iso.level = level;
   // One town as a still picture, px wide (the map of several towns, js/render/region-view.js): its own small renderer, no people. head = the room above for tall buildings.
   Iso.picture = function (w, px) {
-    const c = document.createElement('canvas'), r = new LES.Renderer(c), was = Iso.world, look = Iso.look, t = w.town, HEAD = 190; Object.setPrototypeOf(r, IsoRenderer.prototype);
+    const c = document.createElement('canvas'), r = new IsoRenderer(c), was = Iso.world, look = Iso.look, t = w.town, HEAD = 190;
     r.w = w; r.town = t; r.z = px / ((t.W + t.H) * T); r.dpr = 1; r.vw = px; r.vh = ((t.W + t.H) * T / 2 + HEAD) * r.z; r.cx = -t.H * T; r.cy = -HEAD; c.width = Math.ceil(r.vw); c.height = Math.ceil(r.vh);
     try {
       r.buildStatic(); Iso.look = r.tiles.theme; const g = r.ctx, at = (x, y) => r.scr(x * T, y * T), q = [at(0, 0), at(t.W, 0), at(t.W, t.H), at(0, t.H)];
@@ -460,6 +460,7 @@
   };
   Iso.sceneOf = (town, r) => { if (!town._isoScene) Object.defineProperty(town, '_isoScene', { value: new Scene(town), enumerable: false, configurable: true, writable: true }); const base = town._isoScene; if (!r) return base; const l = base.sides || (base.sides = []); return l[r] || (l[r] = TR.scene(base, r)); };
   const monthOf = day => U.dayToDate(day).month, WORK = LES.IsoWork, setWork = w => { if (WORK) WORK.type = (w && (w.cfg.townType || w.cfg.town1Type)) || null; }; // (js/render/iso-work.js: fields through the year, empty land of farming and industrial towns)
+  const skyOf = day => `${LES.Ambience.season(day)}|${LES.Ambience.snowCover(day) > 0}`; // (trees and ground change with the season and with lying snow)
   const LES_DAY = () => { const w = Iso.world; return w && w.lastDay > 0 ? w.lastDay : 0; };
 
   // Tables in the open front of a food stall, and the two seats beside each (map pixels).
@@ -508,7 +509,7 @@
       this._spr.clear(); this._was = null;
       Object.defineProperty(this.town, '_isoScene', { value: null, enumerable: false, configurable: true, writable: true });
       this.view();
-      this.bgVersion = this.w ? this.w.townVersion : 0;
+      this.bgVersion = this.w ? this.w.townVersion : 0; this.sky0 = skyOf(LES_DAY());
     }
 
     // ---- ways through town: walkers on the pavement, cars in their lane (left in Malaysia and the UK) ----
@@ -565,9 +566,7 @@
       if (!w || !this.tiles) return;
       Iso.world = w; setWork(w);
       const today = w.lastDay < 0 ? 0 : w.lastDay;
-      const seasonMoved = LES.Art.setSeason(LES.Ambience.season(today)), snowMoved = LES.Art.setSnow(LES.Ambience.snowCover(today));
-      if (seasonMoved || snowMoved || this.bgVersion !== w.townVersion) { this.buildStatic(); this.anim.clear(); } else if (WORK && !fast && this.tiles.look && this.tiles.look.month !== undefined && WORK.stage(this.tiles.look.month) !== WORK.stage(monthOf(today)) && w.town.buildings.concat((this.scene && this.scene.extra) || []).some(b => b.kind === 'padi')) this.tiles.reset(); // (the rice has grown)
-      LES.Art.setDay(today);
+      if (this.sky0 !== skyOf(today) || this.bgVersion !== w.townVersion) { this.buildStatic(); this.anim.clear(); } else if (WORK && !fast && this.tiles.look && this.tiles.look.month !== undefined && WORK.stage(this.tiles.look.month) !== WORK.stage(monthOf(today)) && w.town.buildings.concat((this.scene && this.scene.extra) || []).some(b => b.kind === 'padi')) this.tiles.reset(); // (the rice has grown)
       if (this.follow && this.selectedId >= 0) {
         const p = w.people[this.selectedId];
         if (p && p.alive && !p.away) { const pos = this.posOf(p, t, fast); if (!pos.riding) this.centerOn(pos.x, pos.y, 0.15); }
@@ -583,17 +582,18 @@
       const dots = this.z < 0.42 || (w.counts.living > 1500 && this.z < 0.8), { list, inside } = this.collect(t, fast, dots);
       this.train(list, fast, tm);
       const wx = LES.Ambience.weather(today);
-      if (AIR) AIR.extras(list, w, fast, wx, (this.nightLevel || 0) > 0.3); else this.extras(list, w);
+      AIR.extras(list, w, fast, wx, (this.nightLevel || 0) > 0.3);
       flat();
       if (w.crime) this.drawTurf(g, w);
       this.marks(g, w, now, !fast && wx.id === 'rain');
       if (dots && !fast) this.drawTraffic(g, list, tm);
       this.objects(g, list, inside, t, fast, now, dots);
-      if (AIR) AIR.over(this, g, w, now, fast); else this.sky(g, w, now, fast);
+      AIR.over(this, g, w, now, fast);
       if (!dots) this.drawBadges(g);
       this.drawInside(g, inside, tm);
       this.drawNight(g, t, fast);
-      if (AIR) { if (!fast) { const sun = LES.Ambience.sun(today); AIR.dusk(g, this, AIR.golden((t * 24 + 6) % 24, sun.rise, sun.set)); } AIR.sky(this, g, w, t, now, fast, this.nightLevel || 0); } else LES.Ambience.drawScreen(this, g, w, t, now, fast, this.nightLevel || 0);
+      if (!fast) { const sun = LES.Ambience.sun(today); AIR.dusk(g, this, AIR.golden((t * 24 + 6) % 24, sun.rise, sun.set)); }
+      AIR.sky(this, g, w, t, now, fast, this.nightLevel || 0);
       if (SIG) SIG.draw(this, g);
       this.drawLabels(g, w);
     }
@@ -801,21 +801,9 @@
         if (F) AIR.sheet(g, this.town, F, now, see);
         const b = this.selectedBuilding >= 0 ? this.town.buildings[this.selectedBuilding] : null;
         if (b) { const v = this.scene.at(b), f = this.scene.size.get(b.id) || { s: 1, ox: 0, oy: 0 }; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); AIR.corners(this, g, f.ox + v.x * f.s, f.oy + v.y * f.s, f.ox + (v.x + v.w) * f.s, f.oy + (v.y + v.h) * f.s); g.restore(); }
-      } else this.oldMarks(g, w, now);
+      }
       const fallen = w.stats.deaths ? w.people.filter(p => !p.alive && p.gen === 0 && !p.migrant).length : 0; // a small flame in the memorial garden for each founder who has died
       if (fallen) for (const id of this.town.kinds.memorial || []) { const b = this.town.buildings[id], cols = Math.floor((b.w * T - 16) / 8); for (let i = 0; i < Math.min(fallen, cols * 14); i++) { g.fillStyle = i % 2 ? '#FFC94D' : '#E8503A'; g.beginPath(); g.arc(b.x * T + 10 + (i % cols) * 8, b.y * T + 10 + Math.floor(i / cols) * 8, 1.9, 0, TAU); g.fill(); g.strokeStyle = INK; g.lineWidth = 0.4; g.stroke(); } }
-    }
-    oldMarks(g, w, now) {
-      const t = this.town, gv = w.gov, quad = (bl, c) => { g.fillStyle = c; g.fillRect((bl.px ?? bl.x) * T - 6, (bl.py ?? bl.y) * T - 6, (bl.pw || 14) * T + 12, (bl.ph || 11) * T + 12); };
-      const s = LES.Seasons && LES.Seasons.on(w) ? LES.Seasons.state(w) : null, f = s && s.flood;
-      if (gv && gv.flood && w.day < gv.flood.until) { for (const i of gv.flood.blocks) if (t.blocks[i]) quad(t.blocks[i], `rgba(140,110,70,${0.5 + 0.05 * Math.sin((now || 0) / 600)})`); } else if (f && w.day < f.until) for (const i of f.blocks) if (t.blocks[i]) quad(t.blocks[i], 'rgba(120,90,55,.35)');
-      if (this.selectedBuilding >= 0) { const b = t.buildings[this.selectedBuilding]; if (b) { g.strokeStyle = '#3ec7b5'; g.lineWidth = 3; g.setLineDash([6, 4]); g.strokeRect(b.x * T - 3, b.y * T - 3, b.w * T + 6, b.h * T + 6); g.setLineDash([]); } }
-    }
-    // The relief tent and the festival market, while they are up.
-    extras(list, w) {
-      const t = this.town, hall = t.byKind.hall !== undefined ? t.buildings[t.byKind.hall] : null, box = (id, x, y, wd, d, h, wall, roof) => list.push({ x: x * T, y: y * T, box: { id, w: wd, d, h, wall, roof } });
-      if (hall && LES.Floods && LES.Floods.reliefOpen(w)) box('tent', hall.x + hall.w + 0.3, hall.y + 1, 2.4, 2, 1.7, '#FFFFFF', '#4C93D9');
-      if (LES.Seasons && LES.Seasons.on(w) && LES.Seasons.rushFestival(w)) { const lot = t.lots.map(id => t.buildings[id]).find(b => b && !b.built); if (lot) for (let i = 0; i < 4; i++) box(`stall${i % 2}`, lot.x + 1.5 + i * 3, lot.y + 7.5, 2, 1.6, 1.5, '#FFF3DC', i % 2 ? '#E8503A' : '#FFC94D'); }
     }
     signals(list, now) {
       const CY = 20000;
@@ -830,16 +818,6 @@
       if (fast || r === undefined || !st || c >= 24 || tm < 30 || tm > 1000) return;
       const L = 120, stop = t.buildings[r].y < st.y ? (st.x + t.buildings[r].y + 1 - st.y - st.h) * T : (st.x + st.w) * T - 4, y = t.buildings[r].y * T + 16, ease = k => k * k * (3 - 2 * k), head = c < 8 ? -L + (stop + L) * ease(c / 8) : c < 16 ? stop : stop - (stop + L) * ease((c - 16) / 8);
       for (let i = 0; i < 4; i++) list.push({ train: true, x: head - i * 30 - 14, y, col: i ? '#FFF3DC' : '#33466B', engine: !i });
-    }
-    // Smoke from the factories, birds and the shadows of clouds.
-    sky(g, w, now, fast) {
-      const sec = U.reducedMotion() ? 0 : (now || 0) / 1000, t = this.town, d = this.dpr;
-      for (const id of t.kinds.factory || []) { const b = t.buildings[id]; for (let k = 0; k < 4; k++) { const ph = (sec * 0.25 + k / 4) % 1, q = this.toScreen((b.x + 2) * T, (b.y + 2) * T, (4.8 + ph * 2.6) * T); g.fillStyle = `rgba(235,235,240,${0.55 * (1 - ph)})`; g.beginPath(); g.arc((q.x + ph * 14 * this.z) * d, q.y * d, (4 + ph * 9) * this.z * d, 0, TAU); g.fill(); } }
-      if (fast) return;
-      const { W, H } = this.worldSize();
-      for (let f = 0; f < 2; f++) { const ph = (sec / 40 + f * 0.5) % 1, x = (-t.H * T + ph * W - this.cx) * this.z * d, y = (H * (0.25 + 0.4 * f) - this.cy) * this.z * d; g.strokeStyle = INK; g.lineWidth = 1.4 * d; for (let k = 0; k < 5; k++) { const a = Math.sin(sec * 7 + k) * 2.5 * d, X = x - k * 10 * d, Y = y + Math.abs(k - 2) * 6 * d; g.beginPath(); g.moveTo(X - 5 * d, Y - a); g.lineTo(X, Y); g.lineTo(X + 5 * d, Y - a); g.stroke(); } }
-      g.fillStyle = 'rgba(20,40,30,.07)';
-      for (let c = 0; c < 4; c++) { const x = (((sec * 8 + c * 1300) % (W + 700)) - 350 - t.H * T - this.cx) * this.z * d, y = (H * ((c * 0.27 + 0.15) % 1) - this.cy) * this.z * d; g.beginPath(); g.ellipse(x, y, 190 * this.z * d, 80 * this.z * d, 0, 0, TAU); g.fill(); }
     }
 
     // ---- counts and badges, in screen pixels ----
@@ -856,7 +834,6 @@
 
     // Names over people, a ring under the chosen one, and lines to their friends and rivals.
     drawLabels(g, w) {
-      if (!AIR) { super.drawLabels(g, w); return; }
       g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
       const at = id => this.screenPos.find(q => q.id === id), label = (id, c, text) => { const q = at(id); if (q) AIR.chip(g, Math.round(q.x), Math.round(q.y - 20 * this.z - 13), text, c, INK); };
       this.richIds.slice(0, 3).forEach((id, i) => { if (id !== this.selectedId) label(id, '#FFD34D', `${['👑', '2nd', '3rd'][i]} ${w.people[id].first} ${U.fmtMoney(w.people[id].nw)}`); });
@@ -891,20 +868,5 @@
       return -1;
     }
   }
-  LES.IsoRenderer = IsoRenderer;
-
-  // Switch the look of a running map: the same renderer object, so everything that holds on to it keeps working.
-  Iso.turn = function (r, on) {
-    if (!!r.iso === !!on) return;
-    const c = r.town ? (r.iso ? r.toMap(r.midX, r.midY) : { x: r.cx + r.midX / r.z, y: r.cy + r.midY / r.z }) : null;
-    if (on) r._flat = r.tiles;
-    Object.setPrototypeOf(r, on ? IsoRenderer.prototype : Base.prototype);
-    r.tiles = on ? null : r._flat || null;
-    r.anim.clear(); r.cityRoutes = new Map(); r.badges = []; r.badgeHits = [];
-    if (!on) { if (r._ground) r._ground.reset(); if (r._spr) r._spr.clear(); r._li = null; }
-    if (!r.town) return;
-    r.buildStatic(); r.resize();
-    r.z = on ? Math.max(r.coverZoom(), r.z * 0.8) : Math.max(r.coverZoom(), r.z * 1.25);
-    r.centerOn(c.x, c.y, 1); r.clampCam();
-  };
+  LES.Renderer = LES.IsoRenderer = IsoRenderer;
 })(globalThis.LES = globalThis.LES || {});

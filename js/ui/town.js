@@ -61,7 +61,7 @@
   me.addEventListener('click', () => { if (evening()) { const life = document.querySelector('#tabs [data-sec=life]'); UI.setTab(life && !life.classList.contains('hidden') ? 'life' : 'person'); } else fan(!fanOn()); });
   function portrait() {
     const app = UI.app, p = who(), w = app.world; let key = 'none';
-    if (p) { const q = LES.InkPortrait && UI.inked && UI.inked() ? LES.InkPortrait.of(w, p).mood : ''; key = `${p.id}|${Math.floor(LES.P.age(w, p))}|${p.alive}|${q}|${Math.round(p.health / 4)}|${root.dataset.theme}|${root.dataset.design}`; }
+    if (p) { const q = LES.Portrait.expression(w, p); key = `${p.id}|${Math.floor(LES.P.age(w, p))}|${p.alive}|${q}|${Math.round(p.health / 4)}|${root.dataset.theme}|${root.dataset.design}`; }
     if (key === shown) return; shown = key;
     me.classList.toggle('nobody', !p); me.style.setProperty('--a', p && p.alive ? Math.round(p.health) : 0);
     if (p) LES.Portrait.draw(cv, w, p); label();

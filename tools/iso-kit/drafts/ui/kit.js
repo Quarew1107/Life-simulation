@@ -54,7 +54,7 @@ D.ink = root => { for (const el of D.$$('[data-ink]', root || document)) { RO.ob
 
 // ---- The town, live, on any canvas ----
 D.town = function (cv, opt) {
-  const r = new LES.Renderer(cv); r.richIds = []; LES_APP.renderer = r; r.setWorld(D.w); LES.Iso.turn(r, true); r.resize(); r.fit(); if (opt.z) r.z = opt.z;
+  const r = new LES.Renderer(cv); r.richIds = []; LES_APP.renderer = r; r.setWorld(D.w);  r.resize(); r.fit(); if (opt.z) r.z = opt.z;
   const p = D.w.people[opt.at === undefined ? D.p.id : opt.at], b = D.w.town.buildings.find(q => q.id === opt.b) || D.home(p); if (opt.xy) { r.centerOn(opt.xy[0] * 16, opt.xy[1] * 16, 1); r.cx += (opt.dx || 0) / r.z; r.cy += (opt.dy || 0) / r.z; r.clampCam(); } else if (b) { r.centerOn((b.x + b.w / 2) * 16, (b.y + b.h / 2) * 16, 1); if (opt.dx || opt.dy) { r.cx += (opt.dx || 0) / r.z; r.cy += (opt.dy || 0) / r.z; r.clampCam(); } }
   r.selectedId = opt.select ? p.id : -1; if (opt.hoverB !== undefined) r.hoverB = opt.hoverB; let t = opt.t || 0.4, n = 0, last = 0;
   const step = now => { if (now - last > 40 || D.still) { last = now; if (!D.still) t = (t + 0.00006) % 1; LES_APP.dayFrac = t; r.frame(t, false, now); if (opt.each) opt.each(r); n++; } if (!D.still || n < 40) requestAnimationFrame(step); else document.body.dataset.ready = '1'; };

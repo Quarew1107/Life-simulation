@@ -1,13 +1,13 @@
-"""Readability check for the colour themes (css/themes.css, Dec 2026; developer tool).
+"""Readability check for the base colours of the looks (css/themes.css: Evening and High contrast, css/storybook.css: Heritage house; developer tool).
 
   python tools/contrast-check.py
 
-For every theme, every text colour against every surface it is shown on must reach the WCAG AA ratio for normal text
-(4.5:1). Prints each pair below it, then OK or the count. Colour-blind mode is checked on top of Dusk and Daylight.
+For every look, every text colour against every surface it is shown on must reach the WCAG AA ratio for normal text
+(4.5:1). Prints each pair below it, then OK or the count. Colour-blind mode is checked on top of each.
 """
 import pathlib, re, sys
 
-CSS = (pathlib.Path(__file__).resolve().parent.parent / 'css' / 'themes.css').read_text(encoding='utf-8')
+CSS = '\n'.join((pathlib.Path(__file__).resolve().parent.parent / 'css' / f).read_text(encoding='utf-8') for f in ('themes.css', 'storybook.css'))
 PAIRS = [  # (text token, surface token)
     *[(t, s) for t in ('text', 'muted', 'soft') for s in ('bg', 'panel', 'panel-2', 'raised', 'raised-2', 'bar', 'rail-btn')],
     ('gold-tx', 'gold-bg'), ('gold-tx', 'gold-bg2'), ('on-accent', 'gold'), ('bad-tx', 'bad-bg'), ('good-tx', 'good-bg'), ('paper-tx', 'paper'),
@@ -35,12 +35,10 @@ def ratio(a, b):
 
 
 base = block(':root')
-themes = {'dusk': base}
-for t in ('daylight', 'kampung', 'pasar', 'contrast'):
-    themes[t] = {**base, **block(f'html[data-theme="{t}"]')}
+themes = {'evening': base, 'heritage house': {**base, **block('[data-theme="storybook"]')}, 'high contrast': {**base, **block('html[data-theme="contrast"]')}}
 cb = block('html[data-cb="on"]')
-themes['dusk + colour-blind'] = {**base, **cb}
-themes['daylight + colour-blind'] = {**themes['daylight'], **cb, **block('html[data-cb="on"][data-theme="daylight"]')}
+for t in list(themes):
+    themes[t + ' + colour-blind'] = {**themes[t], **cb, **(block('html[data-cb="on"][data-theme="storybook"]') if t == 'heritage house' else {})}
 bad = 0
 for name, tok in themes.items():
     low = [(t, s, ratio(tok[t], tok[s])) for t, s in PAIRS if t in tok and s in tok and ratio(tok[t], tok[s]) < 4.5]

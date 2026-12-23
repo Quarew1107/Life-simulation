@@ -1,5 +1,10 @@
 # Start here: for another AI agent working on this game (Dec 18 2026)
 
+> **Out of date since Dec 23 2026 (kept for its working rules).** The town is now shown in one 2.5D view, and all of its art is drawn by code
+> ("Storybook Ink", `docs/STYLE_SHEET.md`; code in `js/render/iso*.js`, `ink-portrait.js`). The imported pictures (`assets/art`),
+> `art.js`, `artpack.js` and `tiles.js` are gone, so section 2 (the art job) and the art files in section 1 no longer apply. New art is
+> drawn in code, never imported. `tools/art*` belong to the old pictures and are not used by the game.
+
 You are joining **Life Evolution Simulator**, a browser game in plain JavaScript and HTML canvas (no build step, no
 Node on the owner's laptop). The owner is Darren, a Malaysian learner of AI-assisted development: explain things
 plainly. Claude (another AI) also works on this project from time to time and must be able to pick up where you

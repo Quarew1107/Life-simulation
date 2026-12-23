@@ -8,7 +8,7 @@
 // patients, worshippers, inmates, players). Drawing only: the world is read, never changed, no world dice used.
 (function (LES) {
   'use strict';
-  const R = LES.Room, A = () => LES.ArtPack, TS = 16;
+  const R = LES.Room, A = () => LES.RoomPieces, TS = 16;
   const hash = (...a) => R._hash(...a), top = r => R._top(r);
 
   R.PUBLIC_PLANS = {
@@ -431,15 +431,9 @@
     const b = r.town.buildings[W0.bid];
     R._render(r, g, b, plan2, sig, people, [], t, now, 0);
     // The scoreboard, the ball and the caption, in room pixels.
-    if (r.iso && LES.IsoRoom) { if (ball && !ball.id && L.sport === 'basketball') ball.id = 'pub.basketball'; if (ball && L.kind === 'duel') { const y = (spots[1] || { y: plan.H * 0.6 }).y; ball.air = Math.max(0, y - ball.y); } LES.IsoRoom.overlay(r, g, plan, ball, score, caption); return { scene: [], people }; }
-    const { ox, oy, k } = r._roomRect;
-    g.setTransform(k, 0, 0, k, ox, oy); g.imageSmoothingEnabled = false;
-    if (ball && ball.id && A().has(ball.id)) { const [bw, bh] = A().size(ball.id); A().draw(g, ball.id, Math.round(ball.x - bw / 2), Math.round(ball.y - bh / 2)); } else if (ball) { g.fillStyle = '#3b2a1d'; g.fillRect(Math.round(ball.x) - 2, Math.round(ball.y) - 2, 5, 5); g.fillStyle = '#f4f1e8'; g.fillRect(Math.round(ball.x) - 1, Math.round(ball.y) - 1, 3, 3); }
-    g.font = '7px monospace'; g.textBaseline = 'top';
-    const box = (text, y) => { const tw = Math.ceil(g.measureText(text).width); g.fillStyle = 'rgba(16,20,26,0.85)'; g.fillRect(Math.round((plan.W - tw) / 2) - 4, y, tw + 8, 11); g.fillStyle = '#f2c14e'; g.fillText(text, Math.round((plan.W - tw) / 2), y + 2); };
-    if (score) box(score, 2);
-    if (caption) box(caption, plan.H - 16);
-    g.setTransform(1, 0, 0, 1, 0, 0);
+    if (ball && !ball.id && L.sport === 'basketball') ball.id = 'pub.basketball';
+    if (ball && L.kind === 'duel') { const y = (spots[1] || { y: plan.H * 0.6 }).y; ball.air = Math.max(0, y - ball.y); }
+    LES.IsoRoom.overlay(r, g, plan, ball, score, caption);
     return { scene: [], people };
   };
 

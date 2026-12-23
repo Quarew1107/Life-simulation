@@ -105,7 +105,7 @@
     UI.feedSeqShown = 0;
     UI.clearToasts(); // pop-ups from the previous world point at its people
     app.renderer.setWorld(w);
-    app.setIso(app.isoChoice() !== '0'); // the 2.5D view, unless the player switched it off (the flat view goes later: docs/NEW_UI_BUILD_PLAN.md)
+    app.showTurn();
     app.renderer.selectedId = -1;
     app.renderer.follow = false;
     app.paused = false;
@@ -451,23 +451,12 @@
     $('vol-sfx').value = Math.round(LES.Audio.sfx * 100);
   }
 
-  // The 2.5D look (js/render/iso.js). Off unless chosen; a hand-designed map opens in it unless it was switched off by hand.
-  // Turn the 2.5D view a quarter (1 = to the left, -1 = to the right, 0 = back to north at the top right). Remembered.
+  // Turn the view a quarter (1 = to the left, -1 = to the right, 0 = back to north at the top right). Remembered.
   app.turnView = function (d) {
-    const r = app.renderer; if (!r.iso || !app.world || app.view === 'region') return;
+    const r = app.renderer; if (!app.world || app.view === 'region') return;
     LES.IsoTurn.save(d ? r.turnView(d) : r.turnView(0, 0)); app.showTurn();
   };
-  app.showTurn = function () { const r = app.renderer, el = document.getElementById('turn-wrap'); if (!el) return; el.classList.toggle('hidden', !r.iso); const i = document.getElementById('compass-arm'); if (i) i.style.transform = `rotate(${[63, -63, -117, 117][r.rot || 0]}deg)`; };
-  app.setIso = function (on, remember) {
-    if (LES.Iso) { if (on && !app.renderer.iso) app.renderer._rot = LES.IsoTurn.saved(); LES.Iso.turn(app.renderer, on); }
-    app.showTurn();
-    $('btn-iso').classList.toggle('on', !!app.renderer.iso);
-    $('btn-signs').classList.toggle('hidden', !app.renderer.iso); $('btn-signs').classList.toggle('on', LES.IsoSigns.on()); // the name signs belong to the 2.5D look
-    if (LES.UI.isoLook) LES.UI.isoLook(!!app.renderer.iso);
-    if (remember) try { localStorage.setItem('les-iso', on ? '1' : '0'); } catch (e) { /* private window */ }
-  };
-  app.isoChoice = () => { try { return localStorage.getItem('les-iso'); } catch (e) { return null; } };
-
+  app.showTurn = function () { const r = app.renderer, i = document.getElementById('compass-arm'); if (i) i.style.transform = `rotate(${[63, -63, -117, 117][r.rot || 0]}deg)`; };
   app.toggleSound = () => { const on = LES.Audio.toggle(); showSound(on); return on; };
 
   function initInput() {
@@ -514,14 +503,10 @@
         const label = LES.Room && LES.Room.pickItem(r, sx, sy); // a keepsake in the inside view: whose it is
         const bid = !label && !r.roomState && app.world ? r.pickBuilding(sx, sy) : -1, b = bid >= 0 ? app.world.town.buildings[bid] : null; // (a building: its name and who lives there, Dec 2026)
         if (label) { tip.textContent = label; tip.style.left = `${Math.min(sx + 14, rect.width - 240)}px`; tip.style.top = `${sy + 14}px`; tip.classList.remove('hidden'); }
-        else if (b && r.iso) { // the 2.5D view: the name sign above the building (js/render/iso-signs.js), no box at the mouse
-          tip.classList.add('hidden'); if (r.hoverB !== bid) { const n = b.home ? app.world.living.filter(q => q.alive && !q.away && q.homeId === bid).length : 0; r.hoverNote = n ? T('tip.lives', { n, count: n }) : ''; }
-        } else if (b) {
-          const n = app.world.living.filter(q => q.alive && !q.away && q.homeId === bid).length;
-          tip.innerHTML = `<b>${U.esc(UI.placeName ? UI.placeName(b) : b.kind)}</b>${n ? U.esc(T('tip.lives', { n, count: n })) : U.esc(T('tip.click'))}`;
-          tip.style.left = `${Math.min(sx + 14, rect.width - 240)}px`; tip.style.top = `${sy + 14}px`; tip.classList.remove('hidden');
-        } else tip.classList.add('hidden');
-        r.hoverB = b ? bid : -1; cv.style.cursor = b && r.iso ? 'pointer' : '';
+        else { // a building: the name sign above the building (js/render/iso-signs.js), no box at the mouse
+          tip.classList.add('hidden'); if (b && r.hoverB !== bid) { const n = b.home ? app.world.living.filter(q => q.alive && !q.away && q.homeId === bid).length : 0; r.hoverNote = n ? T('tip.lives', { n, count: n }) : ''; }
+        }
+        r.hoverB = b ? bid : -1; cv.style.cursor = b ? 'pointer' : '';
       }
       if (id >= 0) r.hoverB = -1; // (a person in front of it: the person's own box)
     });
@@ -584,7 +569,6 @@
     $('map-tools').addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b || !b.dataset.z) return; // (the View button opens its menu: js/ui/shell.js)
       if (b.dataset.z === 'sound') { app.toggleSound(); return; }
-      if (b.dataset.z === 'iso') { app.setIso(!r.iso, true); return; } // the 2.5D look on/off (remembered)
       if (b.dataset.z === 'signs') { LES.IsoSigns.set(!LES.IsoSigns.on()); b.classList.toggle('on', LES.IsoSigns.on()); return; } // name signs over the buildings
       if (b.dataset.z === 'room') { // inside view on/off (remembered); turning it on follows the selected person
         r.roomOn = !r.roomOn;
@@ -685,10 +669,10 @@
   window.addEventListener('les-lang', () => { try { renderSpeed(); if (app.fillOverlays) app.fillOverlays(); const h = $('map-hint'); if (h) h.textContent = app.view === 'region' ? T('ui.regionHint') : MAP_HINT(); const sub = $('town-sub'); if (sub) sub.title = T('ui.rename.tip'); UI.update(true); } catch (e) { /* before the app is ready */ } });
 
   function boot() {
-    app.renderer = new LES.Renderer($('map'));
+    app.renderer = new LES.Renderer($('map')); app.renderer._rot = LES.IsoTurn.saved(); $('btn-signs').classList.toggle('on', LES.IsoSigns.on());
     try { app.renderer.roomOn = localStorage.getItem('les-room') !== '0'; } catch (e) { app.renderer.roomOn = true; }
     $('btn-room').classList.toggle('on', app.renderer.roomOn);
-    if (LES.ArtPack) { LES.ArtPack.init(); LES.ArtPack.whenReady().then(ok => { if (!ok) $('btn-room').classList.add('hidden'); else { if (app.renderer.tiles) app.renderer.tiles.reset(); UI.update(true); if (LES.Portrait) LES.Portrait.startBlinking(() => app.world); } }); }
+    LES.Portrait.startBlinking(() => app.world);
     app.regionView = new LES.RegionView(app.renderer);
     UI.init(app);
     initInput();

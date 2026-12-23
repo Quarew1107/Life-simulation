@@ -25,6 +25,46 @@ Last update: Dec 9 2026. **New developer? Start with `docs/FOR_DEVELOPERS.md`.**
 - Another laptop: `docs/NEW_LAPTOP.md`. Claude's working rules: `CLAUDE.md`.
 
 ## 0. Where to pick up (status at the end of the last session)
+- **Dec 23 2026 (new interface, step 8 of 9): the flat map and the old pictures are gone (full suite 1679/1679, no stored value moved; committed locally, not pushed).** There is one view of the town now, the 2.5D one, and nothing in the game is an imported picture.
+  - *Removed:* `assets/art/` (16 files, 3.8 MB), `js/render/art.js`, `tiles.js`, `artpack.js`, the old drawing inside `renderer.js`, `room.js`, `public-room.js`, `sprites.js`, `portrait.js` and `ambience.js`, the "2.5D view" button, the four colour themes nobody can choose any more (Daylight, Kampung, Pasar Malam, Dusk as a theme), the style rules of the old setup page, and 15 texts in each language. A theme saved in the browser earlier leads to Heritage house; High contrast stays High contrast.
+  - *Kept and moved:* the camera, clicks, who is where at what hour (`renderer.js`, now half as long; `iso.js` builds on it), the room plans and places (`room.js`, `public-room.js`), the looks of each person (`sprites.js`: only `lookOf` and the outfits). The room plans were laid out with the sizes of the old furniture pictures: those sizes are now a small table, `js/data/room-pieces.js` (`LES.RoomPieces`).
+  - *Kept, without a button:* the older street generators (`town.js`, `town-real.js`): the stored fingerprints are recorded on their towns, and old saves carry their own streets. `tools/art*` (the import tools for the old pictures) are no longer used by the game but were left alone. The demo pages in `tools/iso-kit/drafts/ui/` still open.
+  - *Tests:* new `oneViewTests` (no old picture code left, every piece of furniture has a size and a drawing, an older save opens and draws, old theme choices lead to one of the three looks). Removed, because they only checked the old drawing:
+    - A map tile painted on its own matches the same area of a bigger painting (no seams), night lights too
+    - When a building changes, only the tiles it touches are painted again
+    - The tile cache stays under its memory cap and keeps the tiles on screen
+    - Every kind of building with a picture is drawn from it in all four countries; homes by country and version; only plots without a fitting picture keep the code look
+    - The whole town paints in all four countries, with and without snow; switching the pictures off brings back the code-drawn look
+    - Phase 8: lakes, hills, forests, parks, golf, fields, lots and building sites are drawn from their pictures, with no lit windows
+    - A picture-drawn office tower lights its own windows at night, and a picture-drawn school still carries its name sign
+    - Roads, pavements, fences and yards are drawn from the Phase 7 street pictures (all four countries have their road kit)
+    - With the pictures, a map tile painted on its own matches the same area of a bigger painting (no seams)
+    - Painting the map with the pictures takes no more than 10% longer than without them
+    - Painting the town from the pictures leaves the simulation exactly as without it
+    - New looks (glasses, beards, songkok, kopiah, cap, turban) change the sprite in every view they should
+    - Each new look (6 hairstyles, round spectacles, goatee, beanie) draws differently
+    - The eight new outfits draw differently
+    - Three body builds draw differently (slim < average < broad)
+    - Sitting is one row shorter than standing; children never sit
+    - Empty shops: a rent banner on about one in three; shutters, posters and clean fronts for the rest
+    - Shophouses, shops and office towers come in three versions, fixed by the building
+    - The yard goes foundations -> frame -> nearly finished, moving on every 60 days; before the first day it shows the frame
+    - A new yard stage repaints only the yard's own tiles
+    - Winter ground: grass and lawns frosty in winter, white under snow; roads and a green shopfront unchanged; nothing outside winter
+    - A painted map area has no holes in its ground (grass, paving, roads)
+    - The art packs load (embedded image data, works from file://)
+    - A repainted person has no mask colours left, and her tudung is her scarf colour
+    - Without the art packs the town is drawn as before (no inside view, no error)
+    - Portrait, album and keepsake art is loaded
+    - 120 portraits (babies to elders, scarves, hats, glasses, beards) are fully painted
+    - Every portrait kind has two eyes side by side and a mouth below them, found on its own face (expressions are drawn there)
+    - A tudung in a portrait takes her scarf colour
+    - The sculpture garden has its two sculptures and the busker's spot
+    - Each sports building fits its plot (the picture is used, not a stand-in)
+    - The old look stays the default
+    - ...and it can be switched off again
+    - None of these screens uses an old picture any more (replaced)
+  - *Checked:* the real game in all three looks, at 1280x800 and phone size: town, home and school from inside, character page, Appearance page, several towns, UK, US and China. Three saves made with real older versions (Dec 16, Varied and Real streets; Nov 25, rules revision 12) open, draw with their own streets and live on for 30 days without faults. Languages: no gaps. The inside view takes about 9 ms per picture in the test browser, 19 ms when everything in it changes. Not checked: a real phone, a screen reader.
 - **Dec 23 2026 (new interface, step 7 of 9): the last screens leave the old pictures (full suite 1707/1707, no stored value moved; committed locally, not pushed; the owner has not looked yet).**
   - *How it was found:* a script walked through every screen in the real game and counted each use of an old picture. Before: the album, the moment card, the record fireworks, the map of several towns, the Story page's hidden plan, a hidden preview on the character page. After: none. The people lists and portraits were already new.
   - *Album and moment card* (`js/render/album-art.js`, `LES.AlbumArt`): 14 painted places, 4 frames, 4 effects; the people are the figures of the town, at their age that day and dressed for it. Weddings follow the couple and the country (pelamin, double happiness, flower arch). A loss shows the person's portrait with candles. `AL.cast` decides who is in the photo; nothing new is saved.

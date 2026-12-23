@@ -1,5 +1,5 @@
 // The Storybook Ink interface: the theme's icons, the new portraits and the appearance page with pictures to click.
-// Icons and colours (css/storybook.css) belong to the theme; portraits and the appearance page also come with the 2.5D view.
+// Icons and base colours (css/storybook.css) belong to the Heritage house design.
 (function (LES) {
   'use strict';
   const INK = '#3B2A1D', Y = '#FFC94D', T = '#2EC4B6', R = '#E8503A', G = '#6CC24A', S = '#A9D6E4', W = '#FFFBF0', M = '#FF9440', N = '#5B78A8', P = '#F2868F', B = '#D9A462';
@@ -15,18 +15,9 @@
     zap: p('M13.5 2.8 5 13.500h5.500L9.5 21.2 19 10h-5.800Z', Y), lock: p('M8 10.500V8a4 4 0 0 1 8 0v2.5', 'none', 2.2) + r(5, 10.5, 14, 10, Y, 2) + p('M12 14.200v2.6', 'none', 2.4), robot: r(4.5, 8, 15, 11.5, S, 3) + p('M12 8V4.500M9 13v1.500M15 13v1.500M9.5 17h5', 'none', 2.2) + c(12, 3.7, 1.2, R, 1.4), skull: p('M5 11.500C5 6.5 8 4 12 4s7 2.5 7 7.500c0 2.5-1 4-2.5 5V20h-9v-3.500C6 15.5 5 14 5 11.500Z', W) + c(9.3, 12, 1.5, INK, 0) + c(14.7, 12, 1.5, INK, 0) + p('M10.5 20v-2M13.5 20v-2', 'none', 1.5), sliders: p('M4 7h16M4 12h16M4 17h16', 'none', 2.2) + c(9, 7, 2.2, Y) + c(15.5, 12, 2.2, T) + c(8, 17, 2.2, R), reload: p('M19 12a7 7 0 1 1-2.2-5.100M19.3 3.800v4.400h-4.4', 'none', 2.4), infinity: p('M12 12c-2-3-3.5-4.2-5.5-4.200a4.2 4.2 0 0 0 0 8.400c2 0 3.5-1.2 5.5-4.200s3.5-4.2 5.5-4.200a4.2 4.2 0 0 1 0 8.400c-2 0-3.5-1.2-5.5-4.200Z', 'none', 2.3),
     save: p('M4 4h13l3 3v13H4Z', N) + r(8, 4, 7.5, 5, W, .500) + r(7, 12.5, 10, 7.5, W, .500), volume: p('M3.5 9.500h3.700L12 5.200v13.600l-4.8-4.300H3.500Z', Y) + p('M15 9c1.7 1.7 1.7 4.3 0 6M17.6 6.500c3 3 3 8 0 11', 'none', 2.1), 'volume-x': p('M3.5 9.500h3.700L12 5.200v13.600l-4.8-4.300H3.500Z', W) + p('m15.5 9.5 5 5M20.5 9.500l-5 5', 'none', 2.2), film: r(3, 5, 18, 14, N, 2) + p('M7.5 5v14M16.5 5v14M3 9.700h4.500M3 14.300h4.500M16.5 9.700H21M16.5 14.300H21', 'none', 1.5), compare: r(3, 4.5, 7.5, 15, S) + r(13.5, 4.5, 7.5, 15, M), 'turn-left': p('M5 12.500a7.2 7.2 0 1 0 2.3-5.300M5 3.800v4.600h4.6', 'none', 2.5), 'turn-right': p('M19 12.500a7.2 7.2 0 1 1-2.3-5.300M19 3.800v4.600h-4.6', 'none', 2.5),
   };
-  const themed = () => document.documentElement.dataset.theme === 'storybook', inked = () => true; // (portraits and looks are drawn in ink everywhere since Dec 23 2026)
-  if (LES.UI) LES.UI.inked = inked;
+  const themed = () => document.documentElement.dataset.theme === 'storybook';
   const svg = LES.icon; LES.icon = (name, size = 16, cls = '') => (I[name] && themed() ? `<svg class="px-icon ink-icon ${cls}" width="${Math.round(size * 1.2)}" height="${Math.round(size * 1.2)}" viewBox="0 0 24 24" fill="none" stroke="${INK}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[name]}</svg>` : svg(name, size, cls));
   LES.iconOnly = (el, name, size = 18) => { if (el) el.innerHTML = LES.icon(name, size); };
-  // The portraits: the same places and the same moods as before.
-  const PT = LES.Portrait, old = PT && PT.draw; if (PT && LES.InkPortrait) PT.draw = (cv, w, p, opts) => {
-    if (!cv || !p) return false;
-    if (!inked() || !PT.enabled) { if (cv._w0) { cv.width = cv._w0; cv.height = cv._h0; cv._w0 = 0; cv.classList.remove('ink-portrait'); } return old(cv, w, p, opts); }
-    const q = LES.InkPortrait.of(w, p), mood = (opts && opts.expr) || q.mood, d = Math.max(2, window.devicePixelRatio || 1), W0 = 96, H0 = Math.round(W0 * 1.16);
-    if (!cv._w0) { cv._w0 = cv.width; cv._h0 = cv.height; } cv.width = W0 * d; cv.height = H0 * d; cv.classList.add('ink-portrait');
-    const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); LES.InkPortrait.draw(g, q.o, W0, { mood, blink: opts && opts.blink }); cv._por = { pid: p.id, expr: mood }; return true;
-  };
   // Another theme: the icons that are already on the page change too.
   const redo = () => { for (const el of document.querySelectorAll('[data-icon]')) { const i = el.querySelector('.px-icon'); if (i) i.outerHTML = LES.icon(el.dataset.icon, 18); } const b = document.getElementById('btn-sound'); if (b && b.querySelector('.px-icon') && LES.Audio) LES.iconOnly(b, LES.Audio.on ? 'volume' : 'volume-x'); };
   window.addEventListener('les-look', redo); redo();

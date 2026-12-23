@@ -285,9 +285,7 @@ html:is(:lang(zh-Hans), :lang(ja), :lang(ko)) .scn-card small, html:is(:lang(zh-
 html:is(:lang(zh-Hans), :lang(ja), :lang(ko)) #town-switch button, html:is(:lang(zh-Hans), :lang(ja), :lang(ko)) #lb-mode.seg.wrap button, html:is(:lang(zh-Hans), :lang(ja), :lang(ko)) .life-keys,
 html:is(:lang(zh-Hans), :lang(ja), :lang(ko)) .school-cmp th, html:is(:lang(zh-Hans), :lang(ja), :lang(ko)) .life-tile small, html:is(:lang(zh-Hans), :lang(ja), :lang(ko)) .toast .m { font-size: 12px; }
 html:is(:lang(zh-Hans), :lang(ja), :lang(ko)) .note { font-size: 12px; line-height: 1.65; }
-html:is(:lang(zh-Hans), :lang(ja), :lang(ko)) .toast .t, html:is(:lang(zh-Hans), :lang(ja), :lang(ko)) .life-ring small, html:is(:lang(zh-Hans), :lang(ja), :lang(ko)) .story-kin small, html:is(:lang(zh-Hans), :lang(ja), :lang(ko)) .plan-ticks,
-html:is(:lang(zh-Hans), :lang(ja), :lang(ko)) .plan-tags span, html:is(:lang(zh-Hans), :lang(ja), :lang(ko)) .plan-act small.neg, html:is(:lang(zh-Hans), :lang(ja), :lang(ko)) .life-choices button small { font-size: 11px; }
-html:is(:lang(zh-Hans), :lang(ja), :lang(ko)) .play-new { font-size: 10px; letter-spacing: 0; }
+html:is(:lang(zh-Hans), :lang(ja), :lang(ko)) .toast .t, html:is(:lang(zh-Hans), :lang(ja), :lang(ko)) .life-ring small, html:is(:lang(zh-Hans), :lang(ja), :lang(ko)) .story-kin small, html:is(:lang(zh-Hans), :lang(ja), :lang(ko)) .plan-tags span, html:is(:lang(zh-Hans), :lang(ja), :lang(ko)) .plan-act small.neg, html:is(:lang(zh-Hans), :lang(ja), :lang(ko)) .life-choices button small { font-size: 11px; }
 html:is(:lang(zh-Hans), :lang(ja), :lang(ko)) #tabs button { font-size: 12px; letter-spacing: 0; }
 html:is(:lang(zh-Hans), :lang(ja), :lang(ko)) .life-views button, html:is(:lang(zh-Hans), :lang(ja), :lang(ko)) .title { font-size: 12px; }
 html:is(:lang(zh-Hans), :lang(ja), :lang(ko)) #side small, html:is(:lang(zh-Hans), :lang(ja), :lang(ko)) .modal-card small { font-size: max(11.5px, .85em); }
@@ -350,7 +348,6 @@ html:lang(ko) #side, html:lang(ko) .modal-card, html:lang(ko) .toast { word-brea
 .scn-cols ul { margin: 0; padding-left: 18px; color: var(--text); }
 .scn-cols li { margin: 2px 0; }
 .scn-opts { display: grid; gap: 8px; }
-.seed-row { display: flex; gap: 6px; } .seed-row input { flex: 1; } .seed-row button { padding: 4px 10px; }
 .set-adv summary { display: flex; align-items: center; gap: 8px; }
 .set-adv summary span { font-weight: 400; font-size: 12px; }
 @media (max-width: 760px) { .scn-cols { grid-template-columns: 1fr; } .scn-grid { grid-template-columns: repeat(2, 1fr); } }
@@ -399,7 +396,7 @@ html:lang(es) table.cmp td, html:lang(es) table.cmp th { padding: 3px 4px; }
 #overlay:focus { width: 180px; }
 
 /* Pixel UI skin: chunky borders and hard drop shadows */
-.card, .stat, .modal-card, .kpi-chip { border-width: 2px; border-radius: 6px; box-shadow: 3px 3px 0 var(--ink); }
+.card, .stat, .modal-card { border-width: 2px; border-radius: 6px; box-shadow: 3px 3px 0 var(--ink); }
 button.ghost, .speed, .seg { border-width: 2px; border-radius: 6px; box-shadow: 2px 2px 0 var(--ink); }
 button.ghost:active, button.primary:active { transform: translate(2px, 2px); box-shadow: none; }
 button.primary { border-radius: 6px; box-shadow: 3px 3px 0 var(--gold-dk); }
@@ -507,28 +504,12 @@ button.primary { border-radius: 6px; box-shadow: 3px 3px 0 var(--gold-dk); }
 .cmp-run .track { height: 8px; background: var(--well); border-radius: 4px; overflow: hidden; margin: 6px 0; }
 .cmp-run .track i { display: block; height: 100%; background: var(--gold); transition: width .2s; }
 
-/* Play a Life (js/sim/player.js): the setup card (off by default, made easy to spot) and the top-bar badge. */
-.play-card { margin: 16px 0 6px; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--gold-line);
-  background: linear-gradient(135deg, rgb(var(--gold-rgb) / .13), rgb(var(--teal-rgb) / .10)); box-shadow: 0 0 0 1px rgb(var(--gold-rgb) / .08), 0 6px 18px rgba(0,0,0,.25); }
-.play-card.on { border-color: var(--gold); box-shadow: 0 0 0 2px rgb(var(--gold-rgb) / .35), 0 6px 22px rgb(var(--gold-rgb) / .12); }
-.play-toggle { display: flex; align-items: center; gap: 10px; cursor: pointer; }
-.play-toggle input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.play-switch { width: 38px; height: 22px; border-radius: 11px; background: var(--line); position: relative; flex: none; transition: background .15s; }
-.play-switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--soft); transition: left .15s; }
-.play-toggle input:checked + .play-switch { background: var(--gold); }
-.play-toggle input:checked + .play-switch::after { left: 19px; background: var(--on-accent); }
-.play-toggle input:focus-visible + .play-switch { outline: 2px solid var(--teal); outline-offset: 2px; }
-.play-title { font: 700 15px var(--ui); color: var(--gold-text); }
-.play-new { font: 700 9px var(--pixel); background: var(--teal); color: var(--on-accent); padding: 3px 5px 2px; border-radius: 4px; letter-spacing: .5px; }
-.play-tag { margin: 6px 0 0 48px; color: var(--text); }
+/
 .play-opts { margin: 10px 0 0 48px; display: grid; gap: 6px; }
-.play-who { cursor: pointer; }
-.play-opts[hidden], .play-sub[hidden] { display: none; }
-.play-sub { display: flex; align-items: center; gap: 8px; margin: 0 0 4px 24px; flex-wrap: wrap; }
-.play-sub select { width: auto; max-width: 100%; }
+.play-opts[hidden] { display: none; }
 .play-badge { background: rgb(var(--gold-rgb) / .14); color: var(--gold-text); border: 1px solid var(--gold-line); border-radius: 14px; padding: 4px 10px; font: 600 12px var(--ui); white-space: nowrap; max-width: 260px; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
 .play-badge.gone { color: var(--muted); border-color: var(--line); background: none; }
-@media (max-width: 640px) { .play-tag, .play-opts { margin-left: 0; } .play-badge { max-width: 150px; } }
+@media (max-width: 640px) { .play-opts { margin-left: 0; } .play-badge { max-width: 150px; } }
 /* Play a Life: the "My life" tab (js/ui/player-ui.js). */
 #tabs button[data-tab="life"] { color: var(--gold-text); position: relative; }
 #tabs button[data-tab="life"][data-count]:not([data-count=""])::after { content: attr(data-count); position: absolute; top: 2px; right: 2px; background: var(--red); color: #fff; font: 700 9px var(--ui); border-radius: 8px; padding: 1px 4px; }
@@ -668,17 +649,11 @@ button.off { opacity: .5; filter: grayscale(.6); cursor: help; }
 .life-planner.folded .plan-grip { position: static; transform: none; display: block; margin: 0 auto; border-radius: 0 0 10px 10px; }
 .plan-cols { display: grid; grid-template-columns: minmax(220px, 300px) 1fr minmax(260px, 420px); gap: 12px; height: 100%; padding: 10px 12px; }
 .plan-cols > div { overflow-y: auto; min-height: 0; }
-.row-me { display: flex; gap: 10px; align-items: center; margin-bottom: 6px; }
-.row-me canvas { image-rendering: pixelated; background: var(--well); border-radius: 8px; border: 1px solid var(--line); flex: none; }
-.plan-bars .life-stat { grid-template-columns: 70px 1fr 26px; }
 .plan-track { position: relative; height: 72px; border: 1px solid var(--line); border-radius: 9px; margin-top: 6px; background: repeating-linear-gradient(90deg, var(--well) 0 calc(12.5% - 1px), var(--line) calc(12.5% - 1px) 12.5%); }
 .plan-blk { position: absolute; top: 6px; bottom: 6px; border-radius: 7px; padding: 4px 22px 4px 8px; color: var(--on-accent); overflow: hidden; font-size: 12px; }
 .plan-blk b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .plan-blk small { opacity: .8; }
 .plan-blk .x { position: absolute; right: 3px; top: 2px; background: none; border: none; font-weight: 800; color: var(--on-accent); }
 .plan-empty { padding: 24px 12px; font-size: 12px; }
-.plan-ticks { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); margin-top: 3px; }
-.plan-sum { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
-.plan-sum .card { padding: 8px 10px; display: flex; flex-direction: column; }
 .plan-search { width: 100%; margin: 4px 0 8px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; color: var(--text); padding: 6px 10px; }
 .plan-act { display: grid; grid-template-columns: 24px 1fr auto; gap: 8px; align-items: center; padding: 7px 8px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel-2); margin-bottom: 6px; }
 .plan-act.off { opacity: .55; }
@@ -688,7 +663,7 @@ button.off { opacity: .5; filter: grayscale(.6); cursor: help; }
 .plan-tags .c { color: var(--gold-text); } .plan-tags .o { color: var(--teal); }
 .plan-act small.neg { display: block; font-size: 10.5px; }
 button.teal { border-color: var(--teal); color: var(--teal); }
-@media (max-width: 1100px) { .plan-cols { grid-template-columns: 1fr 1fr; } .plan-left { display: none; } }
+@media (max-width: 1100px) { .plan-cols { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 700px) { .plan-cols { grid-template-columns: 1fr; } .life-planner { height: 60%; } }
 
 /* ---------- PL-14 step 2: phones (760 px or less) ---------- */

@@ -190,17 +190,7 @@ input[type=search], input[type=text], input[type=number], select { background: v
 .set-steps li.done { background: var(--done-bg); }
 .set-page { display: none; } .set-page.on { display: block; }
 .set-page > h2.set-q { font: 700 24px var(--ui); margin: 4px 0 14px; }
-.how-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
-.how-card { text-align: left; background: var(--raised-2); color: var(--text); border: 0; clip-path: var(--cut); box-shadow: inset 0 -4px 0 var(--key-edge); padding: 20px; display: flex; flex-direction: column; gap: 10px; min-height: 160px; }
-.how-card .px-icon { width: 36px; height: 36px; color: var(--focus); }
-.how-card.play .px-icon { color: var(--gold-text); }
-.how-card b { font-size: 21px; }
-.how-card span.d { font-size: 15px; color: var(--muted); line-height: 1.5; }
-.how-card.on { background: var(--gold-bg); box-shadow: inset 0 0 0 3px var(--gold); }
-.how-card:hover { filter: brightness(1.1); }
-.modal-card.setup .play-card { clip-path: var(--cut); border: 0; border-radius: 0; background: var(--panel-2); box-shadow: none; margin: 14px 0 0; }
-.modal-card.setup .play-toggle { display: none; }
-.modal-card.setup .play-tag, .modal-card.setup .play-opts { margin-left: 0; }
+.modal-card.setup .play-opts { margin-left: 0; }
 .scn-card { border: 0 !important; border-radius: 0 !important; clip-path: var(--cut-s); box-shadow: inset 0 -4px 0 var(--key-edge) !important; background: var(--raised-2); }
 .scn-card.on { background: var(--gold-bg); box-shadow: inset 0 0 0 3px var(--gold) !important; }
 .scn-card b { font-size: 14px; } .scn-card small { font-size: 12px; }
@@ -273,11 +263,9 @@ html:is(:lang(zh-Hans), :lang(ja), :lang(ko)) #tabs button { font-size: 12px; }
 html:is(:lang(zh-Hans), :lang(ja), :lang(ko)) .card h3 { font-size: 13.5px; }
 html:lang(es) .spd-now b { font-size: 13px; }
 
-/* ---------- Follow-up fixes after the first screenshots ---------- */
-.modal-card.setup .play-card:not(.on), .modal-card.setup .play-tag { display: none; }
+/
 .modal-card.setup .lead { margin: 0 0 6px; }
 .modal-card.setup { width: min(980px, 100%); }
-.how-card b .play-new { vertical-align: middle; margin-left: 6px; }
 .set-steps li { cursor: pointer; }
 /* Play a Life adds a badge to the top bar: the app's name gives way so the badge, the economy and the weather fit. */
 #topbar:has(#play-badge:not(.hidden)) .brand .title { display: none; }
@@ -427,8 +415,6 @@ a.plink { display: inline-block; padding: 4px 0; margin: -4px 0; }
 .set-tabs button { flex: 0 1 150px; min-height: 40px; padding: 6px 10px; border: 2px solid var(--story, var(--line)); border-bottom: 0; border-radius: 12px 12px 0 0; background: transparent; color: var(--text); font: 700 14px/1.2 var(--ui); cursor: pointer; } .set-tabs button.on { background: var(--gold); color: var(--on-accent); }
 .set-pane { display: none; } .set-pane.on { display: block; } .set-pane.set-adv { background: none; clip-path: none; padding: 0; }
 .set-fold { background: var(--panel-2); border: 1.5px solid var(--line); border-radius: 12px; margin-bottom: 8px; padding: 0 14px; } .set-fold summary { cursor: pointer; font-weight: 700; padding: 11px 0; } .set-fold .form-grid { padding-bottom: 14px; }
-.how-card { gap: 8px; padding: 12px 16px 16px; align-items: stretch; } .how-card > canvas { align-self: center; max-width: 100%; } .how-faces { display: flex; justify-content: center; align-items: flex-end; gap: 10px; height: 120px; }
-.modal-card.setup .play-opts .play-sub { margin-left: 0; } .modal-card.setup .play-sub label { flex: 0 0 100%; }
 .modal-card.setup .scn-grid { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); } .scn-card, .scn-card.mini { grid-column: auto; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: 78px; padding: 8px 6px; gap: 5px; } .scn-card.mini b { font-size: 14px; }
 [data-theme="storybook"] :is(.scn-card, .set-pick) { clip-path: none; border: 2px solid var(--line) !important; border-radius: 12px !important; box-shadow: none !important; } [data-theme="storybook"] :is(.scn-card, .set-pick).on { background: var(--gold); color: var(--on-accent); border-color: var(--story) !important; }
 [data-theme="storybook"] :is(.scn-detail, .set-cast) { clip-path: none; border: 1.5px solid var(--line) !important; border-radius: 12px !important; }
@@ -438,7 +424,4 @@ a.plink { display: inline-block; padding: 4px 0; margin: -4px 0; }
   .set-steps { flex-wrap: nowrap; } .set-steps li { flex: 1 1 0; padding: 7px 6px; font-size: 12.5px; text-align: center; } .set-tabs { gap: 3px; } .set-tabs button { flex: 1 1 0; min-width: 0; padding: 5px 3px; font-size: 12.5px; }
   .set-pick, .p-country .set-pick, .p-size .set-pick { flex: 1 1 calc(33% - 8px); } .p-country .set-pick, .p-crime .set-pick { flex-basis: calc(50% - 8px); max-width: none; } .p-wealthDist .set-pick, .p-economy .set-pick { flex: 1 1 calc(33% - 8px); }
   .modal-card.setup .scn-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .scn-card b { font-size: 12.5px; overflow-wrap: anywhere; } .p-stage .set-pick { flex: 0 0 calc(25% - 8px); }
-  .how-card { display: grid; grid-template-columns: 112px minmax(0, 1fr); column-gap: 12px; align-items: center; min-height: 0; padding: 10px 12px 13px; } .how-card > :first-child { grid-row: 1 / 3; } .how-card > canvas { width: 112px !important; height: auto !important; } .how-card b { font-size: 17px; align-self: end; } .how-card span.d { font-size: 13.5px; align-self: start; }
-  .how-faces { height: auto; gap: 2px; } .how-faces canvas { width: 36px !important; height: 42px !important; }
 }
-.modal-card.setup .play-sub .set-picks { flex: 1 1 100%; }

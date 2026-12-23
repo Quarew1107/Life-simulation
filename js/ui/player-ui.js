@@ -494,15 +494,7 @@
     }
   }
 
-  function portrait(c, w, p) {
-    if (!c || !p) return;
-    if (LES.Portrait && LES.Portrait.draw(c, w, p)) return; // art upgrade: painted bust with an expression
-    const g = c.getContext('2d'), age = P.age(w, p);
-    g.clearRect(0, 0, c.width, c.height); g.imageSmoothingEnabled = false;
-    const spr = LES.Sprites.person(LES.Sprites.lookOf(p, age), age < 3 ? 'baby' : !p.adult ? 'child' : age >= 65 ? 'elder' : 'adult', 0);
-    const k = Math.max(1, Math.floor(Math.min((c.width - 4) / spr.width, (c.height - 8) / spr.height)));
-    g.drawImage(spr, Math.round((c.width - spr.width * k) / 2), Math.round((c.height - spr.height * k) / 2), spr.width * k, spr.height * k);
-  }
+  const portrait = (c, w, p) => { LES.Portrait.draw(c, w, p); };
   const ring = (v, label, colour) => `<div class="life-ring" style="--v:${U.clamp(Math.round(v), 0, 100)};--c:${colour}"><b>${Math.round(v)}</b><small>${esc(label)}</small></div>`;
 
   // Character (the redesigned moments): traits with their level, standing in town, the closest people.

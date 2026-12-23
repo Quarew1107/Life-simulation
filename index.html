@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="css/town.css">
 <link rel="stylesheet" href="css/life.css">
 <link rel="stylesheet" href="css/character.css">
-<script>/* the saved Appearance (theme, text size, colour-blind colours) before the first paint: js/ui/shell.js */ try { const L = JSON.parse(localStorage.getItem('les-look') || '{}'), h = document.documentElement; if (L.theme && L.theme !== 'dusk') h.dataset.theme = L.theme; if (L.design === 'evening' && L.theme !== 'contrast') h.dataset.design = 'evening'; if (L.size === 'large') h.dataset.size = 'large'; if (L.cb) h.dataset.cb = 'on'; } catch (e) { /* private window */ }</script>
+<script>/* the saved Appearance (theme, text size, colour-blind colours) before the first paint: js/ui/shell.js */ try { const L = JSON.parse(localStorage.getItem('les-look') || '{}'), h = document.documentElement; if (L.theme === 'contrast') h.dataset.theme = 'contrast'; else if (L.design === 'evening') h.dataset.design = 'evening'; else h.dataset.theme = 'storybook'; if (L.size === 'large') h.dataset.size = 'large'; if (L.cb) h.dataset.cb = 'on'; } catch (e) { document.documentElement.dataset.theme = 'storybook'; /* private window */ }</script>
 </head>
 <body>
 <div id="app">
@@ -81,15 +81,14 @@
             <label class="menu-row"><span data-i18n="view.overlay">Map colours</span><select id="overlay" title="Map overlay" aria-label="Map overlay" data-i18n-title="ui.overlay" data-i18n-aria="ui.overlay"></select></label>
             <button data-z="director" id="btn-director" class="menu-item toggle" type="button" title="Director mode: the camera jumps to the most interesting moments" data-i18n-title="ui.director.tip"><span data-i18n="view.director">Camera follows the action</span></button>
             <button data-z="room" id="btn-room" class="menu-item toggle" type="button" title="Inside view: while you follow someone who is at home, see inside their home" data-i18n-title="ui.room.tip"><span data-i18n="view.room">Inside view (homes)</span></button>
-            <button data-z="iso" id="btn-iso" class="menu-item toggle" type="button" title="See the town from an angle." data-i18n-title="view.iso.tip"><span data-i18n="view.iso">2.5D view</span></button>
-            <button data-z="signs" id="btn-signs" class="menu-item toggle hidden" type="button" title="The name and picture of a building when you point at it" data-i18n-title="view.signs.tip"><span data-i18n="view.signs">Building names</span></button>
+            <button data-z="signs" id="btn-signs" class="menu-item toggle" type="button" title="The name and picture of a building when you point at it" data-i18n-title="view.signs.tip"><span data-i18n="view.signs">Building names</span></button>
             <button id="btn-postcard" class="menu-item" type="button" title="Save what the map shows now, with the town's name, year and headline numbers, as a picture" data-i18n-title="view.postcard.tip"><span data-i18n="view.postcard">Save a postcard</span></button>
             <button id="btn-storycam" class="menu-item toggle" type="button" title="Big moments (a town record, your cast's wedding or death) slow the game briefly and the camera flies there" data-i18n-title="view.storycam.tip"><span data-i18n="view.storycam">Story moments</span></button>
             <button id="btn-direct" class="menu-item toggle" type="button" title="Each New Year, choose one small thing for the town (a festival, a clinic day, a scholarship, a tax break). It changes the town, so the town is marked directed." data-i18n-title="view.direct.tip"><span data-i18n="view.direct">Director's yearly choice</span></button>
             <button id="btn-yearcard" class="menu-item toggle" type="button" title="A short card each New Year about the year that ended" data-i18n-title="view.yearcard.tip"><span data-i18n="view.yearcard">Year in review</span></button>
           </div>
         </div>
-        <div class="turn-wrap hidden" id="turn-wrap" role="group" aria-label="Turn the view" data-i18n-aria="view.turn">
+        <div class="turn-wrap" id="turn-wrap" role="group" aria-label="Turn the view" data-i18n-aria="view.turn">
           <button data-z="turnL" class="map-btn" title="Turn the view to the left (Q)" aria-label="Turn the view to the left" data-i18n-title="view.turnL" data-i18n-aria="view.turnL"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8.5A8 8 0 1 1 4 13"/><path d="M4 3.5v5.5h5.5"/></svg></button>
           <button data-z="north" class="map-btn compass" title="Compass: the red end points north. Click to go back to the first side" aria-label="Compass" data-i18n-title="view.north" data-i18n-aria="view.north"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><g id="compass-arm"><path d="M12 2 15.5 12H8.5Z" fill="#E8503A" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M12 22 15.5 12H8.5Z" fill="#FFF3DC" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></g></svg></button>
           <button data-z="turnR" class="map-btn" title="Turn the view to the right (E)" aria-label="Turn the view to the right" data-i18n-title="view.turnR" data-i18n-aria="view.turnR"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:scaleX(-1)"><path d="M5 8.5A8 8 0 1 1 4 13"/><path d="M4 3.5v5.5h5.5"/></svg></button>
@@ -259,10 +258,8 @@
 <script src="js/sim/world.js"></script>
 <script src="js/sim/save.js"></script>
 <script src="js/sim/calibration.js"></script>
-<script src="js/render/art.js"></script>
 <script src="js/render/sprites.js"></script>
 <script src="js/render/ambience.js"></script>
-<script src="js/render/tiles.js"></script>
 <script src="js/render/renderer.js"></script>
 <script src="js/render/iso-kit.js"></script>
 <script src="js/render/iso-looks.js"></script>
@@ -294,27 +291,11 @@
 <script src="js/render/iso-room.js"></script>
 <script src="js/render/iso-turn.js"></script>
 <script src="js/render/iso.js"></script>
-<script src="js/render/artpack.js"></script>
+<script src="js/data/room-pieces.js"></script>
 <script src="js/render/room.js"></script>
 <script src="js/render/public-room.js"></script>
 <script src="js/render/portrait.js"></script>
 <script src="js/render/ink-portrait.js"></script>
-<script src="assets/art/art-P1A.js"></script>
-<script src="assets/art/art-P1B.js"></script>
-<script src="assets/art/art-P1B-R.js"></script>
-<script src="assets/art/art-P3.js"></script>
-<script src="assets/art/art-P4.js"></script>
-<script src="assets/art/art-PR.js"></script>
-<script src="assets/art/art-P5A.js"></script>
-<script src="assets/art/art-P5B.js"></script>
-<script src="assets/art/art-P6.js"></script>
-<script src="assets/art/art-P7.js"></script>
-<script src="assets/art/art-P8.js"></script>
-<script src="assets/art/art-P8R.js"></script>
-<script src="assets/art/art-P8B.js"></script>
-<script src="assets/art/art-P9.js"></script>
-<script src="assets/art/art-P10.js"></script>
-<script src="assets/art/art-P11.js"></script>
 <script src="js/render/region-view.js"></script>
 <script src="js/ui/icons.js"></script>
 <script src="js/ui/charts.js"></script>

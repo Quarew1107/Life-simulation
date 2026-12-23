@@ -1,6 +1,6 @@
-// Canvas renderer for the pixel town. The static map (ground, roads, buildings)
-// is drawn once to an offscreen canvas; people, shop signs and day/night are drawn
-// every frame. Rendering only reads world state, it never changes it.
+// The base of the town view: the camera, where everyone is at each minute of the day (homes, streets, buses, work, queues, seats) and
+// the crowds. js/render/iso.js builds the 2.5D view on it and draws everything (LES.Renderer is that view). Rendering only reads world
+// state, it never changes it.
 (function (LES) {
   'use strict';
   const C = LES.C, P = LES.P, U = LES.U;
@@ -37,80 +37,6 @@
   const TRAFFIC = ['#e63946', '#f1faee', '#457b9d', '#2b2d42', '#f4a261', '#8d99ae', '#ffd166'];
   LES.CROWD_CAP = 15; // most people drawn at one place; the rest show as a '+N' badge (review task 4)
   const hash = n => { n = Math.imul(n ^ (n >>> 16), 0x45d9f3b); n = Math.imul(n ^ (n >>> 16), 0x45d9f3b); return (n ^ (n >>> 16)) >>> 0; };
-  const FONT = '"Silkscreen", "Press Start 2P", monospace';
-
-  function rect(g, x, y, w, h, c) { g.fillStyle = c; g.fillRect(x, y, w, h); }
-  // A small gold star (5x5 pixels, dark edge) marking a member of your cast.
-  function star(g, cx, cy) {
-    const x = Math.round(cx) - 2, y = Math.round(cy) - 2;
-    g.fillStyle = '#3a2a00'; g.fillRect(x - 1, y + 1, 7, 3); g.fillRect(x + 1, y - 1, 3, 7);
-    g.fillStyle = '#f2c14e'; g.fillRect(x, y + 2, 5, 1); g.fillRect(x + 2, y, 1, 5); g.fillRect(x + 1, y + 1, 3, 3);
-  }
-  function shade(hex, f) {
-    const n = parseInt(hex.slice(1), 16);
-    const r = Math.min(255, Math.round(((n >> 16) & 255) * f)), gg = Math.min(255, Math.round(((n >> 8) & 255) * f)), b = Math.min(255, Math.round((n & 255) * f));
-    return `rgb(${r},${gg},${b})`;
-  }
-
-
-
-
-
-  // ---- Shop fronts drawn every frame (they follow who rents the shop) ----
-  // How an empty shop looks, fixed by its id: 'banner' (about one in three), 'shutters', 'posters' or 'clean'.
-  const VACANT_LOOKS = ['shutters', 'posters', 'clean'];
-  const vacantLook = id => { const h = hash(id * 2654435761 + 11); return h % 3 === 0 ? 'banner' : VACANT_LOOKS[(h >>> 8) % 3]; };
-  LES.vacantLook = vacantLook;
-  // The shop window / doorway area of each country's shop lot (art.js), relative to the lot.
-  const FRONT = { my: (W, H) => [2, 31, W - 5, H - 33], uk: (W, H) => [3, 35, W - 7, H - 36], us: (W, H) => [2, 40, W - 5, H - 41], cn: (W, H) => [3, 35, W - 7, H - 37] };
-  const POSTERS = ['#f4f1e8', '#f6d55c', '#f28482', '#a8dadc'];
-  function drawVacant(g, b, X, Y, W, H, style, look) {
-    const [fx, fy, fw, fh] = (FRONT[style] || FRONT.my)(W, H), x = X + fx, y = Y + fy, h = hash(b.id * 31 + 7);
-    if (look === 'clean') { // shutters up on a swept, empty room: dark inside, a bare floor
-      rect(g, x, y, fw, fh, '#2a2724'); rect(g, x, y + fh - 3, fw, 3, '#6b5a4c'); rect(g, x + 2, y + 2, fw - 4, 1, 'rgba(255,255,255,0.12)');
-      return;
-    }
-    rect(g, x, y, fw, fh, '#8f969c'); // roller shutter, pulled down
-    for (let yy = y + 2; yy < y + fh; yy += 3) rect(g, x, yy, fw, 1, '#737a80');
-    rect(g, x + fw / 2 - 1, y + fh - 3, 3, 2, '#c9a227'); // padlock
-    if (look === 'posters') {
-      for (let k = 0; k < 3; k++) {
-        const px = x + 3 + ((h >>> (k * 5)) % Math.max(1, fw - 10)), py = y + 1 + ((h >>> (k * 7 + 3)) % Math.max(1, fh - 8));
-        rect(g, px, py, 6, 7, POSTERS[(h + k) % POSTERS.length]); rect(g, px + 1, py + 2, 4, 1, 'rgba(0,0,0,0.35)'); rect(g, px + 1, py + 4, 3, 1, 'rgba(0,0,0,0.25)');
-      }
-      for (let k = 0; k < 8; k++) rect(g, x + 4 + k * 3, y + fh - 6 + (k % 3), 2, 1, ['#3a86ff', '#e63946'][h % 2]); // a scrawl of graffiti
-    }
-  }
-  // An awning in the business's colour: Malaysian five-foot ways and US storefronts; UK cafés and restaurants.
-  function shopAwning(g, X, Y, W, style, type, col) {
-    let ay, aw = W - 2;
-    if (style === 'my') ay = Y + 27;
-    else if (style === 'us') ay = Y + 35;
-    else if (style === 'uk' && type === 'restaurant') { ay = Y + 35; aw = 44; }
-    else return;
-    for (let x = 0; x < aw; x += 4) rect(g, X + 1 + x, ay, Math.min(4, aw - x), 4, (x / 4) % 2 ? '#f4f1e8' : col);
-    rect(g, X + 1, ay + 4, aw, 1, 'rgba(0,0,0,0.25)');
-  }
-
-  // Building painters, ground and trees live in art.js (LES.Art).
-
-  // A 160 x 160 piece of countryside in map pixels (fields in slightly different greens, hedges, a few trees). Fixed
-  // pattern, no dice: the same everywhere and every time.
-  function countryside() {
-    const c = document.createElement('canvas'); c.width = c.height = 160;
-    const g = c.getContext('2d');
-    const F = ['#5f8a45', '#668f4a', '#5a8442', '#6b9450', '#618b47', '#57803f'];
-    const fields = [[0, 0, 70, 56], [70, 0, 90, 40], [0, 56, 48, 64], [48, 56, 62, 48], [110, 40, 50, 70], [0, 120, 90, 40], [90, 104, 70, 56], [48, 104, 42, 16]];
-    fields.forEach(([x, y, w, h], i) => { g.fillStyle = F[i % F.length]; g.fillRect(x, y, w, h); });
-    g.fillStyle = 'rgba(40, 60, 30, .35)'; // hedges along the field edges
-    for (const [x, y, w, h] of fields) { g.fillRect(x, y, w, 1); g.fillRect(x, y, 1, h); }
-    g.fillStyle = 'rgba(255, 255, 255, .05)'; // furrows in two fields
-    for (let y = 2; y < 40; y += 4) g.fillRect(72, y, 86, 1);
-    for (let x = 2; x < 46; x += 4) g.fillRect(x, 58, 1, 60);
-    const trees = [[20, 20], [34, 26], [100, 60], [140, 18], [12, 90], [128, 132], [64, 140], [150, 96], [84, 82]];
-    for (const [x, y] of trees) { g.fillStyle = '#3f6a2e'; g.fillRect(x - 3, y - 3, 7, 6); g.fillStyle = '#4e7b37'; g.fillRect(x - 2, y - 3, 4, 3); g.fillStyle = 'rgba(0, 0, 0, .18)'; g.fillRect(x - 2, y + 3, 6, 2); }
-    return c;
-  }
 
   class Renderer {
     constructor(canvas) {
@@ -144,45 +70,18 @@
     // The parts of the interface that lie over the map (js/ui/town.js sets this): what is centred goes to the middle of the rest.
     get midX() { const p = this.pad; return p ? (this.vw + p.l - p.r) / 2 : this.vw / 2; }
     get midY() { const p = this.pad; return p ? (this.vh + p.t - p.b) / 2 : this.vh / 2; }
-    worldSize() { return { W: this.town.W * this.town.T, H: this.town.H * this.town.T }; }
     fitZoom() { const { W, H } = this.worldSize(); return Math.min(this.vw / W, this.vh / H); }
-    // "Fit" fills the map area (overnight report, Dec 2026: the whole-town view left empty bands of grass above and below
-    // a wide town, worst on phones). Zooming out still shows the whole town (the lowest zoom is still fitZoom).
-    coverZoom() { const { W, H } = this.worldSize(); return Math.max(this.vw / W, this.vh / H); }
-    fit() {
-      const { W, H } = this.worldSize();
-      this.z = this.coverZoom();
-      this.cx = W / 2 - this.vw / this.z / 2;
-      this.cy = H / 2 - this.vh / this.z / 2;
-    }
-    clampCam() {
-      if (!this.town) return;
-      const { W, H } = this.worldSize();
-      this.z = U.clamp(this.z, this.fitZoom() * 0.9, 6);
-      const vw = this.vw / this.z, vh = this.vh / this.z;
-      this.cx = vw >= W ? W / 2 - vw / 2 : U.clamp(this.cx, -20, W - vw + 20);
-      this.cy = vh >= H ? H / 2 - vh / 2 : U.clamp(this.cy, -20, H - vh + 20);
-    }
     zoomAt(sx, sy, factor) {
       const wx = this.cx + sx / this.z, wy = this.cy + sy / this.z;
       this.z = U.clamp(this.z * factor, this.fitZoom() * 0.9, 6);
       this.cx = wx - sx / this.z; this.cy = wy - sy / this.z;
       this.clampCam();
     }
-    // Where a map position (map pixels, h = height above the ground) is on screen. The 2.5D look has its own (iso.js).
-    toScreen(x, y, h) { return { x: (x - this.cx) * this.z, y: (y - (h || 0) - this.cy) * this.z }; }
     pan(dx, dy) { this.cx -= dx / this.z; this.cy -= dy / this.z; this.clampCam(); }
     centerOn(x, y, k) {
       const tx = x - this.midX / this.z, ty = y - this.midY / this.z;
       this.cx += (tx - this.cx) * (k || 1); this.cy += (ty - this.cy) * (k || 1);
       this.clampCam();
-    }
-
-    // The pre-drawn map lives in tiles (js/render/tiles.js): this just points them at the town.
-    buildStatic() {
-      if (!this.tiles) this.tiles = new LES.MapTiles();
-      this.tiles.setTown(this.town, this.w ? this.w.townVersion : 0);
-      this.bgVersion = this.w ? this.w.townVersion : 0;
     }
 
     // Stable spot in front of a building for a given person.
@@ -197,13 +96,6 @@
       return { x, y };
     }
 
-    // Road route between two points; walkers keep to the sidewalk, vehicles to a lane.
-    route(p, a, b, fromB, toB, lane) {
-      const tb = this.town.buildings;
-      const mid = LES.townPath(this.town, tb[fromB] || tb[0], tb[toB] || tb[0]);
-      const pts = [a, ...mid.slice(1, -1).map(q => ({ x: q.x + lane, y: q.y + lane })), b];
-      return LES.polyline(pts);
-    }
     along(r, f) {
       if (!r.total) { const e = r.pts[r.pts.length - 1]; return { x: e.x, y: e.y, dx: 1, dy: 0 }; }
       let d = U.clamp(f, 0, 1) * r.total;
@@ -273,15 +165,6 @@
       segs.push({ kind: 'ride', t0: nb.at, t1: nb.at + rideT, line: best.line, bus: nb.bus });
       segs.push({ kind: 'walk', r: L2, t0: nb.at + rideT, t1: nb.at + rideT + w2, mode: 0 });
       return { segs, start: t0, end: nb.at + rideT + w2 };
-    }
-
-    // On foot to the bus stop and from the last stop, and where people wait.
-    busLegs(a, b, s1, s2) {
-      return {
-        L1: LES.polyline([a, { x: a.x, y: s1.pt.y - 19 }, { x: s1.pt.x + 14, y: s1.pt.y - 19 }]),
-        L2: LES.polyline([{ x: s2.pt.x + 14, y: s2.pt.y - 19 }, { x: b.x, y: s2.pt.y - 19 }, b]),
-        wait: { x: s1.pt.x + 14, y: s1.pt.y - 19 },
-      };
     }
 
     // Position of a person at visual time t (0..1 of the simulated day, 06:00 start).
@@ -374,19 +257,6 @@
       return { x, y, dx, dy: 0, moving: true, mode: 0, area: true, at: b.id };
     }
 
-    // A drive past several buildings, starting and ending at `home`.
-    drivePoints(stops, home) {
-      const bs = this.town.buildings, pts = [home];
-      for (let k = 1; k < stops.length; k++) {
-        const path = LES.townPath(this.town, bs[stops[k - 1]], bs[stops[k]]);
-        for (const q of path.slice(1, -1)) pts.push({ x: q.x + 7, y: q.y + 7 });
-        pts.push(k === stops.length - 1 ? home : bs[stops[k]].door);
-      }
-      return pts;
-    }
-    // On foot to the station (people moving away).
-    leavePoints(b, st) { return LES.townPath(this.town, b, st); }
-
     // Delivery riders and e-hailing drivers loop around town on the road network.
     cityLoop(p, loc, e, tm, slot) {
       const day = this.w.lastDay, key = p.id * 2 + slot;
@@ -448,121 +318,6 @@
         }
       }
       return { list, inside };
-    }
-
-    frame(t, fast, now) {
-      const g = this.ctx, w = this.w;
-      if (!w || !this.tiles) return;
-      const today = w.lastDay < 0 ? 0 : w.lastDay;
-      const seasonMoved = LES.Art.setSeason(LES.Ambience.season(today)), snowMoved = LES.Art.setSnow(LES.Ambience.snowCover(today));
-      if (seasonMoved || snowMoved) { LES.Art.setDay(today); this.tiles.reset(); this.buildStatic(); this.anim.clear(); } // trees and ground change with the seasons and lying snow
-      else if (LES.Art.setDay(today)) this.tiles.refresh(); // a builder's yard may have reached its next stage
-      else if (this.bgVersion !== w.townVersion) { this.buildStatic(); this.anim.clear(); }
-      if (this.follow && this.selectedId >= 0) {
-        const p = w.people[this.selectedId];
-        if (p && p.alive && !p.away) { const pos = this.posOf(p, t, fast); if (!pos.riding) this.centerOn(pos.x, pos.y, 0.15); }
-      }
-      // Inside view (art upgrade): the followed person's home instead of the town ('paused' at 1 day/s and faster).
-      const room = LES.Room ? LES.Room.target(this, t, fast) : null;
-      this.roomState = room ? (room.paused ? 'paused' : 'on') : null;
-      if (room && !room.paused) { LES.Room.draw(this, g, room, t, now); return; }
-      g.setTransform(1, 0, 0, 1, 0, 0);
-      g.fillStyle = '#5f8a45';
-      g.fillRect(0, 0, this.cv.width, this.cv.height);
-      const s = this.z * this.dpr;
-      g.setTransform(s, 0, 0, s, -this.cx * s, -this.cy * s);
-      g.imageSmoothingEnabled = false;
-      const vw = this.vw / this.z, vh = this.vh / this.z;
-      // The countryside around the town (evening retest 3.14: it was one flat green): fields and a few trees, drawn once
-      // and repeated. The town's own tiles cover it inside the town.
-      if (!this._land) this._land = g.createPattern(countryside(), 'repeat');
-      if (this._land) { g.fillStyle = this._land; g.fillRect(this.cx - 2, this.cy - 2, vw + 4, vh + 4); }
-      // Paint missing tiles on screen first, then fill the overview, a few at a time.
-      this.tiles.work(fast ? 4 : 7, this.tiles.need(this.cx, this.cy, vw, vh, this.z));
-      this.tiles.draw(g, this.cx, this.cy, vw, vh, this.z);
-      this.drawShops(g);
-      if (w.crime) this.drawTurf(g, w);
-      if (w.gov) this.drawCivic(g, w, now);
-      this.drawSignals(g, now);
-      LES.Ambience.drawWorld(this, g, w, t, now, fast);
-      if (this.selectedBuilding >= 0) {
-        const b = this.town.buildings[this.selectedBuilding], T = this.town.T;
-        g.strokeStyle = '#3ec7b5'; g.lineWidth = 2; g.setLineDash([4, 3]);
-        g.strokeRect(b.x * T - 2, b.y * T - 2, b.w * T + 4, b.h * T + 4); g.setLineDash([]);
-      }
-
-      // People and their vehicles, sorted by y for depth
-      const walkFrame = Math.floor((now || 0) / 180) % 2, tm = t * 1440;
-      const dots = this.z < 1 || (w.counts.living > 1500 && this.z < 1.6);
-      const { list, inside } = this.collect(t, fast, dots);
-      // Only what is on screen (plus a margin for sprites and labels) is drawn or arranged.
-      const vx0 = this.cx - 40, vy0 = this.cy - 40, vx1 = this.cx + this.vw / this.z + 40, vy1 = this.cy + this.vh / this.z + 60;
-      this.badges = dots ? [] : this.arrange(list, vx0 - 60, vy0 - 60, vx1 + 60, vy1 + 60);
-      list.sort((a, b) => a.y - b.y);
-      this.screenPos = [];
-      const millionaire = U.RM(1e6);
-      if (dots && !fast) this.drawTraffic(g, list, tm);
-      const festDay = w.lastDay < 0 ? 0 : w.lastDay;
-      for (const it of list) {
-        if (it.x < vx0 || it.x > vx1 || it.y < vy0 || it.y > vy1) continue;
-        if (it.bus) { drawBus(g, it); continue; }
-        if (it.police) { drawPolice(g, it, now); continue; }
-        if (dots) { // zoomed out or a huge town: people as coloured dots, vehicles as dashes
-          const sel = this.selectedId >= 0 ? w.people[this.selectedId] : null;
-          const oc = this.overlay && this.overlay !== 'none' ? LES.Extras.overlayColour(w, it.p, this.overlay, sel) : null;
-          const c = oc || (it.mode > 0 ? '#f4f1e8' : it.p.look.shirt);
-          const d = Math.max(4, 3.2 / this.z); // at least about 3 screen pixels, however far out (overnight report: people were invisible at fit zoom)
-          if (it.moving && it.mode > 0) rect(g, it.x - d * 0.75, it.y - d / 2, d * 1.5, d * 0.75, c);
-          else rect(g, it.x - d / 2, it.y - d, d, d, c);
-          if (it.p.custom) star(g, it.x, it.y - 9); // your cast
-          this.screenPos.push({ id: it.p.id, x: (it.x - this.cx) * this.z, y: (it.y - 2 - this.cy) * this.z });
-          continue;
-        }
-        if (it.skip || it.gone) continue; // beyond the crowd cap: counted in the place's '+N' badge
-        const p = it.p, age = P.age(w, p);
-        const group = age < 3 ? 'baby' : !p.adult ? 'child' : age >= 65 ? 'elder' : 'adult';
-        if (it.moving && it.mode === 4) { drawPolice(g, it, now); this.screenPos.push({ id: p.id, x: (it.x - this.cx) * this.z, y: (it.y - 4 - this.cy) * this.z }); continue; }
-        if (it.moving && it.mode > 0) {
-          drawVehicle(g, it.x, it.y, it.dx, it.dy, it.mode, p);
-          this.screenPos.push({ id: p.id, x: (it.x - this.cx) * this.z, y: (it.y - 4 - this.cy) * this.z });
-          continue;
-        }
-        if (this.overlay && this.overlay !== 'none') {
-          const oc = LES.Extras.overlayColour(w, p, this.overlay, this.selectedId >= 0 ? w.people[this.selectedId] : null);
-          if (oc) { g.fillStyle = oc; g.beginPath(); g.ellipse(it.x, it.y, 6, 2.5, 0, 0, Math.PI * 2); g.fill(); }
-          else if (this.overlay === 'family') g.globalAlpha = 0.35;
-        }
-        const slotAct = this.activityAt(it, tm), atPlace = !!slotAct;
-        // Face the way they walk (routes are straight road segments, so one of dx/dy is 0).
-        const view = it.sit ? 'front' : !it.moving ? it.face || 'front' : it.dx !== 0 ? 'side' : it.dy < 0 ? 'back' : 'front';
-        const outfit = this.outfitOf(it, slotAct, festDay);
-        if (it.sit) { // a stool at a food stall, a bench in the park
-          const bx = Math.round(it.x), by = Math.round(it.y);
-          if (it.bench) { rect(g, bx - 6, by - 4, 12, 2, '#8b5a2b'); rect(g, bx - 5, by - 2, 1, 2, '#5b3a1d'); rect(g, bx + 4, by - 2, 1, 2, '#5b3a1d'); }
-          else { rect(g, bx - 2, by - 3, 5, 2, '#b23a48'); rect(g, bx, by - 1, 1, 1, '#5b3a1d'); }
-        }
-        const spr = LES.Sprites.person(LES.Sprites.lookOf(p, age), group, it.moving && !it.sit ? walkFrame : 0, outfit, view, hash(p.id * 97 + 5) % 3, it.sit ? 'sit' : null);
-        const x = Math.round(it.x - spr.width / 2), y = Math.round(it.y - spr.height - (it.sit ? 2 : 0));
-        if (view === 'side' && it.dx < 0) { // walking left: mirror the right-facing sprite
-          g.save(); g.translate(x + spr.width, y); g.scale(-1, 1); g.drawImage(spr, 0, 0); g.restore();
-        } else g.drawImage(spr, x, y);
-        if (it.leaving) { rect(g, x + spr.width - 1, y + spr.height - 6, 4, 5, '#8b5a2b'); rect(g, x + spr.width, y + spr.height - 7, 2, 1, '#3b2a1d'); } // suitcase
-        else if (group === 'elder' && age >= 75 && !it.sit) { // a walking stick on the free hand's side
-          const left = view === 'side' && it.dx < 0, sx = left ? x - 1 : x + spr.width;
-          rect(g, sx, y + 8, 1, spr.height - 8, '#6b4a2b'); rect(g, left ? sx : sx - 1, y + 8, 2, 1, '#6b4a2b');
-        }
-        g.globalAlpha = 1;
-        if (atPlace && !it.moving && !it.queue && !it.sit && this.z >= 2.2 && !fast) LES.Ambience.bubble(g, it.x, y - 1, LES.Actions.ICONS[slotAct.act] || '•');
-        if (P.goalWorth(w, p) >= millionaire) rect(g, x + spr.width / 2 - 1, y - 3, 3, 2, '#f2c14e');
-        if (p.custom) star(g, x + spr.width / 2, y - 9); // your cast
-        this.screenPos.push({ id: p.id, x: (it.x - this.cx) * this.z, y: (it.y - spr.height / 2 - this.cy) * this.z });
-      }
-      this.drawBadges(g);
-      if (!fast) this.drawTrain(g, tm);
-      this.drawInside(g, inside, tm);
-      this.drawNight(g, t, fast);
-      LES.Ambience.drawScreen(this, g, w, t, now, fast, this.nightLevel || 0);
-      this.drawLabels(g, w);
     }
 
     // What someone is doing at their place right now: standing there, or moving around a site while
@@ -630,25 +385,6 @@
       }
       return badges;
     }
-    // Seats beside the outdoor tables of a mamak or hawker centre (art.js draws the tables there).
-    seatsOf(b) {
-      const T = this.town.T, X = b.x * T, Y = b.y * T, H = b.h * T, out = [];
-      if (b.kind === 'hawker') for (let k = 0; k < 8; k++) { const tx = X + 8 + (k % 4) * 26, ty = Y + 34 + Math.floor(k / 4) * 18; out.push({ x: tx - 2, y: ty + 7 }, { x: tx + 14, y: ty + 7 }); }
-      else for (let k = 0; k < 5; k++) { const tx = X + 8 + k * 14, ty = Y + 42 + (k % 2) * 8; out.push({ x: tx - 2, y: ty + 6 }, { x: tx + 10, y: ty + 6 }); }
-      return out.filter(q => q.y < Y + H - 1);
-    }
-    drawBadges(g) {
-      this.badgeHits = [];
-      if (!this.badges || !this.badges.length) return;
-      g.font = `7px ${FONT}`; g.textBaseline = 'top';
-      for (const bd of this.badges) {
-        const text = `+${bd.n}`, tw = Math.ceil(g.measureText(text).width), x = Math.round(bd.x - tw / 2 - 3), y = Math.round(bd.y);
-        rect(g, x + 1, y + 1, tw + 6, 10, 'rgba(0,0,0,0.35)');
-        rect(g, x, y, tw + 6, 10, '#3ec7b5');
-        g.fillStyle = '#08221f'; g.fillText(text, x + 3, y + 1);
-        this.badgeHits.push({ bid: bd.bid, x0: (x - this.cx) * this.z, y0: (y - this.cy) * this.z, x1: (x + tw + 6 - this.cx) * this.z, y1: (y + 10 - this.cy) * this.z });
-      }
-    }
     // The '+N' badge under a screen point (its building id), or -1.
     pickBadge(sx, sy) {
       for (const h of this.badgeHits || []) if (sx >= h.x0 - 3 && sx <= h.x1 + 3 && sy >= h.y0 - 3 && sy <= h.y1 + 3) return h.bid;
@@ -693,44 +429,8 @@
       }
     }
 
-    // A train every 2 hours (06:30-22:30): rolls in from the west, waits, and leaves.
-    drawTrain(g, tm) {
-      const railId = (this.town.kinds.rail || [])[0], stId = this.town.byKind.station;
-      if (railId === undefined || stId === undefined) return;
-      const c = ((tm - 30) % 120 + 120) % 120;
-      if (c >= 24 || tm < 30 || tm > 1000) return;
-      const T = this.town.T, rail = this.town.buildings[railId], st = this.town.buildings[stId];
-      const L = 4 * 30, stopX = (st.x + st.w) * T - 4, y = rail.y * T + 8;
-      const ease = k => k * k * (3 - 2 * k);
-      const head = c < 8 ? -L + (stopX + L) * ease(c / 8) : c < 16 ? stopX : stopX - (stopX + L) * ease((c - 16) / 8);
-      for (let i = 0; i < 4; i++) {
-        const x = head - (i + 1) * 30 + 2;
-        if (x + 28 < 0) continue;
-        rect(g, x + 2, y + 2, 28, 14, 'rgba(0,0,0,0.25)');
-        rect(g, x, y, 28, 14, i === 0 ? '#1d3557' : '#f1faee');
-        rect(g, x, y + 9, 28, 3, i === 0 ? '#f2c14e' : '#1d3557');
-        for (let k = 0; k < 4; k++) rect(g, x + 3 + k * 6, y + 3, 4, 4, i === 0 && k === 3 ? '#ffe9a8' : '#8cc6de');
-      }
-    }
-
-    // Small headcount badge on non-home buildings with people working/studying inside.
-    drawInside(g, inside, tm) {
-      if (tm < LES.SLOT_A - 30 || tm >= LES.SLOT_END || this.z < 1.1) return;
-      const T = this.town.T;
-      g.font = `7px ${FONT}`; g.textBaseline = 'top';
-      for (const [id, n] of inside) {
-        const b = this.town.buildings[id];
-        if (!b || b.home || n <= 0) continue;
-        const text = String(n), tw = Math.ceil(g.measureText(text).width);
-        const x = (b.x + b.w) * T - tw - 13, y = b.y * T + 2;
-        rect(g, x, y, tw + 11, 9, 'rgba(16,20,26,0.85)');
-        rect(g, x + 2, y + 2, 2, 2, '#f4f1e8'); rect(g, x + 1, y + 4, 4, 3, '#f4f1e8'); // tiny person icon
-        g.fillStyle = '#f4f1e8'; g.fillText(text, x + 7, y + 1);
-      }
-    }
-
     // Day/night: a warm tint at dawn and dusk, then a blue multiply so lit windows and
-    // street lamps (added on top in Ambience.drawScreen) glow against the dark.
+    // street lamps (added on top by js/render/iso-air.js) glow against the dark.
     drawNight(g, t, fast) {
       if (fast) { // hours fly by: no day-night flicker, but a festival day keeps a steady evening glow (overnight report, Dec 2026)
         const fest = LES.Ambience.festival(this.w.lastDay < 0 ? 0 : this.w.lastDay);
@@ -762,115 +462,6 @@
       g.globalCompositeOperation = 'source-over';
     }
 
-    drawLabels(g, w) {
-      // Selection + rich labels in screen space (crisp text)
-      g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-      const label = (id, colour, text) => {
-        const sp = this.screenPos.find(q => q.id === id);
-        if (!sp) return;
-        g.font = `600 11px Inter, system-ui, sans-serif`;
-        const tw = g.measureText(text).width;
-        const bx = Math.round(sp.x - tw / 2 - 5), by = Math.round(sp.y - (this.halfPerson ? this.halfPerson + 3 : 10) * this.z - 18);
-        g.fillStyle = 'rgba(16,20,26,0.85)';
-        g.fillRect(bx, by, tw + 10, 16);
-        g.fillStyle = colour;
-        g.fillRect(bx, by + 15, tw + 10, 2);
-        g.fillStyle = '#f4f1e8';
-        g.textBaseline = 'middle';
-        g.fillText(text, bx + 5, by + 8);
-      };
-      this.richIds.slice(0, 3).forEach((id, i) => {
-        if (id !== this.selectedId) label(id, '#f2c14e', `${['👑', '2nd', '3rd'][i]} ${w.people[id].first} ${U.fmtMoney(w.people[id].nw)}`);
-      });
-      if (this.hoverId >= 0 && this.hoverId !== this.selectedId) label(this.hoverId, '#9aa5b1', P.name(w.people[this.hoverId]));
-      if (this.selectedId >= 0) {
-        const sp = this.screenPos.find(q => q.id === this.selectedId);
-        if (sp) {
-          if (LES.Ties && LES.Ties.on(w)) { // feuds (red) and allies (green): dashed lines to the ones on screen (rules revision 17)
-            g.save(); g.lineWidth = 1.5; g.setLineDash([5, 4]);
-            for (const x of LES.Ties.of(w, w.people[this.selectedId])) {
-              const q = w.people[LES.Ties.other(x, w.people[this.selectedId])], hb = q && q.homeId >= 0 ? this.town.buildings[q.homeId] : null;
-              const o = this.screenPos.find(z => z.id === q.id) || (hb ? this.toScreen((hb.x + hb.w / 2) * this.town.T, (hb.y + hb.h / 2) * this.town.T) : null); // indoors: their home
-              if (!o) continue;
-              g.strokeStyle = x.k === 'feud' ? '#e76f51' : '#5cc98a'; g.globalAlpha = 0.5 + 0.4 * x.heat / 100;
-              g.beginPath(); g.moveTo(sp.x, sp.y); g.lineTo(o.x, o.y); g.stroke();
-            }
-            g.restore();
-          }
-          g.strokeStyle = '#3ec7b5'; g.lineWidth = 2;
-          g.beginPath(); g.ellipse(sp.x, sp.y + (this.halfPerson || 7) * this.z, 8 * this.z, 3 * this.z, 0, 0, Math.PI * 2); g.stroke();
-          label(this.selectedId, '#3ec7b5', P.name(w.people[this.selectedId]));
-        }
-      }
-      if (LES.Spectator) LES.Spectator.draw(this, g, w); // spotlight, bookmarks, confetti (read only)
-    }
-
-    // Flood water on the flooded blocks, and campaign flags along the roads before an election.
-    // Traffic lights: north-south and east-west take turns (green, amber, red), each junction
-    // on its own timing; only junctions on screen are drawn.
-    drawSignals(g, now) {
-      const town = this.town, T = town.T, list = LES.junctions(town);
-      const x0 = this.cx - 40, y0 = this.cy - 40, x1 = this.cx + this.vw / this.z + 40, y1 = this.cy + this.vh / this.z + 40;
-      const CYCLE = 20000, lamp = (px, py, st) => {
-        g.fillStyle = '#1b1e24'; g.fillRect(px - 1, py - 8, 4, 9);
-        g.fillStyle = st === 'red' ? '#ff4d4d' : '#3a2020'; g.fillRect(px, py - 7, 2, 2);
-        g.fillStyle = st === 'amber' ? '#ffbe0b' : '#3a3320'; g.fillRect(px, py - 4, 2, 2);
-        g.fillStyle = st === 'green' ? '#57d38c' : '#1f3a2a'; g.fillRect(px, py - 1, 2, 2);
-      };
-      for (const n of list) {
-        if (n.type !== 'lights' || n.x < x0 || n.x > x1 || n.y < y0 || n.y > y1) continue;
-        const t = ((now + n.phase * CYCLE) % CYCLE) / CYCLE; // 0-0.4 NS green, 0.4-0.5 NS amber, 0.5-0.9 EW green, 0.9-1 EW amber
-        const ns = t < 0.4 ? 'green' : t < 0.5 ? 'amber' : 'red', ew = t < 0.5 ? 'red' : t < 0.9 ? 'green' : 'amber';
-        const JW = n.w || 2 * T, JH = n.h || 2 * T; // (a Real town's junction may be bigger)
-        lamp(n.x - 6, n.y - 12, ns); lamp(n.x + JW + 4, n.y + JH - 4, ns);
-        lamp(n.x + JW + 4, n.y - 12, ew); lamp(n.x - 6, n.y + JH - 4, ew);
-      }
-    }
-
-    // Phase 10: flood water (and mud in the clean-up week) on the flooded blocks, the relief tent by the hall while
-    // families stay there, and the festival market on a free lot in the festival rush.
-    drawSeason(g, w, A, T) {
-      const s = LES.Seasons.state(w), f = s.flood, gv = w.gov, t = this.town;
-      const tiles = (bl, id) => { const X = (bl.px ?? bl.x) * T, Y = (bl.py ?? bl.y) * T, Wd = (bl.pw || 14) * T, Ht = (bl.ph || 11) * T; g.save(); g.globalAlpha = 0.7; for (let y = Y; y < Y + Ht; y += 16) for (let x = X; x < X + Wd; x += 16) A.draw(g, id, x, y); g.restore(); };
-      if (gv.flood && w.day < gv.flood.until) for (const i of gv.flood.blocks) { const bl = t.blocks[i]; if (bl) tiles(bl, 'town.floodwater'); }
-      else if (f && w.day < f.until) for (const i of f.blocks) { const bl = t.blocks[i]; if (bl) tiles(bl, 'town.mud'); }
-      const hall = t.byKind.hall !== undefined ? t.buildings[t.byKind.hall] : null;
-      if (hall && LES.Floods && LES.Floods.reliefOpen(w)) A.draw(g, 'town.relieftent', (hall.x + hall.w) * T + 2, (hall.y + hall.h) * T - 32);
-      this.drawSculptures(g, A, T);
-      if (LES.Seasons.rushFestival(w)) { const lot = (t.lots || []).map(id => t.buildings[id]).find(b => b && !b.built && b.w * T >= 96); if (lot) A.draw(g, 'town.festmarket', lot.x * T + 4, lot.y * T + 4); }
-    }
-
-    // Phase 11: two sculptures and the busker's spot in the sculpture garden below the arts centre.
-    drawSculptures(g, A, T) {
-      const t = this.town, ac = t.byKind.artscentre !== undefined ? t.buildings[t.byKind.artscentre] : null;
-      if (!ac || !A.has('town.sculpture_metal')) return;
-      const gd = t.buildings.find(b => b && b.kind === 'park' && b.block === ac.block && b.y > ac.y);
-      if (!gd) return;
-      const y = (gd.y + gd.h) * T - 6;
-      A.draw(g, 'town.sculpture_metal', (gd.x + 2) * T, y - 32); A.draw(g, 'town.sculpture_stone', (gd.x + 5) * T, y - 32); A.draw(g, 'town.busker', (gd.x + 9) * T, y - 16);
-    }
-
-    drawCivic(g, w, now) {
-      const T = this.town.T, gv = w.gov;
-      const A10 = LES.ArtPack && LES.ArtPack.ready && LES.ArtPack.has('town.floodwater') && LES.Seasons && LES.Seasons.on(w) ? LES.ArtPack : null; // (Phase 10 art, rules revision 16)
-      if (A10) this.drawSeason(g, w, A10, T);
-      if (gv.flood && w.day < gv.flood.until && !A10) {
-        const a = 0.35 + 0.05 * Math.sin((now || 0) / 600);
-        for (const i of gv.flood.blocks) { const bl = this.town.blocks[i]; if (!bl) continue; const X = (bl.px ?? bl.x) * T, Y = (bl.py ?? bl.y) * T; g.fillStyle = `rgba(120,95,60,${a})`; g.fillRect(X - 6, Y - 6, (bl.pw || 14) * T + 12, (bl.ph || 11) * T + 12); g.fillStyle = 'rgba(160,200,220,0.25)'; g.fillRect(X, Y + 4, (bl.pw || 14) * T, 3); }
-      }
-      if (gv.campaign) {
-        const cols = gv.campaign.map(c => c.colour);
-        let k = 0;
-        for (const p of LES.roadPieces(this.town).pieces) {
-          if (!p.h) continue;
-          for (let x = p.x + 12; x < p.x + p.w - 8; x += 26) {
-            const c = cols[(k++) % cols.length], y = p.y - 14;
-            rect(g, x, y, 1, 9, '#ddd'); rect(g, x + 1, y, 6, 4, c); rect(g, x + 1, y + 1, 2, 1, '#ffffff');
-          }
-        }
-      }
-    }
-
     // Gang turf: graffiti tags on the blocks a gang controls (and a tint with the gang overlay).
     drawTurf(g, w) {
       const T = this.town.T;
@@ -890,67 +481,6 @@
       }
     }
 
-    drawShops(g) {
-      const w = this.w, T = this.town.T;
-      g.textBaseline = 'top';
-      // Malaysia: the sign covers the shophouse's upper floor; elsewhere it is a fascia above the shop window.
-      const box = LES.Art.shopSignBox(), signs = LES.Countries.pack.town.signs, vacant = (signs && signs.SEWA) || 'SEWA';
-      const VACANT = { uk: ['#ffffff', '#c1121f'], us: ['#c1121f', '#ffffff'], cn: ['#d62828', '#ffd166'] }[box.style] || (box.art ? ['#f4f1e8', '#7a2e1e'] : null);
-      const vx0 = this.cx - 80, vy0 = this.cy - 60, vx1 = this.cx + this.vw / this.z + 20, vy1 = this.cy + this.vh / this.z + 20, detail = this.z >= 0.8;
-      for (const id of this.town.shoplots) {
-        const b = this.town.buildings[id], X = b.x * T, Y = b.y * T;
-        if (X > vx1 || Y > vy1 || X + b.w * T < vx0 || Y + b.h * T < vy0) continue; // off screen
-        const bizId = w.shoplotOwner[id];
-        if (bizId === undefined) {
-          // Empty shops (review task 5): a rent banner on about one in three; the others have their shutters
-          // down, old posters on the shutters or window, or a clean empty front. Fixed per shop by its id.
-          const look = vacantLook(id);
-          if (look !== 'banner') { if (detail && !box.art) drawVacant(g, b, X, Y, b.w * T, b.h * T, box.style, look); continue; }
-          if (!VACANT) {
-            rect(g, X + 14, Y + 12, 36, 10, '#e8e4da');
-            g.font = `8px ${FONT}`; g.fillStyle = '#7a2e1e'; g.fillText(vacant, X + 20, Y + 13);
-            continue;
-          }
-          g.font = `8px ${FONT}`;
-          const tw = Math.ceil(g.measureText(vacant).width), bx = Math.round(X + 32 - tw / 2 - 4);
-          rect(g, bx + 1, Y + box.y + 2, tw + 8, 10, 'rgba(0,0,0,0.3)');
-          rect(g, bx, Y + box.y + 1, tw + 8, 10, VACANT[1]); rect(g, bx + 1, Y + box.y + 2, tw + 6, 8, VACANT[0]);
-          g.fillStyle = VACANT[1]; g.fillText(vacant, bx + 4, Y + box.y + 2);
-          continue;
-        }
-        const biz = w.biz[bizId];
-        const col = biz.type === 'restaurant' ? '#b23a48' : biz.type === 'workshop' ? '#3d5a80' : biz.type === 'retail' ? '#2a9d8f' : '#6a4c93';
-        if (detail && !box.art) shopAwning(g, X, Y, b.w * T, box.style, biz.type, col); // the shop pictures have their own awnings
-        if (box.style !== 'my' || box.art) { // fascia board: UK gold-lined with cream letters, China gold-lined with yellow, US plain
-          const edge = box.style === 'us' ? 'rgba(255,255,255,0.4)' : '#c9a227';
-          rect(g, X + 2, Y + box.y, 60, box.h, edge); rect(g, X + 3, Y + box.y + 1, 58, box.h - 2, col);
-          g.font = `6px ${FONT}`; g.fillStyle = box.style === 'uk' ? '#f2e8cf' : box.style === 'cn' ? '#ffe066' : '#ffffff';
-          const lines = wrapText(g, biz.name.toUpperCase(), 55, box.lines);
-          lines.forEach((ln, i) => g.fillText(ln, X + 5, Y + box.y + 1 + i * 5.5));
-          if (biz.scale > U.RM(biz.typeDef.scale0) * 3) rect(g, X + 58, Y + 2, 4, 4, '#f2c14e');
-          continue;
-        }
-        rect(g, X + 2, Y + 7, 60, 20, col);
-        rect(g, X + 2, Y + 7, 60, 1, 'rgba(255,255,255,0.4)');
-        g.font = `6px ${FONT}`; g.fillStyle = '#ffffff';
-        const lines = wrapText(g, biz.name.toUpperCase(), 57, 3);
-        lines.forEach((ln, i) => g.fillText(ln, X + 4, Y + 8 + i * 6.3));
-        if (biz.scale > U.RM(biz.typeDef.scale0) * 3) rect(g, X + 58, Y + 2, 4, 4, '#f2c14e');
-      }
-      const counts = {};
-      for (const b of w.biz) if (b.open && !['shoplot', 'privschool', 'privhosp', 'hq'].includes(w.town.buildings[b.place].kind)) counts[b.place] = (counts[b.place] || 0) + 1; // own buildings carry their own sign
-      g.font = `8px ${FONT}`;
-      for (const k of Object.keys(counts)) {
-        const b = this.town.buildings[k];
-        const text = `${counts[k]} ${b.kind === 'hawker' ? 'stalls' : 'firms'}`;
-        const tw = g.measureText(text).width;
-        const x = b.x * T + b.w * T / 2 - tw / 2 - 3, y = b.kind === 'hawker' ? b.y * T + b.h * T - 12 : b.y * T + 12;
-        rect(g, x, y, tw + 6, 10, '#f2c14e');
-        g.fillStyle = '#20262e';
-        g.fillText(text, x + 3, y + 1);
-      }
-    }
-
     pick(sx, sy) {
       let best = -1, bd = 14 * 14;
       for (const q of this.screenPos) {
@@ -958,89 +488,6 @@
         if (d < bd) { bd = d; best = q.id; }
       }
       return best;
-    }
-
-    // Building under a screen point (topmost), or -1.
-    pickBuilding(sx, sy) {
-      if (this.roomState === 'on') return -1;
-      const T = this.town.T, wx = this.cx + sx / this.z, wy = this.cy + sy / this.z;
-      for (let i = this.town.buildings.length - 1; i >= 0; i--) {
-        const b = this.town.buildings[i];
-        if (b.kind === 'builtlot') continue;
-        if (wx >= b.x * T && wx < (b.x + b.w) * T && wy >= b.y * T && wy < (b.y + b.h) * T) return b.id;
-      }
-      return -1;
-    }
-  }
-
-  function wrapText(g, text, maxW, maxLines) {
-    const words = text.split(' '), lines = [];
-    let cur = '';
-    for (const wd of words) {
-      const next = cur ? `${cur} ${wd}` : wd;
-      if (g.measureText(next).width <= maxW) cur = next;
-      else { if (cur) lines.push(cur); cur = wd; }
-    }
-    if (cur) lines.push(cur);
-    if (lines.length > maxLines) { lines.length = maxLines; lines[maxLines - 1] = lines[maxLines - 1].slice(0, -1) + '…'; }
-    return lines;
-  }
-
-  const CAR_COLOURS = ['#e63946', '#457b9d', '#f1faee', '#2a9d8f', '#e9c46a', '#8d99ae', '#264653', '#f4a261'];
-  function drawVehicle(g, x, y, dx, dy, mode, p) {
-    x = Math.round(x); y = Math.round(y);
-    const horiz = dx !== 0 || dy === 0;
-    const skin = p.look.skin;
-    if (mode === 1) { // motorbike with rider
-      if (horiz) {
-        rect(g, x - 5, y - 3, 10, 3, '#2b2d42'); rect(g, x - 6, y, 3, 3, '#111'); rect(g, x + 3, y, 3, 3, '#111');
-        rect(g, x - 2, y - 8, 4, 5, p.look.shirt); rect(g, x - 2, y - 11, 4, 3, '#e63946');
-      } else {
-        rect(g, x - 2, y - 6, 4, 10, '#2b2d42'); rect(g, x - 2, y - 8, 4, 2, '#111'); rect(g, x - 2, y + 4, 4, 2, '#111');
-        rect(g, x - 3, y - 4, 6, 4, p.look.shirt); rect(g, x - 2, y - 7, 4, 3, '#e63946');
-      }
-      return;
-    }
-    const lux = mode === 3;
-    const body = lux ? '#14141a' : CAR_COLOURS[p.id % CAR_COLOURS.length];
-    if (horiz) {
-      rect(g, x - 9, y - 6, 18, 8, 'rgba(0,0,0,0.25)');
-      rect(g, x - 9, y - 7, 18, 7, body); rect(g, x - 5, y - 10, 10, 4, body);
-      rect(g, x - 4, y - 9, 8, 3, '#9fd3e0'); rect(g, (dx >= 0 ? x + 1 : x - 3), y - 9, 2, 2, skin);
-      rect(g, x - 7, y, 4, 2, '#111'); rect(g, x + 3, y, 4, 2, '#111');
-      if (lux) rect(g, x - 9, y - 4, 18, 1, '#f2c14e');
-    } else {
-      rect(g, x - 5, y - 9, 10, 16, 'rgba(0,0,0,0.25)');
-      rect(g, x - 5, y - 10, 10, 16, body); rect(g, x - 4, y - 6, 8, 5, '#9fd3e0'); rect(g, x - 1, y - 5, 2, 2, skin);
-      if (lux) rect(g, x - 1, y - 10, 2, 16, '#f2c14e');
-    }
-  }
-
-  function drawPolice(g, it, now) {
-    const x = Math.round(it.x), y = Math.round(it.y), horiz = it.dx !== 0 || it.dy === 0, blink = Math.floor((now || 0) / 250) % 2;
-    if (horiz) {
-      rect(g, x - 9, y - 6, 18, 8, 'rgba(0,0,0,0.25)');
-      rect(g, x - 9, y - 7, 18, 7, '#f4f6f8'); rect(g, x - 9, y - 4, 18, 2, '#1d3557'); rect(g, x - 5, y - 10, 10, 4, '#f4f6f8');
-      rect(g, x - 4, y - 9, 8, 2, '#9fd3e0'); rect(g, x - 3, y - 11, 3, 1, blink ? '#e63946' : '#ff9aa2'); rect(g, x, y - 11, 3, 1, blink ? '#8ecae6' : '#3a86ff');
-      rect(g, x - 7, y, 4, 2, '#111'); rect(g, x + 3, y, 4, 2, '#111');
-    } else {
-      rect(g, x - 5, y - 9, 10, 16, 'rgba(0,0,0,0.25)');
-      rect(g, x - 5, y - 10, 10, 16, '#f4f6f8'); rect(g, x - 5, y - 3, 10, 2, '#1d3557'); rect(g, x - 4, y - 6, 8, 3, '#9fd3e0');
-      rect(g, x - 3, y - 8, 3, 1, blink ? '#e63946' : '#ff9aa2'); rect(g, x, y - 8, 3, 1, blink ? '#8ecae6' : '#3a86ff');
-    }
-  }
-
-  function drawBus(g, it) {
-    const x = Math.round(it.x), y = Math.round(it.y), c = it.line.colour;
-    if (it.horiz) {
-      rect(g, x - 15, y - 8, 30, 12, 'rgba(0,0,0,0.25)');
-      rect(g, x - 15, y - 11, 30, 12, c); rect(g, x - 15, y - 11, 30, 2, '#ffffff');
-      for (let i = 0; i < 6; i++) { rect(g, x - 13 + i * 5, y - 8, 4, 4, '#cfeaf2'); if (i < it.load) rect(g, x - 12 + i * 5, y - 7, 2, 2, '#c68642'); }
-      rect(g, x - 11, y + 1, 4, 3, '#111'); rect(g, x + 7, y + 1, 4, 3, '#111');
-    } else {
-      rect(g, x - 6, y - 14, 12, 30, 'rgba(0,0,0,0.25)');
-      rect(g, x - 6, y - 16, 12, 30, c); rect(g, x - 6, y - 16, 12, 2, '#ffffff');
-      for (let i = 0; i < 5; i++) { rect(g, x - 4, y - 12 + i * 5, 8, 3, '#cfeaf2'); if (i < it.load) rect(g, x - 1, y - 12 + i * 5, 2, 2, '#c68642'); }
     }
   }
 

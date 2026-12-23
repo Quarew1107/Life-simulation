@@ -59,7 +59,7 @@
       if (b) RU.bursts.push({ x: (b.x + b.w / 2) * Tl, y: (b.y + b.h / 2) * Tl, t0: performance.now(), w });
     }
   };
-  // The firework over the winner's home (called from Ambience.drawScreen): 3.6 seconds.
+  // The firework over the winner's home (called by js/render/iso-air.js): 3.6 seconds.
   RU.draw = function (g, r, now) {
     if (!RU.bursts.length) return;
     RU.bursts = RU.bursts.filter(b => now - b.t0 < 3600 && b.w === r.w);

@@ -31,8 +31,8 @@ decision itself. Engine changes were not made: each candidate saving was 1-3% an
 ## Changes (presentation and scheduling only; no engine file changed)
 | File | Change |
 |---|---|
-| `js/render/tiles.js` | Off-screen map canvases (tiles, overview, night lights) are painted on the CPU (`willReadFrequently`): thousands of small shapes are cheap there and expensive on an integrated GPU. A repaint of the whole map (new season, fonts loaded) now goes into a second overview that is swapped in when complete, so the overview on screen does not change every frame (and no longer flashes back to the schematic plan each season). |
-| `js/render/art.js` | Pattern tiles (grass, paving, noise) are CPU canvases too: a GPU canvas drawn into a CPU tile forced a GPU read-back (~80 ms per second). |
+| `js/render/tiles.js` (removed Dec 23 2026 with the flat map) | Off-screen map canvases (tiles, overview, night lights) are painted on the CPU (`willReadFrequently`): thousands of small shapes are cheap there and expensive on an integrated GPU. A repaint of the whole map (new season, fonts loaded) now goes into a second overview that is swapped in when complete, so the overview on screen does not change every frame (and no longer flashes back to the schematic plan each season). |
+| `js/render/art.js` (removed Dec 23 2026) | Pattern tiles (grass, paving, noise) are CPU canvases too: a GPU canvas drawn into a CPU tile forced a GPU read-back (~80 ms per second). |
 | `js/main.js` | **Turbo view** (⚡ button or T, remembered per browser): while the fast pump runs, the map and panels are drawn about 4 times a second instead of every frame. The pump also no longer waits more than 50 ms for a frame the browser is holding back. |
 | `css/style.css` | Style of the ⚡ button. |
 
