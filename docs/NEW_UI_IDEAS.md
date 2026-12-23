@@ -21,9 +21,12 @@ Status: **ideas only, waiting for the owner's choice.** The game has not changed
 **Recommendation: C.** It is the biggest change from today, gives the town the most room, and works best on a phone. To solve its weak
 point, long lists open as one tall card on the right (about as wide as today's panel), closed again with one click.
 
-Checked in three rounds: English, Spanish and Japanese; the Storybook, Dusk and High contrast themes; Malaysia and the UK; 1280x800,
-1280x660 and phone 390x844. All measured texts have a contrast of at least 4.5:1. Not checked yet: Korean, Chinese, the other
-themes, and phone sizes of screens 1, 3 and 4 (they were not asked for and are not laid out for a phone yet).
+Checked in three rounds: all five languages, all six themes (Daylight on My life only) and all four countries, though not every
+combination; 1280x800 and phone 390x844 (setup and My life also at 1280x660). All measured texts have a contrast of at least 4.5:1.
+Not checked yet: keyboard use, a real phone, and phone sizes of screens 1, 3 and 4 (not asked for, not laid out for a phone yet).
+
+Found on the way, to fix while building the setup page: with China chosen, the Chinese text for the middle town size reads
+"County小镇" (half English). This is in the game today.
 
 ### New UI and the colour themes together
 The new layout replaces the old one for every theme; a theme only changes colours, as today. Storybook stays the theme that comes
