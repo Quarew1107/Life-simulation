@@ -79,7 +79,7 @@ those first.
   buttons, Pursuits merge, story camera, challenge cards, God Mode verbs; prison calibration only with the owner's yes.
 - **Waiting on the owner (Dec 24):** the skip-nights default; recalibrating prison (2.5-3.7x the real rate; moves fingerprints);
   towns shrinking in long runs. (Zakat abroad, the RM100M goal and RM1bn founders are decided, see `docs/PLAYTEST_DEC23_PLAN.md`.)
-- **Dec 24 2026: the Dec 23 playtest report is done** (three batches; plan, results and the 13 decisions in `docs/PLAYTEST_DEC23_PLAN.md`; the owner let
+- **Dec 24 2026: the Dec 23 playtest report is done and merged into `main`** (three batches; plan, results and the 13 decisions in `docs/PLAYTEST_DEC23_PLAN.md`; the owner let
   Claude decide them). For code: start towns with `app.startWorld` (maps load on demand), new view settings go into `stillKey()` in `main.js`,
   and report wording changes go behind the `show` flag so the check values stay.
 - **Dec 11 2026:** all 13 short sound effects made by code and in the game (`tools/make-sfx.py`, compare on
