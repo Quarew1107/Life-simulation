@@ -28,7 +28,7 @@
   };
 
   function init() {
-    const side = document.getElementById('side');
+    const side = document.getElementById('side-main'); // (the page that slides up; the section buttons stay below it)
     if (!side || document.getElementById('sheet-grip')) return;
     const g = document.createElement('button');
     g.id = 'sheet-grip'; g.type = 'button'; g.className = 'sheet-grip';

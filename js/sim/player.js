@@ -259,6 +259,7 @@
     baby('BA-044', 'moneyTight', [story('share'), ask('cuddles'), story('outdoor')], { chance: 0.5 }),
   );
   Pl.eventById = id => Pl.EVENTS.find(e => e.id === id);
+  Pl.REPEAT_ASK = 4; // a repeating moment asks the player at most this many times, then the character decides (evening retest)
   // How often life events come (the player's choice; it only changes which events are offered): important ones
   // only (imp 2: work, family, money turning points), balanced, or detailed (more small moments).
   Pl.FREQ = { important: { mult: 1, minImp: 2 }, balanced: { mult: 1, minImp: 1 }, detailed: { mult: 1.5, minImp: 1 } };
@@ -297,10 +298,15 @@
     const item = { uid: `${w.day}-${e.id}`, ev: e.id, day: w.day, expires: w.day + e.expires, params: e.params && Pl.PARAMS[e.params] ? Pl.PARAMS[e.params](w, p) : {} };
     if (Pl.VARIANTS && Pl.VARIANTS[e.id]) { const seen = s.evSeen = s.evSeen || {}; seen[e.id] = (seen[e.id] || 0) + 1; item.params.vr = (seen[e.id] - 1) % (Pl.VARIANTS[e.id] + 1); } // (a moment that keeps coming back reads differently each time: 0 = the usual words)
     if ((e.imp || 1) >= 2 && Pl.overBudget && Pl.overBudget(w, p, e)) item.quiet = true; // over this stage's stop budget: decided like an everyday moment
+    // A moment that keeps coming back waits longer each time (2x, 3x, then 4x its pause), and from the 5th time the character
+    // settles it themselves: a journal line, no stop (evening retest: market, festival, check-up 20-42 times in one life).
+    const num = s.evNum = s.evNum || {}, k = num[e.id] = (num[e.id] || 0) + 1;
+    if (k > Pl.REPEAT_ASK) item.quiet = true;
     s.inbox.push(item);
-    s.evCool[e.id] = w.day + e.cooldown;
+    s.evCool[e.id] = w.day + e.cooldown * Math.min(k, 4);
     journal(w, { kind: 'event', ev: e.id, key: 'evt.offered', params: { title: { key: `ev.${e.id}.title`, params: item.params } }, imp: item.quiet ? 1 : (e.imp || 1) });
     if (e.inside && Pl.insideOf(w, p) && Pl.insideOf(w, p).skip) Pl.autoDecide(w, item.uid); // (skipping to release: the character decides at once)
+    else if (item.quiet && k > Pl.REPEAT_ASK && (e.imp || 1) < 2) Pl.autoDecide(w, item.uid); // (an everyday moment seen many times: decided at once)
   }
   // Unanswered events pass: nothing is done for you (your character's own routine carries on).
   function expireInbox(w) {

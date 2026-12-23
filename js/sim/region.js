@@ -41,7 +41,7 @@
   LES.makeRegion = function (cfg) {
     const n = LES.regionFounders(cfg);
     return new Region(cfg, n.map((f, i) => ({ name: LES.TOWN_NAMES[i], townName: LES.TOWN_NAMES[i], founders: f, seed: i ? `${cfg.seed}~${i + 1}` : cfg.seed, townType: cfg[`town${i + 1}Type`] || 'mixed',
-      cast: (cfg.cast || []).filter(s => (s.town || 0) === i) })));
+      cast: (Array.isArray(cfg.cast) ? cfg.cast : []).filter(s => s && (s.town || 0) === i) })));
   };
 
   class Region {
@@ -287,7 +287,7 @@
         if (c === head) continue;
         if (c.adult) { c.tiers.housing = head.tiers.housing; F.setHome(B, c, head.homeId); F.reviewTiers(B, c); } else F.setHome(B, c, head.homeId);
       }
-      for (const [, c] of made) { if (c.adult) c.mcost = F.monthlyCost(B, c); c.nw = P.netWorth(B, c); c.peakNw = c.nw; }
+      for (const [, c] of made) { if (c.adult) c.mcost = F.monthlyCost(B, c); c.nw = P.netWorth(B, c); c.peakNw = c.nw; c.came = B.day; }
       const n = made.length;
       P.log(B, head, `Moved here from ${LES.townName(A)}${n > 1 ? ` with ${n - 1} family member${n > 2 ? 's' : ''}` : ''} (${mv.reason})`, 'migration', 1);
       P.log(A, made[0][0], `Settled in ${LES.townName(B)}`, 'migration', 0);

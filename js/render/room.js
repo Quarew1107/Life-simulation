@@ -6,7 +6,7 @@
 (function (LES) {
   'use strict';
   const R = LES.Room = {};
-  const A = () => LES.ArtPack;
+  const A = () => LES.RoomPieces; // how much room each piece takes, and which poses there are (js/data/room-pieces.js)
   const TS = 16; // tiles; the room canvas is (columns x 16) wide and (16 + rows x 16) high, sized by its plan
   const HOME_KINDS = new Set(['kampung', 'terrace', 'flat', 'condo', 'bungalow']);
   const hash = (...a) => { let n = 0x9e3779b1; for (const v of a) { n = Math.imul(n ^ (v | 0), 0x85ebca6b); n ^= n >>> 13; n = Math.imul(n, 0xc2b2ae35); n ^= n >>> 16; } return (n >>> 0) / 4294967296; };
@@ -82,7 +82,7 @@
   const top = r => 16 + r * TS; // top of layout row r on the room canvas (row 0 = the back wall, drawn 2 tiles tall)
 
   R.isHome = b => !!b && HOME_KINDS.has(b.kind);
-  R.available = () => !!(A() && A().ready && A().has('home.bed_double') && A().has('person.adult.stand'));
+  R.available = () => !!LES.IsoRoom;
   R.layoutOf = b => Math.floor(hash(b.id, 7) * R.plansFor(b.kind).length); // fixed per home: it never changes by itself
   R.rowsOf = b => R.plansFor(b.kind)[R.layoutOf(b)];
 
@@ -287,19 +287,6 @@
       if (it) items.push(Object.assign({ id: k.id, w, h, label: k.label, paint: k.paint, keep: !!k.label || !!k.paint || k.where !== 'wall' || !!k.ancestor }, it));
     }
   }
-
-  // Paint people into an empty photo frame: tiny busts side by side in the white middle.
-  function paintFrame(g, w, it) {
-    const ids = it.paint === 'family' ? null : it.paint, inner = { x: it.x + 2, y: it.y + 2, w: it.w - 4, h: it.h - 4 };
-    const ppl = (ids || []).map(id => w.people[id]).filter(Boolean);
-    if (!ppl.length || !LES.Portrait || !LES.Portrait.available()) return;
-    const each = Math.max(3, Math.floor(inner.w / ppl.length)), bh = Math.min(inner.h, Math.round(each * 44 / 32));
-    ppl.forEach((p, i) => {
-      const b = LES.Portrait.bust(w, p, 'happy');
-      if (b) g.drawImage(b, inner.x + i * each + Math.floor((each - Math.round(bh * 32 / 44)) / 2), inner.y + inner.h - bh, Math.round(bh * 32 / 44), bh);
-    });
-  }
-  R.paintFrame = paintFrame;
 
   // Hour of the day (0-24) from the day fraction (the game's day starts at 06:00).
   R.hour = t => (((t * 1440) + 360) % 1440) / 60;
@@ -517,39 +504,6 @@
     return { b, paused: false };
   };
 
-  const statics = new Map();
-  function staticLayer(b, plan, sig, w) {
-    const key = `${b.id}|${sig}`;
-    let cv = statics.get(key);
-    if (cv) return cv;
-    if (statics.size > 8) statics.clear();
-    const W = plan.W, H = plan.H, L = plan.look || OLD, cols = plan.rows[0].length;
-    cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-    const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
-    const rows = plan.rows, art = A(), zone = R.zones(rows), pick = (list, n) => list[n % list.length];
-    g.fillStyle = '#3b2a1d'; g.fillRect(0, 0, W, H);
-    for (let r = 1; r < rows.length; r++) for (let c = 0; c < cols; c++) {
-      const ch = rows[r][c], z = zone[r][c];
-      const kTile = ch === 'k' || ('TCKF'.includes(ch) && [[0, 1], [0, -1], [1, 0], [-1, 0]].some(([u, v]) => (rows[r + u] || '')[c + v] === 'k')); // a dining room keeps its own floor
-      const id = ch === '=' ? pick(L.floor, 1) : kTile ? pick(L.floorKitchen, c + r) : (z === 'parents' || z === 'kids') && L.floorBed ? L.floorBed : pick(L.floor, Math.floor(hash(b.id, r, c) * 4));
-      art.draw(g, (L.floorAt && L.floorAt(r, c)) || id, c * TS, top(r)); // (a stadium or a court: several floors in one room, Phase 8)
-      if (ch === '=' && (r + 1 >= rows.length || rows[r + 1][c] !== '=')) art.draw(g, 'mod.railing', c * TS, top(r) + TS - A().size('mod.railing')[1]); // the balcony rail
-    }
-    for (let c = 0; c < cols; c++) art.draw(g, rows[1][c] === 'k' || 'FCK'.includes(rows[1][c]) ? L.wallKitchen : pick(L.wall, c % 3 === 1 ? 1 : 0), c * TS, 0);
-    for (let c = 0; c < cols; c++) if (rows[0][c] === 'W') { const id = pick(L.window, c * 7 + b.id); const [ww] = A().size(id); art.draw(g, id, c * TS + 8 - Math.round(ww / 2), 4); }
-    if (cols > 11) art.draw(g, 'home.clock', 10 * TS + 4, 10);
-    for (const it of plan.items) if (it.floor || it.wall) {
-      if (it.rot) { const [iw, ih] = art.size(it.id); g.save(); g.translate(it.x + it.w / 2, it.y + it.h / 2); g.rotate(it.rot * Math.PI / 180); art.draw(g, it.id, -iw / 2, -ih / 2); g.restore(); continue; } // a goal facing along the pitch
-      art.draw(g, it.id, it.x, it.y); if (it.paint && w) paintFrame(g, w, it);
-    }
-    for (let r = 1; r < rows.length; r++) for (let c = 0; c < cols; c++) { // inner walls: a thin top edge
-      if (rows[r][c] === '|') art.draw(g, 'home.wall_edge_v', c * TS + 6, top(r));
-      if (rows[r][c] === '-') art.draw(g, 'home.wall_edge_h', c * TS, top(r) + 10);
-    }
-    statics.set(key, cv);
-    return cv;
-  }
-
   // Draw the inside of home `b` onto a 256 x 192 canvas, then onto the map canvas, scaled to fit.
   R.draw = function (r, g, tgt, t, now) {
     if (!R.isHome(tgt.b)) return R.drawPublic(r, g, tgt, t, now); // schools, offices, shops, clinics (public-room.js)
@@ -571,75 +525,10 @@
   // Draw a planned room with its people onto the room canvas, then onto the map canvas, scaled to fit. `people`
   // are placed people ({ p, s, act, frame, x, y, key, view, mat, uniform }); `more` = people in the building not shown.
   R._render = function (r, g, b, plan, sig, people, scene, t, now, more) {
-    const w = r.w, art = A(), hr = R.hour(t), W = plan.W, H = plan.H;
-    const rc = r._roomCv && r._roomCv.width === W && r._roomCv.height === H ? r._roomCv : (r._roomCv = Object.assign(document.createElement('canvas'), { width: W, height: H }));
-    const q = rc.getContext('2d'); q.imageSmoothingEnabled = false;
-    q.drawImage(staticLayer(b, plan, sig, w), 0, 0);
-    const f3 = Math.floor((now || 0) / 300) % 3;
-    const sofaBusy = people.some(m => m.act === 'sofa'), cooking = people.some(m => m.act === 'cook'), lampOn = hr >= 19 || hr < 6.5;
-    const draws = [];
-    for (const it of plan.items) {
-      if (it.floor || it.wall) continue;
-      let id = it.id;
-      if (id === 'anim.tv.0' && sofaBusy) id = `anim.tv.${f3}`;
-      if (it.tv && plan.look.tvPic && sofaBusy) { draws.push({ key: it.key, fn: () => { art.draw(q, id, it.x, it.y); const pic = `${plan.look.tvPic}.${f3}`, [pw] = art.size(pic); art.draw(q, pic, it.x + Math.round((it.w - pw) / 2), it.y + 2); } }); continue; }
-      if (it.lamp && lampOn) id = 'anim.lamp.1';
-      if (id === 'home.fan_standing' && people.length && hr > 9 && hr < 22 && art.has('anim.fan.0')) id = `anim.fan.${f3}`;
-      draws.push({ key: it.key, fn: () => art.draw(q, id, it.x, it.y) });
-    }
-    if (cooking && plan.spots.flame) draws.push({ key: 9999 - 1, fn: () => art.draw(q, `anim.flame.${f3}`, plan.spots.flame.x, plan.spots.flame.y) });
-    const scr = r.screenPos = [];
-    const marks = [];
-    for (const m of people) {
-      const age = LES.P.age(w, m.p), own = LES.Sprites.lookOf(m.p, age), look = m.uniform ? Object.assign({}, own, m.uniform) : own; // staff and pupils in uniform
-      const spr = art.person(m.frame, look, { grey: m.s.elder && look.style !== 3, view: m.view });
-      if (!spr) continue;
-      const x = Math.round(m.x - spr.width / 2), y = m.view === 'top' ? m.y : Math.round(m.y - spr.height);
-      draws.push({ key: m.key, fn: () => {
-        if (m.mat) art.draw(q, 'home.sejadah', Math.round(m.x - 6), Math.round(m.y - 20));
-        if (m.flip) { q.save(); q.translate(x + spr.width, y); q.scale(-1, 1); q.drawImage(spr, 0, 0); q.restore(); } else q.drawImage(spr, x, y); // (players facing the other goal)
-      } });
-      if (m.p.id === r.selectedId) marks.push({ x: m.x, y });
-      scr.push({ id: m.p.id, rx: m.x, ry: y + spr.height / 2 });
-      if (m.act === 'baby') { const baby = scene.find(s => s.act === 'held'); if (baby) scr.push({ id: baby.p.id, rx: m.x, ry: y + spr.height / 2 + 2 }); }
-    }
-    draws.sort((a, c) => a.key - c.key);
-    for (const d of draws) d.fn();
-    for (const k of marks) { // the followed person: a small gold arrow
-      q.fillStyle = '#f2c14e'; q.fillRect(k.x - 2, k.y - 6, 5, 1); q.fillRect(k.x - 1, k.y - 5, 3, 1); q.fillRect(k.x, k.y - 4, 1, 1);
-    }
-    nightTint(q, plan, hr, lampOn);
-    if (more > 0) { // people in the building who are not in this room
-      const text = `+${more}`;
-      q.font = '7px monospace'; q.textBaseline = 'top';
-      const tw = Math.ceil(q.measureText(text).width);
-      q.fillStyle = 'rgba(16,20,26,0.85)'; q.fillRect(W - tw - 8, 3, tw + 6, 10);
-      q.fillStyle = '#f4f1e8'; q.fillText(text, W - tw - 5, 4);
-    }
-    // Onto the map canvas: as big as fits, whole-number scale when it is 2x or more.
-    const cw = r.cv.width, ch = r.cv.height, fit = Math.min(cw / W, ch / H), k = fit >= 2 ? Math.floor(fit) : fit;
-    const ox = Math.round((cw - W * k) / 2), oy = Math.round((ch - H * k) / 2);
-    g.setTransform(1, 0, 0, 1, 0, 0);
-    g.fillStyle = '#17110c'; g.fillRect(0, 0, cw, ch);
-    g.imageSmoothingEnabled = false;
-    g.drawImage(rc, ox, oy, W * k, H * k);
-    for (const s of scr) { s.x = (ox + s.rx * k) / r.dpr; s.y = (oy + s.ry * k) / r.dpr; }
-    r.badges = [];
-    r._roomRect = { ox, oy, k };
-    r._roomLabels = plan.items.filter(it => it.label);
-    return { scene, people };
+    return LES.IsoRoom.render(r, g, b, plan, sig, people, scene, t, now, more);
   };
 
-  R._rects = rects; R._static = staticLayer; R._hash = hash; R._top = top;
-
-  // A still picture of a plan (furniture, no people), for checks and previews.
-  R.preview = function (plan, b) {
-    const cv = document.createElement('canvas'); cv.width = plan.W; cv.height = plan.H;
-    const q = cv.getContext('2d'); q.imageSmoothingEnabled = false;
-    q.drawImage(staticLayer(b || { id: 1 }, plan, `preview|${Math.random()}`), 0, 0); // drawing only
-    for (const it of plan.items.filter(i => !i.floor && !i.wall).sort((a, c) => a.key - c.key)) A().draw(q, it.id, it.x, it.y);
-    return cv;
-  };
+  R._rects = rects; R._hash = hash; R._top = top;
 
   // The keepsake under a screen point (css pixels), as text, or null.
   R.pickItem = function (r, sx, sy) {
@@ -650,25 +539,4 @@
     return null;
   };
 
-  // Evening and night: darken the room, and let the lamps and windows glow.
-  function nightTint(q, plan, hr, lampOn) {
-    const dark = hr >= 22 || hr < 5 ? 0.55 : hr >= 19 ? (hr - 19) / 3 * 0.55 : hr < 6.5 ? (6.5 - hr) / 1.5 * 0.55 : 0;
-    if (dark <= 0) return;
-    q.save();
-    q.globalCompositeOperation = 'multiply';
-    q.fillStyle = `rgba(${Math.round(255 - 190 * dark)},${Math.round(255 - 170 * dark)},${Math.round(255 - 90 * dark)},1)`;
-    q.fillRect(0, 0, plan.W, plan.H);
-    if (lampOn) {
-      q.globalCompositeOperation = 'screen';
-      for (const l of plan.spots.lamp) {
-        const gr = q.createRadialGradient(l.x, l.y, 1, l.x, l.y, 34);
-        gr.addColorStop(0, `rgba(255,200,120,${0.55 * dark})`); gr.addColorStop(1, 'rgba(255,200,120,0)');
-        q.fillStyle = gr; q.fillRect(l.x - 34, l.y - 34, 68, 68);
-      }
-      const W = plan.W, H = plan.H, gr = q.createRadialGradient(W * 0.4, H * 0.68, 4, W * 0.4, H * 0.68, 90); // the living-room light
-      gr.addColorStop(0, `rgba(255,214,150,${0.4 * dark})`); gr.addColorStop(1, 'rgba(255,214,150,0)');
-      q.fillStyle = gr; q.fillRect(0, 0, W, H);
-    }
-    q.restore();
-  }
 })(globalThis.LES = globalThis.LES || {});

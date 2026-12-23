@@ -79,11 +79,11 @@
   UI.societyCard = function (w, p) {
     if (!w.society || !p.rel) return '';
     const d = S.RELIGIONS[p.rel];
-    const cls = p.cls ? `<span style="color:${S.CLASS_COLOURS[p.cls]}">${esc(G(S.CLASS_NAMES[p.cls]))}</span>` : '<span class="muted">—</span>';
+    const cls = p.cls ? `<span class="tc" style="--c:${S.CLASS_COLOURS[p.cls]}">${esc(G(S.CLASS_NAMES[p.cls]))}</span>` : '<span class="muted">—</span>';
     return `<div class="card"><h3>${t('so.card')}</h3><div class="grid2">
       <div><span class="muted">${t('so.ethnicity')}</span><span>${esc(G(C.ETHNIC_NAMES[p.eth] || p.eth))}</span></div>
       <div><span class="muted">${t('so.rel')}</span><span>${d.icon} ${esc(G(d.name))}</span></div>
-      <div><span class="muted">${t('so.hhClass')}</span><span>${cls}${p.elite ? ` · <span style="color:#f2c14e">${t('so.t1')}</span>` : ''}${p.hardship ? ` · <span class="neg">${t('so.hard')}</span>` : ''}</span></div>
+      <div><span class="muted">${t('so.hhClass')}</span><span>${cls}${p.elite ? ` · <span class="gold">${t('so.t1')}</span>` : ''}${p.hardship ? ` · <span class="neg">${t('so.hard')}</span>` : ''}</span></div>
       <div><span class="muted">${t('so.grewIn')}</span><span>${p.clsOrigin ? S.shortT(p.clsOrigin) : '<span class="muted">—</span>'}</span></div>
       <div><span class="muted">${t('so.devotion')}</span><span>${p.relig}/100</span></div>
       <div><span class="muted">${t('so.given')}</span><span>${U.fmtMoney(p.donated)}</span></div>

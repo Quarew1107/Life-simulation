@@ -21,18 +21,20 @@
   const RL = LES.RealTown = {};
 
   // ---------------- The plan ----------------
-  RL.plan = function (size, seed, type) {
+  // roads = 2 (new games since Dec 2026): the streets of neighbouring strips line up, so no two crossings are close together.
+  // Without it the old rule stays, so saved games and the stored check values keep their streets.
+  RL.plan = function (size, seed, type, roads) {
     const S = LES.MAP_SIZES[size], n = S.cols * S.rows, ex = LES.SCENERY_EXTRA[size] || [0, 0];
     const nScenery = (S.cols + ex[0]) * (S.rows + ex[1]) - n, need = n + nScenery;
     const R = new LES.RNG(`${seed}|real|${size}`);
     let P = null;
-    for (let attempt = 0; attempt < 8 && !P; attempt++) P = layout(R, S, need, attempt);
+    for (let attempt = 0; attempt < 8 && !P; attempt++) P = layout(R, S, need, attempt, roads === 2);
     if (!P) throw new Error('Real town: could not fit the town on the map');
     assignDistricts(P, R, n, nScenery, type);
     return P;
   };
 
-  function layout(R, S, need, attempt) {
+  function layout(R, S, need, attempt, lined) {
     const nr = S.rows + 1 + Math.floor(attempt / 2); // street rows (some will be lost to the river, the sea and the edge)
     const strips = [];
     let x = 3, cap = 0;
@@ -60,14 +62,16 @@
     }
     const W0 = x + 2;
     // Rows inside each strip, with the trunk road picked near the station's row and widened to 4.
-    const top = 3;
+    const top = 3; let heights = null;
     for (const st of strips) {
       st.streets = []; st.bands = [];
+      const mine = []; if (lined) st.dy = strips[0].dy;
       let y = top + st.dy;
       for (let r = 0; r <= nr; r++) {
         st.streets.push({ y, rw: 2 }); y += 2;
-        if (r < nr) { const ph = BH + R.pick([0, 0, 1, 2, 3]); st.bands.push({ y, h: ph }); y += ph; }
+        if (r < nr) { const ph = heights ? heights[r] : BH + R.pick([0, 0, 1, 2, 3]); mine.push(ph); st.bands.push({ y, h: ph }); y += ph; }
       }
+      if (lined && !heights) heights = mine;
     }
     let ty = strips[0].streets[Math.round(nr / 2)].y;
     for (const st of strips) { // the trunk: in each strip, the street nearest the last one (so it jogs a little)
@@ -239,8 +243,8 @@
   }
 
   // ---------------- The town object ----------------
-  RL.build = function (size, seed, type) {
-    const P = RL.plan(size, seed, type);
+  RL.build = function (size, seed, type, roads) {
+    const P = RL.plan(size, seed, type, roads);
     const town = { size, T, W: P.W, H: P.H, cols: 0, rows: 0, roadsY: [], roadsX: [], real: P, buildings: [], byKind: {}, kinds: {}, homesByTier: [[], [], [], [], []], shoplots: [], lots: [], blocks: [] };
     town.add = LES.townAdder(town);
     P.parcels.forEach((p, i) => {
@@ -319,30 +323,32 @@
   }
   // The nodes either side of a door on its street.
   function doorEnds(town, b) {
-    const g = RL.graph(town), list = g.onSeg[b.seg] || [], x = b.door.x, out = [];
+    const g = RL.graph(town), list = g.onSeg[b.seg] || [], ax = town.real.segs[b.seg] && !town.real.segs[b.seg].h ? 'y' : 'x', x = b.door[ax], out = [];
     let left = null, right = null;
-    for (const id of list) { const nx = g.nodes[id].x; if (nx <= x && (left === null || nx > g.nodes[left].x)) left = id; if (nx >= x && (right === null || nx < g.nodes[right].x)) right = id; }
-    if (left !== null) out.push({ node: left, d: x - g.nodes[left].x });
-    if (right !== null && right !== left) out.push({ node: right, d: g.nodes[right].x - x });
+    for (const id of list) { const nx = g.nodes[id][ax]; if (nx <= x && (left === null || nx > g.nodes[left][ax])) left = id; if (nx >= x && (right === null || nx < g.nodes[right][ax])) right = id; }
+    if (left !== null) out.push({ node: left, d: x - g.nodes[left][ax] });
+    if (right !== null && right !== left) out.push({ node: right, d: g.nodes[right][ax] - x });
     return out;
   }
   RL.path = function (town, a, b) {
-    const pa = a.door, pb = b.door, g = RL.graph(town);
+    if (town.real.designed) return LES.TownMaps.path(town, a, b);
+    const pa = a.door, pb = b.door;
     if (a.seg === b.seg) return [pa, { x: pa.x, y: a.roadY }, { x: pb.x, y: b.roadY }, pb];
-    const A = doorEnds(town, a), B = doorEnds(town, b);
+    const mid = RL.between(town, a, b);
+    return mid ? [pa, { x: pa.x, y: a.roadY }, ...mid, { x: pb.x, y: b.roadY }, pb] : [pa, pb];
+  };
+  // The junctions on the way between two doors on different streets, or null.
+  RL.between = function (town, a, b) {
+    const g = RL.graph(town), A = doorEnds(town, a), B = doorEnds(town, b);
     let best = null;
     for (const ea of A) {
       const sp = shortest(g, ea.node);
       for (const eb of B) { const d = ea.d + sp.dist[eb.node] + eb.d; if (!best || d < best.d) best = { d, ea, eb, sp }; }
     }
-    if (!best || !Number.isFinite(best.d)) return [pa, pb];
+    if (!best || !Number.isFinite(best.d)) return null;
     const ids = [];
     for (let v = best.eb.node; v >= 0; v = best.sp.prev[v]) { ids.push(v); if (v === best.ea.node) break; }
-    ids.reverse();
-    const pts = [pa, { x: pa.x, y: a.roadY }];
-    for (const id of ids) pts.push({ x: g.nodes[id].x, y: g.nodes[id].y });
-    pts.push({ x: pb.x, y: b.roadY }, pb);
-    return pts;
+    return ids.reverse().map(id => ({ x: g.nodes[id].x, y: g.nodes[id].y }));
   };
 
   // Junction control: the trunk road and the main street get traffic lights, some quiet crossroads a roundabout.
@@ -388,7 +394,7 @@
   // Bus lines: one along the trunk road (out and back), one up and down the main street.
   RL.busLines = function (town) {
     const g = RL.graph(town), S = town.real.segs, lines = [];
-    const ends = kind => { const ids = new Set(); S.forEach((s, i) => { if (s.kind === kind) for (const id of g.onSeg[i]) ids.add(id); }); const list = [...ids].map(id => g.nodes[id]); return list.length ? [ids, list] : null; };
+    const ends = kind => { const ids = new Set(); S.forEach((s, i) => { if (s.kind === kind) for (const id of g.onSeg[i]) if (!town.real.designed || g.nodes[id].junction || g.nodes[id].x === 0) ids.add(id); }); const list = [...ids].map(id => g.nodes[id]); return list.length ? [ids, list] : null; };
     const route = (aId, bId) => { const sp = shortest(g, aId); if (!Number.isFinite(sp.dist[bId])) return null; const ids = []; for (let v = bId; v >= 0; v = sp.prev[v]) { ids.push(v); if (v === aId) break; } return ids.reverse(); };
     const defs = [];
     const tr = ends('trunk');

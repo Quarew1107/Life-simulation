@@ -125,6 +125,7 @@
     if (LES.Finance.wealthRev(w)) { // rules revision 9: the town's milestone race on the way to the goal
       const ms = (w.milestoneList || []).filter((x, i) => i >= 1 && x < w.goal), f = w.firsts || {};
       if (ms.length) out.paras.push(`<b>${T('rp.ms.title')}</b> ${ms.map(th => { const r = f[th]; return r ? T('rp.ms.first', { amt: U.fmtMoney(th), name: `<b>${esc(P.name(w.people[r.pid]))}</b>`, year: U.dayToDate(r.day).year, age: r.age }) : T('rp.ms.nobody', { amt: U.fmtMoney(th) }); }).join('; ')}.${w.cfg.goalMode === 'real' ? T('rp.ms.y1') : ''}`);
+      if (LES.RecordsUI) out.paras.push(LES.RecordsUI.reportLine(w)); // the town records (milestone race, Dec 2026)
     }
 
     // How to read this section (C10): one simulated town, associations not causes, and its sample size.
@@ -193,7 +194,7 @@
     // 7. Economy & migration
     const rec = w.regimeHist.filter(x => x.regime === 'recession').length;
     const infl = w.inflHist.length ? U.sum(w.inflHist.map(x => x.rate)) / w.inflHist.length : 0;
-    out.paras.push(`${T('rp.econ', { count: rec, booms: w.regimeHist.filter(x => x.regime === 'growth').length, infl: (infl * 100).toFixed(1), x: w.price.toFixed(2), name: LES.Countries.pack.names.exchangeShort, idx: w.mkt.idx.toFixed(0), panic: st.panicSells, started: st.bizStarted, failed: st.bizFailed })}${st.immigrants + st.emigrants ? T('rp.econ.mig', { inn: st.immigrants, out: st.emigrants, back: st.returns }) : ''}`);
+    out.paras.push(`${T('rp.econ', { count: rec, booms: w.regimeHist.filter(x => x.regime === 'growth').length, infl: (infl * 100).toFixed(1), x: w.price.toFixed(2), name: LES.Countries.pack.names.exchangeShort, idx: w.mkt.idx.toFixed(0), panic: st.panicSells, started: st.bizStarted, failed: st.bizFailed })}${st.immigrants + st.emigrants ? T('rp.econ.mig', { inn: st.immigrants, out: st.emigrants, back: st.returns }) : ''}${((here) => (here.length ? T('rp.econ.roots', { n: here.length, f: here.filter(p => p.came === undefined && p.birthDay <= 0).length, b: here.filter(p => p.came === undefined && p.birthDay > 0).length, m: here.filter(p => p.came !== undefined).length }) : ''))(w.living.filter(p => p.alive && !p.away))}`); // (born here vs moved here: owner's decision, evening retest)
     const mig = rows.filter(r => r.p.migrant), loc = rows.filter(r => !r.p.migrant);
     if (mig.length >= 5) out.paras.push(T('rp.mig', { m: U.fmtMoney(median(mig.map(r => r.peakReal))), mn: mig.length, l: U.fmtMoney(median(loc.map(r => r.peakReal))), ln: loc.length }));
 
@@ -284,7 +285,7 @@
 <div class="card"><b>${T('so.mob')}</b> <span class="note">${T('so.mobSub')}</span><table><tr><th>${T('so.grewUp')}</th>${S.CLASSES.map(c => `<th>${S.shortT(c)}</th>`).join('')}<th>n</th></tr>${rows}</table>
 <p class="note">${T('rp.so.lines', { b: S.shortT('B40'), cut40: U.fmtMoney(st.cut40), t: S.shortT('T20'), cut80: U.fmtMoney(st.cut80), office: SO.statsOffice, year: SO.cutsYear, b40: U.cur(S.DOSM_B40_MAX), t20: U.cur(S.DOSM_T20_MIN), share: pc(st.t20share) })}</p></div>
 <div class="card"><b>${T('so.rel')}</b><table><tr><th></th><th>${T('so.adults')}</th><th>${T('nw.median')}</th><th>${S.shortT('B40')}</th></tr>${S.REL_KEYS.filter(k => rel[k]).map(k => `<tr><td>${esc(G(S.RELIGIONS[k].name))}</td><td>${rel[k].n}</td><td>${U.fmtMoney(rel[k].medNw)}</td><td>${pc(rel[k].b40 / rel[k].n)}</td></tr>`).join('')}</table>
-<p class="note">${T('rp.so.rel', { zakat: U.fmtMoney(st.zakatTotal), aid: U.fmtMoney(st.aidTotal), fest: U.fmtMoney(st.festivalSpend), conv: st.conversions })}</p></div>
+<p class="note">${((r) => (st.zakatTotal > 0 ? r : ((x) => x.charAt(0).toUpperCase() + x.slice(1))(r.slice(r.indexOf(' · ') + 3))))(T('rp.so.rel', { zakat: U.fmtMoney(st.zakatTotal), aid: U.fmtMoney(st.aidTotal), fest: U.fmtMoney(st.festivalSpend), conv: st.conversions }))}</p></div>
 </div></section>`;
   }
 
@@ -328,7 +329,7 @@
     const s = LES.Scenarios.current(w);
     if (!s) return '';
     const h = w.history, chart = svgChart(s.series(h).map(x => ({ label: x.label, color: x.color, data: x.data.map(([d, v]) => [d, v]) })), { log: !!s.logY });
-    return `<section><h2>${esc(T('pn.st.scenario', { name: G(s.name) }))}</h2><p>${esc(G(s.desc))}</p><div class="grid"><div class="card"><b>${T('rp.sc.what')}</b><p>${s.status(w)}</p>${s.report ? s.report(w) : ''}</div><div class="card"><b>${T('rp.sc.time')}</b>${chart}</div></div>
+    return `<section><h2>${esc(T('pn.st.scenario', { name: G(s.name) }))}</h2><p>${esc(LES.localTerms ? LES.localTerms(G(s.desc)) : G(s.desc))}</p><div class="grid"><div class="card"><b>${T('rp.sc.what')}</b><p>${s.status(w)}</p>${s.report ? s.report(w) : ''}</div><div class="card"><b>${T('rp.sc.time')}</b>${chart}</div></div>
 <p class="note">${T('rp.sc.note', { name: esc(G(LES.PRESETS.national.name)) })}</p></section>`;
   }
 
@@ -474,7 +475,7 @@ button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--li
 <div class="sub">${T('rp.sub', { seed: esc(cfg.seed), founders: cfg.founders, map: esc(G(LES.MAP_SIZES[w.mapSize].name)), date: esc(U.fmtDate(Math.max(0, w.lastDay))) })} ${T(w.ended ? 'rp.finished' : 'rp.inProgress')}</div>
 `;
     const tools = `<p><button onclick="(function(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([document.documentElement.outerHTML],{type:'text/html'}));a.download='les-report-${esc(cfg.seed).replace(/[^a-z0-9-]/gi, '_')}.html';a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},1000);})()">${T('rp.download')}</button> <button onclick="print()">${T('rp.print')}</button></p>`;
-    const body = `${LES.God && LES.God.intervened(w) ? `<p class="disc" style="border-style:solid;color:inherit">${T('rp.sandbox', { n: w.intervention.applied || w.intervention.events.filter(e => e.status === 'applied').length })}</p>` : ''}
+    const body = `${LES.God && LES.God.intervened(w) ? `<p class="disc" style="border-style:solid;color:inherit">${T('rp.sandbox', { n: w.intervention.applied || w.intervention.events.filter(e => e.status === 'applied').length })}</p>` : ''}${LES.God && LES.God.richStart(w.cfg) ? `<p class="disc" style="border-style:solid;color:inherit">${T('rp.sandboxRich', { amt: U.fmtMoney(LES.God.RICH_SHARE * w.goal) })}</p>` : ''}
 <div class="kpis">
 <div class="kpi"><b>${w.winner ? '🏆 ' + esc(P.name(w.people[w.winner.pid])) : T('rp.k.noWinner')}</b><span>${w.winner ? T('rp.k.reached', { amt: U.fmtMoney(w.goal), year: U.dayToDate(w.winner.day).year }) : T('rp.k.goal', { amt: U.fmtMoney(w.goal) })}</span></div>
 <div class="kpi"><b>${a.top[0] ? U.fmtMoney(a.top[0].peakReal) : '—'}</b><span>${T('rp.k.richest')}</span></div>

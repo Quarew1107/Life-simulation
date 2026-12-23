@@ -45,6 +45,7 @@
     if (!b) return;
     for (const t of b.children) clearTimeout(t._timer);
     b.textContent = '';
+    if (LES.YearbookUI) LES.YearbookUI.reset(); // (the year card belongs to its world too)
   };
 
   // html: the message (already escaped); when: a date label; pid: person to select on click (-1: none);
@@ -99,6 +100,8 @@
     const app = UI.app, w = app.world;
     const news = w.feed.filter(e => e.seq > UI.feedSeqShown), fresh = news.filter(e => e.imp >= 2);
     for (const e of fresh) if (e.pid >= 0) UI.director.queue.push(e);
+    // Story shots (Dec 2026, evening retest "Add 4"): your cast's wedding or death gets a shot even with the director off.
+    for (const e of fresh) { const q = e.pid >= 0 ? w.people[e.pid] : null; if (q && q.custom && /^(Married|Died aged)/.test(String(e.text))) UI.director.story.push(e); }
     if (w.feed.length) UI.feedSeqShown = Math.max(UI.feedSeqShown, w.feed[w.feed.length - 1].seq || 0);
     for (const e of news) LES.Audio.onEvent(e, app);
     if (UI.castAlerts) UI.castAlerts(app);

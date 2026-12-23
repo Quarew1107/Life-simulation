@@ -265,17 +265,27 @@
     const partner = s.married ? w.people[s.married.pid] : p.partnerId !== null ? w.people[p.partnerId] : null;
     return `<div class="card life-remember"><canvas id="life-remember-pic" width="72" height="96" aria-hidden="true"></canvas><div><h3>${esc(T('remember.title'))}</h3><div class="life-name">${esc(P.name(p))}</div>
       <div class="muted">${esc(T('remember.years', { from: U.fmtDate(p.birthDay), to: U.fmtDate(e.day), age: e.age }))}${e.why === 'died' && p.causeOfDeath ? ` · ${esc(G(p.causeOfDeath))}` : ''}</div>
-      <ul class="list-plain small">${partner ? `<li>❤️ ${esc(T('remember.partner', { other: P.name(partner) }))}</li>` : ''}<li>👪 ${esc(T('remember.family', { kids: { key: 'remember.kids', params: { count: kids } }, grand: { key: 'remember.grand', params: { count: grand } } }))}</li>${qual ? `<li>🎓 ${esc(G(qual))}</li>` : ''}<li>💰 ${esc(T('remember.worth', { worth: U.fmtMoney(e.nw || 0) }))}</li></ul>
-      ${big.length ? `<div class="life-chips">${big.map(m => `<span class="life-chip">${esc(T(`moment.${m.kind}`, m.params))}</span>`).join('')}</div>` : ''}</div></div>`;
+      <ul class="list-plain small">${partner ? `<li>❤️ ${esc(T('remember.partner', { other: P.name(partner) }))}</li>` : ''}<li>👪 ${esc(T('remember.family', { kids: { key: 'remember.kids', params: { count: kids } }, grand: { key: 'remember.grand', params: { count: grand } } }))}</li>${qual ? `<li>🎓 ${esc(G(qual))}</li>` : ''}<li>💰 ${esc(e.nw > 0 ? T('remember.worth', { worth: U.fmtMoney(e.nw) }) : T('remember.peak', { worth: U.fmtMoney(p.peakNw || 0) }))}</li></ul>
+      ${big.length ? `<div class="life-chips">${big.map(m => `<span class="life-chip">${esc(T(`moment.${m.kind}`, m.params))}</span>`).join('')}</div>` : ''}${legacyHtml(e)}</div></div>`;
+  }
+  // The legacy line on the remembrance card (Dec 2026): stars, the life goal and how far it got, goals reached.
+  function legacyHtml(e) {
+    const L = e && e.legacy;
+    if (!L) return '';
+    return `<div class="life-legacy"><b>${esc(T('legacy.title'))}</b> <span class="stars" aria-label="${esc(T('legacy.stars', { n: L.stars }))}">${'★'.repeat(L.stars)}${'☆'.repeat(5 - L.stars)}</span>
+      <div class="small">${L.goal ? esc(T('legacy.goal', { goal: G(L.goalText), pct: L.prog })) : esc(T('legacy.noGoal'))} · ${esc(T('legacy.done', { n: L.done }))} · ${esc(T('legacy.happy', { n: L.happy }))}</div></div>`;
   }
   function successionHtml(w) {
     const s = w.player, e = s.ended, who = w.people[e.id], heirs = Pl.heirs(w);
     const res = Pl.search(w, UI._lifeSearch || '', 10), back = Pl.backHome ? Pl.backHome(w) : null, fam = Pl.family ? Pl.family(w) : [], same = Pl.sameAge ? Pl.sameAge(w) : null;
     const backHtml = back ? `<div class="card"><p>🏠 ${esc(T('succ.back', { name: P.name(back) }))}</p><button data-succ="${back.id}" data-how="back">${esc(T('succ.continue', { name: back.first }))}</button></div>` : '';
+    // Continue as your child (Dec 2026): the family story is the obvious next step, the full list stays below.
+    const best = !back && !s.spectator && Pl.bestHeir ? Pl.bestHeir(w) : null;
+    const bestHtml = best ? `<div class="card life-next"><p>👪 ${esc(T('succ.best', { name: P.name(best.q), rel: T(`succ.rel.${best.rel}`), age: Math.floor(P.age(w, best.q)) }))}</p><button class="primary" data-succ="${best.q.id}" data-how="heir">${esc(T('succ.continue', { name: best.q.first }))}</button></div>` : '';
     const famHtml = fam.length ? `<h4>${esc(T('succ.family'))}</h4><ul class="list-plain">${fam.slice(0, 8).map(({ q, rel }) => `<li><span>${UI.plink(w, q.id)} <small class="muted">${esc(T(`succ.rel.${rel}`))} · ${Math.floor(P.age(w, q))}</small></span><button class="ghost small" data-succ="${q.id}" data-how="family">${esc(T('succ.take'))}</button></li>`).join('')}</ul>` : '';
     const whyHtml = (e.why === 'away' && e.reason ? `<p class="muted">${esc(T('succ.leftWhy', { why: T(`mv.why.${e.reason}`) }))}</p>` : '')
       + (e.how ? `<p class="muted">📜 ${esc(T('how.line', { hap: e.how.hap, pct: e.how.pct, won: e.how.won, lost: e.how.lost }))}${e.how.best ? ` ${esc(T('how.best', { what: T(`pz.m.${e.how.best}`) }))}` : ''}${e.how.worst ? ` ${esc(T('how.worst', { what: T(`pz.m.${e.how.worst}`) }))}` : ''}</p>` : '');
-    return `${rememberHtml(w)}${backHtml}<div class="card"><h3>${esc(T(e.why === 'died' ? 'succ.died' : 'succ.left', { name: P.name(who), age: e.age }))}</h3>${whyHtml}${s.spectator ? `<p class="muted">${esc(T('succ.watching'))}</p>` : `<p>${esc(T('succ.intro'))}</p>`}
+    return `${rememberHtml(w)}${backHtml}${bestHtml}<div class="card"><h3>${esc(T(e.why === 'died' ? 'succ.died' : 'succ.left', { name: P.name(who), age: e.age }))}</h3>${whyHtml}${s.spectator ? `<p class="muted">${esc(T('succ.watching'))}</p>` : `<p>${esc(T('succ.intro'))}</p>`}
       <h4>${esc(T('succ.heirs'))}</h4>${heirs.length ? `<ul class="list-plain">${heirs.map(q => `<li><span>${UI.plink(w, q.id)} <small class="muted">${Math.floor(P.age(w, q))}</small></span><button class="ghost small" data-succ="${q.id}" data-how="heir">${esc(T('succ.take'))}</button></li>`).join('')}</ul>` : `<p class="muted">${esc(T('succ.noHeirs'))}</p>`}${famHtml}
       <h4>${esc(T('succ.other'))}</h4>${same ? `<button class="ghost" data-succage="1">🎂 ${esc(T('succ.age'))}</button> ` : ''}<button class="ghost" data-succrandom="1">🎲 ${esc(T('succ.random'))}</button>
       <label class="life-search">${esc(T('succ.search'))} <input id="life-search" type="search" value="${esc(UI._lifeSearch || '')}" placeholder="${esc(T('succ.searchPh'))}" autocomplete="off"></label>
@@ -484,15 +494,7 @@
     }
   }
 
-  function portrait(c, w, p) {
-    if (!c || !p) return;
-    if (LES.Portrait && LES.Portrait.draw(c, w, p)) return; // art upgrade: painted bust with an expression
-    const g = c.getContext('2d'), age = P.age(w, p);
-    g.clearRect(0, 0, c.width, c.height); g.imageSmoothingEnabled = false;
-    const spr = LES.Sprites.person(LES.Sprites.lookOf(p, age), age < 3 ? 'baby' : !p.adult ? 'child' : age >= 65 ? 'elder' : 'adult', 0);
-    const k = Math.max(1, Math.floor(Math.min((c.width - 4) / spr.width, (c.height - 8) / spr.height)));
-    g.drawImage(spr, Math.round((c.width - spr.width * k) / 2), Math.round((c.height - spr.height * k) / 2), spr.width * k, spr.height * k);
-  }
+  const portrait = (c, w, p) => { LES.Portrait.draw(c, w, p); };
   const ring = (v, label, colour) => `<div class="life-ring" style="--v:${U.clamp(Math.round(v), 0, 100)};--c:${colour}"><b>${Math.round(v)}</b><small>${esc(label)}</small></div>`;
 
   // Character (the redesigned moments): traits with their level, standing in town, the closest people.
@@ -527,19 +529,22 @@
           <div class="muted">${esc(T('life.ageStage', { age: sm.age, stage: T(`life.${sm.stage}`) }))}${UI.app.region ? ` · ${esc(LES.townName(w))}` : ''}</div>
           <div>${esc(status(w, p))}</div>${insideHtml(w, p)}${pressureHtml(w, p)}
           ${p.alive ? `<div class="life-mood">“${esc(LES.I18n.render(Pl.mood(w, p)))}”</div>` : ''}
+          ${((rv) => (rv && rv.q ? `<div class="life-rival small">🏁 ${esc(T('rival.line', { name: P.name(rv.q), mine: rv.mine, theirs: rv.theirs }))}</div>` : ''))(Pl.rivalScore ? Pl.rivalScore(w) : null)}
           ${p.adult || p.nw > 0 ? `<div class="life-money">${esc(T('life.cash'))} <b>${U.fmtMoney(p.cash)}</b> · ${esc(T('life.worth'))} <b>${U.fmtMoney(p.nw)}</b></div>` : ''}</div>
         ${p.alive ? `<div class="life-rings">${ring(p.health, T('life.health'), 'var(--green)')}${ring(p.happy, T('life.happy'), 'var(--teal)')}${ring(p.stress, T('life.stress'), 'var(--red)')}</div>` : ''}
         ${p.alive && Pl.character ? charHtml(w, p) : ''}
       </div>
-      ${goals.length && p.alive ? `<details class="card life-goal" ${keep('goal')}><summary>${goal ? `${goal.icon} <b>${esc(G(LES.Goals.text(p.goal)))}</b><span class="life-goalbar"><i style="width:${Math.round(prog * 100)}%"></i></span>` : esc(T('goal.none'))} <small class="muted">${esc(T('goal.change'))}</small></summary>
+      ${goals.length && p.alive ? `<details class="card life-goal${goal ? '' : ' nudge'}" ${goal ? keep('goal') : 'open data-keep="goal"'}>${goal ? '' : `<p class="life-goal-ask">🎯 ${esc(T('legacy.ask'))}</p>`}<summary>${goal ? `${goal.icon} <b>${esc(G(LES.Goals.text(p.goal)))}</b><span class="life-goalbar"><i style="width:${Math.round(prog * 100)}%"></i></span>` : esc(T('goal.none'))} <small class="muted">${esc(T('goal.change'))}</small></summary>
         <div class="life-cats">${goals.map(id => { const d = LES.Goals.DEFS[id]; return `<button data-goal="${id}" class="${goal && p.goal.id === id ? 'on' : ''}">${d.icon} ${esc(G(d.name))}</button>`; }).join('')}</div><p class="note">${esc(T('goal.note'))}</p></details>` : ''}`;
   }
 
+  const inboxOf = w => (w.player.inbox || []).slice().sort((a, b) => (Pl.isImportant(b) ? 1 : 0) - (Pl.isImportant(a) ? 1 : 0)); // (important ones first)
   function decisionsHtml(w, p) {
-    const inbox = (w.player.inbox || []).slice().sort((a, b) => (Pl.isImportant(b) ? 1 : 0) - (Pl.isImportant(a) ? 1 : 0));
-    if (!inbox.length) return '';
-    const urgent = Pl.urgent(w);
-    return `<div class="card life-decisions"><h3>${esc(T('life.decisions'))} <small class="life-count">${inbox.length}</small></h3>${inbox.map(item => {
+    const inbox = inboxOf(w);
+    return inbox.length ? `<div class="card life-decisions"><h3>${esc(T('life.decisions'))} <small class="life-count">${inbox.length}</small></h3>${inbox.map(item => eventHtml(w, p, item)).join('')}</div>` : '';
+  }
+  function eventHtml(w, p, item) {
+      const urgent = Pl.urgent(w);
       const e = Pl.eventById(item.ev), imp = Pl.isImportant(item), left = item.expires - w.day, ps = Object.assign({ name: P.name(p) }, item.params || {});
       const keyed = urgent && urgent.uid === item.uid;
       const choices = e.choices.map((c, i) => {
@@ -553,7 +558,6 @@
         <div class="life-choices">${choices}<button class="link" data-auto="${esc(item.uid)}">${esc(T('life.letDecide', { name: name1(p) }))}</button></div>
         ${keyed ? `<small class="muted life-keys">${esc(T('keys.hint', { count: Math.min(4, e.choices.length) }))}</small>` : ''}
       </div>`;
-    }).join('')}</div>`;
   }
 
   // Tomorrow: an 8-hour bar (one block per planned request), the requests with a cancel cross, and their cost.
@@ -630,7 +634,7 @@
   }
   UI.lifeView = pref('les-life-view', 'A');
   const VIEWS = [['A', '▦', 'view.hub'], ['B', '▤', 'view.planner'], ['C', '📖', 'view.story']];
-  const viewsHtml = () => `<div class="life-views" role="group" aria-label="${esc(T('view.label'))}">${VIEWS.map(([k, ic, key]) => `<button data-view="${k}" class="${UI.lifeView === k ? 'on' : ''}" aria-pressed="${UI.lifeView === k}" >${ic} ${esc(T(key))}</button>`).join('')}</div>`;
+  const viewsHtml = () => `<div class="life-views" role="group" aria-label="${esc(T('view.label'))}">${VIEWS.map(([k, ic, key]) => `<button data-view="${k}" class="${UI.lifeView === k ? 'on' : ''}" aria-pressed="${UI.lifeView === k}">${esc(T(key))}</button>`).join('')}</div>`;
   function settingsHtml(w) {
     const s = w.player;
     return `<details class="card life-settings" ${keep('settings')}><summary>${esc(T('life.settings'))}</summary>
@@ -653,8 +657,8 @@
     if (!w) { el.innerHTML = `<div class="card"><p>${esc(T('life.none'))}</p></div>`; UI._lifeHtml = null; return; }
     if (w.player.waiting) { el.innerHTML = `<div class="card life-head"><div><div class="life-name">👶 ${esc(T('play.waiting'))}</div><p>${esc(T('life.waiting'))}</p></div></div>`; UI._lifeHtml = null; return; }
     const p = Pl.person(w), sm = Pl.summary(w), s = w.player, cats = catsFor(sm.stage);
-    const html = `${viewsHtml()}${headHtml(w, p, sm)}
-      ${s.ended ? successionHtml(w) : !p.alive ? `<div class="card"><p>${esc(T('life.dead', { name: sm.name }))}</p></div>` : `${decisionsHtml(w, p)}${UI.lifeView === 'B' && UI.planOpen ? '' : tomorrowHtml(w, p)}${areasHtml(w, p, cats)}`}
+    const over = !!(UI.lifeOverMap && UI.lifeOverMap()), html = over && UI.lifePage && !s.ended && p.alive ? areasHtml(w, p, cats) : `${viewsHtml()}${headHtml(w, p, sm)}
+      ${s.ended ? successionHtml(w) : !p.alive ? `<div class="card"><p>${esc(T('life.dead', { name: sm.name }))}</p></div>` : `${UI.lifeOverMap && UI.lifeOverMap() ? '' : decisionsHtml(w, p)}${UI.lifeView === 'B' && UI.planOpen ? '' : tomorrowHtml(w, p)}${areasHtml(w, p, cats)}`}
       ${latestHtml(w)}${settingsHtml(w)}`;
     if (html === UI._lifeHtml && el.firstElementChild) return; // nothing changed: leave the page alone
     el.innerHTML = html; UI._lifeHtml = html;
@@ -673,7 +677,7 @@
       if (!b || !w) return;
       const redraw = () => { UI._lifeHtml = null; UI._storyHtml = null; UI._planHtml = null; UI.update(true); };
       if (b.dataset.album) { LES.Album.open(UI.app); return; }
-      if (b.dataset.view) { UI.lifeView = b.dataset.view; UI.storyHidden = false; UI.planOpen = true; setPref('les-life-view', UI.lifeView); redraw(); if (UI.renderStory) UI.renderStory(); if (UI.renderPlanner) UI.renderPlanner(); return; }
+      if (b.dataset.view) { UI.lifeView = b.dataset.view; UI.storyHidden = false; UI.planOpen = true; setPref('les-life-view', UI.lifeView); redraw(); if (UI.renderStory) UI.renderStory(); if (UI.renderPlanner) UI.renderPlanner(); if (UI.onLifeView) UI.onLifeView(UI.lifeView); return; }
       if (b.dataset.page) { UI.lifePage = b.dataset.page; redraw(); el.scrollTop = 0; return; }
       if (b.dataset.back) { UI.lifePage = UI.lifePage === 'school' ? UI._schoolFrom || null : null; redraw(); return; }
       if (b.dataset.schoolpage) { UI._schoolPid = Number(b.dataset.schoolpage); if (UI.lifeView === 'C' && !UI.storyHidden && el.closest && el.closest('.life-story')) UI.storySheet = 'school'; else { UI._schoolFrom = UI.lifePage; UI.lifePage = 'school'; } redraw(); el.scrollTop = 0; return; }
@@ -722,7 +726,7 @@
   };
 
   // For the story and planner views (js/ui/life-story.js, life-planner.js): the same pieces and the same buttons.
-  UI._life = { where, T, decisionsHtml, tomorrowHtml, pageHtml, successionHtml, portrait, ring, status, catsFor, ICON, groupOf, name1, tileInfo, markAvailability, onLifeClick, keep, busyWith: el => busyWith(el) };
+  UI._life = { where, T, decisionsHtml, eventHtml, inboxOf, viewsHtml, tomorrowHtml, pageHtml, successionHtml, portrait, ring, status, catsFor, ICON, groupOf, name1, tileInfo, markAvailability, onLifeClick, keep, busyWith: el => busyWith(el) };
 
   // ---- The clock: important decisions hold it; everyday ones are left to the character at fast speeds ----
   // An important decision is waiting: the clock stays stopped, and the decision is shown.
@@ -731,6 +735,7 @@
     if (!item) return false;
     UI.toast(`★ ${esc(T('life.decideFirst', { title: T(`ev.${item.ev}.title`, item.params || {}) }))}`, '', -1, true);
     UI.lifePage = null; UI.setTab('life'); UI._lifeHtml = null; UI.update(true);
+    if (UI.flashDecision && UI.flashDecision()) return true; // (shown over the map: js/ui/life-play.js)
     const card = document.querySelector('#tab-life .life-event.imp');
     if (card) { card.classList.remove('flash'); void card.offsetWidth; card.classList.add('flash'); card.scrollIntoView({ block: 'nearest' }); }
     return true;
@@ -752,7 +757,7 @@
     if (!w || !p) return;
     if (card) { momentQ.push(m); return; }
     const el = document.createElement('div');
-    el.className = `life-moment ${m.kind === 'lost' ? 'sad' : ''}`;
+    el.id = 'life-moment'; el.className = `life-moment ${m.kind === 'lost' ? 'sad' : ''}`;
     el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', T(`moment.${m.kind}`, m.params));
     el.innerHTML = `<canvas width="72" height="96" aria-hidden="true"></canvas><div class="life-moment-body"><div class="life-moment-ic">${MOMENT_ICON[m.kind] || '✨'}</div>
       <div class="life-moment-title">${esc(T(`moment.${m.kind}`, m.params))}</div><div class="muted">${esc(P.name(p))} · ${esc(T('life.ageStage', { age: Math.floor(P.age(w, p)), stage: T(`life.${Pl.stageOf(Math.floor(P.age(w, p)))}`) }))} · ${esc(U.fmtDate(m.day))}</div>

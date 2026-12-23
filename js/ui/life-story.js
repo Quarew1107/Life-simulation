@@ -126,13 +126,13 @@
         <div class="card"><h3>${esc(T('story.people'))}</h3>${familyHtml(w, p)}</div>
         ${P.isAdult(w, p) || p.nw > 0 ? `<div class="card"><h3>${esc(T('cat.money'))}</h3><div class="story-kv"><span>${esc(T('life.cash'))}</span><b class="gold">${U.fmtMoney(p.cash)}</b></div><div class="story-kv"><span>${esc(T('story.invested'))}</span><b>${U.fmtMoney(P.invValue(w, p))}</b></div><div class="story-kv"><span>${esc(T('story.monthly'))}</span><b class="${p.incomeEMA - p.mcost >= 0 ? 'pos' : 'neg'}">${U.fmtMoney(Math.round(p.incomeEMA - p.mcost))}</b></div></div>` : ''}
         ${goal ? `<div class="card"><h3>${esc(T('story.goal'))}</h3><div>${goal.icon} ${esc(G(LES.Goals.text(p.goal)))}</div><span class="life-goalbar wide"><i style="width:${Math.round(prog * 100)}%"></i></span></div>` : ''}
-        <button class="story-townbtn" data-town="1" title="${esc(T('story.town'))}"><canvas class="story-pip" id="story-pip"></canvas><span>🗺 ${esc(T('story.town'))}</span></button>
+        <button class="story-townbtn" data-town="1" title="${esc(T('story.town'))}"><span>🗺 ${esc(T('story.town'))}</span></button>
       </div>`;
     const main = s.ended ? `<div class="story-main">${L.successionHtml(w)}</div>`
       : `<div class="story-main"><div class="story-now">${L.decisionsHtml(w, p) || `<div class="card muted">${esc(T('story.calm', { name: L.name1(p) }))}</div>`}${L.tomorrowHtml(w, p)}</div>
         <h3 class="story-title">${esc(T('story.title', { name: L.name1(p) }))}</h3><div class="story-lines">${storyHtml(w, p)}</div></div>`;
     const dock = s.ended ? '' : `<div class="story-dock"><button class="primary big" data-liveon="1" title="${esc(T('story.dockNote'))}">▶ ${esc(T('story.liveOn'))}</button><button class="ghost big teal" data-sheet="suggested" data-toggle="1">＋ ${esc(T('story.do'))}</button></div>`;
-    const html = `<div class="story-top"><b>📖 ${esc(T('story.heading', { name: sm.name }))}</b><button class="ghost small" data-town="1">🗺 ${esc(T('story.town'))}</button></div>
+    const html = `<div class="story-top"><b>📖 ${esc(T('story.heading', { name: sm.name }))}</b>${L.viewsHtml()}<button class="ghost small" data-town="1">🗺 ${esc(T('story.town'))}</button></div>
       <div class="story-body">${left}${main}</div>
       ${UI.storySheet && !s.ended ? sheetHtml(w, p) : ''}${dock}`;
     if (html === UI._storyHtml && el.firstElementChild) return;
@@ -140,11 +140,6 @@
     L.portrait($('story-portrait'), w, p);
     for (const c of el.querySelectorAll('canvas[data-pid]')) L.portrait(c, w, w.people[Number(c.dataset.pid)]);
     if (s.ended) L.portrait(el.querySelector('#life-remember-pic'), w, w.people[s.ended.id]);
-    const pip = el.querySelector('#story-pip');
-    if (pip && LES.RegionMap && LES.RegionMap.drawTown) {
-      const t = w.town, S = 2; pip.width = t.W * S; pip.height = t.H * S;
-      try { LES.RegionMap.drawTown(pip.getContext('2d'), t, S); } catch (e) { /* plan not ready */ }
-    }
     if (p.alive && !s.ended) L.markAvailability(el, w);
   };
 })(globalThis.LES = globalThis.LES || {});

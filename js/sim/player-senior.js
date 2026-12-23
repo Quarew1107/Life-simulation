@@ -42,10 +42,23 @@
   const LIFE_KEYS = ['traits', 'bonds', 'rep', 'memories', 'loans', 'introduced', 'referral', 'persuaded', 'dating', 'married', 'coupled', 'lastPartner', 'babyWish', 'affair', 'school', 'schoolBoost', 'boost', 'club', 'allowance', 'friends', 'effort',
     'plan', 'homeTier', 'stand', 'ran', 'hadJob', 'jobLost', 'quitDay', 'noJobSince', 'idxPeak', 'kidSchools', 'kidBoost', 'askedSchool', 'carers', 'volunteered',
     'trip', 'exercise', 'snap', 'yearStart', 'lowMonths', 'stressMonths', 'keepWorking', 'evCool', 'cool', 'hours', 'hoursDay'];
+  // The legacy of a life (Dec 2026, "life goal + legacy"): the chosen life goal and how far it got, goals reached,
+  // descendants, peak wealth and lifetime happiness, and a score of 0-5 stars. Reading only.
+  Pl.legacy = function (w, p) {
+    const G = LES.Goals, d = p.goal && G ? G.DEFS[p.goal.id] : null;
+    let prog = 0;
+    try { prog = d && d.progress ? U.clamp(d.progress(w, p, p.goal), 0, 1) : 0; } catch (e) { prog = 0; }
+    const kids = p.children.length, grand = p.children.reduce((t, id) => t + (w.people[id] ? w.people[id].children.length : 0), 0);
+    const peak = Math.max(p.peakNw || 0, p.nw || 0), million = U.RM ? U.RM(1e6) : 1e8, happy = p.happyAvg || p.happy || 0;
+    const parts = [d ? prog : 0.5, Math.min(1, (kids + grand) / 6), Math.min(1, peak / million), U.clamp((happy - 40) / 40, 0, 1)];
+    const score = (0.4 * parts[0] + 0.2 * parts[1] + 0.2 * parts[2] + 0.2 * parts[3]);
+    return { goal: p.goal ? p.goal.id : null, goalText: p.goal && G ? G.text(p.goal) : '', prog: Math.round(prog * 100), done: (p.goalsDone || []).length, kids, grand, peak, happy: Math.round(happy), stars: Math.max(1, Math.round(score * 5)) };
+  };
   Pl.endLife = function (w, p) {
     const s = st(w);
     const life = s.chain.length ? s.chain[s.chain.length - 1] : { day: s.since };
     s.ended = { day: w.day, id: p.id, why: p.alive ? 'away' : 'died', age: Math.floor(P.age(w, p)), since: life.day, nw: s.snap ? s.snap.nw : p.nw }; // worth on the last day (before the estate)
+    s.ended.legacy = Pl.legacy(w, p); // the life goal and the legacy (Dec 2026)
     for (const c of s.pending.splice(0)) { // one receipt each, nothing carried out or paid
       c.status = 'rejected'; c.code = p.alive ? 'away' : 'dead'; c.day = w.day;
       Pl.journal(w, { kind: 'cmd', cmd: c.kind, code: c.code, key: `cmd.error.${c.code}`, params: {} });
@@ -59,6 +72,18 @@
     if (!p) return [];
     const kids = p.children.map(id => w.people[id]), grand = kids.flatMap(c => (c ? c.children : [])).map(id => w.people[id]);
     return kids.concat(grand).filter((q, i, a) => here(q) && a.indexOf(q) === i);
+  };
+  // The heir offered first when a life ends (Dec 2026, "continue as your child"): the oldest child in town aged 16 or more,
+  // else the oldest grandchild in town, else the oldest child in town. { q, rel: 'child' | 'grandchild' } or null.
+  Pl.bestHeir = function (w) {
+    const s = st(w), p = s && w.people[s.ended ? s.ended.id : s.id];
+    if (!p) return null;
+    const ok = q => here(q) && !q.inst, oldest = l => l.sort((a, b) => (a.birthDay - b.birthDay) || (a.id - b.id))[0];
+    const kids = p.children.map(id => w.people[id]).filter(ok), grand = p.children.flatMap(id => w.people[id].children).map(id => w.people[id]).filter(ok);
+    const grown = kids.filter(q => P.age(w, q) >= 16);
+    if (grown.length) return { q: oldest(grown), rel: 'child' };
+    if (grand.length) return { q: oldest(grand), rel: 'grandchild' };
+    return kids.length ? { q: oldest(kids), rel: 'child' } : null;
   };
   Pl.randomHeir = function (w) {
     const s = st(w), pool = w.living.filter(q => here(q) && !q.inst && q.id !== (s.ended && s.ended.id));

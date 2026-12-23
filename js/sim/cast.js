@@ -39,10 +39,14 @@
       partner: word(s.partner, ''), parents: (Array.isArray(s.parents) ? s.parents : []).map(x => word(x, '')).filter(Boolean).slice(0, 2),
       look: Object.fromEntries(Object.entries(b.look).map(([k, d]) => [k, typeof d === 'number' ? Math.round(num(s.look && s.look[k], 0, 20, d)) : colour(s.look && s.look[k], d)])),
     };
+    for (const [k, max] of [['face', 5], ['ear', 3], ['neck', 5], ['mark', 4]]) { const v = Math.round(num(s.look && s.look[k], 0, max, 0)); if (v) o.look[k] = v; } // looks added in Dec 2026: kept only when chosen
     if (s.town !== undefined) o.town = Math.round(num(s.town, 0, 2, 0));
     return o;
   };
   const ADULT = 18;
+  // A cast list as the engine uses it: cleaned here too, not only on the screens, so an edited save or stored settings
+  // cannot crash the town (evening retest 3.7). Valid entries come out unchanged.
+  Cast.list = x => (Array.isArray(x) ? x.map(Cast.clean).filter(Boolean) : []);
 
   // Group specs into households (connected by partner or parent links), in list order.
   Cast.households = function (specs) {
@@ -171,7 +175,7 @@
       if (hosts.has(s)) { c.last = s.last || c.last; c.first = s.first || c.first; P.log(w, c, `Joined the ${ps[0].last} family`, 'life', 1); } // your own name, a town family
       made.set(s, c);
     }
-    for (const p of made.values()) if (p.adult) { p.mcost = F.monthlyCost(w, p); p.nw = P.netWorth(w, p); p.peakNw = p.nw; }
+    for (const p of made.values()) { if (p.adult) { p.mcost = F.monthlyCost(w, p); p.nw = P.netWorth(w, p); p.peakNw = p.nw; } if (!founder) p.came = w.day; }
     const people = specs.map(s => made.get(s)), lead = people.find(p => p.adult) || people[0], n = people.length;
     const others = n > 1 ? ` with ${n - 1} family member${n > 2 ? 's' : ''}` : '';
     if (founder) P.log(w, lead, `One of the founders of ${LES.townName(w)} (your cast)${others}`, 'life', 1);
@@ -186,14 +190,14 @@
 
   // Founders chosen on the setup screen (called while the world is built).
   Cast.founders = function (w) {
-    for (const g of Cast.households(w.cfg.cast || [])) {
+    for (const g of Cast.households(Cast.list(w.cfg.cast))) {
       const people = Cast.addGroup(w, g, true);
       if (w.cfg.playCast) g.forEach((s, i) => { if (s.id === w.cfg.playCast && people[i]) w.playCastPid = people[i].id; }); // Play a Life: who you play
     }
   };
   // Where arrivals are recorded: the region's shared settings (with the town) or the world's.
   const owner = w => (w.region ? w.region.base : w.cfg), townOf = w => w.townIdx || 0;
-  const mine = w => (owner(w).castArrivals || []).filter(a => (a.town || 0) === townOf(w));
+  const mine = w => (Array.isArray(owner(w).castArrivals) ? owner(w).castArrivals : []).filter(a => a && typeof a === 'object' && (a.town || 0) === townOf(w));
   // Add a household during a run: they arrive now and are recorded in the settings.
   Cast.arrive = function (w, specs) {
     const o = owner(w);
@@ -207,7 +211,8 @@
     while ((w.castDone || 0) < list.length && list[w.castDone || 0].day <= w.day) {
       const a = list[w.castDone || 0];
       w.castDone = (w.castDone || 0) + 1;
-      Cast.addGroup(w, a.specs, false);
+      const g = Cast.list(a.specs);
+      if (g.length) Cast.addGroup(w, g, false);
     }
   };
   // One person on their own (kept for older callers).

@@ -4,7 +4,7 @@
 // - an adult (the head or the partner) is asked first (MV-001): move with the family / stay / wait a year;
 // - a teen (13-17) is asked (MV-002 when a grandparent, aunt or uncle in town could take them in: go / stay with
 //   them / go but say goodbye properly; MV-003 otherwise: three ways to go);
-// - a child under 13 simply goes with the family (the end of the life shows why they moved).
+// - a child under 13: the family stays in town (owner's decision, evening retest Dec 2026; before, they simply went).
 // Unanswered, the question lapses and the family moves (what the town would have done). "Let them decide" moves too.
 // Without a player on screen (tests, the headless runs) nothing is held, so the town is exactly as before.
 // Also here: coming back (the person you played returns to town: carry on their life) and two more ways to pick the
@@ -45,10 +45,13 @@
   // Migration.monthly asks this before a household leaves. true: the household stays (for now).
   Pl.holdMove = function (w, head, reason) {
     const s = st(w), p = s && Pl.person(w);
-    if (!s || s.ended || s.waiting || !s.stopOn || !s.stopOn.important || !p || !p.alive || p.away || p.inst) return false;
+    if (!s || s.ended || s.waiting || !p || !p.alive || p.away || p.inst) return false;
     if (!household(w, head).includes(p)) return false;
+    // A child's family stays in town while you play the child (owner's decision, evening retest Dec 2026: a 5-year-old's
+    // life ended because the family moved away). From 13 the teen is asked, as before.
+    if (P.age(w, p) < Pl.MOVE.teen) return true;
+    if (!s.stopOn || !s.stopOn.important) return false;
     if (s.move || (s.moveStay && s.moveStay > w.day) || s.moveWait) return true; // asking now, decided to stay, or waiting a year
-    if (P.age(w, p) < Pl.MOVE.teen) return false; // a child goes with the family
     ask(w, p, head.id, reason);
     return true;
   };

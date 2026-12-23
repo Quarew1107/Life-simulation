@@ -78,6 +78,8 @@ if (mode === 'hash') {
   globalThis.window = globalThis; globalThis.location = { search: '' };
   if (typeof globalThis.dispatchEvent !== 'function') globalThis.dispatchEvent = () => true;
   for (const m of html.matchAll(/<script src="(js\/i18n\/[^"]+)"/g)) runFile(m[1]);
+  // Three screen modules that engine tests use (the report, Compare, the spectator): evening retest 3.8.
+  for (const f of ['ui/report.js', 'ui/compare.js', 'ui/spectator.js']) { try { vm.runInThisContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), { filename: f }); } catch (e) { console.log(`(could not load ${f} in Node: ${e.message})`); } }
   vm.runInThisContext(fs.readFileSync(path.join(ROOT, 'tests', 'fixtures.js'), 'utf8'), { filename: 'fixtures.js' });
   vm.runInThisContext(fs.readFileSync(path.join(ROOT, 'tests', 'tests.js'), 'utf8'), { filename: 'tests.js' });
   const which = args.only ? args.only.split(',') : null;

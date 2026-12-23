@@ -92,6 +92,20 @@
   // ---------------- Map overlays ----------------
   X.OVERLAYS = [['none', 'No overlay'], ['wealth', 'Wealth'], ['strategy', 'Strategy'], ['stress', 'Stress'], ['class', 'Class'], ['religion', 'Religion'], ['ethnicity', 'Ethnicity'], ['crime', 'Crime (records, gangs, drugs, victims)'], ['gangs', 'Gang turf'], ['family', "Selected person's family"]];
   const ETH_COLOURS = { malay: '#2a9d8f', chinese: '#e63946', indian: '#f4a261', bumi: '#b892ff', other: '#e8edf2' };
+  // What the colours mean (Dec 2026, evening retest "Add 13": the map colours had no key): [colour, words] per mode.
+  X.legend = function (w, mode) {
+    const T = (k, p) => LES.I18n.t(k, p), G = s => LES.I18n.g(s), S = LES.Society;
+    if (mode === 'wealth') return [['hsl(0, 90%, 45%)', U.fmtMoney(U.RM(1e3))], ['hsl(20, 90%, 51%)', U.fmtMoney(U.RM(1e5))], ['hsl(40, 90%, 57%)', U.fmtMoney(U.RM(1e7))], ['hsl(50, 90%, 60%)', U.fmtMoney(U.RM(1e8))]];
+    if (mode === 'strategy') return Object.entries(C.STRATEGY_COLORS).map(([k, c]) => [c, G(C.STRATEGY_NAMES[k])]);
+    if (mode === 'stress') return [['hsl(120, 80%, 50%)', T('ov.k.calm')], ['hsl(60, 80%, 50%)', T('ov.k.some')], ['hsl(0, 80%, 50%)', T('ov.k.stressed')]];
+    if (mode === 'class' && S) return S.CLASSES.map(c => [S.CLASS_COLOURS[c], S.shortT ? S.shortT(c) : c]).concat([['#ffffff', T('ov.k.elite')]]);
+    if (mode === 'religion' && S) return Object.entries(S.RELIGIONS).filter(([k]) => k !== 'none' && S.RELIGIONS[k].colour).map(([, r]) => [r.colour, G(r.name)]);
+    if (mode === 'ethnicity') return Object.entries(ETH_COLOURS).filter(([k]) => w.living.some(p => p.eth === k)).map(([k, c]) => [c, G(C.ETHNIC_NAMES[k] || k)]);
+    if (mode === 'crime') return [['#e63946', T('ov.k.record')], ['#b892ff', T('ov.k.user')], ['#f4a261', T('ov.k.afraid')], ['#9aa5b1', T('ov.k.gang')]];
+    if (mode === 'gangs') return (w.crime && w.crime.gangs || []).filter(g => g.alive).map(g => [g.colour, G(g.name)]);
+    if (mode === 'family') return [['#3ec7b5', T('ov.k.selected')], ['#f2c14e', T('ov.k.family')]];
+    return [];
+  };
   X.overlayColour = function (w, p, mode, selected) {
     if (mode === 'wealth') {
       const v = U.clamp((Math.log10(Math.max(1, P.realWorth(w, p) / 100)) - 3) / 5, 0, 1); // RM1k..RM100M

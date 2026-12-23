@@ -28,10 +28,14 @@
   };
 
   const RELS = [['', 'As usual for their community'], ['islam', 'Islam'], ['buddhism', 'Buddhism'], ['christianity', 'Christianity'], ['hinduism', 'Hinduism'], ['none', 'No religion']];
-  const STYLES = [[0, 'Short hair'], [1, 'Long hair'], [2, 'Bun'], [3, 'Tudung (headscarf)'], [4, 'Curly hair'], [5, 'Buzz cut'], [6, 'Ponytail'], [7, 'Braids'], [8, 'Wavy hair'], [9, 'Side parting']];
-  const GLASSES = [[0, 'None'], [1, 'Dark frames'], [2, 'Gold frames'], [3, 'Round spectacles']];
-  const BEARDS = [[0, 'None'], [1, 'Stubble'], [2, 'Moustache'], [3, 'Full beard'], [4, 'Goatee']];
-  const HATS = [[0, 'None'], [1, 'Songkok'], [2, 'Kopiah (white cap)'], [3, 'Cap'], [4, 'Turban'], [5, 'Beanie']];
+  const STYLES = [[0, 'Short hair'], [1, 'Long hair'], [2, 'Bun'], [3, 'Tudung (headscarf)'], [4, 'Curly hair'], [5, 'Buzz cut'], [6, 'Ponytail'], [7, 'Braids'], [8, 'Wavy hair'], [9, 'Side parting'],
+    [10, 'Bob'], [11, 'Pixie cut'], [12, 'Undercut'], [17, 'Quiff'], [15, 'Messy hair'], [13, 'Afro'], [19, 'Locs'], [18, 'Half-up bun'], [14, 'Two bunches'], [20, 'Mohawk'], [16, 'Bald']];
+  const GLASSES = [[0, 'None'], [1, 'Dark frames'], [2, 'Gold frames'], [3, 'Round spectacles'], [6, 'Half frames'], [5, 'Cat-eye glasses'], [4, 'Sunglasses']];
+  const BEARDS = [[0, 'None'], [1, 'Stubble'], [2, 'Moustache'], [3, 'Full beard'], [4, 'Goatee'], [5, 'Long beard']];
+  const HATS = [[0, 'None'], [1, 'Songkok'], [2, 'Kopiah (white cap)'], [3, 'Cap'], [4, 'Turban'], [5, 'Beanie'], [6, 'Straw hat'], [10, 'Bucket hat'], [7, 'Beret'], [8, 'Headband'], [9, 'Flower in the hair']];
+  // Choices of the drawn (2.5D) people only: js/render/iso-looks.js. The old pixel people do not offer them.
+  const FACES = [[0, 'By chance'], [1, 'Oval face'], [2, 'Round face'], [3, 'Square face'], [4, 'Heart-shaped face'], [5, 'Long face']], EARS = [[0, 'None'], [1, 'Ear studs'], [2, 'Hoop earrings'], [3, 'Drop earrings']];
+  const NECKS = [[0, 'None'], [1, 'Gold chain'], [2, 'Pearl necklace'], [3, 'Neck scarf'], [4, 'Bow tie'], [5, 'Headphones']], MARKS = [[0, 'None'], [1, 'Freckles'], [2, 'Beauty spot'], [3, 'Plaster'], [4, 'Rosy cheeks']];
   const T = (k, p) => LES.I18n.t(k, p), G = s => LES.I18n.g(s), t = (k, p) => esc(T(k, p)); // PL-17: option and slider labels go through the glossary
   const slider = (id, label, v, max) => `<label class="cast-sl"><span>${esc(G(label))}</span><input type="range" id="${id}" min="0" max="${max}" step="${max > 10 ? 1 : 0.1}" value="${v}"><b id="${id}-v">${v}</b></label>`;
   const sel = (id, opts, v) => `<select id="${id}">${opts.map(([k, l]) => `<option value="${esc(String(k))}" ${String(k) === String(v) ? 'selected' : ''}>${esc(G(l))}</option>`).join('')}</select>`;
@@ -64,8 +68,8 @@
           ${lk('shirt', colour('c-shirt', spec.look.shirt))}${lk('pants', colour('c-pants', spec.look.pants))}
           ${lk('scarf', colour('c-scarf', spec.look.scarf))}${lk('style', sel('c-style', STYLES, spec.look.style))}
           ${lk('glasses', sel('c-glasses', GLASSES, spec.look.glasses || 0))}${lk('beard', sel('c-beard', BEARDS, spec.look.beard || 0))}
-          ${lk('hat', sel('c-hat', HATS, spec.look.hat || 0))}${lk('hatc', colour('c-hatc', spec.look.hatColour || '#1d3557'))}</div>
-          <canvas id="c-preview" width="120" height="150"></canvas></div>
+          ${lk('hat', sel('c-hat', HATS, spec.look.hat || 0))}${lk('hatc', colour('c-hatc', spec.look.hatColour || '#1d3557'))}
+          <span>${lk('face', sel('c-face', FACES, spec.look.face || 0))}${lk('ear', sel('c-ear', EARS, spec.look.ear || 0))}${lk('neck', sel('c-neck', NECKS, spec.look.neck || 0))}${lk('mark', sel('c-mark', MARKS, spec.look.mark || 0))}</span></div></div>
         <div class="card"><h3>${t('pn.family')} <small class="muted">${t('ca.withinCast')}</small></h3><div class="form-grid">
           <div class="field"><label>${t('ca.partner')}</label>${sel('c-partner', [['', 'None'], ...others.map(o => [o.id, `${o.first} ${o.last} (${T(o.sex === 'M' ? 'ca.man' : 'ca.woman', { age: o.age })})`])], spec.partner)}<div class="help">${t('ca.partnerHelp')}</div></div>
           <div class="field"><label>${t('ca.parent')}</label>${sel('c-par1', [['', 'None'], ...others.map(o => [o.id, `${o.first} ${o.last} (${o.age})`])], spec.parents[0] || '')}</div>
@@ -79,7 +83,7 @@
       relig: Number($('c-relig').value), qual: $('c-qual').value, strategy: $('c-strat').value, cash: Math.max(0, Number($('c-cash').value) || 0),
       att: C.ATTR.map((_, i) => Number($(`c-a${i}`).value)), pers: Object.fromEntries(C.PERS.map(k => [k, Number($(`c-p-${k}`).value)])), famDesire: Number($('c-fam').value),
       look: Object.assign({}, spec.look, { skin: $('c-skin').value, hair: $('c-hair').value, shirt: $('c-shirt').value, pants: $('c-pants').value, scarf: $('c-scarf').value, style: Number($('c-style').value),
-        glasses: Number($('c-glasses').value), beard: Number($('c-beard').value), hat: Number($('c-hat').value), hatColour: $('c-hatc').value }),
+        glasses: Number($('c-glasses').value), beard: Number($('c-beard').value), hat: Number($('c-hat').value), hatColour: $('c-hatc').value }, Object.fromEntries(['face', 'ear', 'neck', 'mark'].map(k => [k, Number($(`c-${k}`).value) || undefined]))),
       id: spec.id, partner: $('c-partner').value, parents: [...new Set([$('c-par1').value, $('c-par2').value].filter(Boolean))],
     });
     // Friendly checks on the family links (the engine also ignores impossible ones).
@@ -90,10 +94,7 @@
       return out;
     };
     const preview = () => {
-      const cv = $('c-preview'), g = cv.getContext('2d'), s = read();
-      g.fillStyle = '#5f8a45'; g.fillRect(0, 0, cv.width, cv.height); g.imageSmoothingEnabled = false;
-      const spr = LES.Sprites.person(s.look, s.age >= 60 ? 'elder' : 'adult', 0, null, 'front');
-      g.drawImage(spr, 30, 15, spr.width * 6, spr.height * 6);
+      const s = read(); // (the person in the mirror: js/ui/character-room.js)
       for (const el of card.querySelectorAll('.cast-sl input')) $(`${el.id}-v`).textContent = el.value;
       $('c-msgs').innerHTML = problems(s).map(t => `<div class="msg warn">⚠️ ${esc(t)}</div>`).join('');
     };
@@ -174,7 +175,13 @@
     if (!force && el.contains(document.activeElement)) return;
     const live = w.people.filter(p => p.custom);
     const status = p => (!p.alive ? T('ca.s.died', { age: Math.floor(P.age(w, p)) }) : p.away ? T('ca.s.away') : p.inst ? T('ca.s.inst') : p.job ? G(LES.Labour.title(p.job)) : p.manages >= 0 ? T('ca.s.runs', { biz: w.biz[p.manages].name }) : p.retired ? T('ca.s.retired') : p.enrol ? T('ca.s.studying') : T('ca.s.looking'));
-    el.innerHTML = `<div class="card"><h3>${t('ca.inTown', { town: LES.townName(w) })}</h3>
+    // Your cast's story so far (Dec 2026, evening retest "Add 9"): their families, their wealth together and their latest
+    // big moments, one card above the list.
+    const desc = new Set(); for (const p of live) for (const c of p.children) { desc.add(c); const k = w.people[c]; if (k) for (const g of k.children) desc.add(g); }
+    const descAlive = [...desc].filter(id => w.people[id] && w.people[id].alive && !w.people[id].custom).length, worth = live.filter(p => p.alive).reduce((s, p) => s + p.nw, 0);
+    const big = live.flatMap(p => p.log.filter(e => e.imp >= 1).map(e => ({ p, e }))).sort((a, b) => b.e.day - a.e.day).slice(0, 5);
+    const story = live.length ? `<div class="card cast-story"><h3>📖 ${t('ca.story')}</h3><p class="note">${t('ca.storyLine', { n: live.length, desc: descAlive, worth: U.fmtMoney(worth) })}</p>${big.length ? `<ul class="list-plain">${big.map(({ p, e }) => `<li data-pid="${p.id}" class="clickable"><span><b>${esc(P.name(p))}</b> ${esc(LES.I18n.render(e.text))}</span><span class="muted">${esc(U.fmtDate(e.day))}</span></li>`).join('')}</ul>` : ''}</div>` : '';
+    el.innerHTML = `${story}<div class="card"><h3>${t('ca.inTown', { town: LES.townName(w) })}</h3>
       <div class="cast-alerts">${t('ca.alerts')} ${sel('cast-alert', [['major', 'Major events'], ['all', 'Everything'], ['off', 'Off']], UI.castAlertLevel())}</div>
       ${live.length ? live.map(p => `<div class="lb-row ${p.id === app.selected ? 'sel' : ''}" data-pid="${p.id}"><span class="rank">★</span><span class="dot" style="background:${C.STRATEGY_COLORS[p.strategy]}"></span>
         <span><div class="nm">${esc(P.name(p))}${p.alive ? '' : ' <span class="muted">†</span>'}</div><div class="sub">${t('pl.yrs', { age: Math.floor(P.age(w, p)) })} · ${esc(status(p))} · 😊 ${Math.round(p.happy)} · ❤️ ${Math.round(p.health)}</div></span><span class="val">${U.fmtMoney(p.nw)}</span></div>`).join('') : `<p class="note">${t('ca.nobody')}</p>`}

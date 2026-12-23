@@ -33,7 +33,7 @@
     const vic = st.victimsByClass, vicTotal = Object.values(vic).reduce((a, b) => a + b, 0) || 1;
     el.innerHTML = `
       <div class="stat-grid">
-        <div class="stat"><div class="v">${f0(rates.index)}</div><div class="l">${t('cr.s.index', { country: G(LES.Countries.pack.name), ref: CR.REF.index })}${k !== 1 ? ` ×${k}` : ''})</div></div>
+        ${((hm) => (hm ? `<div class="stat hl-${hm.band === 0 ? 'good' : hm.band === 1 ? 'mid' : 'bad'}"><div class="v">${esc(LES.Health.word(hm))}</div><div class="l">${esc(hm.num)} · ${t('cr.s.index', { country: G(LES.Countries.pack.name), ref: CR.REF.index })}${k !== 1 ? ` ×${k}` : ''}): ${f0(rates.index)}</div></div>` : `<div class="stat"><div class="v">${f0(rates.index)}</div><div class="l">${t('cr.s.index', { country: G(LES.Countries.pack.name), ref: CR.REF.index })}${k !== 1 ? ` ×${k}` : ''})</div></div>`))(LES.Health && LES.Health.measure(w).find(m => m.key === 'safety'))}
         <div class="stat"><div class="v">${prisoners.length}</div><div class="l">${t('cr.s.prison', { n: inRehab.length })}</div></div>
         <div class="stat"><div class="v">${users}</div><div class="l">${t('cr.s.users')}</div></div>
         <div class="stat"><div class="v">${st.total.murder || 0}</div><div class="l">${t('cr.s.murders')}</div></div>
@@ -82,7 +82,7 @@
       <div><span class="muted">${t('cr.committed')}</span><span>${cr.offences}</span></div>
       <div><span class="muted">${t('cr.timesVictim')}</span><span>${cr.victim}</span></div>
       <div><span class="muted">${t('cr.temptation')}</span><span>${(cr.t * 100).toFixed(1)}%</span></div>
-      ${g ? `<div><span class="muted">${t('cr.gang')}</span><span style="color:${g.colour}">${esc(G(g.name))}${g.leader === p.id ? ` (${t('cr.leaderLc')})` : ''}</span></div>` : ''}
+      ${g ? `<div><span class="muted">${t('cr.gang')}</span><span class="tc" style="--c:${g.colour}">${esc(G(g.name))}${g.leader === p.id ? ` (${t('cr.leaderLc')})` : ''}</span></div>` : ''}
       ${cr.tie && w.region && w.region.towns[cr.tie.town] && w.region.towns[cr.tie.town].crime ? `<div><span class="muted">${t('cr.oldGang')}</span><span>${t('cr.ties', { gang: w.region.towns[cr.tie.town].crime.gangs[cr.tie.gang].name, town: LES.townName(w.region.towns[cr.tie.town]) })}</span></div>` : ''}
       ${cr.user || cr.addict ? `<div><span class="muted">${t('cr.drugs')}</span><span>${cr.user ? t('cr.using', { v: Math.round(cr.addict) }) : t('cr.clean', { count: cr.clean })}</span></div>` : ''}
     </div>${cr.rec ? `<div class="note">${t('cr.recNote')}</div>` : ''}</div>`;

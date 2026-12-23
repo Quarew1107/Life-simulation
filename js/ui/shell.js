@@ -51,17 +51,20 @@
     tourAt = i;
     const [id, key] = STEPS[i], el = $(id), box = tourBox();
     if (!el) { UI.tourStep(i + 1); return; }
-    el.classList.add('tour-target');
+    if (id === 'tabs' && UI.fan) UI.fan(true); // (Heritage house: the section buttons may be folded away)
+    const spots = id === 'tabs' ? [$('me'), ...el.querySelectorAll('button')].filter(x => x && x.offsetWidth) : [el];
+    (id === 'tabs' && $('me') ? $('me') : el).classList.add('tour-target');
     const last = i === STEPS.length - 1;
     box.innerHTML = `<div class="tour-n">${i + 1} / ${STEPS.length}</div><b>${LES.U.esc(T(`${key}.t`))}</b><p>${LES.U.esc(T(key))}</p>
       <div class="tour-acts">${last ? '' : `<button type="button" class="ghost" data-tour="skip">${LES.U.esc(T('tour.skip'))}</button>`}<button type="button" class="primary" data-tour="next">${LES.U.esc(T(last ? 'tour.done' : 'tour.next'))}</button></div>`;
-    box.classList.remove('hidden');
+    box.classList.remove('hidden'); box.style.width = `${Math.min(320, window.innerWidth - 24)}px`; // (its height depends on it)
     // Beside the part it explains, inside the window.
-    const r = el.getBoundingClientRect(), bw = Math.min(320, window.innerWidth - 24), bh = box.offsetHeight || 160;
+    const rs = spots.map(x => x.getBoundingClientRect()), r = { left: Math.min(...rs.map(q => q.left)), top: Math.min(...rs.map(q => q.top)), right: Math.max(...rs.map(q => q.right)), bottom: Math.max(...rs.map(q => q.bottom)) }; r.width = r.right - r.left; r.height = r.bottom - r.top;
+    const bw = Math.min(320, window.innerWidth - 24), bh = box.offsetHeight || 160;
     let x, y;
     if (id === 'map-wrap') { x = r.left + (r.width - bw) / 2; y = r.top + Math.max(110, (r.height - bh) / 2); } // (the middle of the map, clear of the goal chip)
-    else if (r.bottom + bh + 12 < window.innerHeight && id !== 'tabs' && id !== 'menu-wrap') { x = r.left; y = r.bottom + 10; }
-    else { x = r.left - bw - 12; y = r.top; }
+    else if (r.bottom + bh + 12 < window.innerHeight) { x = r.left; y = r.bottom + 10; }
+    else { x = r.left; y = r.top - bh - 18; } // (the bars are at the bottom of the window)
     box.style.width = `${bw}px`;
     box.style.left = `${Math.max(12, Math.min(window.innerWidth - bw - 12, x))}px`;
     box.style.top = `${Math.max(12, Math.min(window.innerHeight - bh - 12, y))}px`;
@@ -78,34 +81,44 @@
 
   // ---- Appearance (Dec 2026, docs/THEMES_PLAN.md): colour theme, text size, colour-blind colours ----
   // Kept in this browser only; the page's head applies it before the first paint. Colours only: nothing else changes.
-  const THEMES = [ // id, then the swatch: background, panel, accent, second accent
-    ['dusk', '#121822', '#1f2837', '#f2c14e', '#3ec7b5'], ['daylight', '#e9dfc9', '#fffaf0', '#d99a1c', '#12786b'],
-    ['kampung', '#1d1510', '#33251b', '#e8b04a', '#7cc46a'], ['pasar', '#140d1f', '#261836', '#ff6fb1', '#39e0c8'], ['contrast', '#000000', '#262626', '#ffe600', '#00e5ff']];
-  const look = () => { try { return Object.assign({ theme: 'dusk', size: 'normal', cb: false }, JSON.parse(localStorage.getItem('les-look') || '{}')); } catch (e) { return { theme: 'dusk', size: 'normal', cb: false }; } };
+  // The design (docs/NEW_UI_BUILD_PLAN.md): Heritage house (the usual one), Evening or High contrast (which is also a colour theme).
+  // (html[data-theme]: 'storybook' = the base colours of Heritage house, 'contrast', or nothing for Evening.)
+  const DESIGNS = [['heritage', '#B9B7A8', '#FAF7EE', '#1F5145', '#C0A062'], ['evening', '#2E4556', '#15242A', '#EFBA62', '#D9976A'], ['contrast', '#000000', '#262626', '#ffe600', '#00e5ff']];
+  let mem = null; const saved = () => { if (mem) return Object.assign({}, mem); try { return JSON.parse(localStorage.getItem('les-look') || '{}') || {}; } catch (e) { return {}; } }, look = () => { const s = saved(), evening = s.design === 'evening'; return Object.assign({ size: 'normal', cb: false }, s, { design: evening ? 'evening' : 'heritage', theme: s.theme === 'contrast' ? 'contrast' : evening ? 'dusk' : 'storybook' }); };
+  UI.DESIGNS = DESIGNS.map(d => d[0]);
+  UI.design = () => { const L = look(); return L.theme === 'contrast' ? 'contrast' : L.design; };
+  UI.setDesign = id => UI.setLook(id === 'contrast' ? { theme: 'contrast' } : Object.assign({ design: id === 'evening' ? 'evening' : 'heritage' }, look().theme === 'contrast' ? { theme: undefined } : {}));
   UI.setLook = function (change) {
-    const L = Object.assign(look(), change), h = document.documentElement;
+    try { localStorage.setItem('les-look', JSON.stringify(Object.assign(saved(), change))); } catch (e) { mem = Object.assign(saved(), change); /* private window: this visit only */ }
+    const L = look(), h = document.documentElement;
+    if (UI.design() === 'evening') h.dataset.design = 'evening'; else delete h.dataset.design;
     if (L.theme && L.theme !== 'dusk') h.dataset.theme = L.theme; else delete h.dataset.theme;
     if (L.size === 'large') h.dataset.size = 'large'; else delete h.dataset.size;
     if (L.cb) h.dataset.cb = 'on'; else delete h.dataset.cb;
-    try { localStorage.setItem('les-look', JSON.stringify(L)); } catch (e) { /* private window: this visit only */ }
     try { window.dispatchEvent(new Event('les-look')); } catch (e) { /* old browser */ }
     if (UI.update) UI.update(true); // the charts redraw in the new colours
-    if ($('look-page') && !$('modal').classList.contains('hidden')) UI.openLook();
+    if ($('look-page') && !$('modal').classList.contains('hidden')) { // drawn again: the keyboard stays on the button that was pressed
+      const a = document.activeElement, key = a && a.closest && a.closest('#look-page') && Object.keys(a.dataset).find(k => /^look/.test(k)), val = key && a.dataset[key];
+      UI.openLook(); if (key) { const b = [...document.querySelectorAll('#look-page button')].find(q => q.dataset[key] === val); if (b) b.focus({ preventScroll: true }); }
+    }
   };
   UI.openLook = function () {
     const L = look(), esc = LES.U.esc, card = $('modal-card');
-    card.classList.remove('setup', 'wide'); card.onclick = null; card.oninput = null; card.onchange = null;
+    card.classList.remove('setup', 'su', 'wide', 'cast-card'); $('modal').classList.remove('su-open'); card.onclick = null; card.oninput = null; card.onchange = null;
     const seg = (key, opts) => `<div class="seg" role="group">${opts.map(([v, label]) => `<button type="button" data-look-${key}="${v}" class="${String(L[key]) === String(v) ? 'on' : ''}" aria-pressed="${String(L[key]) === String(v)}">${esc(T(label))}</button>`).join('')}</div>`;
+    const cards = (key, title, note, list, now) => `<h3 class="set-q" style="font-size:16px;margin:8px 0 2px">${esc(T(title))}</h3><p class="muted" style="margin:0 0 4px">${esc(T(note))}</p>
+      <div class="look-grid" role="radiogroup" aria-label="${esc(T(title))}">${list.map(([id, a, b, c, d]) => `<button type="button" class="look-card${now === id ? ' on' : ''}" role="radio" aria-checked="${now === id}" data-look-${key}="${id}"><span class="look-swatch" aria-hidden="true"><i style="background:${a}"></i><i style="background:${b}"></i><i style="background:${c}"></i><i style="background:${d}"></i></span><b>${esc(T(`look.t.${id}`))}</b><small>${esc(T(`look.d.${id}`))}</small></button>`).join('')}</div>`;
     card.innerHTML = `<div id="look-page"><h1>${esc(T('look.title'))}</h1><p class="lead">${esc(T('look.lead'))}</p>
-      <h3 class="set-q" style="font-size:16px;margin:8px 0">${esc(T('look.theme'))}</h3>
-      <div class="look-grid" role="radiogroup" aria-label="${esc(T('look.theme'))}">${THEMES.map(([id, a, b, c, d]) => `<button type="button" class="look-card${L.theme === id ? ' on' : ''}" role="radio" aria-checked="${L.theme === id}" data-look-theme="${id}"><span class="look-swatch" aria-hidden="true"><i style="background:${a}"></i><i style="background:${b}"></i><i style="background:${c}"></i><i style="background:${d}"></i></span><b>${esc(T(`look.t.${id}`))}</b><small>${esc(T(`look.d.${id}`))}</small></button>`).join('')}</div>
+      ${cards('design', 'look.design', 'look.designNote', DESIGNS, UI.design())}
       <div class="look-row"><b>${esc(T('look.size'))}</b>${seg('size', [['normal', 'look.normal'], ['large', 'look.large']])}</div>
       <div class="look-row"><span><b>${esc(T('look.cb'))}</b><br><small class="muted">${esc(T('look.cbNote'))}</small></span>${seg('cb', [[false, 'look.off'], [true, 'look.on']])}</div>
       <div class="modal-actions"><span class="spacer"></span><button class="primary" type="button" id="look-done">${esc(T('look.done'))}</button></div></div>`;
     $('modal').classList.remove('hidden');
+    const grid = card.querySelector('.look-grid'); // the arrow keys go through the looks
+    grid.onkeydown = e => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key], l = [...grid.children], i = l.indexOf(document.activeElement); if (!d || i < 0) return; e.preventDefault(); e.stopPropagation(); const b = l[(i + d + l.length) % l.length]; b.focus(); b.click(); };
     card.onclick = e => {
-      const t = e.target.closest('[data-look-theme]'), s = e.target.closest('[data-look-size]'), c = e.target.closest('[data-look-cb]');
-      if (t) UI.setLook({ theme: t.dataset.lookTheme }); else if (s) UI.setLook({ size: s.dataset.lookSize }); else if (c) UI.setLook({ cb: c.dataset.lookCb === 'true' });
+      const g = e.target.closest('[data-look-design]'), s = e.target.closest('[data-look-size]'), c = e.target.closest('[data-look-cb]');
+      if (g) UI.setDesign(g.dataset.lookDesign); else if (s) UI.setLook({ size: s.dataset.lookSize }); else if (c) UI.setLook({ cb: c.dataset.lookCb === 'true' });
       else if (e.target.closest('#look-done')) { $('modal').classList.add('hidden'); card.onclick = null; }
     };
   };
@@ -135,7 +148,7 @@
     let opener = null;
     const CLOSERS = '#look-done, #album-close, #c-cancel, #cmp-close, #np-close, [data-close], .modal-close';
     const isOpen = () => !modal.classList.contains('hidden');
-    new MutationObserver(() => {
+    const syncModal = () => {
       const open = isOpen();
       if (open && !appRoot.inert) {
         opener = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
@@ -148,17 +161,31 @@
         if (opener && opener.isConnected && !opener.closest('[inert]')) opener.focus({ preventScroll: true });
         opener = null;
       }
-    }).observe(modal, { attributes: true, attributeFilter: ['class'] });
+    };
+    new MutationObserver(syncModal).observe(modal, { attributes: true, attributeFilter: ['class'] });
+    syncModal(); // the setup is already open at page load, so no change would ever fire for it (evening retest 3.1)
+    // Tab and Shift+Tab go round the dialog's own controls (the page itself was a stop on every loop: evening retest 3.14).
+    window.addEventListener('keydown', e => {
+      if (e.key !== 'Tab' || !isOpen()) return;
+      const f = [...modal.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')].filter(el => !el.disabled && el.getClientRects().length && !el.closest('[inert], .hidden'));
+      if (!f.length) return;
+      const i = f.indexOf(document.activeElement);
+      if (i < 0 || (e.shiftKey && i === 0) || (!e.shiftKey && i === f.length - 1)) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); }
+    }, true);
     window.addEventListener('keydown', e => {
       if (e.key !== 'Escape' || !isOpen()) return;
       e.preventDefault(); e.stopImmediatePropagation();
       const close = modal.querySelector(CLOSERS);
       if (close) close.click();
-      else if (LES.Setup && LES.Setup.isOpen()) { if (LES_APP.world) LES.Setup.close(); }
+      else if (LES.Setup && LES.Setup.isOpen()) { if (LES_APP.world && !LES.Setup.boot) LES.Setup.close(); } // (Setup.boot: the setup shown at page load stays open: evening retest 3.1)
       else modal.classList.add('hidden');
     }, true);
     // A menu item that opens something closes the menu first.
-    for (const id of ['btn-new', 'btn-save', 'btn-cast', 'btn-tour']) $(id).addEventListener('click', () => setPop('btn-menu', false));
+    for (const id of ['btn-new', 'btn-save', 'btn-cast', 'btn-tour', 'btn-lab', 'btn-challenges']) $(id).addEventListener('click', () => setPop('btn-menu', false));
+    // The Lab (Dec 2026): Compare moved here from Town -> Overview, out of the players' way. Not for a group of towns.
+    $('btn-challenges').addEventListener('click', () => { if (LES.Challenges && LES_APP.world) LES.Challenges.open(LES_APP); }); // Menu -> Challenges (Dec 2026)
+    document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-guideclose]')) { const g = UI.guide(); g.closed = 1; try { localStorage.setItem('les-guide', JSON.stringify(g)); } catch (err) { /* private window */ } UI.last = {}; UI.update(true); } }); // close the first-steps card
+    $('btn-lab').addEventListener('click', () => { if (LES_APP.world && !LES_APP.region && LES.Compare) LES.Compare.open(LES_APP); else if (UI.toast) UI.toast(LES.U.esc(T('menu.lab.region'))); });
     $('btn-tour').addEventListener('click', () => UI.tourStart());
     $('btn-load').addEventListener('click', () => { setPop('btn-menu', false); $('menu-load-file').click(); });
     $('menu-load-file').addEventListener('change', e => { const f = e.target.files[0]; if (f) LES_APP.loadWorld(f); e.target.value = ''; });

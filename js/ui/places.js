@@ -9,6 +9,31 @@
     kampung: 'Kampung house', flat: 'PPR flats', terrace: 'Terrace houses', condo: 'Condominium', bungalow: 'Bungalow',
     shoplot: 'Shoplot', builtlot: 'New estate', lot: 'Empty lot', depot: 'Bus depot', memorial: 'Memorial garden',
     townhall: 'Town hall', privhosp: 'Private hospital', privschool: 'Private school', techhub: 'Tech hub', researchcentre: 'Research centre', hq: 'Head office',
+    // (Dec 2026: every kind has a proper name, so no raw word like "privschool" or "bank" reaches the screen.)
+    rail: 'Railway', office: 'Office tower', bank: 'Bank', bursa: 'Stock exchange', mall: 'Mall', mamak: 'Mamak stall', hawker: 'Food centre', university: 'University', kolej: 'College', library: 'Library',
+    hall: 'Community hall', hospital: 'Hospital', school: 'School', park: 'Park', gym: 'Stadium and gym', factory: 'Factory', workshop: 'Workshop', warehouse: 'Warehouse', construction: 'Building site',
+    welfare: 'Welfare home', cinema: 'Cinema', karaoke: 'Karaoke', bowling: 'Bowling', futsal: 'Futsal', finedine: 'Fine dining', lounge: 'Lounge', spa: 'Spa', golf: 'Golf club', masjid: 'Mosque',
+    tokong: 'Chinese temple', kuil: 'Hindu temple', gereja: 'Church', police: 'Police station', jail: 'Police cells', court: 'Court', prison: 'Prison', rehab: 'Rehab centre', padang: 'Playing field',
+    padi: 'Padi field', station: 'Station', lake: 'Lake', hill: 'Hill', forest: 'Forest', tennis: 'Tennis courts', arena: 'Arena', aquatic: 'Swimming centre', bballcourt: 'Basketball court',
+    artscentre: 'Arts centre', gamingcafe: 'Gaming cafe',
+  };
+  // Names of places have capital letters in English ("Terrace Houses", "Flat in an Older Estate").
+  const SMALL = /^(a|an|the|of|and|in|on|at|for|with|by|to)$/;
+  const caps = s => (LES.I18n.lang() === 'en' ? s.replace(/[^\s\-/(]+/g, (x, i) => (i && SMALL.test(x) ? x : x[0].toUpperCase() + x.slice(1))) : s);
+  // Outside Malaysia the homes and shop rows have the country's own names (evening retest 3.4): the cheapest homes by
+  // country, the others from the pack's housing tiers.
+  const LOCAL = { kampung: { uk: 'Shared houses', us: 'Mobile homes', cn: 'Village houses' }, shoplot: { uk: 'Shop units', us: 'Storefronts', cn: 'Shopfronts' } };
+  const TIER = { flat: 1, terrace: 2, condo: 3, bungalow: 4 };
+  LES.UI.KIND_NAMES = KIND_NAMES;
+  const kindText = b => caps(G(kindName(b.kind) || b.kind[0].toUpperCase() + b.kind.slice(1)));
+  LES.UI.placeName = b => (b.label ? caps((LES.placeNameIn && LES.placeNameIn(b.label, LES.I18n.lang())) || G(b.label)) : kindText(b)); // (the map's building tip, Dec 2026)
+  const kindName = kind => {
+    const c = LES.Countries.active, tiers = LES.C.TIERS && LES.C.TIERS.housing;
+    if (c && c !== 'my') {
+      if (LOCAL[kind] && LOCAL[kind][c]) return LOCAL[kind][c];
+      if (TIER[kind] && tiers && tiers[TIER[kind]]) return tiers[TIER[kind]].name;
+    }
+    return KIND_NAMES[kind];
   };
 
   // With no building selected: the town's key buildings, grouped, each one click away.
@@ -30,7 +55,7 @@
         const ids = tw.kinds[k] || [];
         ids.slice(0, 6).forEach((id, i) => {
           const b = tw.buildings[id], n = ids.length;
-          const nm = G(b.label || KIND_NAMES[b.kind] || (b.kind[0].toUpperCase() + b.kind.slice(1)));
+          const nm = UI.placeName(b);
           const staff = staffAt.get(id) || 0;
           rows.push(`<li class="clickable" data-bid="${id}" tabindex="0" role="button" title="${t('pl.select')}"><span>${esc(nm)}${n > 1 && !b.label ? ` <span class="muted">${i + 1}</span>` : ''}</span><span class="muted">${staff ? t('gv.staff', { count: staff }) : ''}</span></li>`);
         });
@@ -51,7 +76,7 @@
     if (r.z < r.fitZoom() * 1.5) r.z = r.fitZoom() * 2;
     const T = w.town.T;
     r.centerOn((b.x + b.w / 2) * T, (b.y + b.h / 2) * T, 1);
-    if (UI.tab !== 'place') UI.setTab('place'); else UI.update(true);
+    if (UI.tab !== 'place') UI.setTab('place'); else { if (UI.panel) UI.panel(true); UI.update(true); }
   };
 
   UI.renderPlace = function () {
@@ -59,12 +84,12 @@
     const id = app.renderer.selectedBuilding;
     const b = id >= 0 ? w.town.buildings[id] : null;
     if (!b) { el.innerHTML = UI.keyPlacesHtml(w); return; }
-    const title = G(b.label || KIND_NAMES[b.kind] || b.kind);
+    const title = UI.placeName(b), kind = kindText(b);
     const tm = app.dayFrac * 1440, slot = tm < LES.SLOT_B ? 0 : 1;
     const here = w.living.filter(p => p.alive && p.plan && p.plan[slot] && p.plan[slot].loc === b.id && !(p.plan[slot].act === 'REST' && tm > LES.SLOT_END));
     const cards = [];
     cards.push(`<div class="tab-tools"><button class="ghost" data-ui="places" title="${t('pl.back.tip')}">← ${t('pl.back')}</button></div>`);
-    cards.push(`<div class="card"><h3>${esc(title)} <small class="muted">${esc(G(KIND_NAMES[b.kind] || b.kind[0].toUpperCase() + b.kind.slice(1)))}</small></h3>
+    cards.push(`<div class="card"><h3>${esc(title)}${kind === title ? '' : ` <small class="muted">${esc(kind)}</small>`}</h3>
       <p style="margin:0 0 6px">${esc(G(LES.KIND_INFO[b.kind] || ''))}</p>
       ${b.kind === 'bursa' ? `<button class="primary" data-act="bursa">${t('pl.openMarket')}</button>` : ''}</div>`);
 
@@ -134,7 +159,7 @@
     const rows = mk.stocks.map(s => {
       const r1 = n > 1 ? s.lastRet : 0, r1y = LES.Market.stockRet(s, 261);
       const net = s.townBuy - s.townSell;
-      return `<tr data-tk="${s.tk}" class="${UI.bursa.stock === s.tk ? 'sel' : ''}"><td><b style="color:${s.def.colour}">${s.tk}</b></td><td>${esc(G(s.def.name))}<div class="muted">${esc(G(s.def.sector))}</div></td>
+      return `<tr data-tk="${s.tk}" class="${UI.bursa.stock === s.tk ? 'sel' : ''}"><td><b class="tc" style="--c:${s.def.colour}">${s.tk}</b></td><td>${esc(G(s.def.name))}<div class="muted">${esc(G(s.def.sector))}</div></td>
         <td class="num">${U.fmtPrice(s.price)}</td><td class="num">${pct(r1)}</td><td class="num">${pct(r1y)}</td>
         <td class="num ${net < 0 ? 'neg' : 'pos'}">${net === 0 ? '–' : U.fmtMoney(net)}</td><td class="num">${holders(s.tk)}</td></tr>`;
     }).join('');

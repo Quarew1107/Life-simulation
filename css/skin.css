@@ -146,7 +146,11 @@ input[type=search], input[type=text], input[type=number], select { background: v
 /* ---------- The map's own controls ---------- */
 #map-tools { position: absolute; inset: 0; pointer-events: none; display: block; }
 #map-tools > * { pointer-events: auto; }
-.view-wrap { position: absolute; right: 12px; top: 12px; }
+.view-wrap { position: absolute; right: 12px; top: 12px; z-index: 3; }
+.turn-wrap { position: absolute; right: 12px; top: 66px; display: flex; flex-direction: column; gap: 6px; } /* turning the 2.5D view */
+#map-tools .turn-wrap .map-btn { padding: 0 9px; }
+#compass-arm { transform-origin: 12px 12px; transition: transform .25s; }
+@media (prefers-reduced-motion: reduce) { #compass-arm { transition: none; } }
 .zoom-wrap { position: absolute; right: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 6px; }
 #map-tools .map-btn { width: auto; height: 44px; min-width: 44px; padding: 0 12px; background: rgb(var(--overlay-rgb) / .92); display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; border-radius: 0; }
 #map-tools .map-btn:hover { border: 0; }
@@ -157,6 +161,7 @@ input[type=search], input[type=text], input[type=number], select { background: v
 #goal .row { font-size: 12px; flex-wrap: wrap; gap: 0 8px; }
 #goal .bar { height: 8px; border: 0; border-radius: 0; background: var(--ink); }
 #goal .bar i { background: var(--gold); }
+#goal .race-lead { margin-top: 4px; } #goal .race-rest { font-size: 11px; color: var(--muted); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #goal .plink { color: inherit; }
 /* News: one line at the bottom of the map (the newest), with "All news" beside it */
 #map-wrap { --news-w: min(600px, calc(100% - 96px)); }
 #toasts { left: 12px; top: auto; bottom: 12px; width: var(--news-w); max-width: none; gap: 0; }
@@ -185,23 +190,15 @@ input[type=search], input[type=text], input[type=number], select { background: v
 .set-steps li.done { background: var(--done-bg); }
 .set-page { display: none; } .set-page.on { display: block; }
 .set-page > h2.set-q { font: 700 24px var(--ui); margin: 4px 0 14px; }
-.how-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
-.how-card { text-align: left; background: var(--raised-2); color: var(--text); border: 0; clip-path: var(--cut); box-shadow: inset 0 -4px 0 var(--key-edge); padding: 20px; display: flex; flex-direction: column; gap: 10px; min-height: 160px; }
-.how-card .px-icon { width: 36px; height: 36px; color: var(--focus); }
-.how-card.play .px-icon { color: var(--gold-text); }
-.how-card b { font-size: 21px; }
-.how-card span.d { font-size: 15px; color: var(--muted); line-height: 1.5; }
-.how-card.on { background: var(--gold-bg); box-shadow: inset 0 0 0 3px var(--gold); }
-.how-card:hover { filter: brightness(1.1); }
-.modal-card.setup .play-card { clip-path: var(--cut); border: 0; border-radius: 0; background: var(--panel-2); box-shadow: none; margin: 14px 0 0; }
-.modal-card.setup .play-toggle { display: none; }
-.modal-card.setup .play-tag, .modal-card.setup .play-opts { margin-left: 0; }
+.modal-card.setup .play-opts { margin-left: 0; }
 .scn-card { border: 0 !important; border-radius: 0 !important; clip-path: var(--cut-s); box-shadow: inset 0 -4px 0 var(--key-edge) !important; background: var(--raised-2); }
 .scn-card.on { background: var(--gold-bg); box-shadow: inset 0 0 0 3px var(--gold) !important; }
 .scn-card b { font-size: 14px; } .scn-card small { font-size: 12px; }
 .scn-detail, .set-adv, .set-cast { border: 0 !important; border-radius: 0 !important; clip-path: var(--cut); background: var(--panel-2); }
 .set-nav { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
 .set-nav .r { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+/* Phones and portrait tablets: Back / Next / Start stay on screen at the bottom of the setup (evening retest 3.12) */
+@media (max-width: 760px), (max-width: 1100px) and (orientation: portrait) { .modal-card.setup .set-nav { position: sticky; bottom: -22px; z-index: 3; background: var(--panel); margin: 12px -24px -22px; padding: 8px 16px 12px; box-shadow: 0 -2px 0 var(--line); gap: 6px; } .modal-card.setup .set-nav .r { width: 100%; flex-wrap: nowrap; gap: 6px; } .modal-card.setup .set-nav button { flex: 1 1 0; min-width: 0; padding: 8px 6px; font-size: 13px; white-space: normal; line-height: 1.2; } .modal-card.setup .set-or { display: none; } }
 .set-lang { border-radius: 0; border: 0; clip-path: var(--cut-s); background: var(--raised); }
 .msg { border-radius: 0; clip-path: var(--cut-s); }
 
@@ -248,6 +245,7 @@ input[type=search], input[type=text], input[type=number], select { background: v
   #btn-step, #btn-report { display: none; }
   #btn-menu span { display: none; }
   #side { flex-direction: column; width: 100%; } /* (full width on portrait tablets too, not the 400 px side panel) */
+  .turn-wrap { top: auto; bottom: 172px; } body.sheet-min .turn-wrap { bottom: 264px; } /* (above the zoom buttons) */
   body.sheet-min #side { height: 92px; } body.sheet-min #side-main { display: none; } /* lowered: the grip and the section buttons only */
   body.sheet-min .zoom-wrap, body.sheet-min #minimap { bottom: 104px; } /* (the zoom buttons and minimap stay above the lowered sheet) */
   #tabs { order: 3; flex-direction: row; width: 100%; padding: 4px; gap: 4px; overflow-x: auto; }
@@ -265,11 +263,9 @@ html:is(:lang(zh-Hans), :lang(ja), :lang(ko)) #tabs button { font-size: 12px; }
 html:is(:lang(zh-Hans), :lang(ja), :lang(ko)) .card h3 { font-size: 13.5px; }
 html:lang(es) .spd-now b { font-size: 13px; }
 
-/* ---------- Follow-up fixes after the first screenshots ---------- */
-.modal-card.setup .play-card:not(.on), .modal-card.setup .play-tag { display: none; }
+/
 .modal-card.setup .lead { margin: 0 0 6px; }
 .modal-card.setup { width: min(980px, 100%); }
-.how-card b .play-new { vertical-align: middle; margin-left: 6px; }
 .set-steps li { cursor: pointer; }
 /* Play a Life adds a badge to the top bar: the app's name gives way so the badge, the economy and the weather fit. */
 #topbar:has(#play-badge:not(.hidden)) .brand .title { display: none; }
@@ -335,3 +331,97 @@ body:has(#modal:not(.hidden)) #tour, body:has(#report-overlay:not(.hidden)) #tou
 .cast-card > .modal-actions { position: sticky; bottom: -22px; z-index: 3; background: var(--panel); margin: 12px -24px -22px; padding: 12px 24px 16px; box-shadow: 0 -2px 0 var(--line); }
 .cast-card .field:has(#c-rel) { grid-column: 1 / -1; }
 @media (max-width: 760px) { .cast-card > .modal-actions { flex-wrap: wrap; gap: 6px; } .cast-card > .modal-actions .spacer { display: none; } .cast-card > .modal-actions button { flex: 1 1 40%; } }
+/* Year in review (js/ui/yearbook-ui.js): a card at the top middle of the map on New Year, and the same card in the archive */
+.year-card { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); z-index: 6; width: min(380px, calc(100% - 24px)); background: rgb(var(--overlay-rgb) / .95); clip-path: var(--cut-s); padding: 10px 14px 12px; font-size: 13px; }
+.year-card.in-modal { position: static; transform: none; width: auto; background: var(--panel-2); }
+.year-card .yr-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.year-card .yr-top .x { min-width: 28px; min-height: 28px; padding: 0; }
+.year-card .yr-head { margin: 6px 0 8px; font-weight: 600; line-height: 1.4; }
+.year-card .yr-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.year-card .yr-kpis div { background: var(--ink); padding: 6px 8px; display: flex; flex-direction: column; min-width: 0; }
+.year-card .yr-kpis span { font-size: 11px; color: var(--muted); }
+.year-card .yr-kpis b { font-size: 15px; }
+.year-card i { font-style: normal; font-size: 11px; }
+.year-card .up { color: var(--green, #6fcf97); } .year-card .down { color: var(--red, #ef6f6c); }
+.year-card .yr-who, .year-card .yr-mine { margin-top: 8px; line-height: 1.6; }
+.year-card .yr-brief { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+.year-card .yr-story { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--line); }
+.year-card .yr-line { display: flex; align-items: center; gap: 8px; font-size: 12px; margin-top: 4px; }
+.year-card .yr-spark { width: 90px; height: 20px; flex: none; }
+.year-card .plink { color: inherit; text-decoration: underline; cursor: pointer; }
+.year-card .yr-story ul { margin: 6px 0 0; } .year-card .yr-story li { display: block; margin-top: 3px; line-height: 1.45; } .year-card .yr-story li .muted { margin-right: 4px; }
+/* Town health strip (js/ui/health-ui.js): five chips, green / amber / red */
+.hl-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 6px; }
+.hl-chip { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; text-align: left; padding: 7px 9px !important; min-width: 0; white-space: normal; }
+.hl-chip .hl-k { font-size: 11px; color: var(--muted); font-weight: 400; }
+.hl-chip b { font-size: 14px; }
+.hl-chip .hl-n { font-size: 11px; font-weight: 400; color: var(--muted); }
+.hl-chip.good { background: rgba(63, 180, 107, .16) !important; } .hl-chip.good b, .stat.hl-good .v { color: #3fb46b; }
+.hl-chip.mid { background: rgba(217, 161, 43, .16) !important; } .hl-chip.mid b, .stat.hl-mid .v { color: #d9a12b; }
+.hl-chip.bad { background: rgba(224, 87, 79, .18) !important; } .hl-chip.bad b, .stat.hl-bad .v { color: #e0574f; }
+/* Tap targets at least 24 px tall (evening retest 3.14): name links get an invisible 4 px above and below, so the
+   layout does not move; the "?" help buttons are 24 px tall. */
+a.plink { display: inline-block; padding: 4px 0; margin: -4px 0; }
+.help-btn { min-height: 24px; min-width: 24px; }
+/* Phones and portrait tablets (evening retest 3.14): the race box stays on the map, short (title, leader and bar), left of
+   the View button; the newest news pop-up sits under it on up to two lines instead of one cut-off line. */
+@media (max-width: 760px), (max-width: 1100px) and (orientation: portrait) {
+  #goal { display: block; width: calc(100% - 130px); padding: 6px 10px; }
+  #goal .race-rest, #goal .goal-next, #goal .row > .muted, #goal small.muted { display: none; }
+  #goal .race-lead { margin-top: 2px; }
+  #map-hint { display: none; }
+  #toasts { top: 98px; }
+  .toast:not(.out):last-child { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; white-space: normal; overflow: hidden; padding: 8px 12px 0; max-height: calc(4.2em + 10px); } /* (no bottom padding: with it the clamped text showed half of a fourth line) */
+}
+/* The mini-map key (js/ui/minimap.js), shown above the mini-map while the pointer is on it */
+.minimap-key { position: absolute; z-index: 7; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 8px; padding: 6px 8px; background: rgb(var(--overlay-rgb) / .95); clip-path: var(--cut-s); font-size: 11px; pointer-events: none; min-width: 168px; }
+.minimap-key.hidden { display: none; }
+.minimap-key span { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.minimap-key i { width: 9px; height: 9px; flex: none; }
+/* Life goal + legacy (Dec 2026) */
+.life-legacy { margin-top: 8px; } .life-legacy .stars { color: var(--gold); letter-spacing: 1px; } .life-goal.nudge { box-shadow: inset 0 0 0 2px var(--gold); } .life-goal-ask { margin: 0 0 6px; font-weight: 600; }
+/* The map colours key (Dec 2026): under the View button while a colour mode is on */
+.ov-key { position: absolute; right: 12px; top: 60px; z-index: 5; display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; background: rgb(var(--overlay-rgb) / .92); clip-path: var(--cut-s); font-size: 11px; max-width: 220px; pointer-events: none; } .ov-key.hidden { display: none; } .ov-key b { font-size: 12px; margin-bottom: 2px; } .ov-key span { display: flex; align-items: center; gap: 6px; } .ov-key i { width: 10px; height: 10px; flex: none; border-radius: 50%; }
+/* Challenges and first steps (Dec 2026) */
+.ch-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; } .ch-card p { font-size: 13px; color: var(--muted); } .guide h3 { display: flex; justify-content: space-between; align-items: center; } .guide .x { min-width: 28px; min-height: 28px; padding: 0; } .guide li.done span { color: var(--muted); text-decoration: line-through; }
+.speed-pop .menu-item.minor { opacity: .75; } .speed-pop .menu-item.minor b { font-weight: 500; } /* (the speeds that are not one of the named paces) */
+/* News filters: all on wide screens; four and "More" on phones (Dec 2026). The sandbox heading in the person's More menu. */
+#feed-filter .more-f { display: none; }
+@media (max-width: 760px), (max-width: 1100px) and (orientation: portrait) { #feed-filter .more-f { display: inline-flex; } #feed-filter:not(.open) button:not(.core):not(.more-f):not(.on) { display: none; } }
+.p-more-menu .menu-head { font-size: 11px; color: var(--muted); padding: 6px 10px 2px; border-top: 1px solid var(--line); }
+
+/* Setup with pictures to click (Dec 2026): the town of your choices on the left, the pages on the right (js/render/setup-art.js) */
+.modal-card.setup { width: min(1060px, 100%); }
+.set-body { display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 20px; align-items: start; }
+.set-left { position: sticky; top: 0; } .set-left .msgs { margin: 10px 0 0; font-size: 12.5px; }
+.set-side { background: var(--panel-2); border: 2px solid var(--story, var(--line)); border-radius: 14px; padding: 8px; display: flex; flex-direction: column; gap: 8px; }
+.set-side canvas { display: block; border-radius: 9px; max-width: 100%; }
+.set-sum { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; padding: 0 4px 4px; font-size: 13px; color: var(--soft); } .set-sum > b { font-size: 18px; line-height: 1.2; color: var(--text); overflow-wrap: anywhere; }
+.set-chip { display: inline-flex; align-items: center; gap: 6px; background: var(--raised); border-radius: 999px; padding: 4px 11px 4px 8px; font-weight: 700; font-size: 12.5px; color: var(--text); }
+@media (min-width: 761px) { .set-main { min-height: 420px; } .modal-card.setup .set-nav { position: sticky; bottom: -22px; z-index: 3; background: var(--panel); margin: 14px -24px -22px; padding: 10px 24px 16px; border-top: 2px solid var(--line); border-radius: 0 0 12px 12px !important; } }
+.set-steps li i { font-style: normal; display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 5px; border-radius: 50%; background: var(--panel-2); color: var(--text); font-size: 12px; font-weight: 800; }
+.set-steps li { cursor: pointer; }
+.set-label { display: block; font-size: 14px; font-weight: 700; margin: 0 0 6px; color: var(--text); }
+.set-page > h2.set-q { font-size: 21px; margin: 2px 0 10px; }
+.set-picks { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.set-pick { flex: 0 1 132px; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 6px 8px; text-align: center; background: var(--raised-2); color: var(--text); border: 2px solid transparent; border-radius: 12px; cursor: pointer; font: 400 13px/1.25 var(--ui); }
+.set-pick b { font-size: 13.5px; } .set-pick small { font-size: 12px; color: var(--soft); } .set-pick canvas { display: block; max-width: 100%; }
+.set-pick:hover { background: var(--gold-bg2, var(--raised)); } .set-pick.on { background: var(--gold); color: var(--on-accent); border-color: var(--story, var(--gold-dk)); } .set-pick.on small { color: inherit; }
+.set-sign { color: inherit; line-height: 0; padding: 4px 0 2px; }
+.p-country .set-pick { flex-basis: 150px; } .p-size .set-pick { flex: 1 1 116px; } .p-stage .set-pick { flex: 1 1 78px; max-width: 104px; padding: 4px 3px 6px; } .p-stage .set-pick b { font-size: 12px; } .p-stage .set-sign svg { width: 58px; } .p-stage small { font-size: 11.5px; } .p-stage .set-sign { width: 50px; height: 58px; display: grid; place-items: center; overflow: hidden; }
+.p-wealthDist .set-pick, .p-economy .set-pick, .p-crime .set-pick { flex: 1 1 130px; max-width: 200px; }
+.set-pic-field { margin-bottom: 14px; } .set-pane .set-picks + .form-grid { margin-top: 12px; }
+.set-tabs { display: flex; gap: 6px; margin-bottom: 14px; border-bottom: 2px solid var(--story, var(--line)); }
+.set-tabs button { flex: 0 1 150px; min-height: 40px; padding: 6px 10px; border: 2px solid var(--story, var(--line)); border-bottom: 0; border-radius: 12px 12px 0 0; background: transparent; color: var(--text); font: 700 14px/1.2 var(--ui); cursor: pointer; } .set-tabs button.on { background: var(--gold); color: var(--on-accent); }
+.set-pane { display: none; } .set-pane.on { display: block; } .set-pane.set-adv { background: none; clip-path: none; padding: 0; }
+.set-fold { background: var(--panel-2); border: 1.5px solid var(--line); border-radius: 12px; margin-bottom: 8px; padding: 0 14px; } .set-fold summary { cursor: pointer; font-weight: 700; padding: 11px 0; } .set-fold .form-grid { padding-bottom: 14px; }
+.modal-card.setup .scn-grid { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); } .scn-card, .scn-card.mini { grid-column: auto; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: 78px; padding: 8px 6px; gap: 5px; } .scn-card.mini b { font-size: 14px; }
+[data-theme="storybook"] :is(.scn-card, .set-pick) { clip-path: none; border: 2px solid var(--line) !important; border-radius: 12px !important; box-shadow: none !important; } [data-theme="storybook"] :is(.scn-card, .set-pick).on { background: var(--gold); color: var(--on-accent); border-color: var(--story) !important; }
+[data-theme="storybook"] :is(.scn-detail, .set-cast) { clip-path: none; border: 1.5px solid var(--line) !important; border-radius: 12px !important; }
+[data-theme="storybook"] .set-lang { clip-path: none; background: none; } [data-theme="storybook"] .msg { border-radius: 10px; clip-path: none; }
+@media (max-width: 760px) {
+  .set-body { grid-template-columns: minmax(0, 1fr); gap: 12px; } .set-left { display: contents; } .set-left .msgs { order: 3; margin: 0; } .set-side { flex-direction: row; align-items: center; } .set-side canvas { width: 104px !important; height: 85px !important; flex: 0 0 auto; } .set-sum { gap: 2px; } .set-sum > b { font-size: 16px; } .set-sum .set-chip { padding: 1px 8px 1px 5px; font-size: 12px; }
+  .set-steps { flex-wrap: nowrap; } .set-steps li { flex: 1 1 0; padding: 7px 6px; font-size: 12.5px; text-align: center; } .set-tabs { gap: 3px; } .set-tabs button { flex: 1 1 0; min-width: 0; padding: 5px 3px; font-size: 12.5px; }
+  .set-pick, .p-country .set-pick, .p-size .set-pick { flex: 1 1 calc(33% - 8px); } .p-country .set-pick, .p-crime .set-pick { flex-basis: calc(50% - 8px); max-width: none; } .p-wealthDist .set-pick, .p-economy .set-pick { flex: 1 1 calc(33% - 8px); }
+  .modal-card.setup .scn-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .scn-card b { font-size: 12.5px; overflow-wrap: anywhere; } .p-stage .set-pick { flex: 0 0 calc(25% - 8px); }
+}

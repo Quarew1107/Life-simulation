@@ -41,12 +41,12 @@ More setup detail: `docs/NEW_LAPTOP.md`.
 | Folder | What it holds |
 |---|---|
 | `js/core/` | random numbers (`rng.js`), helpers (`util.js`), translations engine (`i18n.js`) |
-| `js/data/` | settings and defaults (`params.js`), the town map (`town.js`; the optional "Real town" street layout is in `town-real.js`), countries |
+| `js/data/` | settings and defaults (`params.js`), the town map (new games use the hand-designed maps; `town.js` and `town-real.js` still make the older street layouts, for old saves and the stored fingerprints), countries. Hand-designed maps are in `maps/`; the four big ones are written by `tools/draw-maps.py` from the plans in `tools/map-plans.py` |
 | `js/sim/` | the engine: `world.js` (the daily and monthly loop), `person.js`, `labour.js`, `finance.js`, `ledger.js`, `government.js`, `crime.js`, `sport*.js`, `talent*.js` ... |
 | `js/sim/player*.js` | **Play a Life**: `player.js` (start, person, succession), `player-flow.js` (the clock, important vs everyday decisions, auto-decide), `player-moments*.js` and `player-catalog.js` (the 320 moments), one file per area (adult, teen, couple, home, sport, talent, move, pressure ...) |
-| `js/render/` | the map, buildings, people, rooms, portraits (canvas) |
+| `js/render/` | everything that is drawn (canvas, all by code, no picture files): `iso.js` (the 2.5D view: camera, layers, turning the map) on top of `renderer.js` (where people are during the day, clicks, zoom); `iso-*.js` the buildings, people, rooms, weather and signs; `room.js` / `public-room.js` who is where inside (furniture sizes: `js/data/room-pieces.js`); `ink-portrait.js` the faces; `region-view.js` the map of several towns |
 | `js/ui/` | panels; `shell.js` is the frame (Menu, View, tour), `panels.js` the five side-panel sections and their sub-tabs, `player-ui.js` the Play a Life hub, `life-planner.js` and `life-story.js` the other two views |
-| `css/` | `style.css` (the original styles) and `skin.css` (the Dec 2026 "Pixel town at dusk" look, loaded after it and overriding it), `themes.css` (the colour tokens of the five themes; use tokens, never raw colours, for interface colours; `tools/contrast-check.py` checks them) |
+| `css/` | three looks: Heritage house (default), Evening, High contrast. `style.css` (layout), `skin.css` (panels and menus), `themes.css` (base colours; High contrast), `storybook.css` (Heritage house colours), then one file per screen: `heritage.css` and `evening.css` (setup), `town.css`, `life.css`, `character.css`. Use the colour tokens, never raw colours; `tools/contrast-check.py` checks them |
 | `js/i18n/` | texts: `<lang>.js` (UI), `<lang>-moments.js`, `<lang>-sentences.js` (engine sentences translated at display time) |
 | `js/tests/tests.js` | all the tests, in groups |
 | `tools/` | test runner (`edge.py`), screenshots at any window size (`shot.py`), translation checks (`i18n-check.py`), website build (`build-site.py`), art and music import |

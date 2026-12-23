@@ -4,13 +4,13 @@
   const U = LES.U;
   // Chart chrome follows the colour theme (Dec 2026): the axis, grid, label and bar-track colours come from the page's
   // CSS tokens (--chart-axis, --chart-grid, --chart-text, --well); data colours keep their meaning in every theme.
-  const css = (name, dflt) => { try { const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim(); return v || dflt; } catch (e) { return dflt; } };
+  const css = (name, dflt, el) => { try { const v = getComputedStyle(el || document.documentElement).getPropertyValue(name).trim(); return v || dflt; } catch (e) { return dflt; } };
   let AXIS = '#8c9aab', GRID = 'rgba(140,154,171,0.14)', LABEL = '#cbd5df', TRACK = '#121920';
   const FONT = '11px Inter, system-ui, sans-serif';
-  const themeColours = () => { AXIS = css('--chart-axis', '#8c9aab'); GRID = css('--chart-grid', 'rgba(140,154,171,0.14)'); LABEL = css('--chart-text', '#cbd5df'); TRACK = css('--well', '#121920'); };
+  const themeColours = el => { AXIS = css('--chart-axis', '#8c9aab', el); GRID = css('--chart-grid', 'rgba(140,154,171,0.14)', el); LABEL = css('--chart-text', '#cbd5df', el); TRACK = css('--well', '#121920', el); }; // (of the canvas itself: the town's panel and My life can have different colours)
 
   function setup(canvas) {
-    themeColours();
+    themeColours(canvas);
     const dpr = window.devicePixelRatio || 1;
     const w = canvas.clientWidth || 300, h = canvas.clientHeight || 150;
     if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {

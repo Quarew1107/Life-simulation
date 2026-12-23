@@ -6,8 +6,6 @@ Usage:  python tools/build-site.py [--no-music]      (from the project folder)
 What goes into dist/ (only what a player needs, all of it tracked in git):
 - index.html and every script and stylesheet it lists, the other languages (js/i18n/, loaded when a player switches),
   the fonts (assets/fonts/), the sounds (Sound effects/) and LICENSE.
-- The art packs (assets/art/art-*.js) keep their frames, but their picture moves out into a real .png file next to
-  them (the text copy inside the script is a third bigger and is not cached separately).
 - The music (.mp3) is re-encoded at 128 kbit/s (ffmpeg); the short .wav sounds are copied as they are.
 - Every script and stylesheet gets a version tag (?v=<git commit>), also the language files the game loads later,
   so returning players get the new files instead of old cached copies.
@@ -17,7 +15,7 @@ docs, tests, tools, git files), if a copied file is not tracked in git, or if a 
 It ends with a size report: what a first visit downloads (compressed, as a web server sends it) and the largest files.
 dist/ is not committed (see .gitignore); docs/WEBSITE.md explains how to publish it.
 """
-import base64, gzip, os, re, shutil, subprocess, sys
+import gzip, os, re, shutil, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIST = os.path.join(ROOT, 'dist')
@@ -59,16 +57,6 @@ out = []
 for f in files:
     src, dst = os.path.join(ROOT, f), os.path.join(DIST, f)
     os.makedirs(os.path.dirname(dst), exist_ok=True)
-    if f.startswith('assets/art/art-') and f.endswith('.js'):
-        s = open(src, encoding='utf-8').read()
-        m = re.search(r"src: 'data:image/png;base64,([A-Za-z0-9+/=]+)'", s)
-        if not m: stop(f'{f}: no picture found')
-        png = f[:-3] + '.png'
-        open(os.path.join(DIST, png), 'wb').write(base64.b64decode(m.group(1)))
-        s = s[:m.start()] + f"src: '{png}?v={version}'" + s[m.end():]
-        open(dst, 'w', encoding='utf-8', newline='').write(s)
-        out += [f, png]
-        continue
     if MUSIC and f.endswith('.mp3'):
         r = subprocess.run([ffmpeg, '-v', 'error', '-y', '-i', src, '-codec:a', 'libmp3lame', '-b:a', '128k', '-map_metadata', '-1', dst], capture_output=True, text=True)
         if r.returncode or not os.path.exists(dst): stop(f'ffmpeg failed on {f}: {r.stderr[:300]}')
@@ -110,7 +98,7 @@ for f in written:
 # 5. Size report.
 size = lambda f: os.path.getsize(os.path.join(DIST, f))
 gz = lambda f: len(gzip.compress(open(os.path.join(DIST, f), 'rb').read(), 9)) if f.endswith(('.js', '.html', '.css', '.txt')) else size(f)
-first = ['index.html'] + [f for f in out if f in re.findall(r'(?:src|href)="([^"?]+)', s)] + [f for f in out if f.startswith('assets/art/') and f.endswith('.png')] + [f for f in out if f.startswith('assets/fonts/') and f.endswith('.woff2') and 'latin-ext' not in f]  # (browsers fetch latin-ext only for letters that need it)
+first = ['index.html'] + [f for f in out if f in re.findall(r'(?:src|href)="([^"?]+)', s)] + [f for f in out if f.startswith('assets/fonts/') and f.endswith('.woff2') and 'latin-ext' not in f]  # (browsers fetch latin-ext only for letters that need it)
 first = list(dict.fromkeys(first))
 mb = lambda n: f'{n / 1e6:.1f} MB'
 src_sound = sum(os.path.getsize(os.path.join(ROOT, f)) for f in files if f.startswith('Sound effects/'))

@@ -14,6 +14,9 @@
 
   UI.init = function (app) {
     UI.app = app;
+    if (LES.YearbookUI) LES.YearbookUI.wire(app); // News -> Years, View -> Year in review
+    { const pc = $('btn-postcard'); if (pc) pc.addEventListener('click', () => { if (LES.Postcard) LES.Postcard.save(app); }); } // View -> Save a postcard
+    { const b = $('btn-storycam'); if (b) { b.classList.toggle('on', UI.storyOn()); b.addEventListener('click', () => { const on = !UI.storyOn(); try { localStorage.setItem('les-storycam', on ? '1' : '0'); } catch (e) { /* private window */ } b.classList.toggle('on', on); if (!on) UI.director.story.length = 0; }); } } // View -> Story moments
     // The side panel's sections (Dec 2026 redesign): a click opens the section on the page last seen there.
     document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => { const sec = b.dataset.sec; UI.setTab(sec && UI.secLast[sec] ? UI.secLast[sec] : b.dataset.tab); }));
     $('subtabs').addEventListener('click', e => { const b = e.target.closest('[data-sub]'); if (b) UI.setTab(b.dataset.sub); });
@@ -27,12 +30,15 @@
       $('lb-mode').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
       UI.renderLeaders(true);
     });
-    UI.feedFilterHtml = () => { $('feed-filter').innerHTML = FEED_FILTERS.map(([k]) => `<button data-f="${k}" class="${k === UI.feedFilter ? 'on' : ''}">${esc(T(`pn.feed.${k}`))}</button>`).join(''); };
+    // On phones only four filters show (All, Cast, Wealth, Family) and a "More" button opens the rest (Dec 2026, "Remove 7").
+    const CORE_F = ['all', 'cast', 'wealth', 'family'];
+    UI.feedFilterHtml = () => { $('feed-filter').innerHTML = FEED_FILTERS.map(([k]) => `<button data-f="${k}" class="${k === UI.feedFilter ? 'on' : ''}${CORE_F.includes(k) ? ' core' : ''}">${esc(T(`pn.feed.${k}`))}</button>`).join('') + `<button class="more-f" data-more="1">${esc(T('pn.feed.more'))}</button>`; };
     UI.feedFilterHtml();
     window.addEventListener('les-lang', () => UI.feedFilterHtml());
     $('btn-news').addEventListener('click', () => LES.NewsUI.open(app));
     $('feed-filter').addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.more) { $('feed-filter').classList.toggle('open'); return; }
       UI.feedFilter = b.dataset.f;
       $('feed-filter').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
       UI.renderFeed(true);
@@ -143,9 +149,21 @@
     if (!app || !app.world) return;
     const due = (k, ms) => { if (force || !UI.last[k] || now - UI.last[k] > ms) { UI.last[k] = now; return true; } return false; };
     if (due('top', 200)) UI.renderTop();
+    if (due('records', 500) && LES.RecordsUI) LES.RecordsUI.check(app); // a new town record: celebrate it
+    if (due('yearbook', 500) && LES.YearbookUI) LES.YearbookUI.check(app); // New Year: the year in review
+    if (due('health', 2000) && LES.Health) LES.Health.check(app); // a town-health chip that turns worse
+    if (due('challenge', 1000) && LES.Challenges) LES.Challenges.check(app); // a challenge won or lost
+    if (due('guide', 1000)) { // first steps: following someone, the People section, a festival seen
+      if (app.renderer && app.renderer.follow && app.selected >= 0) UI.guideDone('follow');
+      if (UI.tab === 'leaders') UI.guideDone('people');
+      if (LES.Ambience && LES.Ambience.festival && app.world.lastDay > 0 && LES.Ambience.festival(app.world.lastDay)) UI.guideDone('festival');
+    }
+    if (UI.watchLife && due('lifeWatch', 300)) UI.watchLife();
+    if (due('toasts', 300)) UI.checkToasts();
+    if (UI.bursaOpen && due('bursa', 1500)) UI.renderBursa();
+    if (UI.panelHidden && UI.panelHidden() && !force) return; // (the info panel is closed: nothing in it needs redrawing)
     const fastRun = !app.paused;
     if (UI.tab === 'life' && due('life', fastRun ? 500 : 200)) UI.renderLife();
-    if (due('lifeWatch', 300)) UI.watchLife();
     if (UI.tab === 'person' && due('person', fastRun ? 400 : 150)) UI.renderPerson();
     if (UI.tab === 'leaders' && due('leaders', 600)) UI.renderLeaders();
     if (UI.tab === 'feed' && due('feed', 500)) UI.renderFeed();
@@ -154,8 +172,6 @@
     if (UI.tab === 'crime' && due('crime', 1500)) UI.renderCrime();
     if (UI.tab === 'gov' && due('gov', 1500)) UI.renderGov();
     if (UI.tab === 'place' && due('place', 700)) UI.renderPlace();
-    if (UI.bursaOpen && due('bursa', 1500)) UI.renderBursa();
-    if (due('toasts', 300)) UI.checkToasts();
   };
 
   // ---------------- Top bar ----------------
@@ -187,14 +203,14 @@
     }
     const scn = LES.Scenarios.current(w), sb = $('scn-badge');
     sb.classList.toggle('hidden', !scn);
-    if (scn && sb.dataset.id !== scn.id + LES.I18n.lang()) { sb.dataset.id = scn.id + LES.I18n.lang(); sb.innerHTML = `${LES.icon(scn.icon, 14)} ${U.esc(G(scn.name))}`; sb.title = T('pn.scenario', { name: G(scn.name), short: G(scn.short) }); }
+    if (scn && sb.dataset.id !== scn.id + LES.I18n.lang()) { sb.dataset.id = scn.id + LES.I18n.lang(); sb.innerHTML = `${LES.lineIcon ? LES.lineIcon(scn.icon, 18, 1.7) : ''} ${U.esc(G(scn.name))}`; sb.title = T('pn.scenario', { name: G(scn.name), short: G(scn.short) }); }
     const r = C.REGIMES[w.regime];
     const badge = $('regime');
     badge.textContent = T('pn.economy', { name: G(r.name) });
-    badge.style.color = r.color;
+    badge.style.setProperty('--c', r.color); badge.classList.add('tc');
     const day0 = Math.max(0, w.lastDay), fest = LES.Ambience.festival(day0), wx = LES.Ambience.weather(day0);
     const so = LES.Seasons ? LES.Seasons.schoolOff(w, day0) : null, sch = so === 'holiday' ? T('pn.schoolHol') : so === 'snow' ? T('pn.snowClosed') : ''; // (rules revision 16)
-    $('mood').innerHTML = `${{ rain: '🌧️', haze: '🌫️', clear: '☀️', snow: '❄️', heat: '🥵' }[wx.id] || '☀️'} ${esc(G(wx.name))}${fest ? ` · 🎉 <b>${esc(G(fest.name))}</b>` : ''}${sch ? ` · 🎒 ${esc(sch)}` : ''}`;
+    $('mood').innerHTML = `${{ rain: '🌧️', haze: '🌫️', clear: '☀️', snow: '❄️', heat: '🥵', storm: '⛈️' }[wx.storm ? 'storm' : wx.id] || '☀️'} ${esc(G(wx.name))}${fest ? ` · 🎉 <b>${esc(G(fest.name))}</b>` : ''}${sch ? ` · 🎒 ${esc(sch)}` : ''}`;
     $('mood').title = `${G(wx.name)}${fest ? ` · ${G(fest.name)}` : ''}${sch ? ` · ${sch}` : ''}`; // full text if the fixed-width box truncates it
     const h = w.history[w.history.length - 1];
     const adults = w.counts.adults;
@@ -217,12 +233,18 @@
       goalEl.className = 'goal won';
       goalEl.innerHTML = `<div class="row"><span>🏆 ${T('pn.goalWon', { name: `<a class="plink" data-pid="${win.id}">${esc(P.name(win))}</a>` })}</span><span class="muted">${esc(T('pn.yearAge', { year: U.dayToDate(w.winner.day).year, age: w.winner.age }))}</span></div><div class="bar"><i style="width:100%"></i></div>`;
     } else {
-      const gw = rich ? P.goalWorth(w, rich) : 0, nx = UI.nextMilestone(w, gw);
-      goalEl.className = 'goal';
-      goalEl.innerHTML = `<div class="row"><span>${esc(T(w.cfg.goalMode === 'real' ? 'pn.goalReal' : 'pn.goal', { amt: U.fmtMoney(w.goal) }))}</span><span class="muted">${rich ? `${esc(rich.first)} ${U.fmtMoney(gw)} · ${UI.goalShare(w, gw)}` : ''}</span></div><div class="bar" title="${esc(T('pn.goal.tip', { amt: U.fmtMoney(nx.th), pct: Math.round(nx.frac * 100), share: UI.goalShare(w, gw) }))}"><i style="width:${(nx.frac * 100).toFixed(1)}%"></i></div><div class="goal-next">${esc(T('pn.goal.next', { pct: Math.round(nx.frac * 100), amt: U.fmtMoney(nx.th) }))}</div>`; // (the bar is the way to the next milestone, not to the goal: said on it, overnight report)
+      // The race box (milestone race, Dec 2026): the next money record nobody holds yet, the three closest, and the legend.
+      const R = LES.Records, race = R.race(w), cnt = R.count(w), top = race.top, ld = top[0], yr = U.dayToDate(Math.max(0, w.day)).year;
+      const who = x => `<a class="plink" data-pid="${x.p.id}">${esc(P.name(x.p))}</a>`;
+      goalEl.className = 'goal race';
+      goalEl.innerHTML = `<div class="row"><span>🏁 ${esc(T(race.legend ? 'pn.race.legendTitle' : 'pn.race.title', { amt: U.fmtMoney(race.th) }))}${w.cfg.goalMode === 'real' ? ` <small class="muted">${esc(T('pn.st.y1'))}</small>` : ''}</span><span class="muted">${esc(T('pn.race.year', { year: yr }))}</span></div>`
+        + (ld ? `<div class="row race-lead"><span>1 ${who(ld)} <span class="muted">${Math.floor(P.age(w, ld.p))}</span></span><span>${U.fmtMoney(ld.gw)} · ${Math.round(ld.frac * 100)}%</span></div><div class="bar" title="${esc(T('pn.race.tip', { pct: Math.round(ld.frac * 100), amt: U.fmtMoney(race.th) }))}"><i style="width:${(ld.frac * 100).toFixed(1)}%"></i></div>` : '')
+        + (top.length > 1 ? `<div class="race-rest">${top.slice(1).map((x, k) => `${k + 2} ${who(x)} ${U.fmtMoney(x.gw)}`).join(' · ')}</div>` : '')
+        + ((t) => (t ? `<div class="race-rest">${esc(t)}</div>` : ''))(LES.Challenges && LES.Challenges.of(w) ? LES.Challenges.line(w) : ((sc) => (sc && sc.status ? `${LES.icon ? '' : ''}${G(sc.name)}: ${String(sc.status(w)).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim()}` : ''))(LES.Scenarios && LES.Scenarios.current ? LES.Scenarios.current(w) : null)) // (a challenge's progress, else the scenario's own line: evening retest Add 7, Add 14)
+        + `<div class="goal-next">🏆 ${esc(T('pn.race.legend', { amt: U.fmtMoney(w.goal), taken: cnt.taken, of: cnt.of }))}</div>`; // (the full list: Town -> Town records)
     }
     { const h = $('map-hint'); if (h && goalEl.offsetParent === h.offsetParent) h.style.top = `${goalEl.offsetTop + goalEl.offsetHeight + 6}px`; } // (the hint sits just under the goal box, however tall its caption is)
-    goalEl.onclick = e => { const l = e.target.closest('[data-pid]'); if (l) app.select(Number(l.dataset.pid), true); else if (rich) app.select(rich.id, true); };
+    goalEl.onclick = e => { const l = e.target.closest('[data-pid]'); if (l) app.select(Number(l.dataset.pid), true); else if (e.target.closest('.goal-next') && UI.setTab) UI.setTab('stats'); else if (rich) app.select(rich.id, true); }; // (the legend line opens the Town records)
   };
 
   // ---------------- Person ----------------
@@ -432,14 +454,7 @@
 
     // Canvases
     const portrait = $('portrait');
-    if (portrait && !(LES.Portrait && LES.Portrait.draw(portrait, w, p))) {
-      const g = portrait.getContext('2d');
-      g.imageSmoothingEnabled = false;
-      const group = age < 3 ? 'baby' : !p.adult ? 'child' : age >= 65 ? 'elder' : 'adult';
-      const spr = LES.Sprites.person(LES.Sprites.lookOf(p, P.age(w, p)), group, 0);
-      const k = Math.floor(Math.min(60 / spr.width, 80 / spr.height));
-      g.drawImage(spr, Math.round((64 - spr.width * k) / 2), Math.round((88 - spr.height * k) / 2), spr.width * k, spr.height * k);
-    }
+    if (portrait) LES.Portrait.draw(portrait, w, p);
     const cn = $('chart-nw');
     if (cn) {
       const data = p.nwHist.map(([d, v]) => [d / 365, Math.max(0, v)]);
@@ -459,6 +474,16 @@
       <p class="muted" style="margin:0">${T('pn.help2Html')}</p>`;
   };
 
+  // First steps (Dec 2026, evening retest "Add 17"): four small goals, ticked as you do them, until all four are done or
+  // the card is closed (remembered in this browser). Display only.
+  UI.GUIDE = ['follow', 'people', 'report', 'festival'];
+  UI.guide = () => { try { return JSON.parse(localStorage.getItem('les-guide') || '{}'); } catch (e) { return {}; } };
+  UI.guideDone = k => { const g = UI.guide(); if (g[k]) return; g[k] = 1; try { localStorage.setItem('les-guide', JSON.stringify(g)); } catch (e) { /* private window */ } };
+  UI.guideHtml = function () {
+    const g = UI.guide();
+    if (g.closed || UI.GUIDE.every(k => g[k])) return '';
+    return `<div class="card guide"><h3>🧭 ${esc(T('guide.title'))} <button class="x" type="button" data-guideclose="1" aria-label="${esc(T('yr.close'))}" title="${esc(T('yr.close'))}">×</button></h3><ul class="list-plain">${UI.GUIDE.map(k => `<li class="${g[k] ? 'done' : ''}"><span>${g[k] ? '✅' : '⬜'} ${esc(T(`guide.${k}`))}</span></li>`).join('')}</ul></div>`;
+  };
   UI.welcomeHtml = function () {
     const app = UI.app, w = app.world;
     const adults = w.living.filter(p => p.alive && p.adult && !p.away);
@@ -469,10 +494,10 @@
       ${ent.length ? `<div class="card"><h3>${esc(T('pn.wouldBe'))}</h3><ul class="list-plain">${pick(ent)}</ul></div>` : ''}`;
     if (w.lastDay < 1) { // before the first day: the welcome
       const rich = adults.slice().sort((a, b) => b.nw - a.nw).slice(0, 3);
-      return `<div class="card"><h3>${esc(T('pn.welcome', { town: LES.townName(w) }))}</h3>${UI.helpHtml(w)}</div>
+      return `${UI.guideHtml()}<div class="card"><h3>${esc(T('pn.welcome', { town: LES.townName(w) }))}</h3>${UI.helpHtml(w)}</div>
         <div class="card"><h3>${esc(T('pn.richestNow'))}</h3><ul class="list-plain">${pick(rich)}</ul></div>${extra}`;
     }
-    return UI.glanceHtml(w) + extra;
+    return UI.guideHtml() + UI.glanceHtml(w) + extra;
   };
 
   // "Town at a glance": shown on the Person tab once time has moved on and nobody is selected.
@@ -515,19 +540,21 @@
     const S = LES.Spectator, mk = S ? S.mark(p.id) : null;
     const btn = (act, icon, label, tip, on) => `<button class="tb ${on ? 'on' : ''}" data-act="${act}" title="${esc(tip)}" aria-label="${esc(label)}"${on !== undefined ? ` aria-pressed="${on ? 'true' : 'false'}"` : ''}><span aria-hidden="true">${icon}</span></button>`;
     const main = [];
-    if (p.alive) main.push(btn('follow', '🎥', T(app.renderer.follow ? 'pn.tb.unfollow' : 'pn.tb.follow'), T(app.renderer.follow ? 'pn.tb.unfollow.tip' : 'pn.tb.follow.tip'), !!app.renderer.follow));
+    if (p.alive) main.push(btn('follow', LES.lineIcon('target', 20, 1.7), T(app.renderer.follow ? 'pn.tb.unfollow' : 'pn.tb.follow'), T(app.renderer.follow ? 'pn.tb.unfollow.tip' : 'pn.tb.follow.tip'), !!app.renderer.follow));
     const pinned = app.pinned === p.id;
-    main.push(btn(pinned ? 'unpin' : 'pin', '⚖️', T(pinned ? 'pn.tb.unpin' : 'pn.tb.pin'), T(pinned ? 'pn.tb.unpin.tip' : 'pn.tb.pin.tip'), pinned));
+    main.push(btn(pinned ? 'unpin' : 'pin', LES.lineIcon('compare', 20, 1.7), T(pinned ? 'pn.tb.unpin' : 'pn.tb.pin'), T(pinned ? 'pn.tb.unpin.tip' : 'pn.tb.pin.tip'), pinned));
     if (S) {
-      main.push(btn('spotlight', '🔦', T('pn.tb.spot'), T('pn.tb.spot.tip'), S.spotlight === p.id));
-      main.push(btn('bookmark', '🔖', T('pn.tb.mark'), T('pn.tb.mark.tip'), !!(mk && !mk.family)));
+      main.push(btn('spotlight', LES.lineIcon('torch', 20, 1.7), T('pn.tb.spot'), T('pn.tb.spot.tip'), S.spotlight === p.id));
+      main.push(btn('bookmark', LES.lineIcon('bookmark', 20, 1.7), T('pn.tb.mark'), T('pn.tb.mark.tip'), !!(mk && !mk.family)));
     }
     const more = [];
     if (S) {
       more.push(`<button role="menuitemcheckbox" aria-checked="${mk && mk.family ? 'true' : 'false'}" class="${mk && mk.family ? 'on' : ''}" data-act="bookmarkFamily" title="${esc(T('pn.tb.markFam.tip'))}">👪 ${esc(T('pn.tb.markFam'))}${mk && mk.family ? ' ✓' : ''}</button>`);
       if (p.alive) more.push(`<button role="menuitem" data-act="celebrate" title="${esc(T('pn.tb.party.tip'))}">🎉 ${esc(T('pn.tb.party'))}</button>`);
     }
+    if (p.alive && LES.God) more.push(`<div class="menu-head" role="presentation">${esc(T('sb.head'))}</div>`); // (one place for the actions that change the town, Dec 2026 "Remove 5")
     if (p.alive && LES.God) more.push(`<button role="menuitem" data-act="fate" title="${esc(T('pn.tb.fate.tip'))}">⚠️ ${esc(T('pn.tb.fate'))}</button>`);
+    if (p.alive && LES.God && LES.God.KINDS) for (const [k, ic] of [['WINDFALL', '💸'], ['RUIN', '📉'], ['CURE', '💊'], ['AFFLICT', '🤒'], ['SPARK', '✨']]) more.push(`<button role="menuitem" data-act="god" data-kind="${k}" title="${esc(T(`god.${k}.tip`))}">${ic} ${esc(T(`god.${k}`))}</button>`); // more sandbox actions (Dec 2026)
     const moreHtml = more.length ? `<div class="p-more">
         <button class="tb more ${UI.moreOpen ? 'on' : ''}" data-ui="more" aria-haspopup="menu" aria-expanded="${UI.moreOpen ? 'true' : 'false'}" title="${esc(T('pn.tb.more.tip'))}">${esc(T('pn.tb.more'))} ▾</button>
         ${UI.moreOpen ? `<div class="p-more-menu" role="menu">${more.join('')}</div>` : ''}</div>` : '';
@@ -581,8 +608,9 @@
     grip.setAttribute('aria-label', T('pn.grip'));
     grip.tabIndex = 0;
     grip.title = T('pn.grip.tip');
-    side.prepend(grip);
+    $('side-main').prepend(grip); // (the panel's left edge)
     window.addEventListener('les-lang', () => { grip.setAttribute('aria-label', T('pn.grip')); grip.title = T('pn.grip.tip'); }); // PL-17
+    const wide = () => $('side-main').getBoundingClientRect().width / (document.documentElement.dataset.size === 'large' ? 1.14 : 1); // (large text zooms the panel)
     const maxW = () => Math.max(SIDE_MIN, Math.min(900, window.innerWidth * 0.6));
     let raf = 0;
     const apply = (px, save) => {
@@ -594,18 +622,18 @@
     try { const v = Number(localStorage.getItem(SIDE_KEY)); if (v >= SIDE_MIN) apply(v, false); } catch (e) { /* storage blocked */ }
     let drag = null;
     grip.addEventListener('pointerdown', e => {
-      drag = { x: e.clientX, w: side.getBoundingClientRect().width };
+      drag = { x: e.clientX, w: wide() };
       grip.setPointerCapture(e.pointerId); grip.classList.add('dragging'); e.preventDefault();
     });
     grip.addEventListener('pointermove', e => { if (drag) apply(drag.w + (drag.x - e.clientX), false); });
-    const end = () => { if (!drag) return; drag = null; grip.classList.remove('dragging'); apply(side.getBoundingClientRect().width, true); };
+    const end = () => { if (!drag) return; drag = null; grip.classList.remove('dragging'); apply(wide(), true); };
     grip.addEventListener('pointerup', end); grip.addEventListener('pointercancel', end);
     grip.addEventListener('dblclick', () => apply(null, true));
     grip.addEventListener('keydown', e => {
       const d = e.key === 'ArrowLeft' ? 24 : e.key === 'ArrowRight' ? -24 : 0;
       if (!d) return;
       e.preventDefault(); e.stopPropagation();
-      apply(side.getBoundingClientRect().width + d, true);
+      apply(wide() + d, true);
     });
   };
 
@@ -701,8 +729,10 @@
     const series = (k, label, color) => ({ label: T(label), color, data: h.map(r => [r.day / 365, r[k]]) });
     const race = w.living.filter(p => p.alive && p.adult).sort((a, b) => P.goalWorth(w, b) - P.goalWorth(w, a)).slice(0, 5);
     const scn = LES.Scenarios.current(w);
-    el.innerHTML = `${UI.app.region ? '' : `<div class="tab-tools"><button class="ghost" data-act="compare">${LES.icon('compare', 16)} ${esc(T('end.compare', { label: G(LES.Compare.label(w.cfg)) }))}</button></div>`}${UI.regionCard(w)}
-      ${scn ? `<div class="card"><h3><span>${LES.icon(scn.icon, 14)} ${esc(T('pn.st.scenario', { name: G(scn.name) }))}</span></h3><div class="note">${U.esc(G(scn.short))}</div><div class="scn-status">${scn.status(w)}</div><canvas class="chart" id="st-scn"></canvas></div>` : ''}
+    el.innerHTML = `${UI.regionCard(w)}
+      ${scn ? `<div class="card"><h3><span>${LES.lineIcon ? LES.lineIcon(scn.icon, 18, 1.7) : ''} ${esc(T('pn.st.scenario', { name: G(scn.name) }))}</span></h3><div class="note">${U.esc(G(scn.short))}</div><div class="scn-status">${scn.status(w)}</div><canvas class="chart" id="st-scn"></canvas></div>` : ''}
+      ${UI.recordsHtml ? UI.recordsHtml(w) : ''}
+      ${UI.healthHtml ? UI.healthHtml(w) : ''}
       <div class="stat-grid">
         <div class="stat"><div class="v">${last.pop}</div><div class="l">${esc(T('pn.st.alive', { kids: last.children }))}</div></div>
         <div class="stat"><div class="v">${U.fmtMoney(last.median)}</div><div class="l">${esc(T('pn.st.median'))}</div></div>
@@ -761,7 +791,10 @@
   // viewer can actually follow the person, then the user's speed comes back and the town
   // runs at full speed for a while before the next shot.
   const DIRECTOR_SHOT_MS = 9000, DIRECTOR_GAP_MS = 6000, SLOWMO_SPEED = 2, FAST_FROM = 3;
-  UI.director = { on: false, queue: [], until: 0, resumeSpeed: null, nextShot: 0 };
+  UI.director = { on: false, queue: [], story: [], until: 0, resumeSpeed: null, nextShot: 0 };
+  // Story shots (Dec 2026): with the director off, the big moments still get a shot (a town record, your cast's wedding
+  // or death). View -> "Story moments" switches them off (remembered).
+  UI.storyOn = () => { try { return localStorage.getItem('les-storycam') !== '0'; } catch (e) { return true; } };
   UI.directorTick = function (now) {
     const d = UI.director, app = UI.app, w = app.world;
     if (now >= d.until && d.resumeSpeed !== null) {
@@ -771,10 +804,12 @@
       d.nextShot = now + DIRECTOR_GAP_MS;
     }
     if (app.view === 'region') return; // the director films a town, not the region map
-    if (!d.on || now < d.until || now < d.nextShot || !d.queue.length) { if (now >= d.until) $('caption').classList.add('hidden'); return; }
-    d.queue.sort((a, b) => b.imp - a.imp || b.seq - a.seq);
-    const e = d.queue.shift();
-    d.queue = d.queue.filter(x => w.day - x.day < 120).slice(0, 12);
+    const src = d.on ? d.queue : UI.storyOn() ? d.story : [];
+    if (!d.on) d.queue.length = 0; // (the director's own queue only fills while it is on)
+    if (!src.length || now < d.until || now < d.nextShot) { if (now >= d.until) $('caption').classList.add('hidden'); return; }
+    src.sort((a, b) => b.imp - a.imp || b.seq - a.seq);
+    const e = src.shift();
+    d.queue = d.queue.filter(x => w.day - x.day < 120).slice(0, 12); d.story = d.story.filter(x => w.day - x.day < 60).slice(0, 4);
     const p = w.people[e.pid];
     if (!p || !p.alive || p.away) return;
     app.select(p.id, true);

@@ -23,15 +23,17 @@
   Pl.TRAITS = ['kind', 'brave', 'studious', 'sociable', 'careful', 'ambitious'];
   Pl.traitLevel = n => (n >= 10 ? 3 : n >= 5 ? 2 : n >= 2 ? 1 : 0);
 
-  // Callback moments: the situation (and names) of an existing moment, plus the memory of an earlier choice.
-  for (const cb of Pl.CALLBACKS || []) {
+  // Callback moments: the situation (and names) of an existing moment, plus the memory of an earlier choice. Run twice:
+  // now, and again after the new moments below (callbacks whose moment is one of those, Dec 2026).
+  const addCallbacks = () => { for (const cb of Pl.CALLBACKS || []) {
     const t = Pl.eventById(cb.from);
     if (!t || Pl.eventById(cb.id)) continue;
     const cond = `mem:${cb.id}`;
     Pl.CONDITIONS[cond] = (w, p) => !!(st(w).memories && st(w).memories[cb.mem]) && (!Pl.CONDITIONS[t.when] || Pl.CONDITIONS[t.when](w, p));
     Pl.EVENTS.push({ id: cb.id, stages: t.stages, minAge: cb.minAge, maxAge: cb.maxAge, when: cond, chance: 0.2, cooldown: 99999, expires: t.expires || 15, imp: 1, params: t.params, mature: t.mature, callback: cb.mem,
       choices: cb.fx.map((f, i) => ({ id: 'abcd'[i], story: true })) });
-  }
+  } };
+  addCallbacks();
   // The affair situations (mature stories only) and the names they offer.
   const partnerOf = (w, p) => { const q = p.partnerId !== null ? w.people[p.partnerId] : null; return q && q.alive && !q.away && !q.inst ? q : null; };
   const aff = w => st(w).affair;
@@ -68,6 +70,7 @@
       imp: n.imp || (n.when === 'affairFound' ? 2 : 1), params: t ? t.params : n.params, mature: n.mature || (t && t.mature), fresh: true, callback: n.needs || undefined,
       choices: n.fx.map((f, i) => (f.req ? { id: 'abcd'[i], cmd: f.req, target: n.targets[i] } : { id: 'abcd'[i], story: true })) });
   }
+  addCallbacks(); // (the second pass: callbacks borrowing one of the new moments)
   Pl.effectsOf = (evId, chId) => {
     const nm = (Pl.NEW_MOMENTS || []).find(c => c.id === evId);
     if (nm) return nm.fx['abcd'.indexOf(chId)] || null;
