@@ -1,10 +1,11 @@
-"""The drawing board for the big hand-designed maps (js/data/maps/mixed-*.js; how a map file reads: js/data/town-maps.js).
+"""The drawing board for the hand-designed maps (js/data/maps/*.js; how a map file reads: js/data/town-maps.js).
 
 A town is drawn here by hand as rows of letters: one letter = one neighbourhood from the book below, "/" = a side street
 between two blocks, "|" = the avenue, "v" and "^" = a block that goes on in the next row (the street between them stops).
 The river has a west and an east bank with rows of their own. This script only does the measuring: it puts the blocks side
 by side, keeps crossings at least ten tiles apart, plants the trees and writes the map file. No dice: the same plan always
 gives the same map.      python tools/draw-maps.py            writes the maps and says what is missing or too much
+                 python tools/draw-maps.py capital    only the maps of one town type (or one map: capital-bandar)
 """
 import sys
 
@@ -57,8 +58,31 @@ NEED = {
  'bandaraya': dict(Q=12, E=4, k=12, j=2, R=2, P=11, m=11, f=8, J=9, B=9, Z=1, Y=3, D=10, S=14, L=18, C=18, U=2, K=12, V=7, T=26, W=8, F=22, I=8, H=3, O=5, N=1, M=4, G=1, g=1, A=3),
  'metropolis': dict(I=17, f=11, W=17, k=18, D=21, S=29, m=16, J=19, F=49, P=23, Q=26, V=16, A=6, L=43, U=4, j=3, R=4, T=61, E=7, K=27, H=6, g=1, M=7, O=10, N=1, G=1, C=41, Y=6, B=20, Z=3),
 }
-PLANS = {}
-exec(open(__file__.replace('draw-maps.py', 'map-plans.py'), encoding='utf-8').read())
+# The other town types: the same rule as LES.districtQuota (js/data/town.js), plus the lakes, hills and woods.
+import math
+R=lambda x: math.floor(x+0.5); F=math.floor
+SZ=dict(kampung=(6,5,1,0),pekan=(9,6,1,0),bandar=(12,9,1,0),bandaraya=(18,12,1,1),metropolis=(26,18,1,1))
+TT=dict(mixed={},capital=dict(q=dict(O=2,H=1.5,M=1.5,Y=1.5)),industrial=dict(q=dict(I=2.5,W=2,Y=.5,Z=.5)),university=dict(q=dict(U=2,E=2,H=1.5,D=1.3)),resort=dict(q=dict(V=2,Y=2,D=1.5,P=1.5,I=.5)),farming=dict(q=dict(O=.5,I=.7,Y=.5),homes=dict(K=.25,A=.15,F=.2,T=.25,C=.1,B=.05)))
+def quota(size,typ):
+    c,r,ec,er=SZ[size]; n=c*r; sc=(c+ec)*(r+er)-n
+    q=dict(N=1,G=1,O=1+F(n/50),H=1+F(n/80),M=1+F(n/70),U=1+F(n/150),E=1+F(n/70),Q=max(1,R(n/18)),P=max(1,R(n/20)),D=max(1,R(n/22)),V=max(1,R(n/30)),Y=1+F(n/90),Z=1+F(n/220),S=max(1,R(n/16)),I=max(1,R(n/28)),W=max(1,R(n/28)),R=1+F(n/120))
+    t=TT[typ]
+    for k,m in t.get('q',{}).items(): q[k]=max(1 if k in 'ON' else 0,R(q[k]*m))
+    q['L']=R(n*.14); q['J']=max(1,R(n/25)); q['j']=1+F(n/200); q['g']=1; q['L']=max(1,q['L']-q['J']-q['j']-q['g'])
+    homes=max(5,n-sum(q.values())); sh=t.get('homes') or dict(K=.13,A=.05 if n<80 else .03,F=.24,T=.28,C=.2,B=.1); g=0
+    for k in 'FTCKBA': q[k]=max(1,R(homes*sh[k])); g+=q[k]
+    q['T']+=homes-g
+    if q['T']<1: q['L']+=q['T']-1; q['T']=1
+    if sc>0: q['k']=R(sc*.4); q['m']=R(sc*.35); q['f']=sc-q['k']-q['m']
+    return q
+PLANS = {}; DROP = {} # DROP: a tiny town has no room for every kind; the computer-made ones leave the same ones out
+for part in ('map-plans.py', 'map-plans-types.py'):
+    try: exec(open(__file__.replace('draw-maps.py', part), encoding='utf-8').read())
+    except FileNotFoundError: pass
+
+
+def need(typ, size):
+    return NEED[size] if typ == 'mixed' and size in NEED else dict(quota(size, typ), **DROP.get(f'{typ}-{size}', {}))
 
 
 def spline(at, H):  # the same curve as TM.read
@@ -72,7 +96,8 @@ def spline(at, H):  # the same curve as TM.read
     return out
 
 
-def draw(size, P):
+def draw(name, P, write=True):
+    typ, size = name.split('-') if '-' in name else ('mixed', name)
     W, rw_river = P['W'], P['river'][0]; trunk = P['trunk']; notes = []
     # Heights: a list per bank; the trunk road (after row `trunk`) and the bridges are at the same height on both.
     def rows(side):
@@ -248,12 +273,14 @@ def draw(size, P):
                 if x + a < W - 1 and y + b < H - 1 and all(grid[y + b + d][x + a + c] in (0, 3) for c in (-1, 0, 1) for d in (-1, 0, 1)) and grid[y + b][x + a] == 0:
                     if q < P.get('green', 6): put('rain' if q % 3 else 'palm', round(x + a + 0.2 + q / 15, 1), round(y + b + 0.3 + q / 20, 1))
                     break
-    miss = {k: v - count.get(k, 0) for k, v in NEED[size].items() if v != count.get(k, 0)}
+    miss = {k: v - count.get(k, 0) for k, v in need(typ, size).items() if v != count.get(k, 0)}
     text = f"size {W} {H}\nriver {rw_river}  " + ' '.join(f'{a}:{b}' for a, b in P['river'][1]) + f"\ncentre {cx} {cy}\n\n# streets: kind, h (east-west) or v (north-south), x, y, length, width\n" + '\n'.join(lines) + '\n\n# neighbourhoods: name | district letter | x y w h, then what stands in it\n' + '\n'.join(body) + '\n\n# plots the town grows on, in the order they are built\n' + '\n'.join(f'grow {x} {y} {wild[i % 3]}' for i, (x, y) in enumerate(grow)) + '\n\n# trees\n' + '\n'.join(trees) + '\n'
-    head = f"// Hand-designed map: Mixed town, {size} size ({P['who']}). Drawn as rows of neighbourhoods in tools/map-plans.py and\n// measured by tools/draw-maps.py: change the plan there and run it again, not this file. How to read it: js/data/town-maps.js.\n//\n" + ''.join(f'// {l}\n' for l in P['idea'].strip().split('\n'))
-    open(f'js/data/maps/mixed-{size}.js', 'w', encoding='utf-8', newline='\n').write(head + f"LES.TownMaps.add('mixed', '{size}', `\n{text}`);\n")
-    print(f"{size}: {W} x {H}, {sum(count.values())} neighbourhoods, {len(lines)} streets, {bridges + 1} bridges, {len(trees)} trees, {len(grow)} plots; still needed: {miss or 'nothing'}"); [print('   ', q) for q in dict.fromkeys(notes)]
+    head = f"// Hand-designed map: {typ.capitalize()} town, {size} size ({P['who']}). Drawn as rows of neighbourhoods in tools/map-plans.py and\n// measured by tools/draw-maps.py: change the plan there and run it again, not this file. How to read it: js/data/town-maps.js.\n//\n" + ''.join(f'// {l}\n' for l in P['idea'].strip().split('\n'))
+    if not write: return P, text
+    open(f'js/data/maps/{typ}-{size}.js', 'w', encoding='utf-8', newline='\n').write(head + f"LES.TownMaps.add('{typ}', '{size}', `\n{text}`);\n")
+    print(f"{name}: {W} x {H}, {sum(count.values())} neighbourhoods, {len(lines)} streets, {bridges + 1} bridges, {len(trees)} trees, {len(grow)} plots; still needed: {miss or 'nothing'}"); [print('   ', q) for q in dict.fromkeys(notes)]
 
 
-for s, P in PLANS.items():
-    if len(sys.argv) < 2 or s in sys.argv[1:]: draw(s, P)
+if __name__ == '__main__':
+    for s, P in PLANS.items():
+        if len(sys.argv) < 2 or s in sys.argv[1:] or s.split('-')[0] in sys.argv[1:]: draw(s, P)
