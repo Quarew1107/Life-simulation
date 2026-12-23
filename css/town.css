@@ -244,3 +244,5 @@ html:not([data-design="evening"]) #app#app #tabs button { margin-bottom: var(--s
 #report-overlay .report-bar button { min-height: 44px; padding: 6px 14px; font: 600 14px/1.15 var(--bf); color: var(--tx); background: none; border: 1px solid var(--edge) !important; border-radius: 2px !important; box-shadow: none !important; clip-path: none; white-space: nowrap; } #report-overlay .report-bar button:hover { background: var(--pn2); }
 #report-overlay .report-bar button.primary { background: var(--ac); color: var(--acx); } #report-overlay .report-bar button.primary:hover { background: var(--ach); } #report-overlay .report-bar button:focus-visible { outline: 3px solid var(--rg); outline-offset: 2px; }
 @media (max-width: 560px) { #report-overlay .report-bar { flex-wrap: wrap; } #report-overlay .report-title { flex: 1 0 100%; } #report-overlay .report-bar button { flex: 1 1 0; padding: 6px; } #report-overlay .report-bar .spacer { display: none; } }
+/* The New Year card on a phone: below the date card and the race box */
+@media (max-width: 760px), (max-width: 1100px) and (orientation: portrait) { #app#app .year-card:not(.in-modal) { top: var(--tt, 12px); } }
