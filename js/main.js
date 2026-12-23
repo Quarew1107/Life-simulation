@@ -41,6 +41,11 @@
     showError.t = setTimeout(() => b.classList.add('hidden'), 15000);
   }
 
+  // Start a town: at once, or (a type of town whose map is not here yet) as soon as its map has arrived. then() runs once it has started.
+  app.startWorld = function (cfg, then) {
+    if (app._starting) return; app._starting = true; // (one start at a time)
+    LES.TownMaps.ready(cfg, ok => { app._starting = false; if (!ok) { showError(T('ui.mapFail')); return; } if (app.newWorld(cfg) && then) then(); });
+  };
   app.newWorld = function (cfg) {
     if (app.world && app.world.lastDay > 365) { try { app.prevSummary = LES.Report.summary(app.world); } catch (e) { console.error(e); } }
     let w;
@@ -397,7 +402,10 @@
   };
 
   // ---------------- Main loop ----------------
-  let last = performance.now();
+  let last = performance.now(), clock = 1000, wakeUntil = 0, lastKey = '';
+  for (const e of ['pointerdown', 'pointermove', 'pointerup', 'wheel', 'keydown', 'keyup', 'touchmove', 'resize', 'les-lang']) window.addEventListener(e, () => { wakeUntil = performance.now() + 700; }, { capture: true, passive: true });
+  app.wake = () => { wakeUntil = performance.now() + 700; };
+  const stillKey = () => { const r = app.renderer, w = app.world, h = document.documentElement.dataset; return [app.view, r.cx, r.cy, r.z, r.vw, r.vh, r.dpr, r.rot, r.hoverId, r.selectedId, r.follow, r.overlay, r.roomOn, r.roomState, app.dayFrac, app.speedIdx, w && w.day, w && w.townVersion, h.design, h.theme, h.size].join('|'); };
   function frame(now) {
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
@@ -425,12 +433,16 @@
       }
       if (w.ended && !app.endShown) { app.endShown = true; app.paused = true; renderSpeed(); app.showEnd(); }
     }
-    const turboSkip = app.turbo && pumpOn && !!w && !app.paused && now - lastDrawAt < TURBO_MS;
-    if (w && !turboSkip) {
-      lastDrawAt = now;
+    // The top speed always uses the turbo view (it used to be slower than 100 days a second, because drawing took the time).
+    const turboSkip = (app.turbo || SPEEDS[app.speedIdx].dps === Infinity) && pumpOn && !!w && !app.paused && now - lastDrawAt < TURBO_MS;
+    // Paused, with nothing touched, nothing moved and nothing left to paint: the picture on screen is still right (one look every half second).
+    const still = !!w && app.paused && now > wakeUntil && now - lastDrawAt < 500 && !(app.renderer.tiles && app.renderer.tiles.pending) && stillKey() === lastKey;
+    if (!app.paused) clock += dt * 1000; // (what moves by itself, like smoke and rain, stands still with the town)
+    if (w && !turboSkip && !still) {
+      lastDrawAt = now; { const k = stillKey(); if (k !== lastKey) { lastKey = k; wakeUntil = Math.max(wakeUntil, now + 700); } }
       app.renderer.richIds = app.richIds();
-      if (app.view === 'region' && app.region) app.regionView.draw(app, now);
-      else app.renderer.frame(app.dayFrac, app.fast && !app.paused, now);
+      if (app.view === 'region' && app.region) app.regionView.draw(app, clock);
+      else app.renderer.frame(app.dayFrac, app.fast && !app.paused, clock);
       const note = app.view !== 'region' && app.renderer.roomState === 'paused';
       if (note !== app._roomNote) { app._roomNote = note; $('room-note').classList.toggle('hidden', !note); }
       if (LES.Album) LES.Album.tick(app, now);
@@ -594,7 +606,7 @@
       if (inRegion()) { if (b.dataset.z === 'in' || b.dataset.z === 'fit') app.selectTown(app.world.townIdx); return; }
       if (b.dataset.z === 'out' && app.region && atMin()) { app.showRegion(); return; }
       if (b.dataset.z === 'turnL' || b.dataset.z === 'turnR' || b.dataset.z === 'north') { app.turnView(b.dataset.z === 'turnL' ? 1 : b.dataset.z === 'turnR' ? -1 : 0); return; }
-      if (b.dataset.z === 'fit') { r.fit(); r.follow = false; }
+      if (b.dataset.z === 'fit') { r.fit(true); r.follow = false; }
       else r.zoomAt(r.midX, r.midY, b.dataset.z === 'in' ? 1.3 : 1 / 1.3);
     });
     const ov = $('overlay');
