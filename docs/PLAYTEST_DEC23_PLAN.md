@@ -26,7 +26,22 @@ the mouse over it; the raw error text of a damaged save in the game (the game al
 
 ## Batch 2: signs of life, phones, speed
 
-See the HANDOFF entry for the result of each item.
+| Item in the report | What was done |
+| --- | --- |
+| "To let" signs everywhere | One empty shop in six has the board. The others are shops closed for the day (five shutter colours). Always the same shops. China's board is in Chinese |
+| Nobody in the streets | People inside step out at lunch and in the evening and walk along the pavement. People are drawn up to 1.7 times bigger from afar; far dots have a pale and a dark ring. Not in rain or haze, and never the person you look at |
+| Follow camera | Rides along on the bus (it used to stay on an empty spot) |
+| People list without faces | Portraits, with the strategy colour as a small mark |
+| Phone wording | Texts with `.touch` at the end of the key are used on a device without a mouse (tap, pinch, no keys) |
+| Notch, small buttons, 800 x 600, phone on its side, tablet | Safe areas, 44 px targets, the panel starts closed below 900 px, race box beside the date, words under Report, Menu and View, a message when a postcard is saved, dialog buttons always in view |
+| Opening view | Looks at the town centre and the nearest fields, factories, campus or resort; big towns open farther out. "Fit" pressed twice shows the whole town |
+| Town ends like a cut slab, river like a canal | Fields and small woods outside; grass, stones and reeds on the banks |
+| Mini-map unreadable | Pale districts, no single buildings, a clear white frame. The key was already there |
+| Labels of several towns collide | More places to stand, never under the news line |
+| Report in the old style | Colours and letters of the chosen look, no online fonts, people who came and left are counted |
+| Speed | The top speed always uses the turbo view. A paused town draws twice a second instead of 60 times. 25 of 30 maps load only when a town needs them |
+
+Could not be reproduced: smaller towns drawn with less detail in the map of several towns (all are drawn at the same scale).
 
 ## Batch 3: the 13 design decisions
 

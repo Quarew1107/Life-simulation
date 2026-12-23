@@ -5858,7 +5858,7 @@
       }
       check('Shops, food places, leisure and offices are drawn on both sides of a street, none cut off', new Set([...seen].map(k => k.split('|')[0])).size === 14 && !bad.length, bad.slice(0, 5).join(' | ') || `${seen.size} drawings`);
       const shop = w.town.buildings.find(b => b.kind === 'shoplot'), own = w.shoplotOwner[shop.id], id = 'iso-test', key = () => TW.key(shop, r.trade(shop)); delete w.shoplotOwner[shop.id]; const empty = key(); w.shoplotOwner[shop.id] = id; w.biz[id] = { type: 'restaurant' }; const food = key(); w.biz[id] = { type: 'retail' }; const goods = key(); delete w.biz[id]; if (own === undefined) delete w.shoplotOwner[shop.id]; else w.shoplotOwner[shop.id] = own;
-      check('A shop front shows what is sold there, and is shuttered when it is to let', /none$/.test(empty) && new Set([empty, food, goods]).size === 3);
+      check('A shop front shows what is sold there, and is shuttered when it is to let or closed', /(none|shut\d)$/.test(empty) && new Set([empty, food, goods]).size === 3);
       const things = r.scene.items.filter(a => a.place), park = w.town.buildings.find(b => b.kind === 'park' && b.w >= 6 && b.h >= 6), inPark = things.filter(a => a.x > park.x && a.x < park.x + park.w && a.y > park.y && a.y < park.y + park.h).map(a => a.shape);
       check('The park has swings, a slide, a seesaw, a climbing frame, a sandpit and a fountain', ['swings', 'slide', 'seesaw', 'climb', 'sandpit', 'fountain'].every(k => inPark.includes(k)), inPark.join());
       const clash = things.filter(a => r.scene.items.some(b => b !== a && b.b && a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0));
@@ -5936,6 +5936,29 @@
       const items = [gang(1), gang(2), gang(3), gang(4), { day: 5, cat: 'biz', imp: 1, pid: -1, text: 'Kedai Maju opened' }, { day: 6, cat: 'biz', imp: 1, pid: -1, text: 'Kedai Jaya opened' }];
       const s = LES.News.pick(w, items, true);
       check('The newspaper prints at most two gang stories and one story of any other kind', s.filter(x => /gang/.test(x.text)).length === 2 && s.filter(x => x.cat === 'biz').length === 1, s.map(x => x.text).join(' | '));
+    }
+    { // batch 2: signs of life
+      const w = new LES.World(mk({ founders: 100, layout: 'designed' })); for (let d = 0; d < 6; d++) w.step();
+      const r = new LES.Renderer(document.createElement('canvas')); r.setWorld(w); const lots = w.town.shoplots.map(i => w.town.buildings[i]).filter(b => w.shoplotOwner[b.id] === undefined), let_ = lots.filter(b => r.toLet(b)).length;
+      check('Few empty shops carry a "to let" board, the others are closed shops', lots.length > 10 && let_ > 0 && let_ < lots.length * 0.35 && lots.every(b => /^(none|shut\d)$/.test(r.trade(b))), `${let_} of ${lots.length}`);
+      const out = tm => { return w.living.filter(p => p.alive && r.posOf(p, tm / 1440, false).stroll).length; };
+      let clear = 0; while (['rain', 'haze'].includes(LES.Ambience.weather(Math.max(0, w.lastDay)).id) && clear++ < 60) w.step(); r.anim.clear();
+      const h1 = w.hash(), noon = out(400), eve = out(830), late = out(1010), again = out(400); check('People take the air at lunch and in the evening, not at night, and always the same ones', noon > 3 && eve > 3 && late === 0 && noon === again, `noon ${noon}, evening ${eve}, night ${late}`);
+      check('Walking about changes nothing in the town', w.hash() === h1);
+      const p = w.living.find(q => r.posOf(q, 400 / 1440, false).stroll); if (p) { r.selectedId = p.id; check('The person you look at stays where the panel says', !r.posOf(p, 400 / 1440, false).stroll); r.selectedId = -1; }
+    }
+    { // batch 2: maps on demand
+      const TM = LES.TownMaps, keep = TM.maps['farming-pekan']; delete TM.maps['farming-pekan'];
+      check('Only the maps a town needs are asked for', TM.missing({ towns: '1', town1Type: 'mixed', town2Type: 'farming' }).length === 0 && TM.missing({ towns: '2', town1Type: 'mixed', town2Type: 'farming' }).join() === 'farming-pekan' && TM.has('farming', 'pekan') && !TM.has('nonsense', 'pekan'));
+      let msg = ''; try { TM.build('farming', 'pekan'); } catch (e) { msg = e.message; } check('A map that is not here is an error, never another town', /not loaded/.test(msg)); TM.maps['farming-pekan'] = keep;
+      const dist = (type, kind) => { const w = new LES.World(mk({ founders: 100, town1Type: type, layout: 'designed' })), r = new LES.Renderer(document.createElement('canvas')); r.setWorld(w); const a = r.openAt(), c = w.town.real.centre, d = q => Math.min(...w.town.buildings.filter(b => kind.includes(b.kind)).map(b => Math.hypot((b.x + b.w / 2) * 16 - q.x, (b.y + b.h / 2) * 16 - q.y))); return [d(a), d(c)]; };
+      const f = dist('farming', ['padi']), g = dist('industrial', ['factory']); check('The first view shows what the town lives from', f[0] <= f[1] && g[0] <= g[1] && f[0] < 420 && g[0] < 420, [f, g].join(' | '));
+    }
+    { // batch 2: the report a player reads, and words for a finger
+      const w = new LES.World(mk({ founders: 60 })); for (let d = 0; d < 40; d++) w.step(); const a = LES.Report.html(w, null, false, true), b = LES.Report.html(w);
+      check('The report needs no connection and counts who came and left', !/https?:\/\/fonts/.test(a) && /first 40 days/.test(a) && /moved away/.test(a) && /fonts\.googleapis/.test(b));
+      const was = LES.I18n.touch; LES.I18n.touch = true; const t = [T('ui.mapHint'), T('pn.help2Html'), T('speed.keyTip', { tip: 'x', n: 3 })]; LES.I18n.touch = was;
+      check('A phone is told to tap and pinch, without keys', /Tap/.test(t[0]) && /pinch/.test(t[0]) && !/<b>|Space/.test(t.join()) && t[2] === 'x', t.join(' | '));
     }
     { // words
       check('One year is "1 year" in the report', / in 1 year\./.test(T('rp.h.nobody', { goal: 'x', years: 1, count: 1, name: 'n', peak: 'p', pct: 1 })) && / in 3 years\./.test(T('rp.h.nobody', { goal: 'x', years: 3, count: 3, name: 'n', peak: 'p', pct: 1 })));
