@@ -59,22 +59,17 @@
       if (b) RU.bursts.push({ x: (b.x + b.w / 2) * Tl, y: (b.y + b.h / 2) * Tl, t0: performance.now(), w });
     }
   };
-  // The firework over the winner's home (called from Ambience.drawScreen): the festival burst frames, 3.6 seconds.
+  // The firework over the winner's home (called from Ambience.drawScreen): 3.6 seconds.
   RU.draw = function (g, r, now) {
     if (!RU.bursts.length) return;
     RU.bursts = RU.bursts.filter(b => now - b.t0 < 3600 && b.w === r.w);
     const still = U.reducedMotion && U.reducedMotion();
     for (const b of RU.bursts) {
       const ph = still ? 0.5 : (now - b.t0) / 3600, at = r.toScreen(b.x, b.y), sx = at.x * r.dpr, sy = at.y * r.dpr - 40 * r.dpr * ph;
-      for (let k = 0; k < 3; k++) {
-        const q = (ph * 3 + k / 3) % 1, fw = `fest.firework.${Math.min(2, Math.floor(q * 3))}`, ox = [-26, 0, 26][k] * r.dpr, oy = [0, -22, -4][k] * r.dpr;
-        g.globalAlpha = Math.max(0, 1 - q * 0.8);
-        if (LES.Art && LES.Art.artHas && LES.Art.artHas(fw)) { // the festival burst picture in the middle
-          const f = LES.ArtPack.frames.get(fw), s = 5 * r.dpr; g.imageSmoothingEnabled = false;
-          g.drawImage(f.img, f.x, f.y, f.w, f.h, Math.round(sx + ox - f.w * s / 2), Math.round(sy + oy - f.h * s / 2), f.w * s, f.h * s);
-        }
-        g.fillStyle = ['#ff006e', '#ffbe0b', '#3a86ff'][k]; // and a ring of bright sparks around it
-        for (let a = 0; a < 16; a++) { const ang = a / 16 * Math.PI * 2, rr = (8 + q * 34) * r.dpr; g.fillRect(Math.round(sx + ox + Math.cos(ang) * rr), Math.round(sy + oy + Math.sin(ang) * rr), 3 * r.dpr, 3 * r.dpr); }
+      for (let k = 0; k < 3; k++) { // three bursts, one after the other (the festival fireworks of js/render/iso-air.js)
+        const q = (ph * 3 + k / 3) % 1, u = 30 * r.dpr; if (!LES.IsoAir || !LES.IsoAir.burst) continue;
+        g.save(); g.translate(sx + [-30, 0, 30][k] * r.dpr, sy + [0, -26, -4][k] * r.dpr + q * q * 8 * r.dpr); g.scale(u, u); g.globalAlpha = Math.max(0, 1 - q * q * 1.05);
+        LES.IsoAir.burst(g, null, 0, 0, 0.35 + Math.sqrt(q) * 1.1, ['#F2868F', '#FFC94D', '#2EC4B6'][k], 14); g.restore();
       }
       g.globalAlpha = 1;
     }

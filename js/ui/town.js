@@ -76,9 +76,15 @@
     set('--pr', right); set('--bar-w', bar.width); set('--gt', (high ? date.bottom + 10 : 18) / z); set('--mb', high ? 100 : H - date.top + 12); set('--tl-w', high ? date.right + 14 : 0);
     const r = UI.app && UI.app.renderer; if (r) r.pad = { l: 0, r: open ? right : 0, t: 0, b: small ? 0 : 60, cards: small ? 0 : 320 }; // (cards: the map of several towns also keeps clear of the cards on the left)
   };
-  let raf = 0; const later = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; UI.layout(); }); };
-  if (typeof ResizeObserver !== 'undefined') { const o = new ResizeObserver(later); for (const el of [document.querySelector('.tb-left'), $('topbar'), main]) o.observe(el); }
-  window.addEventListener('resize', () => { UI.layout(); if (phone()) body.classList.remove('panel-off'); });
+  // A low window: the round buttons go up as far as the cards on the left. Then the hint goes first, and the race box keeps only what fits.
+  const fitLeft = () => {
+    body.classList.remove('no-hint', 'goal-short'); if (phone() || evening()) return; const goal = $('goal'), hint = $('map-hint'), btn = [...document.querySelectorAll('#tabs button')].filter(b => b.offsetWidth && getComputedStyle(b).visibility !== 'hidden').map(b => b.getBoundingClientRect()); if (!btn.length) return;
+    const hit = el => { if (!el || !el.offsetWidth) return false; const a = el.getBoundingClientRect(); return btn.some(b => b.top < a.bottom + 4 && b.bottom > a.top && b.left < a.right + 4 && b.right > a.left); };
+    if (hit(hint)) body.classList.add('no-hint'); if (hit(goal)) body.classList.add('goal-short');
+  };
+  let raf = 0; const later = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; UI.layout(); fitLeft(); }); };
+  if (typeof ResizeObserver !== 'undefined') { const o = new ResizeObserver(later); for (const el of [document.querySelector('.tb-left'), $('topbar'), main, $('map-hint'), $('goal')]) if (el) o.observe(el); }
+  window.addEventListener('resize', () => { UI.layout(); later(); if (phone()) body.classList.remove('panel-off'); });
   window.addEventListener('les-look', () => { lines(); shown = ''; if (UI.app && UI.app.world) portrait(); if (UI.app && UI.app.renderSpeed) UI.app.renderSpeed(); label(); later(); });
   window.addEventListener('les-lang', () => { label(); later(); });
   lines(); label(); UI.layout(); setTimeout(() => { lines(); UI.layout(); }, 0);

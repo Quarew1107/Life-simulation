@@ -71,15 +71,15 @@ main { flex: 1; display: flex; min-height: 0; }
 #map-tools button:hover { border-color: var(--teal); }
 .life-pic { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .life-album { font-size: 11px; padding: 2px 6px; }
-.album-life { margin: 12px 0 6px; }
-.album-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+.album-life { margin: 16px 0 10px; font-size: 17px; }
+.album-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 18px 16px; }
 .album-photo { margin: 0; text-align: center; }
-.album-photo canvas { width: 176px; height: 128px; image-rendering: pixelated; }
-.album-photo figcaption { font-size: 11px; color: var(--muted, var(--muted)); margin-top: 3px; }
+.album-photo canvas { display: block; width: 100%; height: auto; filter: drop-shadow(0 4px 6px rgba(30, 26, 18, .3)); }
+.album-photo figcaption { font-size: 13px; line-height: 1.35; color: var(--text); margin-top: 7px; }
 .album-opt { font-size: 12px; display: flex; align-items: center; gap: 6px; }
 #moment-card { position: absolute; right: 56px; bottom: 40px; z-index: 6; background: rgb(var(--overlay-rgb) / .95); border: 1px solid var(--line); border-radius: 8px; padding: 6px; box-shadow: 2px 2px 0 var(--ink); cursor: pointer; animation: slidein .25s ease-out; max-width: 200px; }
-#moment-card canvas { width: 176px; height: 128px; image-rendering: pixelated; display: block; }
-#moment-card .mc-text { font-size: 12px; margin-top: 4px; text-align: center; }
+#moment-card canvas { width: 248px; height: 184px; display: block; }
+#moment-card .mc-text { font-size: 13px; line-height: 1.35; margin-top: 6px; text-align: center; max-width: 248px; } @media (max-width: 760px) { #moment-card canvas { width: 186px; height: 138px; } #moment-card .mc-text { max-width: 186px; } }
 #room-note { position: absolute; left: 50%; bottom: 36px; transform: translateX(-50%); background: rgb(var(--overlay-rgb) / .85); border: 1px solid var(--line); padding: 4px 10px; border-radius: 6px; color: var(--soft); font-size: 12px; pointer-events: none; }
 #map-hint { position: absolute; left: 12px; bottom: 10px; background: rgb(var(--overlay-rgb) / .75); padding: 5px 10px; border-radius: 6px; color: var(--soft); font-size: 11px; pointer-events: none; }
 #tooltip { position: absolute; pointer-events: none; background: rgb(var(--overlay-rgb) / .95); border: 1px solid var(--line); padding: 7px 9px; border-radius: 8px; font-size: 12px; max-width: 260px; z-index: 5; }
@@ -447,7 +447,7 @@ button.primary { border-radius: 6px; box-shadow: 3px 3px 0 var(--gold-dk); }
 .cast-sl b { text-align: right; font-weight: 600; }
 .cast-looks { display: grid; grid-template-columns: 1fr; gap: 5px; font-size: 12px; }
 .cast-looks label { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-#c-preview { display: block; margin: 10px auto 0; border-radius: 6px; image-rendering: pixelated; }
+
 @media (max-width: 900px) { .cast-grid { grid-template-columns: 1fr; } }
 
 /* My cast as founders (setup screen) */
@@ -646,7 +646,6 @@ button.off { opacity: .5; filter: grayscale(.6); cursor: help; }
 .story-line small { color: var(--muted); font-weight: 400; }
 .story-townbtn { background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 6px; color: var(--text); display: flex; flex-direction: column; gap: 4px; align-items: center; }
 .story-townbtn:hover { border-color: var(--gold); }
-.story-pip { width: 100%; height: auto; border-radius: 6px; image-rendering: pixelated; background: #2b3a2b; }
 .story-dock { position: absolute; left: 50%; transform: translateX(-50%); bottom: 14px; display: flex; gap: 10px; align-items: center; background: rgb(var(--overlay-rgb) / .97); border: 1px solid var(--line); border-radius: 14px; padding: 8px 12px; box-shadow: 0 -6px 30px rgba(0,0,0,.5); max-width: calc(100% - 24px); flex-wrap: nowrap; z-index: 2; }
 .story-dock .big { white-space: nowrap; }
 .story-dock .big { font-size: 14px; padding: 8px 16px; border-radius: 10px; font-weight: 700; }

@@ -36,7 +36,7 @@
   // to the right of the one before. The railway runs to each town's station (stations are
   // on the west edge) and the highway joins the towns in order. Lines are lists of
   // segments [x0, y0, x1, y1]; RM.route gives the road between any two towns.
-  RM.layout = function (region, aspect) {
+  RM.options = function (region, tilted) { // (tilted: for the 2.5D view, which has a third way that suits tall windows)
     const S = RM.S, R = new LES.RNG(`${region.base.seed}|regionmap`);
     const sizes = region.towns.map(w => ({ w: w.town.W * S, h: w.town.H * S })), jit = region.towns.map(() => R.int(0, 50));
     const station = (w, x, y) => { const t = w.town, st = t.buildings[t.byKind.station]; return st ? { x: x + st.x * S, y: y + (st.y + st.h / 2) * S } : { x, y: y + 10 }; };
@@ -51,17 +51,20 @@
       for (const b of towns) { rail.push([b.x - 16, railY, b.x - 16, b.station.y], [b.x - 16, b.station.y, b.station.x, b.station.y]); roads.push([b.cx, b.y + b.h, b.cx, hwY]); }
       opts.push({ mode: 'row', S, towns, W, H: hwY + 70, rail, roads, hwY });
     }
-    { // staircase
+    for (const step of tilted ? [0.55, 1.1] : [0.55]) { // staircase
       let x = MARGIN + 40, y = TOP - 60;
-      const towns = region.towns.map((w, i) => { const b = box(w, i, x + jit[i], y); x += sizes[i].w * 0.55; y += sizes[i].h + VGAP; return b; });
+      const towns = region.towns.map((w, i) => { const b = box(w, i, x + jit[i], y); x += sizes[i].w * step; y += sizes[i].h + VGAP; return b; });
       const W = Math.max(...towns.map(b => b.x + b.w)) + MARGIN + 160, H = y - VGAP + 70, trunk = MARGIN - 10;
       const mid = i => (towns[i].y + towns[i].h + towns[i + 1].y) / 2, rail = [[trunk, towns[0].station.y, trunk, towns[towns.length - 1].station.y]], roads = [];
       for (const b of towns) rail.push([trunk, b.station.y, b.station.x, b.station.y]);
       for (let i = 0; i + 1 < towns.length; i++) { const a = towns[i], b = towns[i + 1], m = mid(i); roads.push([a.cx, a.y + a.h, a.cx, m], [a.cx, m, b.cx, m], [b.cx, m, b.cx, b.y]); }
       if (towns.length === 3) { const by = towns[1].x + towns[1].w + 24; roads.push([towns[1].cx, mid(0), by, mid(0)], [by, mid(0), by, mid(1)], [by, mid(1), towns[2].cx, mid(1)]); }
-      opts.push({ mode: 'stair', S, towns, W, H, rail, roads, mid: towns.slice(0, -1).map((_, i) => mid(i)) });
+      opts.push({ mode: step > 1 ? 'steps' : 'stair', S, towns, W, H, rail, roads, mid: towns.slice(0, -1).map((_, i) => mid(i)) });
     }
-    const a = aspect || 1.5, scale = L => Math.min(a / L.W, 1 / L.H);
+    return opts;
+  };
+  RM.layout = function (region, aspect) {
+    const opts = RM.options(region), a = aspect || 1.5, scale = L => Math.min(a / L.W, 1 / L.H);
     return opts.sort((p, q) => scale(q) - scale(p))[0];
   };
   // Which town is at a point of the region map (-1 for countryside).

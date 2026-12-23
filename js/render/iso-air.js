@@ -7,7 +7,7 @@
   const K = DR.K, { C, INK, IN, FINE, TAU, mix, poly, line, form, oval, WHITE, BLUE, ROSE, OAK, WOOD } = Object.assign({ C: K.C, INK: K.INK, IN: K.IN, FINE: K.FINE, TAU: Math.PI * 2, mix: K.mix, poly: K.poly, line: K.line, form: K.form, oval: K.oval }, DR.T);
   const { bulbs, pelita, diya, ketupat, kolam, xmas, gift, lantern, bunting, myFlag, sandbag, burst, puffy, bird, mynah, tube, ball, bar } = DR.T, T = 16;
   const hash = n => { n = Math.imul(n ^ (n >>> 16), 0x45d9f3b); n = Math.imul(n ^ (n >>> 16), 0x45d9f3b); return (n ^ (n >>> 16)) >>> 0; };
-  const AIR = LES.IsoAir = {}, YEL = C.yellow, GREEN = '#7CD98A';
+  const AIR = LES.IsoAir = { burst }, YEL = C.yellow, GREEN = '#7CD98A';
 
   // ================= Festivals on the houses and shops =================
   const COLS = { raya: [YEL, GREEN], cny: [C.tomato, YEL], midautumn: [C.mango, ROSE, YEL], deepavali: [ROSE, YEL, BLUE], christmas: [C.tomato, GREEN, WHITE], gawai: [C.tomato, YEL, '#4A4048'], halloween: [C.mango, '#8E5BA6'], easter: ['#F9C3D6', YEL, '#A9DCF0', '#CDEB9A'], bonfire: [C.mango, C.tomato, YEL], thanksgiving: [C.mango, '#B5652F', YEL], qingming: ['#CDEB9A', WHITE], labour: [C.tomato, YEL], dragonboat: [GREEN, C.tomato, YEL], newyear: [YEL, C.teal, ROSE] };

@@ -484,7 +484,7 @@
         app.regionView.hover = i;
         cv.style.cursor = i >= 0 ? 'pointer' : '';
         if (i >= 0) {
-          tip.innerHTML = `<b>${U.esc(LES.townName(app.region.towns[i]))}</b>Click to open this town`;
+          tip.innerHTML = `<b>${U.esc(LES.townName(app.region.towns[i]))}</b>${U.esc(T('rv.open'))}`;
           tip.style.left = `${Math.min(sx + 14, rect.width - 240)}px`; tip.style.top = `${sy + 14}px`;
           tip.classList.remove('hidden');
         } else tip.classList.add('hidden');

@@ -70,8 +70,7 @@
           ${lk('scarf', colour('c-scarf', spec.look.scarf))}${lk('style', sel('c-style', upTo(STYLES, 9, spec.look.style), spec.look.style))}
           ${lk('glasses', sel('c-glasses', upTo(GLASSES, 3, spec.look.glasses), spec.look.glasses || 0))}${lk('beard', sel('c-beard', upTo(BEARDS, 4, spec.look.beard), spec.look.beard || 0))}
           ${lk('hat', sel('c-hat', upTo(HATS, 5, spec.look.hat), spec.look.hat || 0))}${lk('hatc', colour('c-hatc', spec.look.hatColour || '#1d3557'))}
-          <span${drawn() ? '' : ' hidden'}>${lk('face', sel('c-face', FACES, spec.look.face || 0))}${lk('ear', sel('c-ear', EARS, spec.look.ear || 0))}${lk('neck', sel('c-neck', NECKS, spec.look.neck || 0))}${lk('mark', sel('c-mark', MARKS, spec.look.mark || 0))}</span></div>
-          <canvas id="c-preview" width="120" height="150"></canvas></div>
+          <span${drawn() ? '' : ' hidden'}>${lk('face', sel('c-face', FACES, spec.look.face || 0))}${lk('ear', sel('c-ear', EARS, spec.look.ear || 0))}${lk('neck', sel('c-neck', NECKS, spec.look.neck || 0))}${lk('mark', sel('c-mark', MARKS, spec.look.mark || 0))}</span></div></div>
         <div class="card"><h3>${t('pn.family')} <small class="muted">${t('ca.withinCast')}</small></h3><div class="form-grid">
           <div class="field"><label>${t('ca.partner')}</label>${sel('c-partner', [['', 'None'], ...others.map(o => [o.id, `${o.first} ${o.last} (${T(o.sex === 'M' ? 'ca.man' : 'ca.woman', { age: o.age })})`])], spec.partner)}<div class="help">${t('ca.partnerHelp')}</div></div>
           <div class="field"><label>${t('ca.parent')}</label>${sel('c-par1', [['', 'None'], ...others.map(o => [o.id, `${o.first} ${o.last} (${o.age})`])], spec.parents[0] || '')}</div>
@@ -96,10 +95,7 @@
       return out;
     };
     const preview = () => {
-      const cv = $('c-preview'), g = cv.getContext('2d'), s = read();
-      g.fillStyle = '#5f8a45'; g.fillRect(0, 0, cv.width, cv.height); g.imageSmoothingEnabled = false;
-      const spr = LES.Sprites.person(s.look, s.age >= 60 ? 'elder' : 'adult', 0, null, 'front');
-      g.drawImage(spr, 30, 15, spr.width * 6, spr.height * 6);
+      const s = read(); // (the person in the mirror: js/ui/character-room.js)
       for (const el of card.querySelectorAll('.cast-sl input')) $(`${el.id}-v`).textContent = el.value;
       $('c-msgs').innerHTML = problems(s).map(t => `<div class="msg warn">⚠️ ${esc(t)}</div>`).join('');
     };

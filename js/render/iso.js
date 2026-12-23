@@ -332,7 +332,7 @@
       for (const [i, j] of miss) { if (left < miss.length && performance.now() - t0 > budget) break; this.m.set(`${lv}|${i}|${j}`, this.paint(LV[lv], i * c, j * c, CH, CH)); left--; }
       if (left) { // not all painted yet: the whole map, small, underneath
         if (!this.over) { const { W, H } = Iso.sceneOf(this.town, this.rot), w = (W + H) * T, k = Math.min(0.25, 1400 / w); this.over = { k, x: -H * T, img: this.paint(k, -H * T, 0, Math.ceil(w * k), Math.ceil(w * k / 2)) }; }
-        const o = this.over; g.fillStyle = this.theme.far; g.fillRect(0, 0, r.cv.width, r.cv.height);
+        const o = this.over; g.fillStyle = this.theme.grass; g.fillRect(0, 0, r.cv.width, r.cv.height);
         g.drawImage(o.img, (o.x - r.cx) * s, -r.cy * s, o.img.width / o.k * s, o.img.height / o.k * s);
       }
       for (let j = a[1]; j <= a[3]; j++) for (let i = a[0]; i <= a[2]; i++) {
@@ -447,6 +447,17 @@
     drawLights(g) { if (!this.lights) return; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = true; g.globalCompositeOperation = 'screen'; g.drawImage(this.lights, 0, 0, g.canvas.width, g.canvas.height); g.restore(); }
   }
   Iso.level = level;
+  // One town as a still picture, px wide (the map of several towns, js/render/region-view.js): its own small renderer, no people. head = the room above for tall buildings.
+  Iso.picture = function (w, px) {
+    const c = document.createElement('canvas'), r = new LES.Renderer(c), was = Iso.world, look = Iso.look, t = w.town, HEAD = 190; Object.setPrototypeOf(r, IsoRenderer.prototype);
+    r.w = w; r.town = t; r.z = px / ((t.W + t.H) * T); r.dpr = 1; r.vw = px; r.vh = ((t.W + t.H) * T / 2 + HEAD) * r.z; r.cx = -t.H * T; r.cy = -HEAD; c.width = Math.ceil(r.vw); c.height = Math.ceil(r.vh);
+    try {
+      r.buildStatic(); Iso.look = r.tiles.theme; const g = r.ctx, at = (x, y) => r.scr(x * T, y * T), q = [at(0, 0), at(t.W, 0), at(t.W, t.H), at(0, t.H)];
+      g.save(); g.beginPath(); q.forEach((p, i) => (i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y))); g.clip(); r.tiles.draw(g, r, Infinity); g.restore();
+      r.objects(g, [], [], 0.25, false, 0, true);
+    } finally { if (r.tiles && r.tiles.reset) r.tiles.reset(); if (r._spr) r._spr.clear(); Iso.world = was; Iso.look = look; setWork(was); }
+    return { img: c, head: HEAD * r.z };
+  };
   Iso.sceneOf = (town, r) => { if (!town._isoScene) Object.defineProperty(town, '_isoScene', { value: new Scene(town), enumerable: false, configurable: true, writable: true }); const base = town._isoScene; if (!r) return base; const l = base.sides || (base.sides = []); return l[r] || (l[r] = TR.scene(base, r)); };
   const monthOf = day => U.dayToDate(day).month, WORK = LES.IsoWork, setWork = w => { if (WORK) WORK.type = (w && (w.cfg.townType || w.cfg.town1Type)) || null; }; // (js/render/iso-work.js: fields through the year, empty land of farming and industrial towns)
   const LES_DAY = () => { const w = Iso.world; return w && w.lastDay > 0 ? w.lastDay : 0; };

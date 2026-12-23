@@ -5816,6 +5816,36 @@
     check('The mirror stands between the shelves and above the counter in every window', !off.length, off.join(', '));
   }
 
+  // The last screens that used old pictures (step 7 of docs/NEW_UI_BUILD_PLAN.md): the album, the moment card, the map of several towns, the record fireworks.
+  async function newPictureTests() {
+    print('--- Album, map of several towns and record fireworks in the new drawings ---', 'info');
+    const AL = LES.Album, AA = LES.AlbumArt, RM = LES.RegionMap;
+    const R = LES.makeRegion(Object.assign({}, LES.DEFAULTS, { seed: 'pictures', founders: 60, towns: '3', town2Type: 'industrial', town3Type: 'resort' })), h0 = R.hash();
+    const overlap = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h, ways = RM.options(R, true);
+    check('Every arrangement of the towns keeps them apart, and no road runs through a third town', ways.length === 3 && ways.every(M => M.towns.every((a, i) => M.towns.every((b, j) => i === j || !overlap(a, b))) && [[0, 1], [1, 2], [0, 2], [2, 0]].every(([a, b]) => { const pts = RM.route(M, a, b); for (let f = 0.02; f < 0.98; f += 0.02) { const p = RM.along(pts, f), i = RM.hit(M, p.x, p.y); if (i >= 0 && i !== a && i !== b) return false; } return true; })), ways.map(M => M.mode).join());
+    check('The labels of the map of several towns have a name', ['people', 'jobless', 'crime', 'gangs', 'chapters', 'ill', 'open'].every(k => LES.I18n.has(`rv.${k}`, 'en')));
+    if (typeof document === 'undefined' || !AA || !document.createElement('canvas').getContext) { print('(skipped: no canvas here)', 'info'); return; }
+    // Any use of an old picture is counted while the new screens draw.
+    let old = 0; const A = LES.ArtPack, keep = {}, get = A.frames.get, spr = LES.Sprites.person; for (const k of ['draw', 'person', 'pixels']) { keep[k] = A[k]; A[k] = function (...a) { old++; return keep[k].apply(this, a); }; } A.frames.get = function (k) { old++; return get.call(this, k); }; LES.Sprites.person = function (...a) { old++; return spr.apply(this, a); };
+    try {
+      const w = R.towns[0], me = w.living.find(p => p.adult), other = w.living.find(p => p.adult && p.sex !== me.sex), c = document.createElement('canvas'), seen = new Map(), bad = []; c.width = 248; c.height = 184;
+      const sum = () => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let s = 0, n = 0; for (let i = 0; i < d.length; i += 4 * 13) { s = (s * 31 + d[i] + d[i + 1] * 3 + d[i + 2] * 7) % 1e9; n += d[i + 3] > 250 ? 1 : 0; } return [s, n / (d.length / 52)]; };
+      for (const kind of Object.keys(AL.KINDS)) { try { const ph = { e: { key: 'x', params: { age: 40, other: LES.P.name(other) } }, kind, day: kind === 'school' ? me.birthDay + 7 * 365 : w.day, owner: me }; AL.draw(c, w, ph); const [s, full] = sum(); if (full < 0.98) bad.push(`${kind} has holes`); seen.set(kind, s); AL.draw(c, w, ph, { kind: AL.KINDS[kind][2], t: 0.8 }); if (sum()[0] === s) bad.push(`${kind}: no effect`); } catch (e) { bad.push(`${kind}: ${e.message}`); } }
+      check('All kinds of photo are painted, with their effect', Object.keys(AL.KINDS).length === 18 && !bad.length && new Set(seen.values()).size >= 14, `${new Set(seen.values()).size} different ${bad.slice(0, 3).join(' | ')}`);
+      const at = y => AA.figure(w, me, me.birthDay + y * 365 + 3, undefined, 2, 'stand').age; check('People look their age on the day of the photo', at(1) === 'baby' && at(8) === 'child' && at(30) === 'adult' && at(70) === 'elder', [1, 8, 30, 70].map(at).join());
+      check('A wedding follows the couple and the country', AA.wedding(w, { eth: 'malay' }, { eth: 'malay' }) === 'pelamin' && AA.wedding(w, { eth: 'chinese' }, { eth: 'chinese' }) === 'cn' && AA.wedding({ cfg: { country: 'uk' } }, { eth: 'white' }, null) === 'arch');
+      if (LES.RegionView && LES.Iso && LES.Iso.picture) {
+        const cv = document.createElement('canvas'); cv.width = 900; cv.height = 600; const r = { ctx: cv.getContext('2d'), cv, vw: 900, vh: 600, dpr: 1, pad: null }, V = new LES.RegionView(r), app = { region: R, world: w };
+        for (let i = 0; i < 4; i++) V.draw(app, 1000 + i); const L = V.L, hit = L.towns.map(b => { const [x, y] = V.toScreen(b.x + b.w / 2, b.y + b.h / 2); return V.pick(R, x, y); });
+        check('The map of several towns: every town is drawn, and a click finds the town under it', hit.join() === '0,1,2' && V.pick(R, 2, 598) === -1 && R.towns.every(t => V.pics.get(t.town)), hit.join());
+        const on = L.towns.every(b => [[0, 0], [b.w, 0], [0, b.h], [b.w, b.h]].every(([x, y]) => { const q = V.toScreen(b.x + x, b.y + y); return q[0] >= 0 && q[1] >= 0 && q[0] <= 900 && q[1] <= 600; })); check('...and all of them fit in the window', on);
+      }
+      if (LES.RecordsUI && LES.IsoAir) { c.getContext('2d').clearRect(0, 0, 248, 184); LES.RecordsUI.bursts.push({ x: 0, y: 0, t0: performance.now() - 1500, w }); LES.RecordsUI.draw(c.getContext('2d'), { w, dpr: 1, toScreen: () => ({ x: 124, y: 110 }) }, performance.now()); const d = c.getContext('2d').getImageData(0, 0, 248, 184).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 60) n++; LES.RecordsUI.bursts.length = 0; check('A town record is celebrated with fireworks', n > 200, `${n} pixels`); }
+      check('None of these screens uses an old picture any more', old === 0, `${old} times`);
+      check('Drawing them does not touch the towns', R.hash() === h0);
+    } finally { Object.assign(A, keep); A.frames.get = get; LES.Sprites.person = spr; LES.Countries.ensure(LES.DEFAULTS); }
+  }
+
   async function heritageSetupTests() {
     print('--- The new setup page ---', 'info');
     const D = Object.assign({}, LES.DEFAULTS, { layout: 'designed' }), I = LES.I18n, V = x => LES.validateConfig(Object.assign({}, D, x)), keys = new Set(LES.SETTINGS_META.map(m => m.key));
@@ -6189,7 +6219,7 @@
       await grp(abroadTests); await grp(workTests);
       await grp(isoRoomTests);
       await grp(turnTests);
-      await grp(inkTests); await grp(freshLookTests); await grp(heritageSetupTests); await grp(townScreenTests); await grp(lifeScreenTests);
+      await grp(inkTests); await grp(freshLookTests); await grp(heritageSetupTests); await grp(townScreenTests); await grp(lifeScreenTests); await grp(newPictureTests);
       await grp(r3FixTests);
       await grp(eveningFixTests);
       await grp(eveningPlayTests);
@@ -6212,6 +6242,6 @@
     document.title = failed ? `FAILED ${failed}` : `PASSED ${passed}`;
   }
 
-  window.LES_TESTS = { runAll, realTownTests, designedMapTests, isoTests, abroadTests, workTests, isoRoomTests, turnTests, inkTests, freshLookTests, heritageSetupTests, townScreenTests, lifeScreenTests, r3FixTests, eveningFixTests, eveningPlayTests, eveningDecisionTests, recordsTests, yearbookTests, healthTests, lastThreeTests, restATests, restBTests, restCTests, overnightFixTests, playtestFixTests, playInsideTests, playMoveTests, playTalentPathTests, playPressureTests, playSportCityTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
+  window.LES_TESTS = { runAll, realTownTests, designedMapTests, isoTests, abroadTests, workTests, isoRoomTests, turnTests, inkTests, freshLookTests, heritageSetupTests, townScreenTests, lifeScreenTests, newPictureTests, r3FixTests, eveningFixTests, eveningPlayTests, eveningDecisionTests, recordsTests, yearbookTests, healthTests, lastThreeTests, restATests, restBTests, restCTests, overnightFixTests, playtestFixTests, playInsideTests, playMoveTests, playTalentPathTests, playPressureTests, playSportCityTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
   if (/[?&]autorun\b/.test(location.search)) runAll(); // e.g. headless: tests.html?autorun
 })(globalThis.LES);
