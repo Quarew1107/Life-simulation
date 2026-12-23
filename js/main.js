@@ -105,7 +105,7 @@
     UI.feedSeqShown = 0;
     UI.clearToasts(); // pop-ups from the previous world point at its people
     app.renderer.setWorld(w);
-    app.setIso(app.isoChoice() === '1' || (app.isoChoice() === null && !!w.town.map));
+    app.setIso(app.isoChoice() !== '0'); // the 2.5D view, unless the player switched it off (the flat view goes later: docs/NEW_UI_BUILD_PLAN.md)
     app.renderer.selectedId = -1;
     app.renderer.follow = false;
     app.paused = false;

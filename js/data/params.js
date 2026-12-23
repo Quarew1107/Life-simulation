@@ -26,7 +26,7 @@
     goalRM: 100000000,
     goalMode: 'real',         // real (Year-1 money) | nominal
     mapSize: 'auto',          // auto | kampung | pekan | bandar | bandaraya | metropolis
-    layout: 'varied',         // varied (seeded avenues, river, superblocks) | real (streets that jog, a main street; town-real.js) | grid (original equal blocks)
+    layout: 'designed',       // the hand-designed maps (town-maps.js), the only choice since Dec 23 2026 (owner). Older towns and tests: varied | real | grid
     society: 'on',            // social class + religion systems (off = original engine)
     ethnicMix: 'national',    // national (DOSM 2025 shares, 5 groups) | classic (original 3 groups)
     interfaith: 'national',   // national (a non-Muslim converts to marry a Muslim) | free
@@ -92,8 +92,8 @@
   // Presets fill the setup form. Classic reproduces the original engine (harsher, more
   // children, longer lives); Malaysia is calibrated to DOSM figures (tools/calibration.html).
   LES.PRESETS = {
-    national: { name: "Today's rules", values: { safetyNet: 'on', fertility: 'national', mortMult: 1.9, layout: 'varied', society: 'on', ethnicMix: 'national', crime: 'lively', government: 'on', vacancyRate: 2.2, econModel: 'calibrated', rulesRev: 18 } },
-    classic: { name: 'Classic (original rules)', values: { safetyNet: 'off', fertility: 'normal', mortMult: 1, layout: 'grid', society: 'off', ethnicMix: 'classic', crime: 'off', government: 'off', vacancyRate: 2.5, econModel: 'original', rulesRev: 1 } },
+    national: { name: "Today's rules", values: { safetyNet: 'on', fertility: 'national', mortMult: 1.9, society: 'on', ethnicMix: 'national', crime: 'lively', government: 'on', vacancyRate: 2.2, econModel: 'calibrated', rulesRev: 18 } },
+    classic: { name: 'Classic (original rules)', values: { safetyNet: 'off', fertility: 'normal', mortMult: 1, society: 'off', ethnicMix: 'classic', crime: 'off', government: 'off', vacancyRate: 2.5, econModel: 'original', rulesRev: 1 } },
   };
   // Older saves and stored settings called the national option 'malaysia'.
   LES.RENAMED_KEYS = ['preset', 'fertility', 'ethnicMix', 'interfaith', 'drugPolicy'];
@@ -149,7 +149,7 @@
     { group: 'Town & map', key: 'town3Type', label: 'Third town type', type: 'select', options: [['mixed', '{name}'], ['capital', '{name}'], ['industrial', '{name}'], ['university', '{name}'], ['resort', '{name}'], ['farming', '{name}']] },
     { group: 'Town & map', key: 'scenery', label: 'Lakes, hills and forests', type: 'select', options: [['both', 'Scenery and places to go (default)'], ['decor', 'Scenery only']], help: 'Varied towns have a few scenery blocks that are never built on. By default people jog, picnic and hike there, and homes next to them are calmer.' },
     { group: 'Town & map', key: 'removeLimits', label: 'Remove population limits', type: 'select', options: [['no', 'No (keeps the simulation smooth)'], ['yes', 'Yes (big worlds run slowly)']], help: 'Normally all towns together may start with at most 1,500 people.' },
-    { group: 'Town & map', key: 'layout', label: 'Street layout', type: 'select', options: [['varied', 'Varied (avenues, a river, superblocks)'], ['real', 'Real town (new: streets that jog, a main street, cul-de-sacs)'], ['designed', 'Hand-designed map (Mixed town, every size)'], ['grid', 'Grid (original equal blocks)']], help: 'Varied and Real town layouts change with the seed.' },
+    { group: 'Town & map', gone: true, key: 'layout', label: 'Street layout', type: 'select', options: [['varied', 'Varied (avenues, a river, superblocks)'], ['real', 'Real town (new: streets that jog, a main street, cul-de-sacs)'], ['designed', 'Hand-designed map (Mixed town, every size)'], ['grid', 'Grid (original equal blocks)']], help: 'Varied and Real town layouts change with the seed.' },
     { group: 'Goal', key: 'goalRM', label: 'Wealth goal ({cur})', type: 'int', min: 10000, max: 1e12 },
     { group: 'Goal', key: 'goalMode', label: 'Goal measured in', type: 'select', options: [['real', 'Year-1 money (adjusted for inflation)'], ['nominal', "That year's {currency} (nominal)"]], help: 'Real keeps the goal equally hard across generations.' },
     { group: 'Goal', key: 'stopOnWinner', label: 'Pause when goal is reached', type: 'select', options: [['no', 'No, keep going'], ['yes', 'Yes']] },
@@ -241,22 +241,24 @@
     };
   };
 
-  // Returns {blockers:[], warnings:[]} - never mutates cfg.
+  // Returns { blockers, warnings, problems, heads } - never mutates cfg. blockers and warnings are English sentences (for the
+  // log); problems and heads say the same for the setup page: { key: the setting, id: its text (sv.<id>), p }.
   LES.validateConfig = function (cfg) {
-    const blockers = [], warnings = [];
+    const blockers = [], warnings = [], problems = [], heads = [];
+    const block = (text, key, id, p) => { blockers.push(text); problems.push({ key, id, p, text }); }, warn = (text, key, id, p) => { warnings.push(text); heads.push({ key, id, p, text }); };
     const isNum = x => typeof x === 'number' && Number.isFinite(x);
-    if (LES.Countries && !LES.Countries.get(LES.Countries.of(cfg))) blockers.push(`Country: unknown country pack "${cfg.country}".`);
+    if (LES.Countries && !LES.Countries.get(LES.Countries.of(cfg))) block(`Country: unknown country pack "${cfg.country}".`, 'country', 'choice');
     for (const m of LES.SETTINGS_META) {
       const v = cfg[m.key];
       if (m.type === 'int' || m.type === 'num') {
-        if (!isNum(v) || (m.type === 'int' && Math.floor(v) !== v)) blockers.push(`${m.label}: must be a ${m.type === 'int' ? 'whole ' : ''}number.`);
-        else if (v < m.min || v > m.max) blockers.push(`${m.label}: must be between ${m.min.toLocaleString()} and ${m.max.toLocaleString()}.`);
+        if (!isNum(v) || (m.type === 'int' && Math.floor(v) !== v)) block(`${m.label}: must be a ${m.type === 'int' ? 'whole ' : ''}number.`, m.key, m.type === 'int' && isNum(v) ? 'whole' : 'range', { min: m.min.toLocaleString('en-US'), max: m.max.toLocaleString('en-US') });
+        else if (v < m.min || v > m.max) block(`${m.label}: must be between ${m.min.toLocaleString()} and ${m.max.toLocaleString()}.`, m.key, 'range', { min: m.min.toLocaleString('en-US'), max: m.max.toLocaleString('en-US') });
       } else if (m.type === 'select') {
-        if (!m.options.some(o => o[0] === v)) blockers.push(`${m.label}: invalid choice.`);
+        if (!m.options.some(o => o[0] === v)) block(`${m.label}: invalid choice.`, m.key, 'choice');
       } else if (m.type === 'text') {
-        if (m.optional && v === '') { /* optional and left blank */ } else if (typeof v !== 'string' || !v.trim()) blockers.push(`${m.label}: cannot be empty.`);
-        else if (m.key === 'townName' && !LES.cleanTownName(v)) blockers.push(`${m.label}: 1-40 characters, no control characters.`);
-        else if (v.length > 40) blockers.push(`${m.label}: 40 characters max.`);
+        if (m.optional && v === '') { /* optional and left blank */ } else if (typeof v !== 'string' || !v.trim()) block(`${m.label}: cannot be empty.`, m.key, m.key === 'seed' ? 'seed' : 'name');
+        else if (m.key === 'townName' && !LES.cleanTownName(v)) block(`${m.label}: 1-40 characters, no control characters.`, m.key, 'name');
+        else if (v.length > 40) block(`${m.label}: 40 characters max.`, m.key, 'name');
       }
     }
     const numeric = ['softmaxT', 'successSlope', 'xpBonus', 'successMin', 'successMax', 'catBase', 'catGap', 'catCap', 'shiftsPerMonth', 'vacancyRate', 'twinProb', 'adultAge'];
@@ -281,34 +283,19 @@
     const hw = cfg.hiringWeights;
     if (!Array.isArray(hw) || hw.length !== 3 || hw.some(x => !isNum(x) || x < 0) || Math.abs(hw[0] + hw[1] + hw[2] - 1) > 1e-6) blockers.push('Hiring weights must be 3 non-negative numbers summing to 1.');
     if (cfg.shiftsPerMonth > 28) blockers.push('Work shifts per month cannot exceed 28 (shortest month).');
-    if (isNum(cfg.inflMin) && isNum(cfg.inflMax) && cfg.inflMin > cfg.inflMax) blockers.push('Inflation min must be <= inflation max.');
-    if (cfg.fertility === 'custom' && !(cfg.tfr >= 0.3 && cfg.tfr <= 6)) blockers.push('Children per woman must be a number from 0.3 to 6.');
+    if (isNum(cfg.inflMin) && isNum(cfg.inflMax) && cfg.inflMin > cfg.inflMax) block('Inflation min must be <= inflation max.', 'inflMin', 'order');
+    if (cfg.fertility === 'custom' && !(cfg.tfr >= 0.3 && cfg.tfr <= 6)) block('Children per woman must be a number from 0.3 to 6.', 'tfr', 'range', { min: '0.3', max: '6' });
     const totalFounders = LES.regionFounders ? LES.regionFounders(cfg).reduce((a, b) => a + b, 0) : cfg.founders;
-    if (cfg.towns !== '1' && cfg.removeLimits !== 'yes' && totalFounders > 1500) blockers.push(`All towns together would start with ${totalFounders} people; the limit is 1,500 (lower the population or turn on "Remove population limits").`);
+    if (cfg.towns !== '1' && cfg.removeLimits !== 'yes' && totalFounders > 1500) block(`All towns together would start with ${totalFounders} people; the limit is 1,500 (lower the population or turn on "Remove population limits").`, 'founders', 'limit', { n: totalFounders.toLocaleString('en-US') });
 
+    // Only what the player would want to know before starting (docs/NEW_UI_IDEAS.md, section 2); the rest is a help line under its setting.
     if (!blockers.length) {
-      if (cfg.goalRM > 1e9) warnings.push(`A goal above ${LES.U.sym()}1 billion will very likely never be reached.`);
-      else { // a goal far above what towns of this kind usually reach (pack defaults.typicalTop)
-        const pk = LES.Countries.get(cfg.country || LES.Countries.DEFAULT), top = pk && pk.typicalTop;
-        if (top && cfg.goalRM > 3 * top) warnings.push(`In test towns of a few hundred people the richest fortune after 40 years was about ${pk.money.symbol}${Math.round(top / 1e6)} million, so ${pk.money.symbol}${Math.round(cfg.goalRM / 1e6)} million is rarely reached. The milestones (1 million, 10 million) track the way there.`);
-      }
-      if (cfg.towns !== '1' && totalFounders > 800) warnings.push(`Several towns with ${totalFounders} founders in all will run noticeably slower.`);
-      if (cfg.founders > 1500) warnings.push('Very large populations run slower (120 years can take 10-15 minutes at MAX); people are drawn as dots when zoomed out.');
-      else if (cfg.founders > 800) warnings.push('Large populations can grow past 1,000 people and slow down the visual mode.');
-      if (cfg.fertility === 'high' && cfg.horizonYears > 150) warnings.push('High birth rate over a long horizon may produce a very large population.');
-      if (cfg.fertility === 'custom' && cfg.tfr < 1.3) warnings.push(`${cfg.tfr} children per woman is very low: the town will age and shrink, and may empty out over a few generations.`);
-      if (cfg.fertility === 'custom' && cfg.tfr > 3) warnings.push(`${cfg.tfr} children per woman is very high: the population will grow fast, homes will be crowded and the game will slow down.`);
-      if (cfg.safetyNet === 'off') warnings.push('Harsh rules: abandoned children and people who cannot afford food can die.');
-      if (cfg.horizonYears > 200) warnings.push('Very long runs use more memory for life histories.');
-      if (LES.God && LES.God.richStart(cfg)) warnings.push(`Someone in your cast starts with ${LES.U.sym()}${Math.round(LES.God.RICH_SHARE * cfg.goalRM / 1e6)} million or more (a tenth of the goal): this town is a sandbox start, and a win here is not counted as a normal one.`);
-      if (Array.isArray(cfg.cast) && cfg.cast.length > 100) warnings.push(`A cast of ${cfg.cast.length} people is large: they may outnumber the other founders and change the whole town.`); // (evening retest 3.7)
+      if (totalFounders > 1500) warn('Over 1,500 people: the game will run slowly.', 'founders', 'slow');
+      const rich = LES.God && LES.God.richStart(cfg) && LES.Cast.list(cfg.cast).find(x => x.cash >= LES.God.RICH_SHARE * (cfg.goalRM || Infinity));
+      if (rich) warn(`${rich.first} starts very rich (sandbox start), so a win will not count in this town.`, 'cast', 'rich', { name: rich.first });
       const msz = LES.MAP_SIZES[LES.MAP_ALIASES[cfg.mapSize] || cfg.mapSize];
-      if (cfg.layout === 'designed' && LES.TownMaps && !LES.TownMaps.has(cfg.townType || cfg.town1Type, cfg.mapSize === 'auto' ? LES.suggestMapSize(cfg.founders) : cfg.mapSize)) warnings.push('The designed maps are only ready for Mixed towns; this town will get Varied streets instead.');
-      if (cfg.mapSize !== 'auto' && msz && cfg.founders > msz.maxFounders) warnings.push(`${msz.name} map is small for ${cfg.founders} founders; homes will be crowded and rents high.`);
-      if (cfg.inflMax > 10) warnings.push('Inflation above 10%/yr erodes savings fast; wages only partly keep up.');
-      if (cfg.goalMode === 'nominal' && cfg.inflMin + cfg.inflMax > 4) warnings.push('Nominal goal + inflation: the goal gets much easier in later generations.');
-      if (cfg.migration === 'high') warnings.push('High migration changes the population a lot; founders may be outnumbered by newcomers.');
+      if (cfg.mapSize !== 'auto' && msz && cfg.founders > msz.maxFounders) warn(`This map is too small for ${cfg.founders} people: homes will be crowded.`, 'mapSize', 'small', { n: cfg.founders.toLocaleString('en-US') });
     }
-    return { blockers, warnings };
+    return { blockers, warnings, problems, heads };
   };
 })(globalThis.LES = globalThis.LES || {});

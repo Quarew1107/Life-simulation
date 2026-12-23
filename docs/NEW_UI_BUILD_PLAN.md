@@ -1,6 +1,6 @@
 # New interface: build plan (Dec 23 2026)
 
-Status: **waiting for the owner's approval. Nothing below is built yet.**
+Status: **approved by the owner on Dec 23 2026, with three colour looks (Heritage house, Evening, High contrast). Step 1 is built; next is step 2.**
 
 The owner's decisions:
 - **C1 (Heritage house) is the default design; C3 (Evening) is a choice the player can switch to.**
@@ -51,10 +51,8 @@ towns. Old saves carry their own streets inside the file; they open and show in 
 
 **The demo pages** A, B, C and C2 stay in `tools/` (never part of the game), as the owner may come back to them.
 
-## Open question for the owner
+## Colour looks (the owner's answer, Dec 23 2026)
 
-**Colour themes.** Today there are six: Storybook, Dusk, Daylight, Kampung, Pasar, High contrast. The owner's earlier rule was "keep every
-current colour theme"; the new request says "remove the other designs".
-- **Recommended:** Heritage house, Evening and High contrast. High contrast stays for people who cannot read soft colours well.
-  Storybook, Dusk, Daylight, Kampung and Pasar go in step 8. Three looks to test instead of twelve combinations, and one simple choice.
-- **Otherwise:** all six stay as colour choices inside both designs, as in the demo pages.
+Exactly three: **Heritage house** (C1, the default), **Evening** (C3) and **High contrast**. Storybook, Dusk, Daylight, Kampung and Pasar
+stay in the Appearance menu until the last screen is rebuilt, and go in step 8 together with the old setup styles in `css/skin.css`,
+`css/style.css` and `css/storybook.css` (`.set-*`, `.scn-*`, `.play-card`, `.mode-card`), which nothing uses since step 1.

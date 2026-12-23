@@ -17,7 +17,7 @@
     metropolis: { n: 36, ry: 14, b: [['techhub', 1, 2, 4, 10, 's', 1], ['office', 6.6, 2, 4, 10, 's', 4], ['lounge', 12.2, 2, 4, 10, 's', 2], ['office', 18, 2, 4, 10, 's', 7], ['techhub', 24, 2, 4, 10, 's', 5], ['condo', 30.4, 2.4, 3, 9, 's', 8], ['condo', 1.4, 18, 3, 9, 's', 11], ['office', 6.4, 17.4, 4, 10, 's', 13], ['mall', 12.4, 18, 6, 9, 's', 6], ['flat', 20.4, 18, 5, 9, 's', 9], ['condo', 27.6, 18, 3, 9, 's', 17], ['condo', 31.8, 18, 3, 9, 's', 12], ...row('shoplot', 7, 1, 31, 4, 3, 's', 4.9, 41)], t: [] },
   };
   const HOME = { my: ['kampung', 3, 3], uk: ['terrace', 6, 2], us: ['bungalow', 5, 4], cn: ['flat', 5, 9] };
-  const TREE = { my: 'palm', uk: 'uk.tree_oak', us: 'us.tree_maple', cn: 'cn.tree_willow' };
+  const TREE = { my: 'palm', uk: 'oak', us: 'maple', cn: 'willow' }; // one summer tree (the art sheet `uk.tree_oak` holds five, one for each season)
   const art = k => (HM.has(k) ? HM : TW.has(k) ? TW : PL);
   const force = (cc, f) => { const LD = LES.IsoLand, was = LD && LD.force, on = LES.Countries.active; if (LD) LD.force = cc; try { return f(); } finally { if (LD) LD.force = was; if (LES.Countries.active !== on) LES.Countries.use(on); } };
   const kept = new Map(); // finished pictures, so changing a setting does not draw everything again
@@ -44,13 +44,14 @@
   if (!DR.tint) DR.tint = (src, col) => { const c = document.createElement('canvas'); c.width = src.width; c.height = src.height; const g = c.getContext('2d'); g.drawImage(src, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = col; g.fillRect(0, 0, c.width, c.height); return c; };
   const sheet = (c, w, h) => { const d = Math.max(2, window.devicePixelRatio || 1); c.width = w * d; c.height = h * d; c.style.width = `${w}px`; c.style.height = `${h}px`; return d; };
   SA.SIZES = Object.keys(SCENE);
-  SA.town = (c, w, h, o) => { const d = sheet(c, w, h), key = [w * d, h * d, o.country, o.size, !!o.sky].join('|'); if (!kept.has(key)) { if (kept.size > 60) kept.clear(); kept.set(key, paint(w * d, h * d, o)); } c.getContext('2d').drawImage(kept.get(key), 0, 0); };
+  SA.town = (c, w, h, o) => { const d = sheet(c, w, h), key = [w * d, h * d, o.country, o.size, !!o.sky, o.high || 0].join('|'); if (!kept.has(key)) { if (kept.size > 60) kept.clear(); kept.set(key, paint(w * d, h * d, o)); } c.getContext('2d').drawImage(kept.get(key), 0, 0); };
   // A face of this country, by age.
   SA.face = (c, w, o) => {
     if (!LES.InkPortrait) return; const pack = LES.Countries.get(o.country) || {}, q = (pack.content && pack.content.castDefault) || {}, d = sheet(c, w, Math.round(w * 1.16)), age = o.age;
     const p = { id: 7, custom: true, sex: o.sex || 'F', adult: age >= 18, eth: q.eth || 'malay', happy: 70, look: { skin: o.skin || q.skin || '#D2955F', hair: age > 60 ? '#D8D2C8' : '#4A3226', shirt: o.shirt || '#E8503A', pants: '#33466B', style: o.style === undefined ? 1 : o.style, glasses: age > 60 ? 1 : 0, beard: 0, hat: 0 } };
     const f = LES.IsoPeople.base({ day: 0 }, p, age, undefined), g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0);
-    LES.InkPortrait.draw(g, Object.assign({}, f, { man: p.sex === 'M', teen: age >= 13 && age < 18, print: 0, custom: true }), w, { mood: 'happy' });
+    const s = g.createLinearGradient(0, 0, 0, w * 1.16); s.addColorStop(0, '#E3E6DA'); s.addColorStop(1, '#C9D2C2'); g.fillStyle = s; g.fillRect(0, 0, w, w * 1.16); // a plain ground, like an old photograph
+    LES.InkPortrait.draw(g, Object.assign({}, f, { man: p.sex === 'M', teen: age >= 13 && age < 18, print: 0, custom: true }), w, { mood: 'happy', back: false });
   };
   // Small signs for choices without a picture of their own.
   const svg = s => `<svg viewBox="0 0 72 44" width="72" height="44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${s}</svg>`;

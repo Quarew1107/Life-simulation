@@ -17,12 +17,12 @@
     else { failed++; print(`FAIL  ${name}${detail ? ' -> ' + detail : ''}`, 'fail'); }
   };
   const yieldUI = () => new Promise(r => setTimeout(r, 0));
-  // Dec 12 2026: the game's default population became 500 founders (owner; the street layout stays Varied). The stored
+  // Dec 12 2026: the game's default population became 500 founders; Dec 23 2026: the hand-designed maps are the only streets (owner). The stored
   // fingerprints are recordings of towns made with 100 founders, and most tests were sized for about 100 people, so this
   // test page keeps the earlier defaults. realTownTests checks the shipped ones (SHIPPED).
-  const SHIPPED = { layout: LES.DEFAULTS.layout, founders: LES.DEFAULTS.founders, national: LES.PRESETS.national.values.layout };
+  const SHIPPED = { layout: LES.DEFAULTS.layout, founders: LES.DEFAULTS.founders, national: LES.PRESETS.national.values.layout, classic: LES.PRESETS.classic.values.layout };
   Object.assign(LES.DEFAULTS, { layout: 'varied', founders: 100 });
-  LES.PRESETS.national.values.layout = 'varied';
+  LES.PRESETS.national.values.layout = 'varied'; LES.PRESETS.classic.values.layout = 'grid'; // (in the game the presets no longer choose the streets)
 
   async function runDays(w, days, perMonth) {
     for (let i = 0; i < days && !w.ended; i++) {
@@ -1810,9 +1810,9 @@
     const rec = w9.firsts[m1];
     check('The first person past 1 million is recorded for the town, with a news line', rec && rec.pid === rich.id && w9.feed.some(e => e.pid === rich.id && /^First in .* to pass/.test(e.text)));
     check('The goal is shown as its real share and the next milestone', F.goalShare(w9, w9.goal * 0.007) === '0.7%' && F.goalShare(w9, w9.goal * 0.56) === '56%' && F.goalShare(w9, 1) === '<0.1%' && F.nextMilestone(w9, m1 / 2).th === m1 && Math.abs(F.nextMilestone(w9, m1 / 2).frac - 0.5) < 1e-9);
-    // Setup hint when the goal is far above what towns of this kind reach.
-    const hint = (c, goal) => LES.validateConfig(Object.assign({}, D, LES.Countries.get(c).defaults, { country: c }, goal ? { goalRM: goal } : {})).warnings.some(x => /rarely reached/.test(x));
-    check('Setup warns that the default goal is rarely reached in a town of a few hundred, but not about a goal within reach', hint('my') && hint('uk') && !hint('my', 2e7) && !hint('us', 1e8));
+    // The setup no longer warns about a far goal: it is a help line under the goal (Dec 23 2026).
+    const hint = (c, goal) => LES.validateConfig(Object.assign({}, D, LES.Countries.get(c).defaults, { country: c }, goal ? { goalRM: goal } : {})).warnings.length;
+    check('The default settings show no warning in any country, whatever the goal; the usual top fortune is known for the help line', ['my', 'uk', 'us', 'cn'].every(c => hint(c) === 0 && LES.Countries.get(c).typicalTop > 0) && hint('my', 5e9) === 0);
     K.ensure(D);
   }
 
@@ -1876,7 +1876,7 @@
       const vLow = LES.validateConfig(Object.assign({}, D, { fertility: 'custom', tfr: 1.0 })), vHigh = LES.validateConfig(Object.assign({}, D, { fertility: 'custom', tfr: 3.5 })), vBad = LES.validateConfig(Object.assign({}, D, { fertility: 'custom', tfr: 9 })), vOk = LES.validateConfig(Object.assign({}, D, { fertility: 'custom', tfr: 2 }));
       const births = tfr => { let n = 0; for (const seed of ['tfr-a', 'tfr-b']) { const w = new LES.World(Object.assign({}, D, { seed, founders: 300, fertility: 'custom', tfr })); for (let d = 0; d < 365 * 15; d++) w.step(); n += LES.Calibration.periodTfr(w, 12).tfr / 2; } return +n.toFixed(2); };
       const lo = births(1.0), hi = births(3.2);
-      check('Birth rate as a number: twice the national TFR doubles the rate; below 1.3 and above 3 warn, outside 0.3-6 blocks; more children per woman means more births', Math.abs(dbl - 2 * nat) < 1e-9 && vLow.warnings.some(x => /very low/.test(x)) && vHigh.warnings.some(x => /very high/.test(x)) && vBad.blockers.length > 0 && !vOk.warnings.some(x => /children per woman/.test(x)) && hi > lo * 2.2 && hi > 2.6, `children per woman measured ${lo} (asked 1.0) vs ${hi} (asked 3.2)`);
+      check('Birth rate as a number: twice the national TFR doubles the rate; 0.3-6 is accepted without a warning, outside it blocks beside the field; more children per woman means more births', Math.abs(dbl - 2 * nat) < 1e-9 && [vLow, vHigh, vOk].every(v => !v.warnings.length && !v.blockers.length) && vBad.problems.some(x => x.key === 'tfr') && hi > lo * 2.2 && hi > 2.6, `children per woman measured ${lo} (asked 1.0) vs ${hi} (asked 3.2)`);
     }
     const K = LES.Countries, D = LES.DEFAULTS, CR = LES.Crime, P = LES.P;
     const cfgOf = (c, rev, extra) => { K.use(c); return Object.assign({}, D, LES.PRESETS.national.values, { country: c, scenario: 'none', preset: 'national', rulesRev: rev }, extra || {}); };
@@ -5522,7 +5522,7 @@
       try { const w = new LES.World(Object.assign({}, LES.DEFAULTS, { seed: 'castjunk', founders: 30 }, extra)); for (let d = 0; d < 3; d++) w.step(); if (w.checkInvariants().length) crash.push(`${JSON.stringify(extra)}: invariants`); } catch (e) { crash.push(`${JSON.stringify(extra)}: ${e.message}`); }
     }
     check('A broken cast list in the settings (edited save) does not crash the town', !crash.length, crash.join(' | '));
-    check('A cast of more than 100 people gets a warning', LES.validateConfig(Object.assign({}, LES.DEFAULTS, { cast: Array.from({ length: 101 }, () => C.blank()) })).warnings.some(x => /cast of 101/.test(x)));
+    check('A cast of more than 100 people is accepted (the page itself says how many are chosen)', LES.validateConfig(Object.assign({}, LES.DEFAULTS, { cast: Array.from({ length: 101 }, () => C.blank()) })).blockers.length === 0);
     // 3.14: asking for Fate answers with the command and town, not the whole world.
     const fw = new LES.World(Object.assign({}, LES.DEFAULTS, { seed: 'fate-small', founders: 30 })); fw.step();
     const fq = LES.God.requestFate(fw, fw.living.find(p => p.adult).id);
@@ -5629,7 +5629,7 @@
     check('Junctions, road pieces and bus lines exist (the trunk road and the main street)', j.length > 20 && j.some(n => n.type === 'roundabout') && j.some(n => n.type === 'lights')
       && rp.pieces.some(p => p.rw === 4) && rp.pieces.some(p => p.rw === 3) && t.busLines.length === 2 && t.busLines.every(l => l.len > 0 && l.stops.length > 1),
       `${j.length} junctions, ${t.busLines.length} lines`);
-    check('500 founders and Varied streets are the game\'s defaults (owner, Dec 12 2026); Real town and Classic grid are choices', SHIPPED.layout === 'varied' && SHIPPED.national === 'varied' && SHIPPED.founders === 500 && !LES.buildTown('pekan', 'r1', 'varied').real && !LES.buildTown('pekan', 'r1', 'grid').real);
+    check('500 founders and the hand-designed streets are the game\'s defaults, and no preset changes the streets (owner, Dec 23 2026); the older layouts still build for old towns', SHIPPED.layout === 'designed' && SHIPPED.national === undefined && SHIPPED.classic === undefined && SHIPPED.founders === 500 && !LES.buildTown('pekan', 'r1', 'varied').real && !LES.buildTown('pekan', 'r1', 'grid').real);
     check('The setting accepts Real town', LES.validateConfig(Object.assign({}, LES.DEFAULTS, { layout: 'real' })).blockers.length === 0);
     // A town lives in it: two years, consistency checks, then save, load and carry on identically.
     const D = Object.assign({}, LES.DEFAULTS, { seed: 'real-run', founders: 120, layout: 'real' });
@@ -5705,7 +5705,7 @@
     }
     const none = Object.assign({}, LES.DEFAULTS, { layout: 'designed', mapSize: 'metropolis', town1Type: 'farming', townType: 'farming' }), t2 = LES.buildTown('metropolis', 'n', 'designed', 'farming');
     check('A Mixed town has a designed map in every size', LES.MAP_ORDER.every(k => LES.TownMaps.has('mixed', k)));
-    check('A town style without designed maps yet gets Varied streets, and the setup says so', !t2.map && !t2.real && t2.buildings.length > 50 && LES.validateConfig(none).warnings.some(x => /designed map/.test(x)) && LES.validateConfig(none).blockers.length === 0);
+    check('A town style without designed maps yet quietly gets Varied streets', !t2.map && !t2.real && t2.buildings.length > 50 && LES.validateConfig(none).warnings.length === 0 && LES.validateConfig(none).blockers.length === 0);
     // Names of places on screen (owner, Dec 2026: some began with a small letter): capitals in every country, no raw kind.
     const small = /^(a|an|the|of|and|in|on|at|for|with|by|to|&)$/, low = [], raw = [];
     for (const country of ['my', 'uk', 'us', 'cn']) { LES.Countries.ensure({ country }); for (const [z, l] of [['pekan', 'designed'], ['bandar', 'varied'], ['kota', 'varied']]) for (const b of LES.buildTown(z, 'names', l).buildings) { const n = LES.UI.placeName(b); if (n.split(/[\s\-/]+/).some((x, i) => /^[a-z]/.test(x) && (!i || !small.test(x)))) low.push(`${country} ${n}`); if (n.toLowerCase() === b.kind && !LES.UI.KIND_NAMES[b.kind]) raw.push(b.kind); if (LES.IsoSigns.SIGN[b.kind] && !b.label && !LES.UI.KIND_NAMES[b.kind]) raw.push(`${country} ${b.kind} has no name`); } }
@@ -5776,6 +5776,26 @@
     check('No portrait fails to draw', bad.length === 0, bad.slice(0, 4).join(' | '));
   }
   // Dec 23 2026: the cinema film, thunderstorms, new looks and the pictures of the setup screen. All of it is drawing only.
+  // The setup page in the Heritage house design (Dec 23 2026): random seeds, warnings beside their field, the room behind the model.
+  async function heritageSetupTests() {
+    print('--- The new setup page ---', 'info');
+    const D = Object.assign({}, LES.DEFAULTS, { layout: 'designed' }), I = LES.I18n, V = x => LES.validateConfig(Object.assign({}, D, x)), keys = new Set(LES.SETTINGS_META.map(m => m.key));
+    const seeds = Array.from({ length: 20 }, () => LES.Setup.newSeed());
+    check('Every new game gets a seed of its own, and the settings accept it', new Set(seeds).size > 15 && seeds.every(s => !V({ seed: s }).blockers.length), seeds.slice(0, 3).join(', '));
+    const bad = { seed: '', founders: 9000, horizonYears: 20.5, townName: 'x'.repeat(41), crime: 'nope', tfr: 9, inflMin: 0.3, country: 'xx' }, wrong = [];
+    for (const [k, v] of Object.entries(bad)) { const r = V(Object.assign({ [k]: v }, k === 'tfr' ? { fertility: 'custom' } : k === 'inflMin' ? { inflMax: 0.01 } : {})); if (!r.problems.some(p => p.key === k) || r.problems.length !== r.blockers.length) wrong.push(k); }
+    check('Every mistake is tied to its setting, so the page can show it beside the field', !wrong.length, wrong.join(', '));
+    const heads = [[{ founders: 1600, removeLimits: 'yes' }, 'founders', 'slow'], [{ founders: 900, mapSize: 'pekan' }, 'mapSize', 'small'], [{ cast: [Object.assign(LES.Cast.blank(), { id: 'r', first: 'Rich', age: 40, cash: 1e9 })] }, 'cast', 'rich']];
+    check('The three heads-ups that are left appear beside their setting, and the default game has none', heads.every(([c, k, id]) => { const r = V(c); return !r.blockers.length && r.heads.some(h => h.key === k && h.id === id); }) && !V({ founders: 500 }).heads.length);
+    const ids = ['range', 'whole', 'seed', 'name', 'choice', 'limit', 'limitOff', 'order', 'slow', 'rich', 'small', 'auto'];
+    check('Every message has its text, and the short help lines belong to settings', ids.every(k => I.has(`sv.${k}`, 'en')) && ['goalRM', 'founders', 'homeBuy', 'groupWealth', 'tfr'].every(k => keys.has(k) && I.has(`sh.${k}`, 'en')));
+    check('The street layout is no longer a choice, and older worlds keep their rules\' name', LES.SETTINGS_META.find(m => m.key === 'layout').gone === true && !V({ layout: 'varied' }).blockers.length);
+    if (typeof document === 'undefined' || !document.createElement('canvas').getContext) return;
+    const R = LES.SetupRoom, pic = (cc, dark) => { const c = document.createElement('canvas'); R.draw(c, 320, 240, { country: cc, cx: 160, by: 150, hw: 70, dark }); return c.toDataURL(); }, all = ['my', 'uk', 'us', 'cn'].map(c => pic(c));
+    check('The room behind the model differs by country, repeats exactly, and is dark in High contrast', new Set(all).size === 4 && pic('my') === all[0] && pic('my', true) !== all[0]);
+    check('The model fits its space for every town size', LES.MAP_ORDER.every(k => { const f = R.fit(k, 600, 300); return f.hw * 2 <= 600 && f.hw > 60; }));
+  }
+
   async function freshLookTests() {
     print('--- Film, storms, looks and setup pictures ---', 'info');
     if (typeof document === 'undefined' || !document.createElement('canvas').getContext) { print('(skipped: no canvas here)', 'info'); return; }
@@ -6122,7 +6142,7 @@
       await grp(abroadTests); await grp(workTests);
       await grp(isoRoomTests);
       await grp(turnTests);
-      await grp(inkTests); await grp(freshLookTests);
+      await grp(inkTests); await grp(freshLookTests); await grp(heritageSetupTests);
       await grp(r3FixTests);
       await grp(eveningFixTests);
       await grp(eveningPlayTests);
@@ -6145,6 +6165,6 @@
     document.title = failed ? `FAILED ${failed}` : `PASSED ${passed}`;
   }
 
-  window.LES_TESTS = { runAll, realTownTests, designedMapTests, isoTests, abroadTests, workTests, isoRoomTests, turnTests, inkTests, freshLookTests, r3FixTests, eveningFixTests, eveningPlayTests, eveningDecisionTests, recordsTests, yearbookTests, healthTests, lastThreeTests, restATests, restBTests, restCTests, overnightFixTests, playtestFixTests, playInsideTests, playMoveTests, playTalentPathTests, playPressureTests, playSportCityTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
+  window.LES_TESTS = { runAll, realTownTests, designedMapTests, isoTests, abroadTests, workTests, isoRoomTests, turnTests, inkTests, freshLookTests, heritageSetupTests, r3FixTests, eveningFixTests, eveningPlayTests, eveningDecisionTests, recordsTests, yearbookTests, healthTests, lastThreeTests, restATests, restBTests, restCTests, overnightFixTests, playtestFixTests, playInsideTests, playMoveTests, playTalentPathTests, playPressureTests, playSportCityTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
   if (/[?&]autorun\b/.test(location.search)) runAll(); // e.g. headless: tests.html?autorun
 })(globalThis.LES);
