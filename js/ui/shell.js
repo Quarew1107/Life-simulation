@@ -36,7 +36,7 @@
     let b = $('tour');
     if (!b) {
       b = document.createElement('div');
-      b.id = 'tour'; b.className = 'tour hidden'; b.setAttribute('role', 'dialog'); b.setAttribute('aria-live', 'polite');
+      b.id = 'tour'; b.className = 'tour hidden'; b.setAttribute('role', 'dialog'); b.setAttribute('aria-live', 'polite'); b.tabIndex = -1;
       document.body.appendChild(b);
       b.addEventListener('click', e => {
         const a = e.target.closest('[data-tour]'); if (!a) return;
@@ -52,28 +52,37 @@
     const [id, key] = STEPS[i], el = $(id), box = tourBox();
     if (!el) { UI.tourStep(i + 1); return; }
     if (id === 'tabs' && UI.fan) UI.fan(true); // (Heritage house: the section buttons may be folded away)
-    const spots = id === 'tabs' ? [$('me'), ...el.querySelectorAll('button')].filter(x => x && x.offsetWidth) : [el];
+    const using = box.contains(document.activeElement) && document.activeElement !== box; // the keyboard was on Next
     (id === 'tabs' && $('me') ? $('me') : el).classList.add('tour-target');
     const last = i === STEPS.length - 1;
     box.innerHTML = `<div class="tour-n">${i + 1} / ${STEPS.length}</div><b>${LES.U.esc(T(`${key}.t`))}</b><p>${LES.U.esc(T(key))}</p>
       <div class="tour-acts">${last ? '' : `<button type="button" class="ghost" data-tour="skip">${LES.U.esc(T('tour.skip'))}</button>`}<button type="button" class="primary" data-tour="next">${LES.U.esc(T(last ? 'tour.done' : 'tour.next'))}</button></div>`;
-    box.classList.remove('hidden'); box.style.width = `${Math.min(320, window.innerWidth - 24)}px`; // (its height depends on it)
-    // Beside the part it explains, inside the window.
-    const rs = spots.map(x => x.getBoundingClientRect()), r = { left: Math.min(...rs.map(q => q.left)), top: Math.min(...rs.map(q => q.top)), right: Math.max(...rs.map(q => q.right)), bottom: Math.max(...rs.map(q => q.bottom)) }; r.width = r.right - r.left; r.height = r.bottom - r.top;
-    const bw = Math.min(320, window.innerWidth - 24), bh = box.offsetHeight || 160;
-    let x, y;
-    if (id === 'map-wrap') { x = r.left + (r.width - bw) / 2; y = r.top + Math.max(110, (r.height - bh) / 2); } // (the middle of the map, clear of the goal chip)
-    else if (r.bottom + bh + 12 < window.innerHeight) { x = r.left; y = r.bottom + 10; }
-    else { x = r.left; y = r.top - bh - 18; } // (the bars are at the bottom of the window)
-    box.style.width = `${bw}px`;
-    box.style.left = `${Math.max(12, Math.min(window.innerWidth - bw - 12, x))}px`;
-    box.style.top = `${Math.max(12, Math.min(window.innerHeight - bh - 12, y))}px`;
-    const go = box.querySelector('[data-tour="next"]'); if (go) go.focus({ preventScroll: true });
+    box.classList.remove('hidden');
+    placeTour();
+    // The keyboard goes to the card, not to its button: Space still pauses the town, Tab reaches Skip and Next (playtest report, Dec 23 2026).
+    const go = box.querySelector('[data-tour="next"]'); (using && go ? go : box).focus({ preventScroll: true });
   };
+  // Beside the part it explains, inside the free part of the window (left of the open panel, right of the cards).
+  function placeTour() {
+    const box = $('tour'); if (tourAt < 0 || !box || box.classList.contains('hidden')) return;
+    const z = document.documentElement.dataset.size === 'large' ? 1.14 : 1, id = STEPS[tourAt][0], el = $(id); if (!el) return;
+    const spots = id === 'tabs' ? [$('me'), ...el.querySelectorAll('button')].filter(x => x && x.offsetWidth) : [el];
+    const rs = spots.map(x => x.getBoundingClientRect()), r = { left: Math.min(...rs.map(q => q.left)), top: Math.min(...rs.map(q => q.top)), right: Math.max(...rs.map(q => q.right)), bottom: Math.max(...rs.map(q => q.bottom)) };
+    const W = window.innerWidth, H = window.innerHeight, bw = Math.min(320 * z, W - 24); box.style.width = `${bw / z}px`; // (its height depends on it)
+    const bh = box.getBoundingClientRect().height || 160, side = $('side-main'), sr = side && side.offsetWidth ? side.getBoundingClientRect() : null, card = $('goal'), cr = card && card.offsetWidth ? card.getBoundingClientRect() : null;
+    const right = sr && sr.left > W / 2 ? sr.left - 14 : W - 12, left = id !== 'tabs' && cr && right - cr.right > bw + 28 ? cr.right + 14 : 12;
+    let x, y;
+    if (id === 'map-wrap') { x = (left + right - bw) / 2; y = Math.max(110, (H - bh) / 2); } // (the middle of the free map)
+    else { x = r.left; y = r.bottom + bh + 12 < H ? r.bottom + 10 : r.top - bh - 18; } // (above the bars at the bottom of the window)
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(Math.max(lo, hi), v));
+    box.style.left = `${clamp(x, left, right - bw) / z}px`; box.style.top = `${clamp(y, 12, H - bh - 12) / z}px`;
+  }
+  window.addEventListener('resize', () => placeTour());
   UI.tourEnd = function () {
     tourAt = -1;
     document.querySelectorAll('.tour-target').forEach(el => el.classList.remove('tour-target'));
-    const b = $('tour'); if (b) b.classList.add('hidden');
+    const b = $('tour'), had = b && b.contains(document.activeElement); if (b) b.classList.add('hidden');
+    if (had) $('map').focus({ preventScroll: true });
     try { localStorage.setItem('les-tour', '1'); } catch (e) { /* private window */ }
   };
   UI.tourStart = () => { closeAll(); UI.tourStep(0); };
@@ -134,10 +143,11 @@
     });
     // Esc closes an open menu and puts focus back on its button; tabbing out of a menu closes it (overnight report B8).
     window.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && tourAt >= 0 && $('tour').contains(document.activeElement)) { UI.tourEnd(); e.stopImmediatePropagation(); return; }
       if (e.key !== 'Escape' || !document.querySelector('.pop:not(.hidden)')) return;
       const open = POPS.find(([b]) => $(b).getAttribute('aria-expanded') === 'true');
       closeAll(); e.stopImmediatePropagation();
-      if (open) $(open[0]).focus();
+      const back = open ? $(open[0]) : document.querySelector('#speed .spd-now'); if (back) back.focus();
     }, true);
     document.addEventListener('focusin', e => {
       for (const [b, p] of POPS) if ($(b).getAttribute('aria-expanded') === 'true' && !$(b).parentElement.contains(e.target) && !$(p).contains(e.target)) setPop(b, false);
@@ -159,6 +169,8 @@
         $('modal-card').classList.remove('cast-card');
         if (opener && opener.isConnected && !opener.getClientRects().length) { const pp = POPS.find(([, p]) => $(p).contains(opener)); opener = pp ? $(pp[0]) : null; } // (opened from a menu that has closed: its button)
         if (opener && opener.isConnected && !opener.closest('[inert]')) opener.focus({ preventScroll: true });
+        else if (!document.activeElement || document.activeElement === document.body || modal.contains(document.activeElement)) $('map').focus({ preventScroll: true });
+        if (!tourDone() && window.LES_APP && LES_APP.world) UI.tourStart(); // the first time a town is shown: with the town, not after it
         opener = null;
       }
     };
@@ -205,11 +217,6 @@
     // The map hint goes once the player has used the map.
     $('map').addEventListener('pointerdown', () => { const h = $('map-hint'); if (h) h.classList.add('gone'); }, { once: true });
     if (UI.sectionHead) UI.sectionHead();
-    // The tour starts by itself once, the first time a town is running (setup closed).
-    const wait = setInterval(() => {
-      if (tourDone()) { clearInterval(wait); return; }
-      if (window.LES_APP && LES_APP.world && LES.Setup && !LES.Setup.isOpen()) { clearInterval(wait); setTimeout(() => { if (!tourDone()) UI.tourStart(); }, 800); }
-    }, 1000);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else setTimeout(init, 0);
 })(globalThis.LES = globalThis.LES || {});

@@ -183,7 +183,7 @@
     const story = live.length ? `<div class="card cast-story"><h3>📖 ${t('ca.story')}</h3><p class="note">${t('ca.storyLine', { n: live.length, desc: descAlive, worth: U.fmtMoney(worth) })}</p>${big.length ? `<ul class="list-plain">${big.map(({ p, e }) => `<li data-pid="${p.id}" class="clickable"><span><b>${esc(P.name(p))}</b> ${esc(LES.I18n.render(e.text))}</span><span class="muted">${esc(U.fmtDate(e.day))}</span></li>`).join('')}</ul>` : ''}</div>` : '';
     el.innerHTML = `${story}<div class="card"><h3>${t('ca.inTown', { town: LES.townName(w) })}</h3>
       <div class="cast-alerts">${t('ca.alerts')} ${sel('cast-alert', [['major', 'Major events'], ['all', 'Everything'], ['off', 'Off']], UI.castAlertLevel())}</div>
-      ${live.length ? live.map(p => `<div class="lb-row ${p.id === app.selected ? 'sel' : ''}" data-pid="${p.id}"><span class="rank">★</span><span class="dot" style="background:${C.STRATEGY_COLORS[p.strategy]}"></span>
+      ${live.length ? live.map(p => `<div class="lb-row ${p.id === app.selected ? 'sel' : ''}" data-pid="${p.id}" role="button" tabindex="0"><span class="rank">★</span><span class="dot" style="background:${C.STRATEGY_COLORS[p.strategy]}"></span>
         <span><div class="nm">${esc(P.name(p))}${p.alive ? '' : ' <span class="muted">†</span>'}</div><div class="sub">${t('pl.yrs', { age: Math.floor(P.age(w, p)) })} · ${esc(status(p))} · 😊 ${Math.round(p.happy)} · ❤️ ${Math.round(p.health)}</div></span><span class="val">${U.fmtMoney(p.nw)}</span></div>`).join('') : `<p class="note">${t('ca.nobody')}</p>`}
       </div>
       <div class="card"><h3>${t('ca.saved')} <small class="muted">${t('ca.kept')}</small></h3>

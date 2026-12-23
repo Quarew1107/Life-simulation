@@ -24,12 +24,12 @@
       const row = mob.m[a], n = S.CLASSES.reduce((s, b) => s + row[b], 0);
       return `<tr><td class="muted">${S.shortT(a)}</td>${S.CLASSES.map(b => `<td${a === b ? ' style="font-weight:600"' : ''}>${n ? pct(row[b] / n) : '–'}</td>`).join('')}<td class="muted">${n}</td></tr>`;
     };
-    el.innerHTML = `
+    el.innerHTML = `${st.cut80 ? '' : `<p class="note">${t('so.wait')}</p>`}
       <div class="stat-grid">
-        <div class="stat"><div class="v">${U.fmtMoney(st.cut40)}</div><div class="l">${t('so.ceiling', { cls: S.shortT('B40'), sym: U.sym(), office: LES.Countries.pack.society.statsOffice, amt: U.cur(S.DOSM_B40_MAX) })}</div></div>
-        <div class="stat"><div class="v">${U.fmtMoney(st.cut80)}</div><div class="l">${t('so.floor', { cls: S.shortT('T20'), office: LES.Countries.pack.society.statsOffice, amt: U.cur(S.DOSM_T20_MIN) })}</div></div>
-        <div class="stat"><div class="v">${pct(st.t20share)}</div><div class="l">${t('so.share', { cls: S.shortT('T20') })}</div></div>
-        <div class="stat"><div class="v">${pct(st.belowB40)}</div><div class="l">${t('so.below', { amt: U.cur(S.DOSM_B40_MAX), country: G(LES.Countries.pack.name) })}</div></div>
+        <div class="stat"><div class="v">${st.cut80 ? U.fmtMoney(st.cut40) : '–'}</div><div class="l">${t('so.ceiling', { cls: S.shortT('B40'), sym: U.sym(), office: LES.Countries.pack.society.statsOffice, amt: U.cur(S.DOSM_B40_MAX) })}</div></div>
+        <div class="stat"><div class="v">${st.cut80 ? U.fmtMoney(st.cut80) : '–'}</div><div class="l">${t('so.floor', { cls: S.shortT('T20'), office: LES.Countries.pack.society.statsOffice, amt: U.cur(S.DOSM_T20_MIN) })}</div></div>
+        <div class="stat"><div class="v">${st.cut80 ? pct(st.t20share) : '–'}</div><div class="l">${t('so.share', { cls: S.shortT('T20') })}</div></div>
+        <div class="stat"><div class="v">${st.cut80 ? pct(st.belowB40) : '–'}</div><div class="l">${t('so.below', { amt: U.cur(S.DOSM_B40_MAX), country: G(LES.Countries.pack.name) })}</div></div>
         <div class="stat"><div class="v">${w.living.filter(p => p.alive && p.elite).length}</div><div class="l">${t('so.elite', { sym: U.sym() })}</div></div>
         <div class="stat"><div class="v">${w.living.filter(p => p.alive && p.adult && p.hardship).length}</div><div class="l">${t('so.hardship')}</div></div>
       </div>

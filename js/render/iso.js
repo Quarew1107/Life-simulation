@@ -836,7 +836,7 @@
     drawLabels(g, w) {
       g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
       const at = id => this.screenPos.find(q => q.id === id), label = (id, c, text) => { const q = at(id); if (q) AIR.chip(g, Math.round(q.x), Math.round(q.y - 20 * this.z - 13), text, c, INK); };
-      this.richIds.slice(0, 3).forEach((id, i) => { if (id !== this.selectedId) label(id, '#FFD34D', `${['👑', '2nd', '3rd'][i]} ${w.people[id].first} ${U.fmtMoney(w.people[id].nw)}`); });
+      this.richIds.slice(0, 3).forEach((id, i) => { if (id !== this.selectedId) label(id, '#FFD34D', `${['👑', '#2', '#3'][i]} ${w.people[id].first} ${U.fmtMoney(w.people[id].nw)}`); });
       if (this.hoverId >= 0 && this.hoverId !== this.selectedId) label(this.hoverId, '#FFF6E3', P.name(w.people[this.hoverId]));
       const sp = this.selectedId >= 0 ? at(this.selectedId) : null;
       if (sp) {

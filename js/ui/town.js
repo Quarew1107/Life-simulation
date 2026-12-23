@@ -80,13 +80,15 @@
     const z = root.dataset.size === 'large' ? 1.14 : 1, open = !small && !body.classList.contains('panel-off'), date = box(document.querySelector('.tb-left')), bar = box($('topbar'));
     const right = open ? W - box(main).left + 14 : 18, high = date.top < H / 3;
     set('--pr', right); set('--bar-w', bar.width); set('--gt', (high ? date.bottom + 10 : 18) / z); set('--mb', high ? 100 : H - date.top + 12); set('--tl-w', high ? date.right + 14 : 0);
+    { const g = $('goal'), q = g && g.offsetWidth ? box(g) : null; set('--tt', ((q ? q.bottom : date.bottom) + 8) / (Number(getComputedStyle($('toasts')).zoom) || 1)); }
     const r = UI.app && UI.app.renderer; if (r) r.pad = small ? sheetPad(r) : { l: 0, r: open ? right : 0, t: 0, b: 60, cards: 320 }; // (cards: the map of several towns also keeps clear of the cards on the left)
   };
+  UI.placeHint = () => { const h = $('map-hint'), g = $('goal'), m = $('map-wrap'); if (h && g && m && g.offsetWidth) h.style.top = `${Math.round((g.getBoundingClientRect().bottom - m.getBoundingClientRect().top + 8) / (Number(getComputedStyle(h).zoom) || 1))}px`; };
   // A low window: the round buttons go up as far as the cards on the left. Then the hint goes first, and the race box keeps only what fits.
   const fitLeft = () => {
-    body.classList.remove('no-hint', 'goal-short'); if (phone() || evening()) return; const goal = $('goal'), hint = $('map-hint'), btn = [...document.querySelectorAll('#tabs button')].filter(b => b.offsetWidth && getComputedStyle(b).visibility !== 'hidden').map(b => b.getBoundingClientRect()); if (!btn.length) return;
+    body.classList.remove('no-hint', 'goal-short'); UI.placeHint(); if (phone() || evening()) return; const goal = $('goal'), hint = $('map-hint'), btn = [...document.querySelectorAll('#tabs button')].filter(b => b.offsetWidth && getComputedStyle(b).visibility !== 'hidden').map(b => b.getBoundingClientRect()); if (!btn.length) return;
     const hit = el => { if (!el || !el.offsetWidth) return false; const a = el.getBoundingClientRect(); return btn.some(b => b.top < a.bottom + 4 && b.bottom > a.top && b.left < a.right + 4 && b.right > a.left); };
-    if (hit(hint)) body.classList.add('no-hint'); if (hit(goal)) body.classList.add('goal-short');
+    if (hit(hint)) body.classList.add('no-hint'); if (hit(goal)) { body.classList.add('goal-short'); UI.placeHint(); }
   };
   let raf = 0; const later = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; UI.layout(); fitLeft(); }); };
   if (typeof ResizeObserver !== 'undefined') { const o = new ResizeObserver(later); for (const el of [document.querySelector('.tb-left'), $('topbar'), main, $('map-hint'), $('goal')]) if (el) o.observe(el); }

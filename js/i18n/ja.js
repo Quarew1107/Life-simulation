@@ -820,7 +820,7 @@ LES.I18n.add('ja', {
   'keep.photoOf': "{name}の写真",
   'keep.family': "家族写真",
   'keep.wedding': "{a}と{b}の結婚写真",
-  'ui.mapHint': "人物や建物をクリック · ドラッグで移動 · スクロールで拡大縮小 · Spaceで一時停止",
+  'ui.mapHint': "人物や建物をクリック · ドラッグで移動 · スクロールで拡大縮小 · スペースキーで一時停止",
   'ui.regionHint': "町をクリックするか拡大すると町の画面に入ります · Escで戻る",
   'ui.rename.tip': "クリックして町の名前を変更",
   'ui.tab.life.tip': "人生をプレイ：操作する人物",
@@ -866,7 +866,7 @@ LES.I18n.add('ja', {
   'ui.news.tip': "町の新聞：毎月の一面記事",
   'ui.sheet.raise': "パネルを上げる",
   'ui.sheet.lower': "パネルを下げる",
-  'speed.pause': "再生・一時停止（Space）",
+  'speed.pause': "再生・一時停止（スペースキー）",
   'speed.keyTip': "{tip}（キー{n}）",
   'speed.night': "低速時は夜間23:00-06:00を早送り",
   'speed.turbo': "ターボ表示（T）：10d/s以上では毎フレームではなく約毎秒4回だけ地図を再描画します。大きな町でもより多くの日数を高速にシミュレーションできます。すべての出来事と結果は同じです。",
@@ -1018,7 +1018,7 @@ LES.I18n.add('ja', {
   'pn.held': "保有株式：{list}",
   'pn.help.tip': "見守り方の簡単な説明",
   'pn.help1': "{count}人の見知らぬ人がそれぞれ{goal}を目指します。誰も操作されず、選択は性格、戦略、必要性、お金に基づく重み付きの確率で決まります。",
-  'pn.help2Html': "地図上の人物をクリックするか、一覧から選択してください。キー操作：<b>Space</b> 再生／一時停止、<b>1–8</b> 速度、<b>S</b> 1日進める、<b>F</b> 選択した人物を追跡、<b>T</b> ターボ、<b>P</b> 人物を追加、<b>Q</b>/<b>E</b> 2.5D表示を回す、<b>Esc</b> 閉じる。",
+  'pn.help2Html': "地図上の人物をクリックするか、一覧から選択してください。キー操作：<b>スペース</b> 再生／一時停止、<b>1–8</b> 速度、<b>S</b> 1日進める、<b>F</b> 選択した人物を追跡、<b>T</b> ターボ、<b>P</b> 人物を追加、<b>Q</b>/<b>E</b> 2.5D表示を回す、<b>Esc</b> 閉じる。",
   'pn.hunger': "空腹",
   'pn.idx': "インデックスファンド",
   'pn.job': "仕事",
@@ -2397,7 +2397,7 @@ LES.I18n.add("ja", {"speed.story": "ストーリー", "g:cottages": "コテー�
 LES.I18n.add("ja", {"pn.goal.next": "バー：次の目標 {amt} まで {pct}%"});
 LES.I18n.add("ja", {"pn.race.title": "{amt}へのレース", "pn.race.legendTitle": "伝説へのレース：{amt}", "pn.race.year": "{year}年目", "pn.race.tip": "首位は{amt}まで{pct}%", "pn.race.legend": "伝説：{amt} · 町の記録 {of}件中{taken}件達成", "rec.title": "町の記録", "rec.count": "{of}件中{taken}件", "rec.million": "最初の百万長者（{amt}）", "rec.tenMillion": "最初の大富豪（{amt}）", "rec.family": "最初の百万長者の家族", "rec.athlete": "最初のプロ選手", "rec.artist": "最初のプロの芸術家", "rec.graduate": "この町生まれ初の大卒", "rec.hundred": "最初に100歳になった人", "rec.legend": "伝説：{amt}", "rec.open": "まだ誰も", "rec.leads": "{name}が首位、{pct}%", "rec.toast": "{town}の新記録：{what}、{name}！", "rec.rp": "{what}：{name}（{year}年目、{age}歳）", "rec.rpNone": "まだ誰も達成していません"}); // the town records and the race box (milestone race, Dec 2026)
 LES.I18n.add("ja", {"yr.title": "{town}の{year}年目", "yr.quiet": "静かな一年。大きなニュースはありませんでした。", "yr.record": "町の新記録：{what}、", "yr.people": "人口", "yr.median": "資産の中央値", "yr.happy": "幸福度", "yr.richest": "最も裕福", "yr.rose": "最も伸びた人：", "yr.fell": "最も減った人：", "yr.mine": "{name}の一年（{age}歳）：", "yr.brief": "誕生 {born} · 死亡 {died} · 新しい事業 {biz} · 町の記録 {rec}", "yr.story": "これまでの物語：{from}〜{to}年目", "yr.close": "閉じる", "yr.archive": "一年の振り返り", "yr.none": "最初の振り返りは1年目の終わりに届きます。", "yr.nOf": "{total}年中{n}年目", "view.yearcard": "一年の振り返り", "view.yearcard.tip": "新年ごとに、終わった一年を短いカードで振り返ります", "ui.years": "年ごと", "ui.years.tip": "各年の振り返りをもう一度見る"}); // the year in review (Dec 2026)
-LES.I18n.add("ja", {"hl.title": "町の健康", "hl.k.safety": "治安", "hl.k.prison": "刑務所", "hl.k.jobs": "仕事", "hl.k.money": "町の財政", "hl.k.mood": "気分", "hl.w.calm": "穏やか", "hl.w.lively": "にぎやか", "hl.w.dangerous": "危険", "hl.w.normal": "普通", "hl.w.high": "多い", "hl.w.veryHigh": "とても多い", "hl.w.plenty": "十分", "hl.w.tight": "少なめ", "hl.w.scarce": "不足", "hl.w.healthy": "健全", "hl.w.borrowing": "借入中", "hl.w.strained": "ひっ迫", "hl.w.austerity": "緊縮", "hl.w.happy": "幸せ", "hl.w.mixed": "まちまち", "hl.w.unhappy": "不幸せ", "hl.n.safety": "国の犯罪の{x}倍", "hl.n.prison": "大人の{pct}%", "hl.n.jobs": "{pct}%が無職", "hl.n.debt": "一人あたり借金{amt}", "hl.n.noDebt": "借金なし", "hl.n.mood": "大半は{lo}〜{hi}", "hl.tip.safety": "町の犯罪を国全体の水準と比べたもの（この町の犯罪設定で）", "hl.tip.prison": "今刑務所にいる大人の割合", "hl.tip.jobs": "働いているか仕事を探している人のうち、仕事を探している人の割合", "hl.tip.money": "町役場の借金。財政自身の基準（一年の収入と比べた借金）で", "hl.tip.mood": "大人の幸福度：真ん中の値と大半の人の幅", "hl.worse.safety.lively": "犯罪が増え、町がにぎやかになってきました。", "hl.worse.safety.dangerous": "町が危険になりました。", "hl.worse.prison.high": "刑務所にいる人がいつもより多くなりました。", "hl.worse.prison.veryHigh": "町のとても多くの人が刑務所にいます。", "hl.worse.jobs.tight": "仕事が見つけにくくなっています。", "hl.worse.jobs.scarce": "仕事が不足し、多くの人が職を見つけられません。", "hl.worse.money.borrowing": "町役場が借金を始めました。", "hl.worse.money.strained": "町の財政がひっ迫：議会は採用を止めました。", "hl.worse.money.austerity": "緊縮：町の借金が多すぎて、議会がサービスを削っています。", "hl.worse.mood.mixed": "町の気分が下がってきています。", "hl.worse.mood.unhappy": "町の大半の人が不幸せです。"}); // the town health strip (Dec 2026)
+LES.I18n.add("ja", {"hl.title": "町の健康", "hl.k.safety": "治安", "hl.k.prison": "刑務所", "hl.k.jobs": "仕事", "hl.k.money": "町の財政", "hl.k.mood": "気分", "hl.w.calm": "穏やか", "hl.w.lively": "やや不安", "hl.w.dangerous": "危険", "hl.w.normal": "普通", "hl.w.high": "多い", "hl.w.veryHigh": "とても多い", "hl.w.plenty": "十分", "hl.w.tight": "少なめ", "hl.w.scarce": "不足", "hl.w.healthy": "健全", "hl.w.borrowing": "借入中", "hl.w.strained": "ひっ迫", "hl.w.austerity": "緊縮", "hl.w.happy": "幸せ", "hl.w.mixed": "まちまち", "hl.w.unhappy": "不幸せ", "hl.n.safety": "国の犯罪の{x}倍", "hl.n.prison": "大人の{pct}%", "hl.n.jobs": "{pct}%が無職", "hl.n.debt": "一人あたり借金{amt}", "hl.n.noDebt": "借金なし", "hl.n.mood": "大半は{lo}〜{hi}", "hl.tip.safety": "町の犯罪を国全体の水準と比べたもの（この町の犯罪設定で）", "hl.tip.prison": "今刑務所にいる大人の割合", "hl.tip.jobs": "働いているか仕事を探している人のうち、仕事を探している人の割合", "hl.tip.money": "町役場の借金。財政自身の基準（一年の収入と比べた借金）で", "hl.tip.mood": "大人の幸福度：真ん中の値と大半の人の幅", "hl.worse.safety.lively": "犯罪が増えています。町の人々が不安を感じ始めています。", "hl.worse.safety.dangerous": "町が危険になりました。", "hl.worse.prison.high": "刑務所にいる人がいつもより多くなりました。", "hl.worse.prison.veryHigh": "町のとても多くの人が刑務所にいます。", "hl.worse.jobs.tight": "仕事が見つけにくくなっています。", "hl.worse.jobs.scarce": "仕事が不足し、多くの人が職を見つけられません。", "hl.worse.money.borrowing": "町役場が借金を始めました。", "hl.worse.money.strained": "町の財政がひっ迫：議会は採用を止めました。", "hl.worse.money.austerity": "緊縮：町の借金が多すぎて、議会がサービスを削っています。", "hl.worse.mood.mixed": "町の気分が下がってきています。", "hl.worse.mood.unhappy": "町の大半の人が不幸せです。"}); // the town health strip (Dec 2026)
 LES.I18n.add("ja", {"succ.best": "{name}（あなたの{rel}、{age}歳）として家族の物語を続けましょう。", "succ.rel.child": "子ども", "succ.rel.grandchild": "孫"}); // continue as your child (Dec 2026)
 LES.I18n.add("ja", {"menu.lab": "ラボ：別のルールと比べる", "menu.lab.tip": "この町を別のルールで走らせて比べます（アイデアを試す道具）", "menu.lab.region": "ラボは一度に一つの町だけを比べます。町のグループは比べられません。"}); // the Lab menu item (Dec 2026)
 LES.I18n.add("ja", {"ui.map.keys": "矢印キーで地図を動かし、+と-で拡大縮小、0で町全体"}); // map keys (Dec 2026)
@@ -2422,3 +2422,5 @@ LES.I18n.add("ja", {"su.intro": "見知らぬ人々が町をつくります。�
 LES.I18n.glossary("ja", {"County town": "県城"});
 LES.I18n.add("ja", {"look.design": "デザイン", "look.designNote": "ゲーム全体に使える3種類の見た目です。いつでも切り替えられます。", "look.t.heritage": "伝統家屋", "look.d.heritage": "象牙色の板、深緑、真鍮。昼の光", "look.t.evening": "夕暮れ", "look.d.evening": "暗いガラスとランプの明かり"});
 LES.I18n.add("ja", {"rv.people": "{n}人", "rv.jobless": "失業率 {p}%", "rv.crime": "犯罪 {n}件（10万人あたり）", "rv.gangs": "ギャング：{n}", "rv.chapters": "支部：{n}", "rv.ill": "感染者 {n}人", "rv.open": "クリックしてこの町を開く", "tw.find": "自分のキャラクターを地図に表示", "tw.areas": "生活の分野", "tw.prev": "前の決断", "tw.next": "次の決断", "tw.close": "このパネルを閉じる", "tw.fanShow": "セクションのボタンを表示", "tw.fanHide": "セクションのボタンを隠す"});
+LES.I18n.add("ja", {"chart.none": "まだデータがありません", "pn.lb.sub0": "{age}歳 · {what}"}); // playtest report, Dec 23 2026
+LES.I18n.add("ja", {"so.wait": "最初の数字は月末に出ます。"}); // playtest report, Dec 23 2026

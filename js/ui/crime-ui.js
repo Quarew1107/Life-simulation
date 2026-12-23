@@ -37,7 +37,7 @@
         <div class="stat"><div class="v">${prisoners.length}</div><div class="l">${t('cr.s.prison', { n: inRehab.length })}</div></div>
         <div class="stat"><div class="v">${users}</div><div class="l">${t('cr.s.users')}</div></div>
         <div class="stat"><div class="v">${st.total.murder || 0}</div><div class="l">${t('cr.s.murders')}</div></div>
-        <div class="stat"><div class="v">${st.arrests ? Math.round(st.convictions / st.arrests * 100) : 0}%</div><div class="l">${t('cr.s.conv')}</div></div>
+        <div class="stat"><div class="v">${st.arrests ? `${Math.round(st.convictions / st.arrests * 100)}%` : '–'}</div><div class="l">${t('cr.s.conv')}</div></div>
         <div class="stat"><div class="v">${live.length}</div><div class="l">${t('cr.s.gangs')}</div></div>
       </div>
       <div class="card"><h3>${t('cr.rates')} <small class="muted">${t('cr.ratesSub', { v: G(w.cfg.crime) })}</small></h3>
