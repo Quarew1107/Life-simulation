@@ -5771,6 +5771,12 @@
     const poses = ['stand', 'sofa', 'eat', 'type', 'write', 'hand', 'cook', 'pray', 'play', 'baby', 'talk', 'cheer', 'kick', 'keeper', 'dribble', 'smash', 'pingpong', 'tserve', 'jog', 'sprint', 'swim', 'bowl', 'lift', 'sing', 'guitar', 'violin', 'act', 'bow', 'paint', 'draw', 'keys', 'game', 'controller', 'clap', 'coach', 'referee', 'carry', 'repair', 'sweep', 'salam', 'injured', 'podium', 'wave', 'nothing_like_this'], cut2 = [];
     for (const kid of [false, true]) for (const f of poses) for (const how of ['stand', 'sit', 'near', 'back', 'cook', 'work', 'behind', 'altar', 'paint', 'run']) for (const i of [0, 1]) { const m = { p: { id: 11 + i }, frame: `person.${kid ? 'child' : 'adult'}.${f}.${i}`, kind: how === 'stand' ? 'play' : 'x', act: f }; try { const a = RM.person(m, { how, x: 1, y: 1, z: 0 }, kid, false), n = inked(a.box || [-1.5, -2.4, 1.5, 1], x => a.draw(DR.K.frame(x, null, 'L'))); if (n < 40) cut2.push(`${kid ? 'child' : 'adult'} ${f} ${how} ${n}`); } catch (e) { cut2.push(`${f} ${how} ${e.message}`); } }
     check('Every pose has a drawing for adults and children, none cut off', cut2.length === 0, [...new Set(cut2)].slice(0, 6).join(' | '));
+    { // a panel that opens over the map moves the whole room, walls and floor too (Dec 23 2026: the kept picture of the walls stayed behind)
+      const p = w.living.find(q => q.alive && q.adult && R.isHome(w.town.buildings[q.homeId]) && r.posOf(q, 0.7, false).inside === q.homeId), shot = (q, pads) => { q.roomOn = true; q.follow = true; q.selectedId = p.id; for (const d of pads) { q.pad = d; q.frame(0.7, false, 5000); } return q.ctx.getImageData(0, 0, q.cv.width, q.cv.height).data; };
+      const mk = () => { const cv = document.createElement('canvas'); cv.getBoundingClientRect = () => ({ width: 390, height: 700, left: 0, top: 0 }); const q = new LES.Renderer(cv); q.setWorld(w); q.richIds = []; return q; }, A = { l: 0, r: 0, t: 100, b: 100 }, B = { l: 0, r: 0, t: 40, b: 160 };
+      const one = shot(mk(), [A, B]), two = shot(mk(), [B]), still = shot(mk(), [A]); let far = 0, moved = 0; for (let i = 0; i < one.length; i += 4) { if (Math.abs(one[i] - two[i]) > 40) far++; if (Math.abs(two[i] - still[i]) > 40) moved++; }
+      check('When a panel opens, the whole room moves to the free part of the map', !!p && moved > 2000 && far < 50, `${far} dots left behind, ${moved} moved`); r.follow = false;
+    }
     check('Looking into rooms and at the weather changes nothing in the town', w.hash() === h);
   }
 

@@ -292,7 +292,7 @@
     const D = L.D, wide = L.cols + D + 0.7, high = (L.cols + D) / 2 + WALL + 1.0, P = r.pad || { l: 0, r: 0, t: 0, b: 0 }, pd = r.dpr || 1, u = Math.min((cw - (P.l + P.r) * pd) / wide, (ch - (P.t + P.b) * pd) / high), ox = (cw + (P.l - P.r) * pd - (L.cols - D) * u) / 2, oy = (ch + (P.t - P.b) * pd - ((L.cols + D) / 2 + 0.22 - WALL - 0.1) * u) / 2; // (in the part of the map that is not covered)
     const film = L.base === 'cinema' && LES.IsoFilm && L.walls.find(a => a.q.id === 'pub.cinema_screen'), dark = Math.max(film ? 0.42 : 0, RM.dark(hr)), night = dark > 0.03, lampOn = hr >= 19 || hr < 6.5, spr = r._spr, lv = LES.Iso.level(u / 16); spr.night = night; spr.cap = 44e6;
     // The floor and the walls.
-    const key = `${b.id}|${sig}|${L.uid}|${u.toFixed(2)}|${cw}x${ch}|${Math.round(ox)}`; let S = kept.get(key);
+    const key = `${b.id}|${sig}|${L.uid}|${u.toFixed(2)}|${cw}x${ch}|${Math.round(ox)}|${Math.round(oy)}`; let S = kept.get(key);
     if (!S || S.w !== w) {
       if (kept.size > 1) { const [k0, s0] = kept.entries().next().value; kept.delete(k0); s0.cv.width = 0; if (s0.li) s0.li.width = 0; }
       S = { cv: Object.assign(document.createElement('canvas'), { width: cw, height: ch }), w, labels: null, li: null }; const q = S.cv.getContext('2d'); q.fillStyle = '#EADBBB'; q.fillRect(0, 0, cw, ch); q.setTransform(u, 0, 0, u, ox, oy); q.glass = [];

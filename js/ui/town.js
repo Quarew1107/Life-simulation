@@ -20,7 +20,7 @@
   // ---- The info panel ----
   UI.panelHidden = () => !phone() && body.classList.contains('panel-off');
   UI.panel = function (on) {
-    if (phone()) { if (UI.sheet) { if (on) UI.sheet.atLeast('half'); else UI.sheet.set('min'); } return; }
+    if (phone()) { if (UI.sheet) { const was = UI.sheet.get(); if (on) UI.sheet.atLeast('half'); else UI.sheet.set('min'); if (on && was === 'min') { UI.layout(); reveal(); } } return; }
     if (on !== body.classList.contains('panel-off')) return;
     body.classList.toggle('panel-off', !on);
     UI.layout(); if (on) { UI.update(true); reveal(); }
@@ -39,7 +39,7 @@
   function reveal() {
     const app = UI.app, r = app && app.renderer; if (!r || !r.town || !r.pad || app.view === 'region' || !(app.selected >= 0)) return;
     const p = app.world.people[app.selected]; if (!p || !p.alive || p.away) return;
-    const q = r.posOf(p, app.dayFrac, app.fast), s = r.toScreen(q.x, q.y, 0); if (s && s.x > r.vw - r.pad.r) r.centerOn(q.x, q.y, 1);
+    const q = r.posOf(p, app.dayFrac, app.fast), s = r.toScreen(q.x, q.y, 0); if (s && (s.x > r.vw - r.pad.r || (phone() && (s.y > r.vh - r.pad.b || s.y < r.pad.t)))) r.centerOn(q.x, q.y, 1);
   }
 
   // ---- The portrait ----
@@ -69,12 +69,18 @@
   const top = UI.renderTop; UI.renderTop = function () { top(); portrait(); };
 
   // ---- What the panels cover ----
+  // On a phone the free part of the map is what is left between the date and the sheet (a sheet at full height counts as half).
+  function sheetPad(r) {
+    const none = { l: 0, r: 0, t: 0, b: 0, cards: 0 }, tb = document.querySelector('.tb-left'), st = UI.sheet && UI.sheet.get(); if (!st || st === 'min' || !tb || !main.offsetHeight) return none;
+    const m = r.cv.getBoundingClientRect(), top = Math.max(0, tb.getBoundingClientRect().bottom - m.top), cover = m.bottom - main.getBoundingClientRect().top;
+    return Object.assign(none, { t: Math.round(top), b: Math.round(Math.min(Math.max(0, cover), Math.max(0, m.height - top - 190))) });
+  }
   UI.layout = function () {
     const W = innerWidth, H = innerHeight, set = (k, v) => root.style.setProperty(k, `${Math.round(v)}px`), box = el => el.getBoundingClientRect(), small = phone();
     const z = root.dataset.size === 'large' ? 1.14 : 1, open = !small && !body.classList.contains('panel-off'), date = box(document.querySelector('.tb-left')), bar = box($('topbar'));
     const right = open ? W - box(main).left + 14 : 18, high = date.top < H / 3;
     set('--pr', right); set('--bar-w', bar.width); set('--gt', (high ? date.bottom + 10 : 18) / z); set('--mb', high ? 100 : H - date.top + 12); set('--tl-w', high ? date.right + 14 : 0);
-    const r = UI.app && UI.app.renderer; if (r) r.pad = { l: 0, r: open ? right : 0, t: 0, b: small ? 0 : 60, cards: small ? 0 : 320 }; // (cards: the map of several towns also keeps clear of the cards on the left)
+    const r = UI.app && UI.app.renderer; if (r) r.pad = small ? sheetPad(r) : { l: 0, r: open ? right : 0, t: 0, b: 60, cards: 320 }; // (cards: the map of several towns also keeps clear of the cards on the left)
   };
   // A low window: the round buttons go up as far as the cards on the left. Then the hint goes first, and the race box keeps only what fits.
   const fitLeft = () => {
@@ -84,8 +90,11 @@
   };
   let raf = 0; const later = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; UI.layout(); fitLeft(); }); };
   if (typeof ResizeObserver !== 'undefined') { const o = new ResizeObserver(later); for (const el of [document.querySelector('.tb-left'), $('topbar'), main, $('map-hint'), $('goal')]) if (el) o.observe(el); }
-  window.addEventListener('resize', () => { UI.layout(); later(); if (phone()) body.classList.remove('panel-off'); });
-  window.addEventListener('les-look', () => { lines(); shown = ''; if (UI.app && UI.app.world) portrait(); if (UI.app && UI.app.renderSpeed) UI.app.renderSpeed(); label(); later(); });
+  // From a wide window to a narrow one (or a tablet that is turned): the fan folds away; back again, it is as the player left it.
+  let narrow = phone();
+  const width = () => { if (phone() === narrow) return; narrow = phone(); let off = narrow; try { off = narrow || localStorage.getItem('les-fan') === '0'; } catch (e) { /* private window */ } body.classList.toggle('fan-off', off); label(); };
+  window.addEventListener('resize', () => { UI.layout(); width(); later(); if (phone()) body.classList.remove('panel-off'); });
+  window.addEventListener('les-look', () => { if (phone()) body.classList.add('fan-off'); lines(); shown = ''; if (UI.app && UI.app.world) portrait(); if (UI.app && UI.app.renderSpeed) UI.app.renderSpeed(); label(); later(); });
   window.addEventListener('les-lang', () => { label(); later(); });
   lines(); label(); UI.layout(); setTimeout(() => { lines(); UI.layout(); }, 0);
 })(globalThis.LES = globalThis.LES || {});

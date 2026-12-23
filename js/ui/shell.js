@@ -97,7 +97,10 @@
     if (L.cb) h.dataset.cb = 'on'; else delete h.dataset.cb;
     try { window.dispatchEvent(new Event('les-look')); } catch (e) { /* old browser */ }
     if (UI.update) UI.update(true); // the charts redraw in the new colours
-    if ($('look-page') && !$('modal').classList.contains('hidden')) UI.openLook();
+    if ($('look-page') && !$('modal').classList.contains('hidden')) { // drawn again: the keyboard stays on the button that was pressed
+      const a = document.activeElement, key = a && a.closest && a.closest('#look-page') && Object.keys(a.dataset).find(k => /^look/.test(k)), val = key && a.dataset[key];
+      UI.openLook(); if (key) { const b = [...document.querySelectorAll('#look-page button')].find(q => q.dataset[key] === val); if (b) b.focus({ preventScroll: true }); }
+    }
   };
   UI.openLook = function () {
     const L = look(), esc = LES.U.esc, card = $('modal-card');
@@ -111,6 +114,8 @@
       <div class="look-row"><span><b>${esc(T('look.cb'))}</b><br><small class="muted">${esc(T('look.cbNote'))}</small></span>${seg('cb', [[false, 'look.off'], [true, 'look.on']])}</div>
       <div class="modal-actions"><span class="spacer"></span><button class="primary" type="button" id="look-done">${esc(T('look.done'))}</button></div></div>`;
     $('modal').classList.remove('hidden');
+    const grid = card.querySelector('.look-grid'); // the arrow keys go through the looks
+    grid.onkeydown = e => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key], l = [...grid.children], i = l.indexOf(document.activeElement); if (!d || i < 0) return; e.preventDefault(); e.stopPropagation(); const b = l[(i + d + l.length) % l.length]; b.focus(); b.click(); };
     card.onclick = e => {
       const g = e.target.closest('[data-look-design]'), s = e.target.closest('[data-look-size]'), c = e.target.closest('[data-look-cb]');
       if (g) UI.setDesign(g.dataset.lookDesign); else if (s) UI.setLook({ size: s.dataset.lookSize }); else if (c) UI.setLook({ cb: c.dataset.lookCb === 'true' });
