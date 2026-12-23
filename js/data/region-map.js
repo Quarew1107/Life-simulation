@@ -98,19 +98,20 @@
   RM.plot = b => (b.px !== undefined ? { x: b.px, y: b.py, w: b.pw, h: b.ph } : { x: b.x, y: b.y, w: BW, h: BH });
 
   // A small plan of one town at S pixels per tile, drawn into g (a 2D context).
-  RM.drawTown = function (g, town, S) {
+  // calm (the mini-map): paler districts and no single buildings, so the streets, the water and the white frame stand out.
+  RM.drawTown = function (g, town, S, calm) {
     const L = town.layout, W = town.W, H = town.H;
-    g.fillStyle = '#86b25c'; g.fillRect(0, 0, W * S, H * S);
+    g.fillStyle = calm ? '#D5E3B4' : '#86b25c'; g.fillRect(0, 0, W * S, H * S);
     if (L && L.edge && L.edge.size) { // coast or forested hills along one side
       const e = L.edge, sea = e.kind === 'sea';
       g.fillStyle = sea ? '#4ea8de' : '#4f7a45';
       if (e.side === 'e') g.fillRect((W - e.size) * S, 0, e.size * S, H * S); else g.fillRect(0, (H - e.size) * S, W * S, e.size * S);
       if (sea) { g.fillStyle = '#e9d8a6'; if (e.side === 'e') g.fillRect((W - e.size) * S, 0, 2 * S, H * S); else g.fillRect(0, (H - e.size) * S, W * S, 2 * S); }
     }
-    for (const b of town.blocks) { const p = RM.plot(b); g.fillStyle = RM.colour(b); g.fillRect(p.x * S, p.y * S, p.w * S, p.h * S); }
+    for (const b of town.blocks) { const p = RM.plot(b); g.fillStyle = RM.colour(b); if (calm) g.globalAlpha = b.code === 'L' ? 0.4 : 0.85; g.fillRect(p.x * S, p.y * S, p.w * S, p.h * S); g.globalAlpha = 1; }
     // Buildings as darker marks so districts have texture.
     g.fillStyle = 'rgba(30,30,40,0.22)';
-    for (const b of town.buildings) {
+    if (!calm) for (const b of town.buildings) {
       if (b.scenery || b.decor || (b.kind === 'lot' && !b.built)) continue;
       g.fillRect(b.x * S, b.y * S, Math.max(1, b.w * S - 1), Math.max(1, b.h * S - 1));
     }
@@ -120,8 +121,9 @@
       if (P.river) { g.fillStyle = '#4ea8de'; for (let y = 0; y < H; y++) g.fillRect(P.river.pts[Math.min(P.river.pts.length - 1, y)] * S, y * S, P.river.w * S, S); }
       g.fillStyle = '#55595f';
       const { pieces, nodes } = LES.roadPieces(town);
-      for (const p of pieces) { if (p.h) g.fillRect(p.x / Tt * S, p.y / Tt * S, p.w / Tt * S, (p.rw || 2) * S); else g.fillRect(p.x / Tt * S, p.y / Tt * S, (p.rw || 2) * S, p.h2 / Tt * S); }
-      for (const n of nodes) g.fillRect(n.x / Tt * S, n.y / Tt * S, n.w / Tt * S, n.h / Tt * S);
+      const lane = p => calm && (p.rw || 2) <= 2, ink = g.fillStyle;
+      for (const p of pieces) { g.fillStyle = lane(p) ? '#F4F1E4' : ink; if (p.h) g.fillRect(p.x / Tt * S, p.y / Tt * S, p.w / Tt * S, (p.rw || 2) * S); else g.fillRect(p.x / Tt * S, p.y / Tt * S, (p.rw || 2) * S, p.h2 / Tt * S); }
+      for (const n of nodes) if (!(calm && (n.w || 32) <= 32 && (n.h || 32) <= 32)) g.fillRect(n.x / Tt * S, n.y / Tt * S, n.w / Tt * S, n.h / Tt * S);
       return;
     }
     // Roads (only the pieces that exist in varied towns) and the river.

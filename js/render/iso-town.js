@@ -36,7 +36,8 @@
   const JARS = [C.tomato, C.yellow, C.teal, C.mango, C.leaf, C.ivory];
   function shopFront(G, W, x0, w, trade, k) { // W = the shop wall, from u = x0, w wide, 1.6 high
     const g = G.g, H = 1.62;
-    if (trade === 'none') { W.rect(x0, 0, w, H, C.steel); for (let i = 1; i < 9; i++) W.line(x0, i * H / 9, x0 + w, i * H / 9, FINE, mix(W.c(C.steel), INK, 0.4)); W.rect(x0 + w / 2 - 0.42, 0.62, 0.84, 0.42, C.ivory, FINE); W.line(x0 + w / 2 - 0.28, 0.9, x0 + w / 2 + 0.28, 0.9, FINE); W.line(x0 + w / 2 - 0.28, 0.77, x0 + w / 2 + 0.16, 0.77, FINE); return; } // to let: the shutter is down
+    const shut = /^shut(\d)/.exec(trade); // closed for the day: a painted shutter without the notice
+    if (trade === 'none' || shut) { const c = shut ? LES.SHUT[Number(shut[1])][0] : C.steel; W.rect(x0, 0, w, H, c); for (let i = 1; i < 9; i++) W.line(x0, i * H / 9, x0 + w, i * H / 9, FINE, mix(W.c(c), INK, 0.4)); if (shut) return; W.rect(x0 + w / 2 - 0.42, 0.62, 0.84, 0.42, C.ivory, FINE); W.line(x0 + w / 2 - 0.28, 0.9, x0 + w / 2 + 0.28, 0.9, FINE); W.line(x0 + w / 2 - 0.28, 0.77, x0 + w / 2 + 0.16, 0.77, FINE); return; } // to let: the shutter is down
     W.rect(x0, 0, w, H, trade === 'workshop' ? '#6A6470' : '#7A4B2C', IN); W.light(W.quad(x0, 0, w, H), '#FFC463');
     const two = f => { f(g, 0); if (W.e) f(W.e, 1); }, R = (gg, u, v, a, b, c) => { trace(gg, W.quad(x0 + u, v, a, b)); gg.fillStyle = c; gg.fill(); K.stroke(gg, FINE); };
     if (trade === 'restaurant') two(q => { R(q, 0.1, 0.95, w * 0.55, 0.5, DARK); for (let i = 0; i < 3; i++) { R(q, 0.18 + i * w * 0.17, 1.03, w * 0.13, 0.34, [C.ivory, C.yellow, C.ivory][i]); } R(q, 0.1, 0, w * 0.58, 0.62, C.tomato); R(q, 0.05, 0.62, w * 0.62, 0.08, C.ivory); for (let i = 0; i < 4; i++) R(q, 0.2 + i * 0.35, 0.7, 0.2, 0.13, [C.mango, C.leaf, C.yellow, C.tomato][i]); R(q, w * 0.74, 0, w * 0.2, 1.35, C.teal); });

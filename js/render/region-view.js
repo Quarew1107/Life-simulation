@@ -173,9 +173,9 @@
         if (f.h < 280) lines.length = 1; // (a phone with the sheet half open: the names only)
         const lw = Math.max(...lines.map((s, i) => { g.font = i ? F2 : F1; return g.measureText(s).width; })) + 22, lh = 14 + lines.length * lead;
         const top = this.toScreen(b.x, b.y), right = this.toScreen(b.x + b.w, b.y), low = this.toScreen(b.x + b.w, b.y + b.h), left = this.toScreen(b.x, b.y + b.h), mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], ne = mid(top, right), se = mid(right, low), sw = mid(left, low), nw = mid(top, left);
-        const cands = [[ne[0] + 14, ne[1] - lh - 6], [nw[0] - lw - 14, nw[1] - lh - 6], [se[0] + 14, se[1] + 8], [sw[0] - lw - 14, sw[1] + 8], [right[0] - lw, right[1] + 12], [left[0], left[1] + 12], [right[0] - lw, right[1] - lh - 18], [left[0], left[1] - lh - 18]].map(p => ({ x: p[0], y: p[1], w: lw, h: lh }));
-        const inn = q => q.x >= f.x && q.y >= f.y && q.x + q.w <= f.x + f.w && q.y + q.h <= f.y + f.h && !placed.some(o => hits(q, o));
-        const at = cands.find(q => inn(q) && !L.towns.some(o => over(q, o))) || cands.find(inn) || { x: Math.max(f.x, Math.min(f.x + f.w - lw, top[0] - lw / 2)), y: Math.max(f.y, top[1] - lh - 4), w: lw, h: lh };
+        const cands = [[ne[0] + 14, ne[1] - lh - 6], [nw[0] - lw - 14, nw[1] - lh - 6], [se[0] + 14, se[1] + 8], [sw[0] - lw - 14, sw[1] + 8], [right[0] - lw, right[1] + 12], [left[0], left[1] + 12], [right[0] - lw, right[1] - lh - 18], [left[0], left[1] - lh - 18], [right[0] + 14, right[1] - lh / 2], [left[0] - lw - 14, left[1] - lh / 2], [top[0] - lw / 2, top[1] - lh - 12], [low[0] - lw / 2, low[1] + 12]].map(p => ({ x: p[0], y: p[1], w: lw, h: lh }));
+        const inn = q => q.x >= f.x && q.y >= f.y + (this.r.vw > 760 ? 62 : 0) && /* (below the news line) */ q.x + q.w <= f.x + f.w && q.y + q.h <= f.y + f.h && !placed.some(o => hits(q, o));
+        const at = cands.find(q => inn(q) && !L.towns.some(o => over(q, o))) || cands.find(q => inn(q) && !L.towns.some(o => o !== b && over(q, o))) || cands.find(inn) || { x: Math.max(f.x, Math.min(f.x + f.w - lw, top[0] - lw / 2)), y: Math.max(f.y, top[1] - lh - 4), w: lw, h: lh };
         if (f.h < 280 && placed.some(o => hits(at, o))) continue; // (no room for its name: the date card has a button for every town)
         placed.push(at); this.card(g, at.x, at.y, lw, lh); if (w === app.world) { g.fillStyle = C.at; g.fillRect(at.x, at.y, 4, lh); }
         lines.forEach((s, i) => { g.font = i ? F2 : F1; g.fillStyle = i ? C.mu : C.tx; g.fillText(s, at.x + 12, at.y + 20 * C.big + i * lead); });

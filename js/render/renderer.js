@@ -178,7 +178,7 @@
       if (fast) {
         if (tm < LES.SLOT_A - 30 || tm >= LES.SLOT_END) return { ...this.spot(home, p.id), hidden: true, inside: home };
         const slot = tm < LES.SLOT_B ? 0 : 1;
-        return this.atPlace(p, slot ? B : A, plan[slot] || plan[0], tm, slot);
+        return this.atPlace(p, slot ? B : A, plan[slot] || plan[0], tm, slot, true);
       }
       let an = this.anim.get(p.id);
       if (!an || an.day !== this.w.lastDay || an.A !== A || an.B !== B || an.H !== home) {
@@ -193,7 +193,7 @@
       for (const s of an.segs) {
         if (tm < s.t0 || tm >= s.t1) continue;
         if (s.kind === 'wait') return { x: s.pt.x, y: s.pt.y, moving: false, waiting: true };
-        if (s.kind === 'ride') return { hidden: true, riding: s, x: 0, y: 0 };
+        if (s.kind === 'ride') { const b = LES.busPointAt(s.line, tm * LES.BUS.speed + s.bus * s.line.len / s.line.buses); return { hidden: true, riding: s, x: b.x, y: b.y }; } // (on the bus: where the bus is)
         const q = this.along(s.r, (tm - s.t0) / Math.max(0.001, s.t1 - s.t0));
         return { x: q.x, y: q.y, dx: q.dx, dy: q.dy, moving: true, mode: s.kind === 'drive' ? s.mode : 0 };
       }
@@ -204,7 +204,7 @@
     }
 
     // Where someone is while doing their activity at building `loc`.
-    atPlace(p, loc, e, tm, slot) {
+    atPlace(p, loc, e, tm, slot, fast) {
       const b = this.town.buildings[loc];
       const m = LES.motionOf(e, b);
       if (m === 'city') return this.cityLoop(p, loc, e, tm, slot);
@@ -216,7 +216,26 @@
         if (b.side === 'e') return { x: (b.x + b.w) * T + 9, y: b.y * T + b.h * T / 2 + 8, moving: false, at: loc, queue: true, face: 'front' };
         return { x: b.x * T + b.w * T / 2 + 8, y: b.doorBelow ? (b.y + b.h) * T + 9 : b.y * T - 1, moving: false, at: loc, queue: true, face: b.doorBelow ? 'back' : 'front' };
       }
+      // Lunch (noon to 13:45) and the evening (18:15 to 21:30): some of the people inside step out in front of the door for a while,
+      // so the streets fill when a town's streets do. The same people, at the place where they are; drawing only.
+      if (b && !fast && this.outNow(p, loc, tm)) return this.stroll(p, b, tm);
       return { ...this.spot(loc, p.id), hidden: true, inside: loc, moving: false };
+    }
+    // Who is out for a breath of air now: by a fixed rule per person and day, in turns of 35 minutes; nobody in the rain or the haze.
+    outNow(p, loc, tm) {
+      const lunch = tm >= 360 && tm < 465, eve = tm >= 735 && tm < 930; if (!lunch && !eve) return false;
+      const s = this.follow && this.roomOn && this.selectedId >= 0 ? this.w.people[this.selectedId] : null; // (nobody leaves the room you are looking into)
+      if (p.id === this.selectedId || (this.w.player && this.w.player.id === p.id) || (s && (s.homeId === loc || (s.plan && s.plan.some(q => q && q.loc === loc)))) || LES.P.age(this.w, p) < 6) return false;
+      const day = Math.max(0, this.w.lastDay), wx = LES.Ambience.weather(day).id; if (wx === 'rain' || wx === 'haze' || (p.inst && p.inst.kind)) return false;
+      return hash(p.id * 41 + day * 13 + Math.floor((tm + p.id % 35) / 35) * 7) % 100 < (this.town.buildings[loc].home ? 20 : 40);
+    }
+    // A short walk: out of the door, along the pavement of the nearest street for up to nine tiles, and back within the turn.
+    stroll(p, b, tm) {
+      const T = this.town.T, h = hash(p.id * 97 + Math.floor((tm + p.id % 35) / 35)), S = this.town.real && this.town.real.designed && LES.TownMaps ? LES.TownMaps.out(this.town, b) : null, s = S && S.seg >= 0 ? this.town.real.segs[S.seg] : null;
+      if (!s) return Object.assign(this.wander(p, Object.assign(Object.create(b), { kind: 'front' }), tm, null), { stroll: true }); // (the streets of older towns: up and down before the door)
+      const u = ((tm + p.id % 35) / 35) % 1, end = S.pts[S.pts.length - 1], a0 = (s.h ? s.x : s.y) * T + 6, a1 = a0 + s.len * T - 12, from = s.h ? end.x : end.y, dir = h % 2 ? 1 : -1, room = dir > 0 ? a1 - from : from - a0, way = room > 3 * T ? dir : -dir;
+      const far = Math.min((4 + (h >>> 3) % 6) * T, Math.max(0, way > 0 ? a1 - from : from - a0)), at = from + way * far * Math.sin(Math.PI * u), mid = (s.h ? s.y : s.x) * T + s.rw * T / 2, door = s.h ? b.door.y : b.door.x, side = door < mid ? -1 : 1, c = mid + side * (s.rw * T / 2 + (0.5 + (h >>> 9) % 3 * 0.18) * T), go = (u < 0.5 ? 1 : -1) * way;
+      return { x: s.h ? at : c, y: s.h ? c : at, dx: s.h ? go : 0, dy: s.h ? 0 : go, moving: true, mode: 0, area: true, at: b.id, stroll: true };
     }
 
     // Moving around the site: laps of a track/park, criss-crossing a work site, or

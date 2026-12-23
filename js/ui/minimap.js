@@ -54,7 +54,7 @@
     if (MM.town !== t || MM.key !== key || !MM.plan) {
       const S = 2, cv = document.createElement('canvas');
       cv.width = t.W * S; cv.height = t.H * S;
-      LES.RegionMap.drawTown(cv.getContext('2d'), t, S);
+      LES.RegionMap.drawTown(cv.getContext('2d'), t, S, true);
       MM.plan = cv; MM.key = key; MM.town = t;
     }
     const g = c.getContext('2d');
@@ -64,7 +64,7 @@
     const k = c.width / (t.W * t.T);
     { // the window sees a diamond of the map
       g.beginPath(); for (const [sx, sy] of [[0, 0], [r.vw, 0], [r.vw, r.vh], [0, r.vh]]) { const p = r.toMap(sx, sy); g.lineTo(p.x * k, p.y * k); } g.closePath();
-      g.strokeStyle = 'rgba(0,0,0,0.6)'; g.lineWidth = Math.max(3, dpr * 3); g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = Math.max(1.5, dpr * 1.5); g.stroke();
+      g.save(); g.fillStyle = 'rgba(255,255,255,0.26)'; g.fill(); g.restore(); g.strokeStyle = 'rgba(20,18,12,0.85)'; g.lineWidth = 4.4 * dpr; g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = 2.2 * dpr; g.stroke(); // (what is on screen: lighter, in a white frame)
     }
     const sel = app.selected >= 0 ? w.people[app.selected] : null; // the selected person
     if (sel && sel.alive && !sel.away && r.posOf) { const p = r.posOf(sel, app.dayFrac || 0, app.fast); g.fillStyle = '#f2c14e'; g.fillRect(p.x * k - 2 * dpr, p.y * k - 2 * dpr, 4 * dpr, 4 * dpr); }
