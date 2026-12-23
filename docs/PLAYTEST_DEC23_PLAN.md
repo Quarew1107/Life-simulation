@@ -46,3 +46,26 @@ Could not be reproduced: smaller towns drawn with less detail in the map of seve
 ## Batch 3: the 13 design decisions
 
 On Dec 24 2026 the owner asked Claude to research and decide these alone ("do your own research and analysis then decide yourself").
+Claude kept two limits: no stored fingerprint moves, and no new simulation systems. Every choice can be changed later.
+
+| # | Question | Decision | Why |
+| --- | --- | --- | --- |
+| 1 | Zakat abroad | Keep the word | It is a religious word, not a Malaysian one: Muslim charities abroad use it in their names (Zakat Foundation of America). The Malaysian part, the tax rebate, is already off abroad. Chinese already says 天课 |
+| 2 | RM100M goal cannot be reached | Keep it as the "legend"; the milestone race stays the headline | Already built that way. Easier money would change every town |
+| 3 | Too many prisoners, crime rates above 100,000 | Display only: rates stop at "over 10,000", and the Crime page says how many real cases stand behind the rate | In a town of 61 people one case is 1,639 per 100,000. Health statistics offices do not publish rates from fewer than 16 to 20 cases for this reason. Recalibrating prison moves fingerprints and still needs the owner's yes |
+| 4 | Debt without consequences | Show the consequences | The engine already has them: interest, a hiring slow-down above half a year of income, cuts and higher taxes above one year. Nobody could see them. They now stand under the town's money |
+| 5 | Several towns multiply the founders | Keep, and say it in the setup ("500 + 300 + 200 = 1,000") | It is intended: later towns are 60% and 40% of the first |
+| 6 | A kampung with a hospital, prison and golf club | Keep | The rules need these places (treatment, courts, jobs), and the maps are drawn with them |
+| 7 | The same map for every seed | Keep | The owner chose hand-designed maps only. The people, homes and shops still differ by seed |
+| 8 | Masculine words in Spanish and Chinese | Neutral wording where a sentence is about one unknown person | 19 Spanish and 7 Chinese texts changed. Moments that quote one certain person stay |
+| 9 | Important questions come 9 to 14 times | At most 6 stops per question in a life, then the character decides | Everyday questions already stop at 4 |
+| 10 | Evening moves the date and buttons | Keep, and say it in Appearance | The owner approved both layouts |
+| 11 | High contrast leaves the town as it is | Say it in Appearance | Repainting the whole town for one look costs a lot and does not make it clearer; the marks on the map are already in high contrast |
+| 12 | Tiny towns, starting as a baby, small goals | Heads-up lines in the setup (under 40 founders; newborn start under 60; goal under 500,000) | Measured over 8 years, 4 seeds each: 20 founders had 2-4 births and 1-2 businesses, 60 founders 4-6 births and 7-10 businesses |
+| 13 | A teenager's family leaves unasked | It stays when the "important decisions" switch is off | With the switch on the teenager is asked, as before |
+
+Tidying: 42 unused texts in each language and 15 unused style rules removed; one `LES.iconOnly` instead of three; error texts in the
+cast pop-up are plain text; Chinese says 小镇 and Spanish pueblo for the town.
+
+Not done: money and numbers keep the format of the town's country (RM1,500) in every language, because the same figures appear on
+drawn signs and in saved news. The drafts in `tools/iso-kit/drafts/` that load removed files are old demo pages and were left alone.
