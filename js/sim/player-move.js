@@ -50,7 +50,8 @@
     // A child's family stays in town while you play the child (owner's decision, evening retest Dec 2026: a 5-year-old's
     // life ended because the family moved away). From 13 the teen is asked, as before.
     if (P.age(w, p) < Pl.MOVE.teen) return true;
-    if (!s.stopOn || !s.stopOn.important) return false;
+    // A teenager with the "stop for important decisions" switch off cannot be asked: the family stays, as for a child (playtest Dec 2026).
+    if (!s.stopOn || !s.stopOn.important) return P.age(w, p) < 18 && !!s.stopOn;
     if (s.move || (s.moveStay && s.moveStay > w.day) || s.moveWait) return true; // asking now, decided to stay, or waiting a year
     ask(w, p, head.id, reason);
     return true;
