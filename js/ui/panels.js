@@ -158,9 +158,12 @@
       if (UI.tab === 'leaders') UI.guideDone('people');
       if (LES.Ambience && LES.Ambience.festival && app.world.lastDay > 0 && LES.Ambience.festival(app.world.lastDay)) UI.guideDone('festival');
     }
+    if (UI.watchLife && due('lifeWatch', 300)) UI.watchLife();
+    if (due('toasts', 300)) UI.checkToasts();
+    if (UI.bursaOpen && due('bursa', 1500)) UI.renderBursa();
+    if (UI.panelHidden && UI.panelHidden() && !force) return; // (the info panel is closed: nothing in it needs redrawing)
     const fastRun = !app.paused;
     if (UI.tab === 'life' && due('life', fastRun ? 500 : 200)) UI.renderLife();
-    if (due('lifeWatch', 300)) UI.watchLife();
     if (UI.tab === 'person' && due('person', fastRun ? 400 : 150)) UI.renderPerson();
     if (UI.tab === 'leaders' && due('leaders', 600)) UI.renderLeaders();
     if (UI.tab === 'feed' && due('feed', 500)) UI.renderFeed();
@@ -169,8 +172,6 @@
     if (UI.tab === 'crime' && due('crime', 1500)) UI.renderCrime();
     if (UI.tab === 'gov' && due('gov', 1500)) UI.renderGov();
     if (UI.tab === 'place' && due('place', 700)) UI.renderPlace();
-    if (UI.bursaOpen && due('bursa', 1500)) UI.renderBursa();
-    if (due('toasts', 300)) UI.checkToasts();
   };
 
   // ---------------- Top bar ----------------
@@ -202,11 +203,11 @@
     }
     const scn = LES.Scenarios.current(w), sb = $('scn-badge');
     sb.classList.toggle('hidden', !scn);
-    if (scn && sb.dataset.id !== scn.id + LES.I18n.lang()) { sb.dataset.id = scn.id + LES.I18n.lang(); sb.innerHTML = `${LES.icon(scn.icon, 14)} ${U.esc(G(scn.name))}`; sb.title = T('pn.scenario', { name: G(scn.name), short: G(scn.short) }); }
+    if (scn && sb.dataset.id !== scn.id + LES.I18n.lang()) { sb.dataset.id = scn.id + LES.I18n.lang(); sb.innerHTML = `${LES.lineIcon ? LES.lineIcon(scn.icon, 18, 1.7) : ''} ${U.esc(G(scn.name))}`; sb.title = T('pn.scenario', { name: G(scn.name), short: G(scn.short) }); }
     const r = C.REGIMES[w.regime];
     const badge = $('regime');
     badge.textContent = T('pn.economy', { name: G(r.name) });
-    badge.style.color = r.color;
+    badge.style.setProperty('--c', r.color); badge.classList.add('tc');
     const day0 = Math.max(0, w.lastDay), fest = LES.Ambience.festival(day0), wx = LES.Ambience.weather(day0);
     const so = LES.Seasons ? LES.Seasons.schoolOff(w, day0) : null, sch = so === 'holiday' ? T('pn.schoolHol') : so === 'snow' ? T('pn.snowClosed') : ''; // (rules revision 16)
     $('mood').innerHTML = `${{ rain: '🌧️', haze: '🌫️', clear: '☀️', snow: '❄️', heat: '🥵', storm: '⛈️' }[wx.storm ? 'storm' : wx.id] || '☀️'} ${esc(G(wx.name))}${fest ? ` · 🎉 <b>${esc(G(fest.name))}</b>` : ''}${sch ? ` · 🎒 ${esc(sch)}` : ''}`;
@@ -546,12 +547,12 @@
     const S = LES.Spectator, mk = S ? S.mark(p.id) : null;
     const btn = (act, icon, label, tip, on) => `<button class="tb ${on ? 'on' : ''}" data-act="${act}" title="${esc(tip)}" aria-label="${esc(label)}"${on !== undefined ? ` aria-pressed="${on ? 'true' : 'false'}"` : ''}><span aria-hidden="true">${icon}</span></button>`;
     const main = [];
-    if (p.alive) main.push(btn('follow', '🎥', T(app.renderer.follow ? 'pn.tb.unfollow' : 'pn.tb.follow'), T(app.renderer.follow ? 'pn.tb.unfollow.tip' : 'pn.tb.follow.tip'), !!app.renderer.follow));
+    if (p.alive) main.push(btn('follow', LES.lineIcon('target', 20, 1.7), T(app.renderer.follow ? 'pn.tb.unfollow' : 'pn.tb.follow'), T(app.renderer.follow ? 'pn.tb.unfollow.tip' : 'pn.tb.follow.tip'), !!app.renderer.follow));
     const pinned = app.pinned === p.id;
-    main.push(btn(pinned ? 'unpin' : 'pin', '⚖️', T(pinned ? 'pn.tb.unpin' : 'pn.tb.pin'), T(pinned ? 'pn.tb.unpin.tip' : 'pn.tb.pin.tip'), pinned));
+    main.push(btn(pinned ? 'unpin' : 'pin', LES.lineIcon('compare', 20, 1.7), T(pinned ? 'pn.tb.unpin' : 'pn.tb.pin'), T(pinned ? 'pn.tb.unpin.tip' : 'pn.tb.pin.tip'), pinned));
     if (S) {
-      main.push(btn('spotlight', '🔦', T('pn.tb.spot'), T('pn.tb.spot.tip'), S.spotlight === p.id));
-      main.push(btn('bookmark', '🔖', T('pn.tb.mark'), T('pn.tb.mark.tip'), !!(mk && !mk.family)));
+      main.push(btn('spotlight', LES.lineIcon('torch', 20, 1.7), T('pn.tb.spot'), T('pn.tb.spot.tip'), S.spotlight === p.id));
+      main.push(btn('bookmark', LES.lineIcon('bookmark', 20, 1.7), T('pn.tb.mark'), T('pn.tb.mark.tip'), !!(mk && !mk.family)));
     }
     const more = [];
     if (S) {
@@ -614,8 +615,9 @@
     grip.setAttribute('aria-label', T('pn.grip'));
     grip.tabIndex = 0;
     grip.title = T('pn.grip.tip');
-    side.prepend(grip);
+    $('side-main').prepend(grip); // (the panel's left edge)
     window.addEventListener('les-lang', () => { grip.setAttribute('aria-label', T('pn.grip')); grip.title = T('pn.grip.tip'); }); // PL-17
+    const wide = () => $('side-main').getBoundingClientRect().width / (document.documentElement.dataset.size === 'large' ? 1.14 : 1); // (large text zooms the panel)
     const maxW = () => Math.max(SIDE_MIN, Math.min(900, window.innerWidth * 0.6));
     let raf = 0;
     const apply = (px, save) => {
@@ -627,18 +629,18 @@
     try { const v = Number(localStorage.getItem(SIDE_KEY)); if (v >= SIDE_MIN) apply(v, false); } catch (e) { /* storage blocked */ }
     let drag = null;
     grip.addEventListener('pointerdown', e => {
-      drag = { x: e.clientX, w: side.getBoundingClientRect().width };
+      drag = { x: e.clientX, w: wide() };
       grip.setPointerCapture(e.pointerId); grip.classList.add('dragging'); e.preventDefault();
     });
     grip.addEventListener('pointermove', e => { if (drag) apply(drag.w + (drag.x - e.clientX), false); });
-    const end = () => { if (!drag) return; drag = null; grip.classList.remove('dragging'); apply(side.getBoundingClientRect().width, true); };
+    const end = () => { if (!drag) return; drag = null; grip.classList.remove('dragging'); apply(wide(), true); };
     grip.addEventListener('pointerup', end); grip.addEventListener('pointercancel', end);
     grip.addEventListener('dblclick', () => apply(null, true));
     grip.addEventListener('keydown', e => {
       const d = e.key === 'ArrowLeft' ? 24 : e.key === 'ArrowRight' ? -24 : 0;
       if (!d) return;
       e.preventDefault(); e.stopPropagation();
-      apply(side.getBoundingClientRect().width + d, true);
+      apply(wide() + d, true);
     });
   };
 
@@ -735,7 +737,7 @@
     const race = w.living.filter(p => p.alive && p.adult).sort((a, b) => P.goalWorth(w, b) - P.goalWorth(w, a)).slice(0, 5);
     const scn = LES.Scenarios.current(w);
     el.innerHTML = `${UI.regionCard(w)}
-      ${scn ? `<div class="card"><h3><span>${LES.icon(scn.icon, 14)} ${esc(T('pn.st.scenario', { name: G(scn.name) }))}</span></h3><div class="note">${U.esc(G(scn.short))}</div><div class="scn-status">${scn.status(w)}</div><canvas class="chart" id="st-scn"></canvas></div>` : ''}
+      ${scn ? `<div class="card"><h3><span>${LES.lineIcon ? LES.lineIcon(scn.icon, 18, 1.7) : ''} ${esc(T('pn.st.scenario', { name: G(scn.name) }))}</span></h3><div class="note">${U.esc(G(scn.short))}</div><div class="scn-status">${scn.status(w)}</div><canvas class="chart" id="st-scn"></canvas></div>` : ''}
       ${UI.recordsHtml ? UI.recordsHtml(w) : ''}
       ${UI.healthHtml ? UI.healthHtml(w) : ''}
       <div class="stat-grid">

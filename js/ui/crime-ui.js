@@ -82,7 +82,7 @@
       <div><span class="muted">${t('cr.committed')}</span><span>${cr.offences}</span></div>
       <div><span class="muted">${t('cr.timesVictim')}</span><span>${cr.victim}</span></div>
       <div><span class="muted">${t('cr.temptation')}</span><span>${(cr.t * 100).toFixed(1)}%</span></div>
-      ${g ? `<div><span class="muted">${t('cr.gang')}</span><span style="color:${g.colour}">${esc(G(g.name))}${g.leader === p.id ? ` (${t('cr.leaderLc')})` : ''}</span></div>` : ''}
+      ${g ? `<div><span class="muted">${t('cr.gang')}</span><span class="tc" style="--c:${g.colour}">${esc(G(g.name))}${g.leader === p.id ? ` (${t('cr.leaderLc')})` : ''}</span></div>` : ''}
       ${cr.tie && w.region && w.region.towns[cr.tie.town] && w.region.towns[cr.tie.town].crime ? `<div><span class="muted">${t('cr.oldGang')}</span><span>${t('cr.ties', { gang: w.region.towns[cr.tie.town].crime.gangs[cr.tie.gang].name, town: LES.townName(w.region.towns[cr.tie.town]) })}</span></div>` : ''}
       ${cr.user || cr.addict ? `<div><span class="muted">${t('cr.drugs')}</span><span>${cr.user ? t('cr.using', { v: Math.round(cr.addict) }) : t('cr.clean', { count: cr.clean })}</span></div>` : ''}
     </div>${cr.rec ? `<div class="note">${t('cr.recNote')}</div>` : ''}</div>`;

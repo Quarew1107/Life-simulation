@@ -476,14 +476,14 @@
     clampCam() { // the middle of the screen stays on the map
       if (!this.town) return;
       this.z = U.clamp(this.z, this.fitZoom() * 0.9, 5);
-      const m = this.toMap(this.vw / 2, this.vh / 2), x = U.clamp(m.x, 0, this.town.W * T), y = U.clamp(m.y, 0, this.town.H * T);
-      if (x !== m.x || y !== m.y) { const q = TR.pt(this.rot, this.town.W * T, this.town.H * T, x, y); this.cx = q[0] - q[1] - this.vw / this.z / 2; this.cy = (q[0] + q[1]) / 2 - this.vh / this.z / 2; }
+      const m = this.toMap(this.midX, this.midY), x = U.clamp(m.x, 0, this.town.W * T), y = U.clamp(m.y, 0, this.town.H * T);
+      if (x !== m.x || y !== m.y) { const q = TR.pt(this.rot, this.town.W * T, this.town.H * T, x, y); this.cx = q[0] - q[1] - this.midX / this.z; this.cy = (q[0] + q[1]) / 2 - this.midY / this.z; }
     }
     // Turn the view a quarter (1 or -1; or to a side with set). What is in the middle stays in the middle.
     turnView(d, set) {
       const r = ((set === undefined ? this.rot + d : set) % 4 + 4) % 4; if (r === this.rot) return r;
       if (!this.town) { this._rot = r; return r; }
-      const c = this.toMap(this.vw / 2, this.vh / 2 + 10 * this.z); this._rot = r; this.view(); this.centerOn(c.x, c.y, 1);
+      const c = this.toMap(this.midX, this.midY + 10 * this.z); this._rot = r; this.view(); this.centerOn(c.x, c.y, 1);
       return r;
     }
     view() { this.tiles.setTown(this.town, this.w ? this.w.townVersion : 0, this.rot); this.scene = Iso.sceneOf(this.town, this.rot); }
@@ -885,7 +885,7 @@
   // Switch the look of a running map: the same renderer object, so everything that holds on to it keeps working.
   Iso.turn = function (r, on) {
     if (!!r.iso === !!on) return;
-    const c = r.town ? (r.iso ? r.toMap(r.vw / 2, r.vh / 2) : { x: r.cx + r.vw / r.z / 2, y: r.cy + r.vh / r.z / 2 }) : null;
+    const c = r.town ? (r.iso ? r.toMap(r.midX, r.midY) : { x: r.cx + r.midX / r.z, y: r.cy + r.midY / r.z }) : null;
     if (on) r._flat = r.tiles;
     Object.setPrototypeOf(r, on ? IsoRenderer.prototype : Base.prototype);
     r.tiles = on ? null : r._flat || null;

@@ -21,7 +21,7 @@
 
     // Layout for this region and the current view shape (row or staircase).
     layout(region) {
-      const aspect = this.r.vw / Math.max(1, this.r.vh - 30);
+      const P = this.r.pad || { l: 0, r: 0, t: 0, b: 0 }, aspect = (this.r.vw - (P.cards ? P.cards + 58 : 0) - P.r) / Math.max(1, this.r.vh - P.t - P.b - 30);
       const key = `${region.base.seed}|${region.towns.map(w => `${w.town.W}x${w.town.H}`).join(',')}|${aspect > 2.2 ? 'w' : 'n'}`;
       if (this.Lfor !== region || this.key !== key) { this.L = RM.layout(region, aspect > 2.2 ? 4 : 1.4); this.Lfor = region; this.key = key; this.bg = null; }
       return this.L;
@@ -57,8 +57,8 @@
     }
 
     fit(L) {
-      const r = this.r, pad = 10, z = Math.min((r.vw - 2 * pad) / L.W, (r.vh - 2 * pad) / L.H);
-      this.cam = { z, ox: (r.vw - L.W * z) / 2, oy: (r.vh - L.H * z) / 2 };
+      const r = this.r, pad = 10, P = r.pad || { l: 0, r: 0, t: 0, b: 0 }, z = Math.min((r.vw - (P.cards ? P.cards + 58 : 0) - P.r - 2 * pad) / L.W, (r.vh - P.t - P.b - 2 * pad) / L.H);
+      this.cam = { z, ox: (r.vw + (P.cards ? P.cards - 58 : 0) - P.r - L.W * z) / 2, oy: (r.vh + P.t - P.b - L.H * z) / 2 };
     }
     toWorld(sx, sy) { const c = this.cam; return { x: (sx - c.ox) / c.z, y: (sy - c.oy) / c.z }; }
     pick(region, sx, sy) { const L = this.layout(region); this.fit(L); const p = this.toWorld(sx, sy); return RM.hit(L, p.x, p.y); }
@@ -173,8 +173,8 @@
     drawLegend(g) {
       const r = this.r, rows = [...RM.legend().map(([col, label]) => [col, label, 'box']), ...LEGEND_EXTRA].map(([c, l, k]) => [c, LES.I18n.g(l), k]); // (labels translated: evening retest 3.5)
       g.font = SMALL_FONT;
-      const cw = Math.max(...rows.map(x => g.measureText(x[1]).width)) + 26, cols = Math.max(1, Math.min(5, Math.floor((r.vw * 0.62) / cw)));
-      const nr = Math.ceil(rows.length / cols), w = cols * cw + 10, h = nr * 15 + 10, x0 = r.vw - w - 8, y0 = r.vh - h - 30;
+      const cw = Math.max(...rows.map(x => g.measureText(x[1]).width)) + 26, cols = Math.max(1, Math.min(5, Math.floor(((r.vw - (r.pad ? r.pad.l + r.pad.r : 0)) * 0.62) / cw)));
+      const nr = Math.ceil(rows.length / cols), w = cols * cw + 10, h = nr * 15 + 10, x0 = r.vw - w - 8 - (r.pad ? r.pad.r : 0), y0 = r.vh - h - 30 - (r.pad ? r.pad.b : 0);
       g.fillStyle = 'rgba(16,22,28,0.82)'; g.fillRect(x0, y0, w, h);
       rows.forEach(([col, label, kind], i) => {
         const x = x0 + 6 + Math.floor(i / nr) * cw, y = y0 + 6 + (i % nr) * 15;

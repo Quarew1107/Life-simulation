@@ -1,6 +1,6 @@
 # New interface: build plan (Dec 23 2026)
 
-Status: **approved by the owner on Dec 23 2026, with three colour looks (Heritage house, Evening, High contrast). Steps 1 and 2 are built; next is step 3.**
+Status: **approved by the owner on Dec 23 2026, with three colour looks (Heritage house, Evening, High contrast). Steps 1 to 3 are built; next is step 4.**
 
 The owner's decisions:
 - **C1 (Heritage house) is the default design; C3 (Evening) is a choice the player can switch to.**

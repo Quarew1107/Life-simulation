@@ -76,7 +76,7 @@
     if (r.z < r.fitZoom() * 1.5) r.z = r.fitZoom() * 2;
     const T = w.town.T;
     r.centerOn((b.x + b.w / 2) * T, (b.y + b.h / 2) * T, 1);
-    if (UI.tab !== 'place') UI.setTab('place'); else UI.update(true);
+    if (UI.tab !== 'place') UI.setTab('place'); else { if (UI.panel) UI.panel(true); UI.update(true); }
   };
 
   UI.renderPlace = function () {
@@ -159,7 +159,7 @@
     const rows = mk.stocks.map(s => {
       const r1 = n > 1 ? s.lastRet : 0, r1y = LES.Market.stockRet(s, 261);
       const net = s.townBuy - s.townSell;
-      return `<tr data-tk="${s.tk}" class="${UI.bursa.stock === s.tk ? 'sel' : ''}"><td><b style="color:${s.def.colour}">${s.tk}</b></td><td>${esc(G(s.def.name))}<div class="muted">${esc(G(s.def.sector))}</div></td>
+      return `<tr data-tk="${s.tk}" class="${UI.bursa.stock === s.tk ? 'sel' : ''}"><td><b class="tc" style="--c:${s.def.colour}">${s.tk}</b></td><td>${esc(G(s.def.name))}<div class="muted">${esc(G(s.def.sector))}</div></td>
         <td class="num">${U.fmtPrice(s.price)}</td><td class="num">${pct(r1)}</td><td class="num">${pct(r1y)}</td>
         <td class="num ${net < 0 ? 'neg' : 'pos'}">${net === 0 ? '–' : U.fmtMoney(net)}</td><td class="num">${holders(s.tk)}</td></tr>`;
     }).join('');

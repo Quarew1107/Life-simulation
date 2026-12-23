@@ -51,17 +51,20 @@
     tourAt = i;
     const [id, key] = STEPS[i], el = $(id), box = tourBox();
     if (!el) { UI.tourStep(i + 1); return; }
-    el.classList.add('tour-target');
+    if (id === 'tabs' && UI.fan) UI.fan(true); // (Heritage house: the section buttons may be folded away)
+    const spots = id === 'tabs' ? [$('me'), ...el.querySelectorAll('button')].filter(x => x && x.offsetWidth) : [el];
+    (id === 'tabs' && $('me') ? $('me') : el).classList.add('tour-target');
     const last = i === STEPS.length - 1;
     box.innerHTML = `<div class="tour-n">${i + 1} / ${STEPS.length}</div><b>${LES.U.esc(T(`${key}.t`))}</b><p>${LES.U.esc(T(key))}</p>
       <div class="tour-acts">${last ? '' : `<button type="button" class="ghost" data-tour="skip">${LES.U.esc(T('tour.skip'))}</button>`}<button type="button" class="primary" data-tour="next">${LES.U.esc(T(last ? 'tour.done' : 'tour.next'))}</button></div>`;
-    box.classList.remove('hidden');
+    box.classList.remove('hidden'); box.style.width = `${Math.min(320, window.innerWidth - 24)}px`; // (its height depends on it)
     // Beside the part it explains, inside the window.
-    const r = el.getBoundingClientRect(), bw = Math.min(320, window.innerWidth - 24), bh = box.offsetHeight || 160;
+    const rs = spots.map(x => x.getBoundingClientRect()), r = { left: Math.min(...rs.map(q => q.left)), top: Math.min(...rs.map(q => q.top)), right: Math.max(...rs.map(q => q.right)), bottom: Math.max(...rs.map(q => q.bottom)) }; r.width = r.right - r.left; r.height = r.bottom - r.top;
+    const bw = Math.min(320, window.innerWidth - 24), bh = box.offsetHeight || 160;
     let x, y;
     if (id === 'map-wrap') { x = r.left + (r.width - bw) / 2; y = r.top + Math.max(110, (r.height - bh) / 2); } // (the middle of the map, clear of the goal chip)
-    else if (r.bottom + bh + 12 < window.innerHeight && id !== 'tabs' && id !== 'menu-wrap') { x = r.left; y = r.bottom + 10; }
-    else { x = r.left - bw - 12; y = r.top; }
+    else if (r.bottom + bh + 12 < window.innerHeight) { x = r.left; y = r.bottom + 10; }
+    else { x = r.left; y = r.top - bh - 18; } // (the bars are at the bottom of the window)
     box.style.width = `${bw}px`;
     box.style.left = `${Math.max(12, Math.min(window.innerWidth - bw - 12, x))}px`;
     box.style.top = `${Math.max(12, Math.min(window.innerHeight - bh - 12, y))}px`;

@@ -5777,6 +5777,31 @@
   }
   // Dec 23 2026: the cinema film, thunderstorms, new looks and the pictures of the setup screen. All of it is drawing only.
   // The setup page in the Heritage house design (Dec 23 2026): random seeds, warnings beside their field, the room behind the model.
+  // The town screen in the new designs (docs/NEW_UI_BUILD_PLAN.md step 3): panels float over the map, so "in the middle" means
+  // the middle of the part that is not covered (renderer.pad, set by js/ui/town.js).
+  async function townScreenTests() {
+    print('--- The town screen ---', 'info');
+    check('The new buttons have a name', ['tw.close', 'tw.fanShow', 'tw.fanHide'].every(k => LES.I18n.has(k, 'en'))); // (the other languages: tools/i18n-check.py)
+    if (typeof document === 'undefined' || !document.createElement('canvas').getContext) return;
+    const w = new LES.World(Object.assign({}, LES.DEFAULTS, { seed: 'town-screen', founders: 40, horizonYears: 5, layout: 'designed' })), cv = document.createElement('canvas');
+    cv.style.cssText = 'position:absolute;left:0;top:0;width:900px;height:600px;visibility:hidden'; document.body.appendChild(cv);
+    try {
+      const h0 = w.hash(), r = new LES.Renderer(cv); r.setWorld(w); r.z = 1; const b = w.town.buildings[Math.floor(w.town.buildings.length / 2)].door, near = (q, x, y, e) => Math.abs(q.x - x) < e && Math.abs(q.y - y) < e, bad = [];
+      const at = (name, pad, x, y) => { r.pad = pad; r.centerOn(b.x, b.y, 1); const q = r.toScreen(b.x, b.y, 0); if (!near(q, x, y, 14)) bad.push(`${name}: ${Math.round(q.x)},${Math.round(q.y)}`); };
+      LES.Iso.turn(r, true); r.z = 1;
+      for (let k = 0; k < 4; k++) { r.turnView(0, k); at(`side ${k}, nothing covered`, null, 450, 300); at(`side ${k}, panel open`, { l: 0, r: 380, t: 0, b: 60 }, 260, 270); }
+      check('A person or place that is centred lands in the middle of the free part of the map, from all four sides', !bad.length, bad.slice(0, 3).join(' | '));
+      r.turnView(0, 0); r.pad = { l: 0, r: 380, t: 0, b: 60 }; r.centerOn(b.x, b.y, 1); const m0 = r.toMap(r.midX, r.midY); r.turnView(1); const m1 = r.toMap(r.midX, r.midY);
+      check('Turning the view keeps the same spot in the middle of the free part', Math.hypot(m0.x - m1.x, m0.y - m1.y) < 24, `${Math.round(Math.hypot(m0.x - m1.x, m0.y - m1.y))} px`);
+      check('None of this touches the town', w.hash() === h0);
+      { // two charts under different colours: each reads its own
+        const box = document.createElement('div'); box.innerHTML = '<div style="--chart-text:#ff0000;--chart-axis:#ff0000;--chart-grid:#ff0000"><canvas style="width:300px;height:150px"></canvas></div><div style="--chart-text:#0000ff;--chart-axis:#0000ff;--chart-grid:#0000ff"><canvas style="width:300px;height:150px"></canvas></div>'; document.body.appendChild(box);
+        const [c1, c2] = box.querySelectorAll('canvas'), sum = c => { LES.Charts.line(c, { series: [{ label: 'a', color: '#00ff00', data: [[0, 1], [1, 2], [2, 3]] }] }); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let R = 0, B = 0; for (let i = 0; i < d.length; i += 4) { R += d[i] * d[i + 3]; B += d[i + 2] * d[i + 3]; } return [R, B]; };
+        try { const a = sum(c1), z = sum(c2); check('A chart takes the colours of the panel it stands in', a[0] > a[1] && z[1] > z[0], `${a} / ${z}`); } finally { box.remove(); }
+      }
+    } finally { cv.remove(); }
+  }
+
   async function heritageSetupTests() {
     print('--- The new setup page ---', 'info');
     const D = Object.assign({}, LES.DEFAULTS, { layout: 'designed' }), I = LES.I18n, V = x => LES.validateConfig(Object.assign({}, D, x)), keys = new Set(LES.SETTINGS_META.map(m => m.key));
@@ -6150,7 +6175,7 @@
       await grp(abroadTests); await grp(workTests);
       await grp(isoRoomTests);
       await grp(turnTests);
-      await grp(inkTests); await grp(freshLookTests); await grp(heritageSetupTests);
+      await grp(inkTests); await grp(freshLookTests); await grp(heritageSetupTests); await grp(townScreenTests);
       await grp(r3FixTests);
       await grp(eveningFixTests);
       await grp(eveningPlayTests);
@@ -6173,6 +6198,6 @@
     document.title = failed ? `FAILED ${failed}` : `PASSED ${passed}`;
   }
 
-  window.LES_TESTS = { runAll, realTownTests, designedMapTests, isoTests, abroadTests, workTests, isoRoomTests, turnTests, inkTests, freshLookTests, heritageSetupTests, r3FixTests, eveningFixTests, eveningPlayTests, eveningDecisionTests, recordsTests, yearbookTests, healthTests, lastThreeTests, restATests, restBTests, restCTests, overnightFixTests, playtestFixTests, playInsideTests, playMoveTests, playTalentPathTests, playPressureTests, playSportCityTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
+  window.LES_TESTS = { runAll, realTownTests, designedMapTests, isoTests, abroadTests, workTests, isoRoomTests, turnTests, inkTests, freshLookTests, heritageSetupTests, townScreenTests, r3FixTests, eveningFixTests, eveningPlayTests, eveningDecisionTests, recordsTests, yearbookTests, healthTests, lastThreeTests, restATests, restBTests, restCTests, overnightFixTests, playtestFixTests, playInsideTests, playMoveTests, playTalentPathTests, playPressureTests, playSportCityTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
   if (/[?&]autorun\b/.test(location.search)) runAll(); // e.g. headless: tests.html?autorun
 })(globalThis.LES);

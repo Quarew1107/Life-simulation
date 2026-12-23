@@ -247,7 +247,7 @@
       const pos = r.posOf(w.people[id], app.dayFrac, app.fast);
       r.centerOn(pos.x, pos.y, 1);
     }
-    if (UI.tab !== 'person') UI.setTab('person');
+    if (UI.tab !== 'person') UI.setTab('person'); else if (UI.panel) UI.panel(true);
     UI.update(true);
   };
 
@@ -293,13 +293,15 @@
   // in the list (below) and on the keys 1-8.
   const PACES = [2, 3, 4, 6, 7], PACE_KEY = { 2: 'slow', 3: 'normal', 4: 'story', 6: 'fast', 7: 'max' };
   const paceName = k => { const n = T(`speed.name.${k}`), p = PACE_KEY[k] ? T(`pace.${PACE_KEY[k]}`) : ''; return p && p.toLowerCase() !== n.toLowerCase() ? `${p} · ${n}` : n; };
+  // (the bar shows the pace, then what it means in a span that phones leave out; the list has both)
+  const paceBar = k => { const n = T(`speed.name.${k}`), full = paceName(k); return full === n ? U.esc(n) : `${U.esc(T(`pace.${PACE_KEY[k]}`))}<span> · ${U.esc(n)}</span>`; };
   app.PACES = PACES;
   function renderSpeed() {
     const el = $('speed'), i = app.speedIdx, open = el.dataset.open === '1';
-    const q = x => U.esc(x), ic = (n, z) => (LES.icon ? LES.icon(n, z) : '');
+    const q = x => U.esc(x), ic = (n, z) => (LES.lineIcon ? LES.lineIcon(n, z + 4, 1.7) : '');
     el.innerHTML = `<button class="pause ${app.paused ? 'on' : ''}" data-s="pause" title="${q(T('speed.pause'))}" aria-label="${q(T('speed.pause'))}">${ic(app.paused ? 'play' : 'pause', 18)}</button>`
       + `<div class="spd-step"><button data-s="down" title="${q(T('speed.slower'))}" aria-label="${q(T('speed.slower'))}"${i <= 0 ? ' disabled' : ''}>${ic('chev-left', 16)}</button>`
-      + `<button class="spd-now" data-s="menu" aria-haspopup="true" aria-expanded="${open}" title="${q(T('speed.choose'))}"><small>${q(T('speed.title'))}</small><b>${q(paceName(i))}</b></button>`
+      + `<button class="spd-now" data-s="menu" aria-haspopup="true" aria-expanded="${open}" title="${q(T('speed.choose'))}"><small>${q(T('speed.title'))}</small><b>${paceBar(i)}</b></button>`
       + `<button data-s="up" title="${q(T('speed.faster'))}" aria-label="${q(T('speed.faster'))}"${i >= SPEEDS.length - 1 ? ' disabled' : ''}>${ic('chev-right', 16)}</button></div>`
       + `<div class="pop speed-pop${open ? '' : ' hidden'}" role="menu">${PACES.concat(SPEEDS.map((x, k) => k).filter(k => !PACES.includes(k))).map(k => `<button data-s="${k}" role="menuitemradio" aria-checked="${k === i}" class="menu-item${k === i ? ' on' : ''}${PACES.includes(k) ? '' : ' minor'}"><b>${q(paceName(k))}</b><small>${q(T('speed.keyTip', { tip: T(`speed.tip.${k}`), n: k + 1 }))}</small></button>`).join('')}`
       + `<button data-s="night" class="menu-item toggle${app.skipNights ? ' on' : ''}" title="${q(T('speed.night'))}">🌙 ${q(T('speed.nightOn'))}</button>`
@@ -607,7 +609,7 @@
       if (b.dataset.z === 'out' && app.region && atMin()) { app.showRegion(); return; }
       if (b.dataset.z === 'turnL' || b.dataset.z === 'turnR' || b.dataset.z === 'north') { app.turnView(b.dataset.z === 'turnL' ? 1 : b.dataset.z === 'turnR' ? -1 : 0); return; }
       if (b.dataset.z === 'fit') { r.fit(); r.follow = false; }
-      else r.zoomAt(r.vw / 2, r.vh / 2, b.dataset.z === 'in' ? 1.3 : 1 / 1.3);
+      else r.zoomAt(r.midX, r.midY, b.dataset.z === 'in' ? 1.3 : 1 / 1.3);
     });
     const ov = $('overlay');
     app.fillOverlays = () => { // the class overlay names the country's classes (B40/M40/T20, Bottom 40%...)
@@ -669,7 +671,7 @@
     // (around the middle) and 0 fits the town. In a group of towns the arrow keys do nothing.
     $('map').addEventListener('keydown', e => {
       if (inRegion()) return;
-      const step = 60 * (e.shiftKey ? 4 : 1), cx = r.vw / 2, cy = r.vh / 2;
+      const step = 60 * (e.shiftKey ? 4 : 1), cx = r.midX, cy = r.midY;
       const move = { ArrowLeft: [step, 0], ArrowRight: [-step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] }[e.key];
       if (move) { e.preventDefault(); r.follow = false; r.pan(move[0], move[1]); return; }
       if (e.key === '+' || e.key === '=') { e.preventDefault(); r.zoomAt(cx, cy, 1.25); }

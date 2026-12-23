@@ -289,10 +289,10 @@
     const w = r.w, cw = r.cv.width, ch = r.cv.height, hr = LES.Room.hour(t), sec = LES.U.reducedMotion() ? 0 : (now || 0) / 1000;
     const its = plan.items, end = its[its.length - 1]; let L = r._isoLay; // (a match adds its podium or table to a fresh plan every frame: the pieces themselves stay the same)
     if (!L || L.first !== its[0] || L.count !== its.length || L.last !== end.id) { L = RM.layout(plan); L.uid = ++uid; L.first = its[0]; L.count = its.length; L.last = end.id; r._isoLay = L; }
-    const D = L.D, wide = L.cols + D + 0.7, high = (L.cols + D) / 2 + WALL + 1.0, u = Math.min(cw / wide, ch / high), ox = (cw - (L.cols - D) * u) / 2, oy = (ch - ((L.cols + D) / 2 + 0.22 - WALL - 0.1) * u) / 2;
+    const D = L.D, wide = L.cols + D + 0.7, high = (L.cols + D) / 2 + WALL + 1.0, P = r.pad || { l: 0, r: 0, t: 0, b: 0 }, pd = r.dpr || 1, u = Math.min((cw - (P.l + P.r) * pd) / wide, (ch - (P.t + P.b) * pd) / high), ox = (cw + (P.l - P.r) * pd - (L.cols - D) * u) / 2, oy = (ch + (P.t - P.b) * pd - ((L.cols + D) / 2 + 0.22 - WALL - 0.1) * u) / 2; // (in the part of the map that is not covered)
     const film = L.base === 'cinema' && LES.IsoFilm && L.walls.find(a => a.q.id === 'pub.cinema_screen'), dark = Math.max(film ? 0.42 : 0, RM.dark(hr)), night = dark > 0.03, lampOn = hr >= 19 || hr < 6.5, spr = r._spr, lv = LES.Iso.level(u / 16); spr.night = night; spr.cap = 44e6;
     // The floor and the walls.
-    const key = `${b.id}|${sig}|${L.uid}|${u.toFixed(2)}|${cw}x${ch}`; let S = kept.get(key);
+    const key = `${b.id}|${sig}|${L.uid}|${u.toFixed(2)}|${cw}x${ch}|${Math.round(ox)}`; let S = kept.get(key);
     if (!S || S.w !== w) {
       if (kept.size > 1) { const [k0, s0] = kept.entries().next().value; kept.delete(k0); s0.cv.width = 0; if (s0.li) s0.li.width = 0; }
       S = { cv: Object.assign(document.createElement('canvas'), { width: cw, height: ch }), w, labels: null, li: null }; const q = S.cv.getContext('2d'); q.fillStyle = '#EADBBB'; q.fillRect(0, 0, cw, ch); q.setTransform(u, 0, 0, u, ox, oy); q.glass = [];
@@ -374,7 +374,7 @@
       g.fillStyle = 'rgba(40,30,60,.25)'; g.beginPath(); g.ellipse(X, oy + (x + y) / 2 * u, R, R * 0.45, 0, 0, TAU); g.fill(); g.save(); g.setTransform(u, 0, 0, u, X, Y - R); const q = R / u;
       form(g, oval(0, 0, q, q, 16), n === 'basketball' ? C.mango : n === 'tennisball' ? '#D6E85A' : n === 'pingpongball' ? WHITE : WHITE, { w: 0.03, off: [-q * 0.2, -q * 0.2] }); if (n === 'basketball') { line(g, [[-q, 0], [q, 0]], 0.02); line(g, [[0, -q], [0, q]], 0.02); } else if (!n) for (const [a, c] of [[0, 0], [0.6, 0.35], [-0.6, 0.35], [0, -0.7]]) poly(g, oval(a * q, c * q, q * 0.24, q * 0.24), CHAR, 0); g.restore();
     }
-    g.setTransform(d, 0, 0, d, 0, 0); if (score) LES.IsoAir.chip(g, r.vw / 2, 22, score, '#FFF6E3', INK, 15); if (caption) LES.IsoAir.chip(g, r.vw / 2, r.vh - 46, caption, '#FFD34D', INK, 18); g.setTransform(1, 0, 0, 1, 0, 0);
+    g.setTransform(d, 0, 0, d, 0, 0); const pb = r.pad ? r.pad.b : 0; if (score) LES.IsoAir.chip(g, r.midX, 22 + (r.pad ? r.pad.t : 0), score, '#FFF6E3', INK, 15); if (caption) LES.IsoAir.chip(g, r.midX, r.vh - 46 - pb, caption, '#FFD34D', INK, 18); g.setTransform(1, 0, 0, 1, 0, 0);
   };
   RM.clear = () => { kept.clear(); };
   void [DARK, OAK, wok, tones, trace, side];

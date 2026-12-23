@@ -141,6 +141,9 @@
       this.clampCam();
     }
 
+    // The parts of the interface that lie over the map (js/ui/town.js sets this): what is centred goes to the middle of the rest.
+    get midX() { const p = this.pad; return p ? (this.vw + p.l - p.r) / 2 : this.vw / 2; }
+    get midY() { const p = this.pad; return p ? (this.vh + p.t - p.b) / 2 : this.vh / 2; }
     worldSize() { return { W: this.town.W * this.town.T, H: this.town.H * this.town.T }; }
     fitZoom() { const { W, H } = this.worldSize(); return Math.min(this.vw / W, this.vh / H); }
     // "Fit" fills the map area (overnight report, Dec 2026: the whole-town view left empty bands of grass above and below
@@ -170,7 +173,7 @@
     toScreen(x, y, h) { return { x: (x - this.cx) * this.z, y: (y - (h || 0) - this.cy) * this.z }; }
     pan(dx, dy) { this.cx -= dx / this.z; this.cy -= dy / this.z; this.clampCam(); }
     centerOn(x, y, k) {
-      const tx = x - this.vw / this.z / 2, ty = y - this.vh / this.z / 2;
+      const tx = x - this.midX / this.z, ty = y - this.midY / this.z;
       this.cx += (tx - this.cx) * (k || 1); this.cy += (ty - this.cy) * (k || 1);
       this.clampCam();
     }
