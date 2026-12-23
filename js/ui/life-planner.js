@@ -134,7 +134,7 @@
     el.classList.remove('hidden'); el.classList.toggle('folded', !UI.planOpen);
     if (UI._life.busyWith(el)) return;
     const L = UI._life, decide = L.decisionsHtml(w, p);
-    const html = `<button class="plan-grip" data-fold="1">${UI.planOpen ? '▾' : '▴'} ${esc(T('plan.drawer', { name: L.name1(p) }))}</button>${UI.planOpen ? `<div class="plan-cols">${decide ? `<div class="plan-decide">${decide}</div>` : ''}${timelineHtml(w, p)}${pickerHtml(w, p)}</div>` : ''}`;
+    const html = `<button class="plan-grip" data-fold="1">${UI.planOpen ? '▾' : '▴'} ${esc(T('plan.drawer', { name: L.name1(p) }))}</button>${UI.planOpen ? `<div class="plan-top">${L.viewsHtml()}</div><div class="plan-cols">${decide ? `<div class="plan-decide">${decide}</div>` : ''}${timelineHtml(w, p)}${pickerHtml(w, p)}</div>` : ''}`;
     if (html === UI._planHtml && el.firstElementChild) return;
     el.innerHTML = html; UI._planHtml = html;
     filter(el);

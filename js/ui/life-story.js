@@ -132,7 +132,7 @@
       : `<div class="story-main"><div class="story-now">${L.decisionsHtml(w, p) || `<div class="card muted">${esc(T('story.calm', { name: L.name1(p) }))}</div>`}${L.tomorrowHtml(w, p)}</div>
         <h3 class="story-title">${esc(T('story.title', { name: L.name1(p) }))}</h3><div class="story-lines">${storyHtml(w, p)}</div></div>`;
     const dock = s.ended ? '' : `<div class="story-dock"><button class="primary big" data-liveon="1" title="${esc(T('story.dockNote'))}">▶ ${esc(T('story.liveOn'))}</button><button class="ghost big teal" data-sheet="suggested" data-toggle="1">＋ ${esc(T('story.do'))}</button></div>`;
-    const html = `<div class="story-top"><b>📖 ${esc(T('story.heading', { name: sm.name }))}</b><button class="ghost small" data-town="1">🗺 ${esc(T('story.town'))}</button></div>
+    const html = `<div class="story-top"><b>📖 ${esc(T('story.heading', { name: sm.name }))}</b>${L.viewsHtml()}<button class="ghost small" data-town="1">🗺 ${esc(T('story.town'))}</button></div>
       <div class="story-body">${left}${main}</div>
       ${UI.storySheet && !s.ended ? sheetHtml(w, p) : ''}${dock}`;
     if (html === UI._storyHtml && el.firstElementChild) return;

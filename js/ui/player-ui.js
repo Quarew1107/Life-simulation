@@ -546,11 +546,13 @@
         <div class="life-cats">${goals.map(id => { const d = LES.Goals.DEFS[id]; return `<button data-goal="${id}" class="${goal && p.goal.id === id ? 'on' : ''}">${d.icon} ${esc(G(d.name))}</button>`; }).join('')}</div><p class="note">${esc(T('goal.note'))}</p></details>` : ''}`;
   }
 
+  const inboxOf = w => (w.player.inbox || []).slice().sort((a, b) => (Pl.isImportant(b) ? 1 : 0) - (Pl.isImportant(a) ? 1 : 0)); // (important ones first)
   function decisionsHtml(w, p) {
-    const inbox = (w.player.inbox || []).slice().sort((a, b) => (Pl.isImportant(b) ? 1 : 0) - (Pl.isImportant(a) ? 1 : 0));
-    if (!inbox.length) return '';
-    const urgent = Pl.urgent(w);
-    return `<div class="card life-decisions"><h3>${esc(T('life.decisions'))} <small class="life-count">${inbox.length}</small></h3>${inbox.map(item => {
+    const inbox = inboxOf(w);
+    return inbox.length ? `<div class="card life-decisions"><h3>${esc(T('life.decisions'))} <small class="life-count">${inbox.length}</small></h3>${inbox.map(item => eventHtml(w, p, item)).join('')}</div>` : '';
+  }
+  function eventHtml(w, p, item) {
+      const urgent = Pl.urgent(w);
       const e = Pl.eventById(item.ev), imp = Pl.isImportant(item), left = item.expires - w.day, ps = Object.assign({ name: P.name(p) }, item.params || {});
       const keyed = urgent && urgent.uid === item.uid;
       const choices = e.choices.map((c, i) => {
@@ -564,7 +566,6 @@
         <div class="life-choices">${choices}<button class="link" data-auto="${esc(item.uid)}">${esc(T('life.letDecide', { name: name1(p) }))}</button></div>
         ${keyed ? `<small class="muted life-keys">${esc(T('keys.hint', { count: Math.min(4, e.choices.length) }))}</small>` : ''}
       </div>`;
-    }).join('')}</div>`;
   }
 
   // Tomorrow: an 8-hour bar (one block per planned request), the requests with a cancel cross, and their cost.
@@ -641,7 +642,7 @@
   }
   UI.lifeView = pref('les-life-view', 'A');
   const VIEWS = [['A', '▦', 'view.hub'], ['B', '▤', 'view.planner'], ['C', '📖', 'view.story']];
-  const viewsHtml = () => `<div class="life-views" role="group" aria-label="${esc(T('view.label'))}">${VIEWS.map(([k, ic, key]) => `<button data-view="${k}" class="${UI.lifeView === k ? 'on' : ''}" aria-pressed="${UI.lifeView === k}" >${ic} ${esc(T(key))}</button>`).join('')}</div>`;
+  const viewsHtml = () => `<div class="life-views" role="group" aria-label="${esc(T('view.label'))}">${VIEWS.map(([k, ic, key]) => `<button data-view="${k}" class="${UI.lifeView === k ? 'on' : ''}" aria-pressed="${UI.lifeView === k}">${esc(T(key))}</button>`).join('')}</div>`;
   function settingsHtml(w) {
     const s = w.player;
     return `<details class="card life-settings" ${keep('settings')}><summary>${esc(T('life.settings'))}</summary>
@@ -664,8 +665,8 @@
     if (!w) { el.innerHTML = `<div class="card"><p>${esc(T('life.none'))}</p></div>`; UI._lifeHtml = null; return; }
     if (w.player.waiting) { el.innerHTML = `<div class="card life-head"><div><div class="life-name">👶 ${esc(T('play.waiting'))}</div><p>${esc(T('life.waiting'))}</p></div></div>`; UI._lifeHtml = null; return; }
     const p = Pl.person(w), sm = Pl.summary(w), s = w.player, cats = catsFor(sm.stage);
-    const html = `${viewsHtml()}${headHtml(w, p, sm)}
-      ${s.ended ? successionHtml(w) : !p.alive ? `<div class="card"><p>${esc(T('life.dead', { name: sm.name }))}</p></div>` : `${decisionsHtml(w, p)}${UI.lifeView === 'B' && UI.planOpen ? '' : tomorrowHtml(w, p)}${areasHtml(w, p, cats)}`}
+    const over = !!(UI.lifeOverMap && UI.lifeOverMap()), html = over && UI.lifePage && !s.ended && p.alive ? areasHtml(w, p, cats) : `${viewsHtml()}${headHtml(w, p, sm)}
+      ${s.ended ? successionHtml(w) : !p.alive ? `<div class="card"><p>${esc(T('life.dead', { name: sm.name }))}</p></div>` : `${UI.lifeOverMap && UI.lifeOverMap() ? '' : decisionsHtml(w, p)}${UI.lifeView === 'B' && UI.planOpen ? '' : tomorrowHtml(w, p)}${areasHtml(w, p, cats)}`}
       ${latestHtml(w)}${settingsHtml(w)}`;
     if (html === UI._lifeHtml && el.firstElementChild) return; // nothing changed: leave the page alone
     el.innerHTML = html; UI._lifeHtml = html;
@@ -684,7 +685,7 @@
       if (!b || !w) return;
       const redraw = () => { UI._lifeHtml = null; UI._storyHtml = null; UI._planHtml = null; UI.update(true); };
       if (b.dataset.album) { LES.Album.open(UI.app); return; }
-      if (b.dataset.view) { UI.lifeView = b.dataset.view; UI.storyHidden = false; UI.planOpen = true; setPref('les-life-view', UI.lifeView); redraw(); if (UI.renderStory) UI.renderStory(); if (UI.renderPlanner) UI.renderPlanner(); return; }
+      if (b.dataset.view) { UI.lifeView = b.dataset.view; UI.storyHidden = false; UI.planOpen = true; setPref('les-life-view', UI.lifeView); redraw(); if (UI.renderStory) UI.renderStory(); if (UI.renderPlanner) UI.renderPlanner(); if (UI.onLifeView) UI.onLifeView(UI.lifeView); return; }
       if (b.dataset.page) { UI.lifePage = b.dataset.page; redraw(); el.scrollTop = 0; return; }
       if (b.dataset.back) { UI.lifePage = UI.lifePage === 'school' ? UI._schoolFrom || null : null; redraw(); return; }
       if (b.dataset.schoolpage) { UI._schoolPid = Number(b.dataset.schoolpage); if (UI.lifeView === 'C' && !UI.storyHidden && el.closest && el.closest('.life-story')) UI.storySheet = 'school'; else { UI._schoolFrom = UI.lifePage; UI.lifePage = 'school'; } redraw(); el.scrollTop = 0; return; }
@@ -733,7 +734,7 @@
   };
 
   // For the story and planner views (js/ui/life-story.js, life-planner.js): the same pieces and the same buttons.
-  UI._life = { where, T, decisionsHtml, tomorrowHtml, pageHtml, successionHtml, portrait, ring, status, catsFor, ICON, groupOf, name1, tileInfo, markAvailability, onLifeClick, keep, busyWith: el => busyWith(el) };
+  UI._life = { where, T, decisionsHtml, eventHtml, inboxOf, viewsHtml, tomorrowHtml, pageHtml, successionHtml, portrait, ring, status, catsFor, ICON, groupOf, name1, tileInfo, markAvailability, onLifeClick, keep, busyWith: el => busyWith(el) };
 
   // ---- The clock: important decisions hold it; everyday ones are left to the character at fast speeds ----
   // An important decision is waiting: the clock stays stopped, and the decision is shown.
@@ -742,6 +743,7 @@
     if (!item) return false;
     UI.toast(`★ ${esc(T('life.decideFirst', { title: T(`ev.${item.ev}.title`, item.params || {}) }))}`, '', -1, true);
     UI.lifePage = null; UI.setTab('life'); UI._lifeHtml = null; UI.update(true);
+    if (UI.flashDecision && UI.flashDecision()) return true; // (shown over the map: js/ui/life-play.js)
     const card = document.querySelector('#tab-life .life-event.imp');
     if (card) { card.classList.remove('flash'); void card.offsetWidth; card.classList.add('flash'); card.scrollIntoView({ block: 'nearest' }); }
     return true;
@@ -763,7 +765,7 @@
     if (!w || !p) return;
     if (card) { momentQ.push(m); return; }
     const el = document.createElement('div');
-    el.className = `life-moment ${m.kind === 'lost' ? 'sad' : ''}`;
+    el.id = 'life-moment'; el.className = `life-moment ${m.kind === 'lost' ? 'sad' : ''}`;
     el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', T(`moment.${m.kind}`, m.params));
     el.innerHTML = `<canvas width="72" height="96" aria-hidden="true"></canvas><div class="life-moment-body"><div class="life-moment-ic">${MOMENT_ICON[m.kind] || '✨'}</div>
       <div class="life-moment-title">${esc(T(`moment.${m.kind}`, m.params))}</div><div class="muted">${esc(P.name(p))} · ${esc(T('life.ageStage', { age: Math.floor(P.age(w, p)), stage: T(`life.${Pl.stageOf(Math.floor(P.age(w, p)))}`) }))} · ${esc(U.fmtDate(m.day))}</div>

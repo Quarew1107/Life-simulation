@@ -5653,11 +5653,11 @@
   }
 
   // The hand-designed maps (js/data/maps/): every map in the game goes through the same checks.
-  async function designedMapTests() {
+  async function designedMapTests(only) { // (only: a part of the names, to run some of the maps)
     print('--- Hand-designed maps ---', 'info');
     const count = (t, f) => { const c = {}; for (const b of t.buildings) { const k = f(b); if (k !== null) c[k] = (c[k] || 0) + 1; } return c; };
     const layoutKey = t => JSON.stringify([t.W, t.H, t.real.segs, t.real.river, t.real.trees, t.buildings.map(b => [b.kind, b.x, b.y, b.w, b.h, b.side, b.door.x, b.door.y])]);
-    for (const id of Object.keys(LES.TownMaps.maps)) {
+    for (const id of Object.keys(LES.TownMaps.maps).filter(k => !only || only.test(k))) {
       const size = id.slice(id.lastIndexOf('-') + 1), type = id.slice(0, id.lastIndexOf('-')), t = LES.buildTown(size, 'd1', 'designed', type), P = t.real, bad = { overlap: [], road: [], water: [], place: [], tree: [], door: [], way: [], front: [] }, NEED = { shoplot: 4, mamak: 5, hawker: 7, mall: 6, finedine: 6, lounge: 4, karaoke: 6, cinema: 6, bowling: 6, spa: 6, office: 4, techhub: 4, bank: 3, bursa: 7, kampung: 3, terrace: 12, flat: 5, condo: 3, bungalow: 5 };
       const occ = new Map(), seg = new Uint8Array(t.W * t.H), nm = b => `${b.kind}@${b.x},${b.y}`;
       for (const s of P.segs) for (let y = s.y; y < s.y + (s.h ? s.rw : s.len); y++) for (let x = s.x; x < s.x + (s.h ? s.len : s.rw); x++) if (x < 0 || y < 0 || x >= t.W || y >= t.H) bad.road.push('a street leaves the map'); else seg[y * t.W + x] = 1;
@@ -5689,9 +5689,11 @@
       check(`${id}: the same map whatever the seed`, layoutKey(t) === layoutKey(LES.buildTown(size, 'another seed', 'designed', type)));
       // As many homes, jobs and shops as the towns made by the computer: nobody's life gets easier or harder by the choice of map.
       const V = ['v1', 'v2', 'v3', 'v4', 'v5', 'v6'].map(s => LES.buildTown(size, s, 'varied', type)), avg = (f, k) => V.reduce((s, v) => s + (count(v, f)[k] || 0), 0) / V.length;
-      const kinds = new Set([...V, t].flatMap(v => v.buildings.map(b => b.kind))), mine = count(t, b => b.kind), off = [...kinds].filter(k => Math.abs(avg(b => b.kind, k) - (mine[k] || 0)) > Math.max(0.5, 0.1 * avg(b => b.kind, k)));
+      const kinds = new Set([...V, t].flatMap(v => v.buildings.map(b => b.kind))), mine = count(t, b => b.kind), off0 = [...kinds].filter(k => Math.abs(avg(b => b.kind, k) - (mine[k] || 0)) > Math.max(0.5, 0.1 * avg(b => b.kind, k)));
+      // The computer-made villages of four town types have no room left for the cheapest homes and the rice field; the drawn ones have them, as many as a Mixed village.
+      const plain = size === 'kampung' && type !== 'mixed' ? LES.buildTown(size, 'v1', 'varied') : null, room = plain ? count(plain, b => b.kind) : {}, off = off0.filter(k => !(plain && ['kampung', 'terrace', 'padi'].includes(k) && mine[k] > avg(b => b.kind, k) && mine[k] <= room[k]));
       check(`${id}: every kind of building, as many as in the computer-made towns`, off.length === 0, off.map(k => `${k} ${mine[k] || 0} vs ${avg(b => b.kind, k).toFixed(1)}`).join(' | '));
-      const cap = (v, tier) => v.buildings.reduce((s, b) => s + (b.home && b.tier === tier ? b.cap : 0), 0), tiers = [0, 1, 2, 3, 4].filter(n => { const a = V.reduce((s, v) => s + cap(v, n), 0) / V.length; return Math.abs(cap(t, n) - a) > 0.1 * a; });
+      const cap = (v, tier) => v.buildings.reduce((s, b) => s + (b.home && b.tier === tier ? b.cap : 0), 0), tiers = [0, 1, 2, 3, 4].filter(n => { const a = V.reduce((s, v) => s + cap(v, n), 0) / V.length; return Math.abs(cap(t, n) - a) > 0.1 * a && !(plain && cap(t, n) > a && cap(t, n) === cap(plain, n)); });
       check(`${id}: homes at every price level, within 10% of the computer-made towns`, tiers.length === 0 && [0, 1, 2, 3, 4].every(n => cap(t, n) > 0), tiers.join(','));
       check(`${id}: junctions, two bus lines and plots to grow on`, LES.junctions(t).length > 10 && t.busLines.length === 2 && t.busLines.every(l => l.stops.length > 3 && l.len > 0) && t.lots.length >= Math.min(4, avg(b => b.kind, 'lot')), `${t.lots.length} plots`);
       const cfg = Object.assign({}, LES.DEFAULTS, { seed: 'designed-run', founders: 120, layout: 'designed', mapSize: size, townType: type }), a = new LES.World(cfg);
@@ -5703,9 +5705,9 @@
       await runDays(a, 120); await runDays(b, 120);
       check(`${id}: ...and continues with identical history`, a.hash() === b.hash());
     }
-    const none = Object.assign({}, LES.DEFAULTS, { layout: 'designed', mapSize: 'metropolis', town1Type: 'farming', townType: 'farming' }), t2 = LES.buildTown('metropolis', 'n', 'designed', 'farming');
-    check('A Mixed town has a designed map in every size', LES.MAP_ORDER.every(k => LES.TownMaps.has('mixed', k)));
-    check('A town style without designed maps yet quietly gets Varied streets', !t2.map && !t2.real && t2.buildings.length > 50 && LES.validateConfig(none).warnings.length === 0 && LES.validateConfig(none).blockers.length === 0);
+    if (only) return;
+    const gone = Object.keys(LES.TOWN_TYPES).flatMap(k => LES.MAP_ORDER.filter(z => !LES.TownMaps.has(k, z)).map(z => `${k} ${z}`));
+    check('Every type of town has a hand-designed map in every size', gone.length === 0 && Object.keys(LES.TownMaps.maps).length === 30, gone.join(', '));
     // Names of places on screen (owner, Dec 2026: some began with a small letter): capitals in every country, no raw kind.
     const small = /^(a|an|the|of|and|in|on|at|for|with|by|to|&)$/, low = [], raw = [];
     for (const country of ['my', 'uk', 'us', 'cn']) { LES.Countries.ensure({ country }); for (const [z, l] of [['pekan', 'designed'], ['bandar', 'varied'], ['kota', 'varied']]) for (const b of LES.buildTown(z, 'names', l).buildings) { const n = LES.UI.placeName(b); if (n.split(/[\s\-/]+/).some((x, i) => /^[a-z]/.test(x) && (!i || !small.test(x)))) low.push(`${country} ${n}`); if (n.toLowerCase() === b.kind && !LES.UI.KIND_NAMES[b.kind]) raw.push(b.kind); if (LES.IsoSigns.SIGN[b.kind] && !b.label && !LES.UI.KIND_NAMES[b.kind]) raw.push(`${country} ${b.kind} has no name`); } }
@@ -5800,6 +5802,18 @@
         try { const a = sum(c1), z = sum(c2); check('A chart takes the colours of the panel it stands in', a[0] > a[1] && z[1] > z[0], `${a} / ${z}`); } finally { box.remove(); }
       }
     } finally { cv.remove(); }
+  }
+
+  // My life over the map and the character page (steps 4 and 5 of docs/NEW_UI_BUILD_PLAN.md). Playing a life with the real buttons: docs/playtest/scripts/my-life.js
+  async function lifeScreenTests() {
+    print('--- My life and the character page ---', 'info');
+    const I = LES.I18n; check('The buttons of My life have a name', ['tw.areas', 'tw.prev', 'tw.next', 'tw.find'].every(k => I.has(k, 'en')));
+    const C = LES.CharacterRoom; if (typeof document === 'undefined' || !C || !document.createElement('canvas').getContext) { print('(skipped: no canvas here)', 'info'); return; }
+    const bad = [], c = document.createElement('canvas'), seen = new Set(), shades = () => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, s = new Set(); let sum = 0; for (let i = 0; i < d.length; i += 4 * 97) { s.add((d[i] >> 4) * 256 + (d[i + 1] >> 4) * 16 + (d[i + 2] >> 4)); sum = (sum * 31 + d[i] + d[i + 1] * 3 + d[i + 2] * 7) % 1e9; } return [s.size, sum]; };
+    try { for (const country of ['my', 'uk', 'us', 'cn']) for (const kind of ['barber', 'evening']) for (const dark of [false, true]) { C.draw(c, 900, 600, kind, C.place(900, 600, 322), { country, dark }); const [n, sum] = shades(); seen.add(sum); if (n < 30) bad.push(`${country} ${kind} ${dark}: ${n}`); } } catch (e) { bad.push(e.message); }
+    check("The barber's shop and the dressing room are drawn in four countries, by day and in the dark look", !bad.length && seen.size >= 8, `${seen.size} different ${bad.slice(0, 3).join(' | ')}`);
+    const off = []; for (const [W, H] of [[901, 521], [1024, 720], [1280, 800], [1920, 1000], [2560, 1300]]) { const p = C.place(W, H, 322); if (p.x < 0 || p.x + p.w > W || p.y < 60 || p.y + p.h > p.top || p.top > H - 100 || p.h < 180) off.push(`${W}x${H}`); }
+    check('The mirror stands between the shelves and above the counter in every window', !off.length, off.join(', '));
   }
 
   async function heritageSetupTests() {
@@ -6175,7 +6189,7 @@
       await grp(abroadTests); await grp(workTests);
       await grp(isoRoomTests);
       await grp(turnTests);
-      await grp(inkTests); await grp(freshLookTests); await grp(heritageSetupTests); await grp(townScreenTests);
+      await grp(inkTests); await grp(freshLookTests); await grp(heritageSetupTests); await grp(townScreenTests); await grp(lifeScreenTests);
       await grp(r3FixTests);
       await grp(eveningFixTests);
       await grp(eveningPlayTests);
@@ -6198,6 +6212,6 @@
     document.title = failed ? `FAILED ${failed}` : `PASSED ${passed}`;
   }
 
-  window.LES_TESTS = { runAll, realTownTests, designedMapTests, isoTests, abroadTests, workTests, isoRoomTests, turnTests, inkTests, freshLookTests, heritageSetupTests, townScreenTests, r3FixTests, eveningFixTests, eveningPlayTests, eveningDecisionTests, recordsTests, yearbookTests, healthTests, lastThreeTests, restATests, restBTests, restCTests, overnightFixTests, playtestFixTests, playInsideTests, playMoveTests, playTalentPathTests, playPressureTests, playSportCityTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
+  window.LES_TESTS = { runAll, realTownTests, designedMapTests, isoTests, abroadTests, workTests, isoRoomTests, turnTests, inkTests, freshLookTests, heritageSetupTests, townScreenTests, lifeScreenTests, r3FixTests, eveningFixTests, eveningPlayTests, eveningDecisionTests, recordsTests, yearbookTests, healthTests, lastThreeTests, restATests, restBTests, restCTests, overnightFixTests, playtestFixTests, playInsideTests, playMoveTests, playTalentPathTests, playPressureTests, playSportCityTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
   if (/[?&]autorun\b/.test(location.search)) runAll(); // e.g. headless: tests.html?autorun
 })(globalThis.LES);
