@@ -1,0 +1,54 @@
+/* The Evening design (docs/NEW_UI_BUILD_PLAN.md): dark glass and lamp light. So far only the setup page: the same page as in
+   css/heritage.css with other colours and another layout, so switching loses nothing. The name of the town stands top left, the
+   questions are a strip across the bottom and the answers lie below it. Loaded after heritage.css; js/ui/shell.js sets
+   html[data-design=evening] (never together with High contrast, which has its own colours). */
+html[data-design="evening"] .modal-card.su {
+  --pn: #15242A; --pn2: #22343B; --tx: #F3EDE0; --mu: #B7C1BC; --hl: rgba(243, 237, 224, .30); --hl2: rgba(243, 237, 224, .14); --ac: #EFBA62; --acx: #241906; --ach: #F8CE85; --sel: #39382F; --edge: rgba(243, 237, 224, .34); --rg: #9ED8E6; --at: #F4C678;
+  --bad: #FFC3AE; --bad-b: #4A2A24; --head-t: #F8D59A; --head-b: #3B3220; --bf: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; --hd: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; --tray: 176px; --strip: 62px; --top: 24px; color-scheme: dark;
+}
+html[data-design="evening"]:lang(ja) .modal-card.su { --hd: "Yu Gothic UI", "Hiragino Sans", "Segoe UI", sans-serif; --bf: var(--hd); }
+html[data-design="evening"]:lang(zh-Hans) .modal-card.su { --hd: "Microsoft YaHei UI", "PingFang SC", sans-serif; --bf: var(--hd); }
+html[data-design="evening"]:lang(ko) .modal-card.su { --hd: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; --bf: var(--hd); }
+html[data-design="evening"] #modal.su-open { background: #15242A; }
+html[data-design="evening"] .su .plq { display: none; }
+html[data-design="evening"] #modal-card.su .su-go { background: var(--ac); border-radius: 5px !important; font-weight: 600; min-height: 60px; } html[data-design="evening"] #modal-card.su .su-go:hover { background: var(--ach); }
+html[data-design="evening"] #modal-card.su .su-key { border: 1px solid var(--edge) !important; border-radius: 5px !important; background: var(--pn); min-height: 42px; } html[data-design="evening"] #modal-card.su .su-key:hover { background: var(--pn2); }
+html[data-design="evening"] #modal-card.su :is(input, select) { color: var(--tx); } html[data-design="evening"] #modal-card.su :is(.su-list, .p-country) [aria-pressed=true], html[data-design="evening"] #modal-card.su .p-country [aria-checked=true] { background: var(--sel); color: var(--at); }
+html[data-design="evening"] #modal-card.su .su-rules { background: none; border: 0; gap: 6px; } html[data-design="evening"] #modal-card.su .su-rules button { border-radius: 4px !important; background: var(--pn2); min-height: 62px; } html[data-design="evening"] #modal-card.su .su-rules button:hover { background: #2E434B; } html[data-design="evening"] #modal-card.su .su-rules [aria-checked=true] { background: var(--ac); color: var(--acx); }
+html[data-design="evening"] #modal-card.su .su-pic { border-bottom: 0 !important; border-radius: 4px !important; } html[data-design="evening"] #modal-card.su .su-pic + .su-pic { border-left: 0 !important; } html[data-design="evening"] #modal-card.su :is(.su-picks, .su-how) { gap: 6px; } html[data-design="evening"] #modal-card.su .su-pic[aria-checked=true] { background: var(--sel); box-shadow: inset 0 0 0 1.5px var(--ac) !important; } html[data-design="evening"] .su-pic[aria-checked=true] b { color: var(--at); }
+html[data-design="evening"] .su-sign svg { filter: saturate(.85) brightness(1.15) drop-shadow(0 0 1px rgba(255, 246, 224, .75)); } html[data-design="evening"] .su-yr { color: inherit; font-weight: 300; font-size: 42px; } html[data-design="evening"] #modal-card.su .su-steps [aria-current] { background: none; color: var(--at); box-shadow: inset 0 -2.5px 0 var(--ac) !important; }
+
+/* wide windows: one view, with everything along the bottom edge */
+@media (min-width: 961px) and (min-height: 600px) {
+  html[data-design="evening"] .su-scene::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--tray) + var(--strip) + 112px); background: linear-gradient(transparent, var(--pn) 78px); }
+  html[data-design="evening"] .modal-card.su[data-step="1"] { --strip: 0px; }
+  html[data-design="evening"] .su-steps { left: auto; transform: none; right: 286px; top: 22px; padding: 0; gap: 22px; } html[data-design="evening"] #modal-card.su .su-steps button { padding: 0 2px; border: 0 !important; color: #E4E3D8; } html[data-design="evening"] #modal-card.su .su-steps button:hover { background: none; color: #FFF; } html[data-design="evening"] #modal-card.su .su-steps [aria-current] { color: var(--at); }
+  html[data-design="evening"] .su:has(#set-cancel) .su-steps { right: 330px; }
+  html[data-design="evening"] .su-tools { right: 28px; top: 18px; padding: 3px 5px 3px 11px; background: var(--pn); border: 1px solid var(--edge); border-radius: 5px; }
+  html[data-design="evening"] :is(.su-hello, .su-title) { position: absolute; left: 36px; top: var(--top); width: 440px; padding: 0; z-index: 2; color: #F6F0E2; text-shadow: 0 1px 10px rgba(8, 16, 22, .75); }
+  html[data-design="evening"] #modal-card.su .su-hello h1 { font-weight: 300; font-size: 42px; line-height: 1.08; letter-spacing: -.02em; } html[data-design="evening"] .su-hello p { font-size: 16px; line-height: 1.5; max-width: 40ch; } html[data-design="evening"] .su-hello .su-mut { color: #E0E0D5; }
+  html[data-design="evening"] .su-title { display: none; } html[data-design="evening"] .su[data-step="3"] .su-title { display: block; } html[data-design="evening"] .su-title p { font-size: 16px; } html[data-design="evening"] .su-title .su-name { padding: 0; text-align: left; } html[data-design="evening"] .su-title .su-name small { color: #E0E0D5; font-size: 14px; }
+  html[data-design="evening"] #modal-card.su .su-title .su-name input { text-align: left; font: 300 46px/1.1 var(--hd); letter-spacing: -.02em; min-height: 60px; padding: 0; color: #F6F0E2; border-bottom-color: transparent !important; text-shadow: inherit; } html[data-design="evening"] #modal-card.su .su-title .su-name input:is(:hover, :focus) { border-bottom-color: currentColor !important; }
+
+  /* the strip: the questions, or the countries */
+  html[data-design="evening"] .su-page > .su-left:not(.su-hello) { left: 36px; right: 36px; width: auto; top: auto; bottom: calc(var(--tray) + 32px); padding: 0; border-bottom: 1px solid var(--hl); display: grid; }
+  html[data-design="evening"] .su-page > .su-list { grid-template-columns: repeat(7, minmax(0, 1fr)); } html[data-design="evening"] #modal-card.su .su-list button { display: flex; min-height: 60px; padding: 6px 10px 6px 4px; border: 0 !important; box-shadow: none !important; background: none; line-height: 1.25; } html[data-design="evening"] .su-list .ln-icon { display: none; } html[data-design="evening"] .su-list small { font-size: 13px; } html[data-design="evening"] #modal-card.su .su-list button:hover { box-shadow: inset 0 -3px 0 var(--hl) !important; } html[data-design="evening"] #modal-card.su .su-list button[aria-pressed=true] { background: none; box-shadow: inset 0 -3px 0 var(--ac) !important; } html[data-design="evening"] .su-list [aria-pressed=true] small { color: var(--mu); }
+  html[data-design="evening"] #modal-card.su .p-country { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); } html[data-design="evening"] #modal-card.su .p-country .su-pic { padding: 1px 6px; min-height: 60px; border: 0 !important; border-radius: 0 !important; } html[data-design="evening"] #modal-card.su .p-country .su-pic[aria-checked=true] { background: none; box-shadow: inset 0 -3px 0 var(--ac) !important; }
+
+  /* the answers below it, with the buttons on the right */
+  html[data-design="evening"] .su-tray { left: 36px; right: 298px; bottom: 24px; padding: 0; min-height: 176px; } html[data-design="evening"] .su-tray.su-ask { right: 36px; padding: 6px 262px 0 0; } html[data-design="evening"] .su-ask .su-head { display: contents; } html[data-design="evening"] #modal-card.su .su-tray.su-ask h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  html[data-design="evening"] .su-num { position: absolute; right: 0; top: 2px; width: 236px; justify-content: space-between; } html[data-design="evening"] #modal-card.su .su-num input { width: 110px; margin: 0 auto; border-bottom-color: var(--hl) !important; }
+  html[data-design="evening"] .su-notes { position: absolute; left: 0; bottom: calc(100% + var(--strip) + 14px); display: flex; gap: 10px; } html[data-design="evening"] .su-notes .su-msg { border-radius: 4px; }
+  html[data-design="evening"] .su-acts { right: 36px; width: 236px; gap: 8px; } html[data-design="evening"] #set-msgs { position: absolute; right: 0; bottom: calc(var(--tray) + var(--strip) + 14px); width: 300px; } html[data-design="evening"] #modal-card.su .su-stop { border-radius: 4px !important; text-align: right; }
+  html[data-design="evening"] #modal-card.su .su-acts #set-back { min-height: 40px; }
+  html[data-design="evening"] .su-tall { left: 36px; right: 298px; top: auto; bottom: 24px; padding: 10px 0 0; min-height: 176px; max-height: calc(100% - var(--top) - 234px); } html[data-design="evening"] .su-tall[data-ask="more"] { height: calc(100% - var(--top) - 234px); } html[data-design="evening"] .su-tall .su-head h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  html[data-design="evening"] .su-detail { left: 36px; right: auto; top: 24px; width: 344px; max-height: calc(100% - var(--tray) - var(--strip) - 74px); padding: 16px 8px 16px 20px; background: var(--pn); border: 1px solid var(--edge); border-radius: 6px; }
+}
+@media (min-width: 961px) and (max-width: 1180px) and (min-height: 600px) { html[data-design="evening"] .modal-card.su { --top: 78px; } html[data-design="evening"] .su-detail { top: 78px; max-height: calc(100% - var(--tray) - var(--strip) - 128px); } }
+@media (min-width: 961px) and (min-height: 600px) and (max-height: 740px) { html[data-design="evening"] #modal-card.su .su-hello h1 { font-size: 34px; } html[data-design="evening"] #modal-card.su .su-title .su-name input { font-size: 36px; min-height: 48px; } html[data-design="evening"] :is(.su-tray, .su-tall) { min-height: 160px; } html[data-design="evening"] #modal-card.su .su-list button { min-height: 52px; } }
+
+/* one column on small windows */
+@media (max-width: 960px), (max-height: 599px) {
+  html[data-design="evening"] #modal .modal-card.su { background: #0F1A1F !important; } html[data-design="evening"] .su :is(.su-steps, .su-tools, .su-left, .su-tray, .su-tall, .su-detail) { background: var(--pn); border-radius: 6px; box-shadow: 0 0 0 1px var(--hl2); } html[data-design="evening"] .su-title { display: none; }
+  html[data-design="evening"] .su-acts { box-shadow: 0 -1px 0 var(--hl); } html[data-design="evening"] #modal-card.su .su-go { min-height: 52px; } html[data-design="evening"] #modal-card.su .p-country .su-pic + .su-pic { border-top: 0 !important; }
+}

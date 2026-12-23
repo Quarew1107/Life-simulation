@@ -5791,8 +5791,16 @@
     check('Every message has its text, and the short help lines belong to settings', ids.every(k => I.has(`sv.${k}`, 'en')) && ['goalRM', 'founders', 'homeBuy', 'groupWealth', 'tfr'].every(k => keys.has(k) && I.has(`sh.${k}`, 'en')));
     check('The street layout is no longer a choice, and older worlds keep their rules\' name', LES.SETTINGS_META.find(m => m.key === 'layout').gone === true && !V({ layout: 'varied' }).blockers.length);
     if (typeof document === 'undefined' || !document.createElement('canvas').getContext) return;
-    const R = LES.SetupRoom, pic = (cc, dark) => { const c = document.createElement('canvas'); R.draw(c, 320, 240, { country: cc, cx: 160, by: 150, hw: 70, dark }); return c.toDataURL(); }, all = ['my', 'uk', 'us', 'cn'].map(c => pic(c));
-    check('The room behind the model differs by country, repeats exactly, and is dark in High contrast', new Set(all).size === 4 && pic('my') === all[0] && pic('my', true) !== all[0]);
+    if (LES.UI && LES.UI.setDesign) { // the switch: three designs, remembered; the player's other choices stay
+      const key = 'les-look', was = localStorage.getItem(key), h = document.documentElement, at = () => `${LES.UI.design()}/${h.dataset.design || '-'}/${h.dataset.theme === 'contrast' ? 'contrast' : '-'}`, got = [];
+      try { localStorage.setItem(key, '{"size":"large"}'); for (const d of ['heritage', 'evening', 'contrast', 'evening', 'heritage']) { LES.UI.setDesign(d); got.push(at()); } got.push(JSON.parse(localStorage.getItem(key)).size); LES.UI.setDesign('evening'); LES.UI.setLook({ theme: 'pasar' }); got.push(`${LES.UI.design()} ${h.dataset.theme}`); }
+      finally { if (was === null) localStorage.removeItem(key); else localStorage.setItem(key, was); LES.UI.setLook({}); if (was === null) localStorage.removeItem(key); }
+      check('The design switches between Heritage house, Evening and High contrast, and keeps the text size and the colour theme', got.join(' ') === 'heritage/-/- evening/evening/- contrast/-/contrast evening/evening/- heritage/-/- large evening pasar', got.join(' '));
+    } else print('(the design switch is not loaded here)', 'info');
+    const small = ev => { const c = document.createElement('canvas'); LES.SetupArt.town(c, 80, 60, { country: 'my', size: 'pekan', evening: ev }); return c.toDataURL(); };
+    check('The model town looks different in the evening, and the picture repeats exactly', small(true) !== small(false) && small(true) === small(true));
+    const R = LES.SetupRoom, pic = (cc, dark, evening) => { const c = document.createElement('canvas'); R.draw(c, 320, 240, { country: cc, cx: 160, by: 150, hw: 70, dark, evening }); return c.toDataURL(); }, all = ['my', 'uk', 'us', 'cn'].map(c => pic(c));
+    check('The room behind the model differs by country, repeats exactly, and is dark in High contrast', new Set(all).size === 4 && pic('my') === all[0] && pic('my', true) !== all[0] && pic('my', false, true) !== all[0]);
     check('The model fits its space for every town size', LES.MAP_ORDER.every(k => { const f = R.fit(k, 600, 300); return f.hw * 2 <= 600 && f.hw > 60; }));
   }
 

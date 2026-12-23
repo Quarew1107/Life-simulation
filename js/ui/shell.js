@@ -78,37 +78,45 @@
 
   // ---- Appearance (Dec 2026, docs/THEMES_PLAN.md): colour theme, text size, colour-blind colours ----
   // Kept in this browser only; the page's head applies it before the first paint. Colours only: nothing else changes.
-  // No theme chosen yet: the Storybook theme comes with the 2.5D view, the dusk theme with the old look (UI.isoLook).
+  // The design (docs/NEW_UI_BUILD_PLAN.md): Heritage house (the usual one), Evening or High contrast (which is also a colour theme).
+  // The colour themes below it are for the screens that are not rebuilt yet, and go when the last one is. No theme chosen yet:
+  // Storybook comes with the 2.5D view, Dusk with the old look (UI.isoLook) and with Evening.
+  const DESIGNS = [['heritage', '#B9B7A8', '#FAF7EE', '#1F5145', '#C0A062'], ['evening', '#2E4556', '#15242A', '#EFBA62', '#D9976A'], ['contrast', '#000000', '#262626', '#ffe600', '#00e5ff']];
   const THEMES = [ // id, then the swatch: background, panel, accent, second accent
     ['storybook', '#EBD7AF', '#FFF3DC', '#FFC94D', '#2EC4B6'],
     ['dusk', '#121822', '#1f2837', '#f2c14e', '#3ec7b5'], ['daylight', '#e9dfc9', '#fffaf0', '#d99a1c', '#12786b'],
-    ['kampung', '#1d1510', '#33251b', '#e8b04a', '#7cc46a'], ['pasar', '#140d1f', '#261836', '#ff6fb1', '#39e0c8'], ['contrast', '#000000', '#262626', '#ffe600', '#00e5ff']];
-  let auto = 'dusk'; const saved = () => { try { return JSON.parse(localStorage.getItem('les-look') || '{}') || {}; } catch (e) { return {}; } }, look = () => Object.assign({ theme: auto, size: 'normal', cb: false }, saved());
-  UI.isoLook = on => { const was = look().theme; auto = on ? 'storybook' : 'dusk'; if (look().theme !== was) UI.setLook({}); };
+    ['kampung', '#1d1510', '#33251b', '#e8b04a', '#7cc46a'], ['pasar', '#140d1f', '#261836', '#ff6fb1', '#39e0c8']];
+  let iso = false; let mem = null; const saved = () => { if (mem) return Object.assign({}, mem); try { return JSON.parse(localStorage.getItem('les-look') || '{}') || {}; } catch (e) { return {}; } }, look = () => { const s = saved(), evening = s.design === 'evening'; return Object.assign({ size: 'normal', cb: false }, s, { design: evening ? 'evening' : 'heritage', theme: s.theme || (iso && !evening ? 'storybook' : 'dusk') }); };
+  UI.isoLook = on => { const was = look().theme; iso = !!on; if (look().theme !== was) UI.setLook({}); };
+  UI.DESIGNS = DESIGNS.map(d => d[0]);
+  UI.design = () => { const L = look(); return L.theme === 'contrast' ? 'contrast' : L.design; };
+  UI.setDesign = id => UI.setLook(id === 'contrast' ? { theme: 'contrast' } : Object.assign({ design: id === 'evening' ? 'evening' : 'heritage' }, look().theme === 'contrast' ? { theme: undefined } : {}));
   UI.setLook = function (change) {
-    const L = Object.assign(look(), change), h = document.documentElement;
+    try { localStorage.setItem('les-look', JSON.stringify(Object.assign(saved(), change))); } catch (e) { mem = Object.assign(saved(), change); /* private window: this visit only */ }
+    const L = look(), h = document.documentElement;
+    if (UI.design() === 'evening') h.dataset.design = 'evening'; else delete h.dataset.design;
     if (L.theme && L.theme !== 'dusk') h.dataset.theme = L.theme; else delete h.dataset.theme;
     if (L.size === 'large') h.dataset.size = 'large'; else delete h.dataset.size;
     if (L.cb) h.dataset.cb = 'on'; else delete h.dataset.cb;
-    try { localStorage.setItem('les-look', JSON.stringify(Object.assign(saved(), change))); } catch (e) { /* private window: this visit only */ }
     try { window.dispatchEvent(new Event('les-look')); } catch (e) { /* old browser */ }
     if (UI.update) UI.update(true); // the charts redraw in the new colours
     if ($('look-page') && !$('modal').classList.contains('hidden')) UI.openLook();
   };
   UI.openLook = function () {
     const L = look(), esc = LES.U.esc, card = $('modal-card');
-    card.classList.remove('setup', 'wide'); card.onclick = null; card.oninput = null; card.onchange = null;
+    card.classList.remove('setup', 'su', 'wide', 'cast-card'); $('modal').classList.remove('su-open'); card.onclick = null; card.oninput = null; card.onchange = null;
     const seg = (key, opts) => `<div class="seg" role="group">${opts.map(([v, label]) => `<button type="button" data-look-${key}="${v}" class="${String(L[key]) === String(v) ? 'on' : ''}" aria-pressed="${String(L[key]) === String(v)}">${esc(T(label))}</button>`).join('')}</div>`;
+    const cards = (key, title, note, list, now) => `<h3 class="set-q" style="font-size:16px;margin:8px 0 2px">${esc(T(title))}</h3><p class="muted" style="margin:0 0 4px">${esc(T(note))}</p>
+      <div class="look-grid" role="radiogroup" aria-label="${esc(T(title))}">${list.map(([id, a, b, c, d]) => `<button type="button" class="look-card${now === id ? ' on' : ''}" role="radio" aria-checked="${now === id}" data-look-${key}="${id}"><span class="look-swatch" aria-hidden="true"><i style="background:${a}"></i><i style="background:${b}"></i><i style="background:${c}"></i><i style="background:${d}"></i></span><b>${esc(T(`look.t.${id}`))}</b><small>${esc(T(`look.d.${id}`))}</small></button>`).join('')}</div>`;
     card.innerHTML = `<div id="look-page"><h1>${esc(T('look.title'))}</h1><p class="lead">${esc(T('look.lead'))}</p>
-      <h3 class="set-q" style="font-size:16px;margin:8px 0">${esc(T('look.theme'))}</h3>
-      <div class="look-grid" role="radiogroup" aria-label="${esc(T('look.theme'))}">${THEMES.map(([id, a, b, c, d]) => `<button type="button" class="look-card${L.theme === id ? ' on' : ''}" role="radio" aria-checked="${L.theme === id}" data-look-theme="${id}"><span class="look-swatch" aria-hidden="true"><i style="background:${a}"></i><i style="background:${b}"></i><i style="background:${c}"></i><i style="background:${d}"></i></span><b>${esc(T(`look.t.${id}`))}</b><small>${esc(T(`look.d.${id}`))}</small></button>`).join('')}</div>
+      ${cards('design', 'look.design', 'look.designNote', DESIGNS, UI.design())}${cards('theme', 'look.others', 'look.othersNote', THEMES, L.theme)}
       <div class="look-row"><b>${esc(T('look.size'))}</b>${seg('size', [['normal', 'look.normal'], ['large', 'look.large']])}</div>
       <div class="look-row"><span><b>${esc(T('look.cb'))}</b><br><small class="muted">${esc(T('look.cbNote'))}</small></span>${seg('cb', [[false, 'look.off'], [true, 'look.on']])}</div>
       <div class="modal-actions"><span class="spacer"></span><button class="primary" type="button" id="look-done">${esc(T('look.done'))}</button></div></div>`;
     $('modal').classList.remove('hidden');
     card.onclick = e => {
-      const t = e.target.closest('[data-look-theme]'), s = e.target.closest('[data-look-size]'), c = e.target.closest('[data-look-cb]');
-      if (t) UI.setLook({ theme: t.dataset.lookTheme }); else if (s) UI.setLook({ size: s.dataset.lookSize }); else if (c) UI.setLook({ cb: c.dataset.lookCb === 'true' });
+      const g = e.target.closest('[data-look-design]'), t = e.target.closest('[data-look-theme]'), s = e.target.closest('[data-look-size]'), c = e.target.closest('[data-look-cb]');
+      if (g) UI.setDesign(g.dataset.lookDesign); else if (t) UI.setLook({ theme: t.dataset.lookTheme }); else if (s) UI.setLook({ size: s.dataset.lookSize }); else if (c) UI.setLook({ cb: c.dataset.lookCb === 'true' });
       else if (e.target.closest('#look-done')) { $('modal').classList.add('hidden'); card.onclick = null; }
     };
   };

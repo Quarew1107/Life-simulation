@@ -1,6 +1,6 @@
 // Pictures for the starting settings (js/ui/setup.js): little towns of every size and country, faces of every age and
 // small ink signs for money, the economy and crime. Everything is drawn by code with the same pieces as the town.
-//   LES.SetupArt.town(canvas, w, h, { country, size, sky })   size = kampung .. metropolis, or 'home' (one home and a shop)
+//   LES.SetupArt.town(canvas, w, h, { country, size, sky, evening })   size = kampung .. metropolis, or 'home' (one home and a shop)
 //   LES.SetupArt.face(canvas, w, { country, age, sex })       LES.SetupArt.sign(key, value) = an SVG text, or ''
 (function (LES) {
   'use strict';
@@ -43,14 +43,29 @@
   }
   if (!DR.tint) DR.tint = (src, col) => { const c = document.createElement('canvas'); c.width = src.width; c.height = src.height; const g = c.getContext('2d'); g.drawImage(src, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = col; g.fillRect(0, 0, c.width, c.height); return c; };
   const sheet = (c, w, h) => { const d = Math.max(2, window.devicePixelRatio || 1); c.width = w * d; c.height = h * d; c.style.width = `${w}px`; c.style.height = `${h}px`; return d; };
+  // The same town after sunset: blue shade over everything, and two windows in three with the light on and a soft glow.
+  function evening(cv) {
+    const W = cv.width, H = cv.height, g = cv.getContext('2d'), im = g.getImageData(0, 0, W, H), a = im.data, lit = new ImageData(W, H), l = lit.data, q = Math.max(5, Math.round(W / 130)), on = new Map();
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const i = (y * W + x) * 4; if (a[i + 3] < 8) continue; const r = a[i], v = a[i + 1], b = a[i + 2];
+      if (r > 120 && b > 178 && b > r + 16 && v > r + 6) { // window glass
+        const u = x / q | 0, t = y / (q * 1.4) | 0, k = u * 4096 + t; if (!on.has(k)) on.set(k, Math.abs(Math.sin(u * 127.1 + t * 311.7) * 43758.5) % 1 < 0.62);
+        if (on.get(k)) { a[i] = 250; a[i + 1] = 196; a[i + 2] = 112; l[i] = 255; l[i + 1] = 176; l[i + 2] = 84; l[i + 3] = 255; continue; }
+      }
+      a[i] = r * 0.47 + 10; a[i + 1] = v * 0.53 + 12; a[i + 2] = b * 0.66 + 22;
+    }
+    const t = document.createElement('canvas'); t.width = W; t.height = H; t.getContext('2d').putImageData(lit, 0, 0);
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.putImageData(im, 0, 0); g.globalCompositeOperation = 'lighter'; for (const [k, al] of [[220, 0.22], [70, 0.45]]) { g.filter = `blur(${Math.max(1, Math.round(W / k))}px)`; g.globalAlpha = al; g.drawImage(t, 0, 0); } g.restore();
+    return cv;
+  }
   SA.SIZES = Object.keys(SCENE);
-  SA.town = (c, w, h, o) => { const d = sheet(c, w, h), key = [w * d, h * d, o.country, o.size, !!o.sky, o.high || 0].join('|'); if (!kept.has(key)) { if (kept.size > 60) kept.clear(); kept.set(key, paint(w * d, h * d, o)); } c.getContext('2d').drawImage(kept.get(key), 0, 0); };
+  SA.town = (c, w, h, o) => { const d = sheet(c, w, h), key = [w * d, h * d, o.country, o.size, !!o.sky, o.high || 0, !!o.evening].join('|'); if (!kept.has(key)) { if (kept.size > 60) kept.clear(); const p = paint(w * d, h * d, o); kept.set(key, o.evening ? evening(p) : p); } c.getContext('2d').drawImage(kept.get(key), 0, 0); };
   // A face of this country, by age.
   SA.face = (c, w, o) => {
     if (!LES.InkPortrait) return; const pack = LES.Countries.get(o.country) || {}, q = (pack.content && pack.content.castDefault) || {}, d = sheet(c, w, Math.round(w * 1.16)), age = o.age;
     const p = { id: 7, custom: true, sex: o.sex || 'F', adult: age >= 18, eth: q.eth || 'malay', happy: 70, look: { skin: o.skin || q.skin || '#D2955F', hair: age > 60 ? '#D8D2C8' : '#4A3226', shirt: o.shirt || '#E8503A', pants: '#33466B', style: o.style === undefined ? 1 : o.style, glasses: age > 60 ? 1 : 0, beard: 0, hat: 0 } };
     const f = LES.IsoPeople.base({ day: 0 }, p, age, undefined), g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0);
-    const s = g.createLinearGradient(0, 0, 0, w * 1.16); s.addColorStop(0, '#E3E6DA'); s.addColorStop(1, '#C9D2C2'); g.fillStyle = s; g.fillRect(0, 0, w, w * 1.16); // a plain ground, like an old photograph
+    const s = g.createLinearGradient(0, 0, 0, w * 1.16); const G = o.ground || ['#E3E6DA', '#C9D2C2']; s.addColorStop(0, G[0]); s.addColorStop(1, G[1]); g.fillStyle = s; g.fillRect(0, 0, w, w * 1.16); // a plain ground, like an old photograph
     LES.InkPortrait.draw(g, Object.assign({}, f, { man: p.sex === 'M', teen: age >= 13 && age < 18, print: 0, custom: true }), w, { mood: 'happy', back: false });
   };
   // Small signs for choices without a picture of their own.

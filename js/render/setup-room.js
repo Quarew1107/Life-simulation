@@ -1,7 +1,8 @@
 // The room behind the setup page (Heritage house design, docs/NEW_UI_BUILD_PLAN.md): old cement tiles, daylight through the
 // shutters of the country, and a timber table on which the model town stands. Seen from the same angle as the model.
 //   LES.SetupRoom.fit(size, w, h) = how wide the model's ground gets in a w x h picture: { hw: half its width, U: one tile }
-//   LES.SetupRoom.draw(canvas, w, h, { country, cx, by, hw, dark })   (cx, by) = the front corner of the ground
+//   LES.SetupRoom.draw(canvas, w, h, { country, cx, by, hw, dark, evening })   (cx, by) = the front corner of the ground
+// evening: the Evening design instead: a stone plinth in front of hills and the last light of the day.
 (function (LES) {
   'use strict';
   const R = LES.SetupRoom = {}, INK = '#2B231C';
@@ -62,10 +63,26 @@
     }
   }
 
+  const down = (g, y0, y1, ...cs) => { const f = g.createLinearGradient(0, y0, 0, y1); cs.forEach((c, i) => f.addColorStop(i / (cs.length - 1), c)); return f; };
+  function paintEvening(c, W, H, o, d) {
+    const g = c.getContext('2d'), hz = H * 0.5, mid = o.by - o.hw / 2; g.setTransform(d, 0, 0, d, 0, 0); g.lineJoin = 'round';
+    const glow = (x, y, r, col) => { const f = g.createRadialGradient(x, y, 0, x, y, r); f.addColorStop(0, col); f.addColorStop(1, 'rgba(255,186,104,0)'); g.fillStyle = f; g.fillRect(0, 0, W, H); };
+    g.fillStyle = down(g, 0, hz + 40, '#16232F', '#2E4556', '#7F7078', '#D9976A'); g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 70; i++) { const x = (i * 379) % W, y = (i * 137) % (hz * 0.55); g.beginPath(); g.arc(x, y, i % 9 ? 0.8 : 1.3, 0, 7); g.fillStyle = `rgba(255,244,214,${0.75 - y / hz})`; g.fill(); }
+    glow(o.cx + 180, hz + 10, 520, 'rgba(255,176,104,.42)');
+    ['#5C5F70', '#444E5D', '#2E3C46', '#202E35'].forEach((col, i) => { g.beginPath(); g.moveTo(-10, H); for (let x = -10; x <= W + 24; x += 14) { const t = x / W * 6.3; g.lineTo(x, hz - 40 + i * 26 - 26 * Math.sin(t * (0.8 + i * 0.35) + i * 2.1) - 13 * Math.sin(t * 2.3 + i)); } g.lineTo(W + 24, H); g.closePath(); g.fillStyle = col; g.fill(); });
+    g.fillStyle = down(g, hz + 80, H, 'rgba(18,28,32,0)', '#141F24', '#10191D'); g.fillRect(0, 0, W, H);
+    const k = Math.min(1, o.hw / 240), T = o.hw + 34 * k, by = o.by + 17 * k, th = 30 * k, y = by - T, ink = 'rgba(8,12,14,.75)', top = g.createLinearGradient(o.cx - T, 0, o.cx + T, 0); top.addColorStop(0, '#3C484C'); top.addColorStop(1, '#525E60');
+    shadow(g, o.cx, by + 60 * k, T * 1.12, 0.55, 26 * k);
+    poly(g, [[o.cx - T, y + T / 2], [o.cx, by], [o.cx, by + th], [o.cx - T, y + T / 2 + th]], '#263135', 1.4, ink); poly(g, [[o.cx + T, y + T / 2], [o.cx, by], [o.cx, by + th], [o.cx + T, y + T / 2 + th]], '#1C2528', 1.4, ink); poly(g, diamond(o.cx, by, T), top, 1.4, ink);
+    g.beginPath(); g.moveTo(o.cx - T, by - T / 2); g.lineTo(o.cx, by); g.lineTo(o.cx + T, by - T / 2); g.lineWidth = 1.5; g.strokeStyle = 'rgba(255,206,140,.45)'; g.stroke();
+    shadow(g, o.cx, o.by + 8 * k, o.hw * 1.01, 0.5, 7 * k); glow(o.cx, mid, o.hw * 1.35, 'rgba(255,186,104,.30)');
+  }
+
   const kept = new Map(); // finished rooms, so that changing a setting does not draw everything again
   R.draw = (c, W, H, o) => {
-    const d = Math.min(2, Math.max(1, window.devicePixelRatio || 1)), key = [W, H, d, o.country, Math.round(o.cx), Math.round(o.by), Math.round(o.hw), !!o.dark].join('|');
-    if (!kept.has(key)) { if (kept.size > 7) kept.delete(kept.keys().next().value); const t = document.createElement('canvas'); t.width = Math.round(W * d); t.height = Math.round(H * d); paint(t, W, H, o, d); kept.set(key, t); }
+    const d = Math.min(2, Math.max(1, window.devicePixelRatio || 1)), key = [W, H, d, o.country, Math.round(o.cx), Math.round(o.by), Math.round(o.hw), !!o.dark, !!o.evening].join('|');
+    if (!kept.has(key)) { if (kept.size > 7) kept.delete(kept.keys().next().value); const t = document.createElement('canvas'); t.width = Math.round(W * d); t.height = Math.round(H * d); (o.evening ? paintEvening : paint)(t, W, H, o, d); kept.set(key, t); }
     if (c._room === key) return;
     c._room = key; c.width = Math.round(W * d); c.height = Math.round(H * d); c.style.width = `${W}px`; c.style.height = `${H}px`; c.getContext('2d').drawImage(kept.get(key), 0, 0);
   };

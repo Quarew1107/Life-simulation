@@ -3,6 +3,7 @@
 //   1. How to play: watch a town, or live one life (a face for every age).
 //   2. The world: the country, then today's rules or one of the what-if scenarios.
 //   3. Your town: a question on the left, its answers below; my people and the advanced settings open as a tall panel.
+// The same page in the Evening design is css/evening.css: other colours and another layout, so switching loses nothing.
 // Pictures to click stand in for lists (js/render/setup-art.js); the lists (select elements) stay in the form, so reading the
 // form did not change. A mistake is named beside its field and next to the Start button. Every new game gets a new seed.
 (function (LES) {
@@ -168,7 +169,9 @@
         <div class="su-scene" id="su-scene" aria-hidden="true"><canvas id="su-room"></canvas><canvas id="su-model"></canvas></div>
         <nav class="su-steps" data-pl aria-label="${esc(first ? T('app.title') : T('setup.newWorld'))}">${['setup.step1', 'setup.step2', 'setup.step3'].map((k, i) => `<button type="button" data-p="${i + 1}">${i + 1}. ${esc(T(k))}</button>`).join('')}</nav>
         <div class="su-tools" data-pl><label title="${esc(T('setup.langNote'))}">${icon('globe', 21)}<select id="set-lang" aria-label="${esc(T('common.language'))}">${LES.I18n.LANGS.map(([k, l]) => `<option value="${k}"${k === LES.I18n.lang() ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
+          <label class="su-look" title="${esc(T('look.design'))}"><svg class="ln-icon" width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16Z" stroke-width="0"/></svg><select id="set-design" aria-label="${esc(T('look.design'))}">${LES.UI.DESIGNS.map(k => `<option value="${k}"${k === LES.UI.design() ? ' selected' : ''}>${esc(T(`look.t.${k}`))}</option>`).join('')}</select></label>
           <button id="btn-sound-setup" type="button"></button>${first ? '' : `<button id="set-cancel" type="button" title="${esc(T('setup.cancel'))}" aria-label="${esc(T('setup.cancel'))}"><svg class="ln-icon" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>`}</div>
+        <div class="su-title" id="su-title"><p id="su-sum"></p></div>
         <div class="su-page" data-p="1">
           <section class="su-left su-hello" data-pl><h1>${esc(first ? T('app.title') : T('setup.newWorld'))}</h1><p>${esc(T('su.intro', { goal: LES.Countries.fill('{goal}') }))}</p>${first ? '' : `<p class="su-mut">${esc(T('su.replace'))}</p>`}</section>
           <section class="su-tray" data-pl><div class="su-head"><h2>${esc(T('setup.s1'))}</h2></div><div class="su-row">${howCard(base)}</div></section>
@@ -181,14 +184,14 @@
         </div>
         <div class="su-page" data-p="3">
           <nav class="su-left su-list" data-pl aria-label="${esc(T('setup.yourTown'))}">${ASK.map(k => `<button type="button" data-q="${k}">${icon(ASK_ICON[k], 28, 1.35)}<span><small></small><b></b></span></button>`).join('')}</nav>
-          ${tray('size', `${note('mapSize')}${note('founders')}<span class="su-num"><button type="button" data-add="-50" aria-label="${esc(T('su.fewer'))}">−</button>${control(meta('founders'), base.founders)}<button type="button" data-add="50" aria-label="${esc(T('su.more1'))}">+</button></span>`,
+          ${tray('size', `<span class="su-notes">${note('mapSize')}${note('founders')}</span><span class="su-num"><button type="button" data-add="-50" aria-label="${esc(T('su.fewer'))}">−</button>${control(meta('founders'), base.founders)}<button type="button" data-add="50" aria-label="${esc(T('su.more1'))}">+</button></span>`,
             `${LES.SetupArt ? picks('set-size', LES.MAP_ORDER.map(k => [k, G(LES.MAP_SIZES[k].name), T('su.size.n', { n: SIZE_FOUNDERS[k].toLocaleString('en-US'), count: SIZE_FOUNDERS[k] })]), 'size', T('su.size'), 'p-size') : ''}<p class="su-mut">${esc(T('sh.founders'))}</p>`)}
-          ${tray('years', `${note('horizonYears')}<span class="su-num">${control(meta('horizonYears'), base.horizonYears)}</span>`, `${picks('set-horizonYears', YEARS.map(n => [String(n), T('su.years', { n, count: n })]), 'year', lab('horizonYears'), 'p-years')}<p class="su-mut">${esc(help(meta('horizonYears')))}</p>`)}
-          ${['wealthDist', 'economy', 'crime'].map(k => tray(k, note(k), `${answers(meta(k), base[k])}${help(meta(k)) ? `<p class="su-mut">${esc(help(meta(k)))}</p>` : ''}`)).join('')}
+          ${tray('years', `<span class="su-notes">${note('horizonYears')}</span><span class="su-num">${control(meta('horizonYears'), base.horizonYears)}</span>`, `${picks('set-horizonYears', YEARS.map(n => [String(n), T('su.years', { n, count: n })]), 'year', lab('horizonYears'), 'p-years')}<p class="su-mut">${esc(help(meta('horizonYears')))}</p>`)}
+          ${['wealthDist', 'economy', 'crime'].map(k => tray(k, `<span class="su-notes">${note(k)}</span>`, `${answers(meta(k), base[k])}${help(meta(k)) ? `<p class="su-mut">${esc(help(meta(k)))}</p>` : ''}`)).join('')}
           ${tall('people', `${note('cast')}${castPicker(base)}`)}
           ${tall('more', `${field(meta('seed'), base.seed)}${LES.SETTINGS_GROUPS.map(g => { const ms = adv.filter(m => m.group === g && m.key !== 'seed'); return ms.length ? `<details class="su-fold"><summary>${esc(G(g))} <span class="su-mut">${ms.length}</span></summary><div class="su-grid">${ms.map(m => field(m, base[m.key])).join('')}</div></details>` : ''; }).join('')}<p class="su-mut">${esc(G("The engine's deeper constants (decision randomness, success curves, hiring weights) stay at the values from the design documents."))}</p>`)}
         </div>
-        <div class="su-acts">
+        <div class="su-acts" id="su-acts">
           <label class="su-name" id="su-name" data-pl><small>${esc(lab('townName'))}</small>${control(meta('townName'), base.townName)}${note('townName')}</label>
           <div id="set-msgs" aria-live="polite"></div>
           <button class="su-key" id="set-load" type="button" data-pl title="${esc(LES.Setup.plain(G('Open a world saved with 💾 Save')))}">${esc(LES.Setup.plain(T('setup.load')))}</button>
@@ -271,33 +274,46 @@
         const cast = (cfg.cast || []).length, opt = k => { const o = meta(k).options.find(x => x[0] === cfg[k]); return o ? split('', G(o[1]))[1] : ''; };
         const val = { size: `${G(LES.MAP_SIZES[size].name)} · ${num(cfg.founders)}`, years: T('su.years', { n: num(cfg.horizonYears), count: Number(cfg.horizonYears) || 0 }), people: cast ? T('su.c.chosen', { n: cast }) : T('su.c.none'), more: '' };
         for (const b of card.querySelectorAll('[data-q]')) { const k = b.dataset.q, v = k in val ? val[k] : opt(k); b.querySelector('small').textContent = v ? askName(k) : ''; b.querySelector('b').textContent = v || askName(k); }
+        $('su-sum').textContent = `${G(LES.Countries.pack.name)} · ${T('su.size.n', { n: num(cfg.founders), count: Number(cfg.founders) || 0 })} · ${val.years}`;
         $('su-how-text').textContent = cfg.play ? T('play.tagline') : T('setup.watch.d', { goal: LES.Countries.fill('{goal}') });
         for (const b of card.querySelectorAll('[data-how]')) b.setAttribute('aria-checked', (b.dataset.how === 'play') === !!cfg.play);
         stage();
+      };
+      // Evening: the strip and the answers take the bottom edge; the model stands above them.
+      const stageEvening = (W, H, size, country) => {
+        const A = LES.SetupArt, R = LES.SetupRoom, seen = s => [...card.querySelectorAll(`.su-page.on ${s}`)].find(e => e.offsetHeight), low = seen('.su-tray, .su-tall'), strip = step > 1 ? seen('.su-left') : null;
+        const tray = low ? low.offsetHeight : 176, line = strip ? strip.offsetHeight : 0; card.style.setProperty('--tray', `${tray}px`); if (strip) card.style.setProperty('--strip', `${line}px`);
+        const band = tray + line + 48, cx = Math.round(step === 2 ? (396 + W) / 2 : W * 0.57), w = Math.min(900, step === 2 ? W - 430 : W * 0.68), h = H - band - 66, by = H - band - 26; if (h < 150) return; // (a tall panel: the last picture stays behind it)
+        const G0 = R.fit(size, w, h), key = [W, H, cx, by | 0, w | 0, h | 0, size, country, 'evening'].join(); if (drawn === key) return; drawn = key;
+        R.draw($('su-room'), W, H, { country, cx, by, hw: G0.hw, evening: true });
+        A.town($('su-model'), w, h, { country, size, high: R.HIGH[size], evening: true });
+        $('su-model').style.left = `${cx - w / 2}px`; $('su-model').style.top = `${by + G0.U * 0.5 - h}px`;
       };
       // The model on its table: as large as the space between the plaques allows.
       const stage = () => {
         const A = LES.SetupArt, box = $('su-scene'); if (!A || !LES.SetupRoom || !box || !card.classList.contains('su')) return;
         const W = box.offsetWidth, H = box.offsetHeight; if (!W || !H) return;
-        const wide = matchMedia(WIDE).matches, R = LES.SetupRoom, size = sizeOf(now), country = $('set-country').value, dark = document.documentElement.dataset.theme === 'contrast';
+        const wide = matchMedia(WIDE).matches, R = LES.SetupRoom, size = sizeOf(now), country = $('set-country').value, dark = LES.UI.design() === 'contrast', eve = LES.UI.design() === 'evening';
+        const home = $(eve && wide ? 'su-title' : 'su-acts'); if ($('su-name').parentNode !== home) { home.prepend($('su-name')); LES.Plaque.dress(home); } // Evening has the town's name at the top
+        if (eve && wide) return stageEvening(W, H, size, country);
         const low = wide ? [...card.querySelectorAll('.su-page.on .su-tray')].find(e => e.offsetHeight) : null, tray = low ? low.offsetHeight + 24 : wide ? 230 : 0;
         const x0 = wide ? 294 : 0, x1 = wide && step === 2 ? W - 356 : W, cx = Math.round((x0 + x1) / 2), foot = H - tray - (wide ? 8 : 2), top = wide ? 74 : 4, w = Math.min(x1 - x0 - (wide ? 96 : 40), 800), h = Math.max(70, foot - top - (wide ? 118 : 46));
-        const G0 = R.fit(size, w, h), k = Math.min(1, G0.hw / 240), by = foot - 118 * k, key = [W, H, cx, by | 0, w | 0, h | 0, size, country, dark].join();
+        const G0 = R.fit(size, w, h), k = Math.min(1, G0.hw / 240), by = foot - 118 * k, key = [W, H, cx, by | 0, w | 0, h | 0, size, country, dark, eve].join();
         if (drawn === key) return; drawn = key;
-        R.draw($('su-room'), W, H, { country, cx, by, hw: G0.hw, dark });
-        A.town($('su-model'), w, h, { country, size, high: R.HIGH[size] });
+        R.draw($('su-room'), W, H, { country, cx, by, hw: G0.hw, dark, evening: eve });
+        A.town($('su-model'), w, h, { country, size, high: R.HIGH[size], evening: eve });
         $('su-model').style.left = `${cx - w / 2}px`; $('su-model').style.top = `${by + G0.U * 0.5 - h}px`;
       };
       // The small pictures of a page are drawn when the page is opened.
       const paint = () => {
-        const A = LES.SetupArt; if (!A) return; const cc = $('set-country').value;
+        const A = LES.SetupArt; if (!A) return; const cc = $('set-country').value, ground = LES.UI.design() === 'evening' ? ['#4A626A', '#2C4048'] : null;
         for (const c of card.querySelectorAll('.su-page.on canvas[data-art]')) {
           if (c.dataset.done || !c.offsetParent) continue; c.dataset.done = 1; const k = c.dataset.art;
           if (k === 'home') A.town(c, 78, 58, { country: c.dataset.v, size: 'home' });
-          else if (k === 'size') A.town(c, 112, 72, { country: cc, size: c.dataset.v });
+          else if (k === 'size') A.town(c, 112, 72, { country: cc, size: c.dataset.v, high: LES.SetupRoom.HIGH[c.dataset.v] });
           else if (k === 'watch') A.town(c, 130, 84, { country: cc, size: 'pekan' });
-          else if (k === 'face') A.face(c, 52, { country: cc, age: Number(c.dataset.age), sex: Number(c.dataset.age) === 27 ? 'M' : 'F', style: { 8: 11, 27: 5, 70: 8 }[c.dataset.age], shirt: { 8: '#D9B25E', 27: '#3F8F80', 70: '#7E6A9C' }[c.dataset.age] });
-          else if (k === 'stage') A.face(c, 42, { country: cc, age: STAGE_AGE[c.dataset.v], style: STAGE_AGE[c.dataset.v] < 3 ? 0 : 1 });
+          else if (k === 'face') A.face(c, 52, { ground, country: cc, age: Number(c.dataset.age), sex: Number(c.dataset.age) === 27 ? 'M' : 'F', style: { 8: 11, 27: 5, 70: 8 }[c.dataset.age], shirt: { 8: '#D9B25E', 27: '#3F8F80', 70: '#7E6A9C' }[c.dataset.age] });
+          else if (k === 'stage') A.face(c, 42, { ground, country: cc, age: STAGE_AGE[c.dataset.v], style: STAGE_AGE[c.dataset.v] < 3 ? 0 : 1 });
         }
       };
       // Picking base rules fills their settings; editing one of them switches the rules to Custom.
@@ -370,7 +386,7 @@
       };
       // One page at a time; on page 3 one question at a time.
       const go = (n, q) => {
-        step = Math.max(1, Math.min(3, n)); if (q) ask = q;
+        step = Math.max(1, Math.min(3, n)); if (q) ask = q; card.dataset.step = step;
         for (const el of card.querySelectorAll('.su-page')) el.classList.toggle('on', Number(el.dataset.p) === step);
         for (const el of card.querySelectorAll('.su-steps button')) { const on = Number(el.dataset.p) === step; if (on) el.setAttribute('aria-current', 'step'); else el.removeAttribute('aria-current'); }
         for (const el of card.querySelectorAll('.su-ask')) el.classList.toggle('on', el.dataset.ask === ask);
@@ -402,7 +418,12 @@
         const all = [...b.closest('[role=radiogroup]').querySelectorAll('button[role=radio]')], n = all[(all.indexOf(b) + way + all.length) % all.length]; e.preventDefault(); n.focus();
       };
       for (const el of card.querySelectorAll('[data-how]')) el.onclick = () => { $('set-play').checked = el.dataset.how === 'play'; playSync(); refresh(); paint(); };
-      this.again = () => { if ($('su-scene')) { LES.Plaque.dress(card); stage(); } };
+      $('set-design').onchange = e => { e.stopPropagation(); LES.UI.setDesign(e.target.value); };
+      let shown = LES.UI.design();
+      this.again = () => { // another window size or another design: the same form, laid out and drawn again
+        if (!$('su-scene')) return; const now = LES.UI.design(); if (now !== shown) { shown = now; $('set-design').value = now; for (const c of card.querySelectorAll('canvas[data-art=face], canvas[data-art=stage]')) delete c.dataset.done; paint(); }
+        LES.Plaque.dress(card); stage();
+      };
       go(step);
       $('set-load').onclick = () => $('set-load-file').click();
       $('set-load-file').onchange = e => { const f = e.target.files[0]; if (f) app.loadWorld(f); e.target.value = ''; };
