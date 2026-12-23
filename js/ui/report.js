@@ -101,7 +101,8 @@
     };
   };
 
-  R.analyse = function (w) {
+  // show: the report a player reads (in the game or as a file). Without it the text stays exactly as the stored check values know it.
+  R.analyse = function (w, show) {
     const rows = R.collect(w), st = w.stats, h = w.history, last = h[h.length - 1];
     const years = Math.max(1, Math.round(w.day / 365));
     const out = { rows, years, paras: [], awards: [], bios: [] };
@@ -120,7 +121,7 @@
         biz: biz.length ? T('rp.h.biz', { count: biz.length, names: biz.map(b => esc(G(b.name))).slice(0, 3).join(', '), booms: T('rp.h.booms', { count: booms }) }) : T('rp.h.noBiz'),
         inherit: wr ? T('rp.h.inherit', { pct: pct(wr.inheritShare) }) : T('rp.h.noRecord') }));
     } else {
-      out.paras.push(T('rp.h.nobody', { goal: U.fmtMoney(w.goal), years, name: `<b>${richest ? esc(P.name(richest.p)) : '—'}</b>`, peak: richest ? U.fmtMoney(richest.peakReal) : '—', pct: richest ? (richest.peakReal / w.goal * 100).toFixed(1) : 0 }));
+      out.paras.push(T('rp.h.nobody', { goal: U.fmtMoney(w.goal), years, count: show ? years : 2, name: `<b>${richest ? esc(P.name(richest.p)) : '—'}</b>`, peak: richest ? U.fmtMoney(richest.peakReal) : '—', pct: richest ? (richest.peakReal / w.goal * 100).toFixed(1) : 0 }));
     }
     if (LES.Finance.wealthRev(w)) { // rules revision 9: the town's milestone race on the way to the goal
       const ms = (w.milestoneList || []).filter((x, i) => i >= 1 && x < w.goal), f = w.firsts || {};
@@ -427,19 +428,19 @@ ${cal ? `<tr><td>${T('rp.wk.outside')}</td><td>${st.vacOutside || 0}</td></tr>` 
     if (!rows.length) return '';
     return `<section><h2>${T('rp.ct.title', { country: esc(G(K.name)) })}</h2><table>${rows.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(String(v))}</td></tr>`).join('')}</table></section>`;
   }
-  function paperSection(w) {
+  function paperSection(w, show) {
     const is = (w.news && w.news.issues) || [];
     if (!is.length || !LES.NewsUI) return '';
     const picks = [];
     for (let y = 10; y <= Math.ceil(w.day / 365) + 9; y += 10) { const i = LES.News.issueAt(w, Math.min(w.day, y * 365 - 1)); if (i !== null && !picks.includes(i)) picks.push(i); }
-    return `<section><h2>${T('rp.paper', { name: esc(LES.News.name(w)) })}</h2><div class="grid">${picks.map(i => `<div>${LES.NewsUI.frontPage(w, i, true)}</div>`).join('')}</div></section>`;
+    return `<section><h2>${T('rp.paper', { name: esc(LES.News.name(w)) })}</h2><div class="grid">${picks.map(i => `<div>${LES.NewsUI.frontPage(w, i, true, !show)}</div>`).join('')}</div></section>`;
   }
 
   // The report in three parts: head (title and subtitle), tools (the file's own Download and Print
   // buttons) and body (everything else), plus the page title and style of the stand-alone file.
   // R.html joins them into the file; R.open shows head and body inside the app.
-  R.parts = function (w, prev) {
-    const a = R.analyse(w), h = w.history, cfg = w.cfg;
+  R.parts = function (w, prev, show) {
+    const a = R.analyse(w, show), h = w.history, cfg = w.cfg;
     const yr = r => r.day / 365;
     const money = v => U.fmtMoney(v).replace(U.sym(), '');
     const charts = [
@@ -491,7 +492,7 @@ ${officialSection(w)}
 ${workSection(w)}${housingSection(w)}${staffSection(w)}
 ${countrySection(w)}
 <section><h2>${T('rp.charts')}</h2><div class="grid">${charts.map(([t, s]) => `<div class="card"><b>${t}</b>${s}</div>`).join('')}</div></section>
-${paperSection(w)}
+${paperSection(w, show)}
 <section><h2>${T('rp.fame')}</h2><div class="grid">${a.awards.map(x => `<div class="card award"><b>${esc(G(x.title))}</b><div>${esc(G(x.name))}</div><div class="note">${esc(x.why || '')}</div></div>`).join('')}</div></section>
 <section><h2>${T('rp.bios')}</h2><div class="grid">${a.bios.map(b => `<div class="card bio"><b>${esc(P.name(b.p))}</b> <span class="note">${b.p.alive ? T('rp.yearsOld', { n: Math.floor(P.age(w, b.p)) }) : T('ca.s.died', { age: Math.floor(P.age(w, b.p)) })} · ${G(C.STRATEGY_NAMES[b.p.strategy])}${b.p.migrant ? T('rp.migrant') : ''}</span><ul>${b.events.map(e => `<li><span class="note">${T('rp.yr', { n: U.dayToDate(e.day).year })}</span> ${esc(LES.I18n.render(e.text))}</li>`).join('')}</ul></div>`).join('')}</div></section>
 <section><h2>${T('rp.goalsT')}</h2><table><tr><th>${T('rp.goal')}</th><th>${T('rp.times')}</th></tr>${(a.goals || []).map(g => `<tr><td>${LES.Goals.DEFS[g.id].icon} ${esc(G(LES.Goals.DEFS[g.id].name))}</td><td>${g.n}</td></tr>`).join('')}</table>
@@ -503,7 +504,7 @@ ${castSection(w)}
 ${regionSection(w)}
 ${scenarioSection(w, svgChart)}
 ${societySection(w)}
-${crimeSection(w)}${LES.UI.tiesReport ? LES.UI.tiesReport(w) : ''}${LES.UI.talentReport ? LES.UI.talentReport(w) : ''}
+${crimeSection(w)}${LES.UI && LES.UI.tiesReport ? LES.UI.tiesReport(w) : ''}${LES.UI && LES.UI.talentReport ? LES.UI.talentReport(w) : ''}
 ${govSection(w)}
 <section><h2>${T('rp.top20')}</h2><table><tr><th>#</th><th>${T('rp.t.name')}</th><th>${T('rp.t.peak')}</th><th>${T('rp.t.strat')}</th><th>${T('rp.t.edu')}</th><th>${T('rp.t.inherit')}</th><th>${T('rp.t.status')}</th></tr>${a.top.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(P.name(r.p))}</td><td>${U.fmtMoney(r.peakReal)}</td><td>${G(C.STRATEGY_NAMES[r.strategy])}</td><td>${G(r.qual)}</td><td>${pct(r.inheritShare)}</td><td>${r.p.alive ? (r.p.away ? T('rp.cs.moved') : T('rp.t.alive')) : T('rp.t.died', { n: Math.floor(r.age) })}</td></tr>`).join('')}</table></section>
 <section><h2>${T('rp.next')}</h2><ul>
@@ -518,8 +519,8 @@ ${govSection(w)}
 
   // inApp: the copy shown inside the app (dark like the app, no Download/Print buttons of its own:
   // the overlay's bar has them).
-  R.html = function (w, prev, inApp) {
-    const r = R.parts(w, prev);
+  R.html = function (w, prev, inApp, show) {
+    const r = R.parts(w, prev, show);
     return `<!doctype html><html lang="${LES.I18n.lang()}"${inApp ? ' class="app"' : ''}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${r.title}</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
@@ -537,7 +538,7 @@ ${r.head}${inApp ? '' : r.tools}${r.body}
   // Save the stand-alone report file (light or dark with the system); the link is freed once used.
   R.download = function (w, prev) {
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([R.html(w, prev)], { type: 'text/html' }));
+    a.href = URL.createObjectURL(new Blob([R.html(w, prev, false, true)], { type: 'text/html' }));
     a.download = `les-report-${String(w.cfg.seed).replace(/[^a-z0-9-]/gi, '_')}.html`;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
@@ -577,7 +578,7 @@ ${r.head}${inApp ? '' : r.tools}${r.body}
     const bar = [['#report-dl', '⬇ ', 'Download', 'Save the report as a file'], ['#report-print', '🖨 ', 'Print', 'Print or save as PDF'], ['#report-close', '✕ ', 'Close', 'Close (Esc)']];
     for (const [id, ic, txt, tip] of bar) { const b = o.querySelector(id); b.textContent = ic + G(txt); b.title = G(tip); }
     o.setAttribute('aria-label', G('Simulation report')); o.querySelector('iframe').title = G('Simulation report');
-    o.querySelector('iframe').srcdoc = R.html(w, prev, true);
+    o.querySelector('iframe').srcdoc = R.html(w, prev, true, true);
     o.classList.remove('hidden');
     o.querySelector('#report-close').focus();
   };

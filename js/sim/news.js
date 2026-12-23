@@ -16,11 +16,21 @@
     if (!p || e.text.includes(p.first) || e.text.includes(p.last)) return e.text;
     return `${LES.P.name(p)} ${/^[A-Z][a-z]/.test(e.text) ? e.text[0].toLowerCase() + e.text.slice(1) : e.text}`;
   };
-  N.pick = function (w, items) {
-    const sorted = items.slice().sort((a, b) => (b.imp || 0) - (a.imp || 0) || b.day - a.day), out = [], per = {};
+  // The kind of event a sentence tells, without its names, numbers and brackets ("Kilat gang opened a chapter in ...").
+  N.family = e => { const gang = e.cat === 'crime' && /\b(gang|chapter|syndicate|turf)\b/i.test(e.text); return gang ? 'gang' : `${e.cat}|${e.text.replace(/\([^)]*\)/g, '').replace(/[\d.,%]+/g, '#').replace(/(?<=\S\s)\p{Lu}[\p{L}'’.-]*/gu, '@').replace(/(@\s*)+/g, '@ ').trim()}`; };
+  // Display only: one appointment is told twice by the town ("Appointed X by ..." and "... is the new X"), and an office
+  // filled twice in a day has a first holder of a few hours. Going from the newest event back, the later ones are repeats.
+  N.repeats = function () {
+    const seen = new Set();
+    return e => { const m = e.cat === 'politics' && (/^Appointed (.+?) by /.exec(e.text) || / is the new (.+?) \(/.exec(e.text)); if (!m) return false; const k = `${e.day}|${m[1]}`; if (seen.has(k)) return true; seen.add(k); return false; };
+  };
+  // varied: one story of each kind and two about gangs. The plain list is kept beside it (the report's stored check values read it).
+  N.pick = function (w, items, varied) {
+    const sorted = items.slice().sort((a, b) => (b.imp || 0) - (a.imp || 0) || b.day - a.day), out = [], per = {}, kinds = {};
     for (const e of sorted) {
       if ((e.imp || 0) < 1) continue;
       if (e.pid >= 0 && (per[e.pid] = (per[e.pid] || 0) + 1) > 2) continue;
+      const k = varied ? N.family(e) : ''; if (varied && (kinds[k] = (kinds[k] || 0) + 1) > (k === 'gang' ? 2 : 1)) continue; // one story of each kind, two about gangs
       out.push({ day: e.day, text: N.headline(w, e), cat: e.cat || 'life', imp: e.imp || 0, pid: e.pid === undefined ? -1 : e.pid });
       if (out.length >= N.STORIES) break;
     }
@@ -34,7 +44,7 @@
     const s = w.stats, prev = news.last || { births: 0, deaths: 0, bizStarted: 0, bizFailed: 0, immigrants: 0, emigrants: 0 };
     const now = { births: s.births, deaths: s.deaths, bizStarted: s.bizStarted, bizFailed: s.bizFailed, immigrants: s.immigrants || 0, emigrants: s.emigrants || 0 };
     const d = k => now[k] - (prev[k] || 0);
-    news.issues.push({ no: news.issues.length ? news.issues[news.issues.length - 1].no + 1 : 1, day: w.day, stories: N.pick(w, items),
+    news.issues.push({ no: news.issues.length ? news.issues[news.issues.length - 1].no + 1 : 1, day: w.day, stories: N.pick(w, items), varied: N.pick(w, items, true),
       births: d('births'), deaths: d('deaths'), opened: d('bizStarted'), closed: d('bizFailed'), arrived: d('immigrants'), left: d('emigrants') });
     if (news.issues.length > N.MAX_ISSUES) news.issues.shift();
     news.lastDay = w.day; news.last = now;
