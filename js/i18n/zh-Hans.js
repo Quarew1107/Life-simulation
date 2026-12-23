@@ -1642,7 +1642,7 @@ LES.I18n.add('zh-Hans', {
   'ca.glasses': "眼镜",
   'ca.beard': "胡子",
   'ca.hat': "头饰",
-  'ca.hatc': "帽子 / 头巾 / 毛线帽",
+  "ca.hatc": "帽子和配饰颜色",
   'ca.withinCast': "在你的角色中",
   'ca.partner': "伴侣",
   'ca.man': "男，{age}",
@@ -2363,5 +2363,9 @@ LES.I18n.add("zh-Hans", {"view.postcard": "保存明信片", "view.postcard.tip"
 LES.I18n.add("zh-Hans", {"view.direct": "导演的年度选择", "view.direct.tip": "每到新年，为城镇选一件小事（节日、义诊日、奖学金、减税）。这会改变城镇，所以城镇会被标记为“受导演”。", "dir.title": "第 {year} 年：导演的选择", "dir.lead": "为今年的城镇选一件事，由镇库支付。或者什么都不改变。", "dir.festival": "资助节日", "dir.festival.tip": "大家都更开心一点、压力小一点。", "dir.clinic": "免费义诊日", "dir.clinic.tip": "大家都更健康一点。", "dir.scholarship": "一份奖学金", "dir.scholarship.tip": "为镇上最穷的青少年（15 岁以上）设立信托基金。", "dir.taxbreak": "减税", "dir.taxbreak.tip": "每个成年人都拿回一点钱。", "dir.cost": "镇库花费 {amt}", "dir.choose": "选这个", "dir.noMoney": "镇库不够钱", "dir.none": "今年什么都不变", "dir.mark": "选择任何一项都会改变城镇的历史：城镇会被标记为“受导演”（沙盒）。", "dir.already": "这个城镇已经是“受导演”的了。", "dir.done": "导演的选择：{what}。在下一天开始时发生。"}); // the director's yearly choice (Dec 2026)
 LES.I18n.add("zh-Hans", {"pace.slow": "慢", "pace.normal": "正常", "pace.story": "故事", "pace.fast": "快", "pace.max": "最快"}); // named paces (Dec 2026)
 LES.I18n.add("zh-Hans", {"pn.feed.more": "更多…", "sb.head": "沙盒：这些会改变城镇"}); // news filters on phones, sandbox heading (Dec 2026)
-LES.I18n.add("zh-Hans", {"view.signs": "建筑招牌", "view.signs.tip": "在学校、银行、医院等特别建筑上方显示名称招牌", "view.iso": "2.5D 视图", "view.iso.tip": "从斜角看城镇。", "view.turn": "旋转视角", "view.turnL": "向左旋转视角（Q）", "view.turnR": "向右旋转视角（E）", "view.north": "指南针：红色一端指向北方。点击可回到最初的一面"}); // the 2.5D look (Dec 2026)
+LES.I18n.add("zh-Hans", {"view.signs": "建筑名称", "view.signs.tip": "鼠标指向建筑时显示它的名称和图标", "view.iso": "2.5D 视图", "view.iso.tip": "从斜角看城镇。", "view.turn": "旋转视角", "view.turnL": "向左旋转视角（Q）", "view.turnR": "向右旋转视角（E）", "view.north": "指南针：红色一端指向北方。点击可回到最初的一面"}); // the 2.5D look (Dec 2026)
 LES.I18n.add("zh-Hans", {"look.t.storybook": "故事书", "look.d.storybook": "米色纸张和棕色墨线，为 2.5D 视图设计。除非您选择其他主题，否则会随它一起出现。", "ca.any": "任意颜色", "ca.mood": "心情"});
+LES.I18n.add("zh-Hans", {"ca.face": "脸型", "ca.ear": "耳环", "ca.neck": "颈部饰物", "ca.mark": "脸部特征", "ca.tab.hair": "发型", "ca.tab.face": "脸部", "ca.tab.extras": "配饰", "ca.tab.clothes": "衣服"}); // the appearance page (Dec 2026)
+LES.I18n.glossary("zh-Hans", {"Bob": "波波头", "Pixie cut": "精灵短发", "Undercut": "两侧剃短", "Quiff": "飞机头", "Messy hair": "凌乱短发", "Afro": "爆炸头", "Locs": "雷鬼辫", "Half-up bun": "半丸子头", "Two bunches": "双马尾", "Mohawk": "莫霍克头", "Bald": "光头", "Half frames": "半框眼镜", "Cat-eye glasses": "猫眼眼镜", "Sunglasses": "太阳镜", "Long beard": "长胡子", "Straw hat": "草帽", "Bucket hat": "渔夫帽", "Beret": "贝雷帽", "Headband": "发带", "Flower in the hair": "头花", "By chance": "随机", "Oval face": "椭圆脸", "Round face": "圆脸", "Square face": "方脸", "Heart-shaped face": "心形脸", "Long face": "长脸", "Ear studs": "耳钉", "Hoop earrings": "圆环耳环", "Drop earrings": "吊坠耳环", "Gold chain": "金项链", "Pearl necklace": "珍珠项链", "Neck scarf": "围巾", "Bow tie": "领结", "Headphones": "耳机", "Freckles": "雀斑", "Beauty spot": "美人痣", "Plaster": "创可贴", "Rosy cheeks": "红脸颊"});
+LES.I18n.add("zh-Hans", {"su.tab.town": "城镇", "su.tab.life": "金钱与犯罪", "su.tab.people": "我的人物", "su.rules": "这个世界的规则", "su.size": "多大？", "su.size.n": "{n} 人", "su.years": "{n} 年"});
+LES.I18n.glossary("zh-Hans", {"Hamlet": "小村", "Metro": "大都会"});

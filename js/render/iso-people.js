@@ -93,7 +93,10 @@
     if (st === 3) Object.assign(o, { hairKind: 'short', hat: 'tudung', head: scarf(L), topKind: 'kurung', bottomKind: 'skirt', bottom: o.top, sleeve: 1 });
     else if (L.hat) Object.assign(o, { hat: { 1: 'songkok', 2: 'kopiah', 3: 'cap', 4: 'turban', 5: 'beanie' }[L.hat], head: L.hat === 1 ? '#3A3350' : L.hat === 2 ? C.ivory : L.hatColour || C.tomato });
     if (kid && st !== 3 && h2 % 2) o.bottomKind = 'shorts';
-    if (L.glasses) o.glasses = true;
+    if (p.custom && st !== 3) o.hairKind = HAIR[st] || 'short'; // your own person wears exactly what you chose
+    else if (!kid && !old && !L.hat && h2 % 8 === 5) { if (man && st === 0) o.hairKind = (h2 >>> 4) % 2 ? 'quiff' : 'undercut'; else if (!man && st === 1) o.hairKind = 'halfup'; else if (!man && st === 0) o.hairKind = 'pixie'; } // (a little variety in town)
+    if (LES.IsoLooks) LES.IsoLooks.apply(o, L, kid);
+    if (L.glasses) o.glasses = L.glasses;
     if (L.beard && !kid && man) { if (L.beard === 2) o.moustache = true; else if (L.beard === 3) o.beard = 'full'; else if (L.beard === 4) o.beard = 'goatee'; }
     if (old) { o.wrinkles = age >= 72; o.brow = '#E6DFD3'; }
     // A pattern on some plain shirts, so a crowd is not all flat colours.

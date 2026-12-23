@@ -77,7 +77,7 @@
             <button data-z="director" id="btn-director" class="menu-item toggle" type="button" title="Director mode: the camera jumps to the most interesting moments" data-i18n-title="ui.director.tip"><span data-i18n="view.director">Camera follows the action</span></button>
             <button data-z="room" id="btn-room" class="menu-item toggle" type="button" title="Inside view: while you follow someone who is at home, see inside their home" data-i18n-title="ui.room.tip"><span data-i18n="view.room">Inside view (homes)</span></button>
             <button data-z="iso" id="btn-iso" class="menu-item toggle" type="button" title="See the town from an angle." data-i18n-title="view.iso.tip"><span data-i18n="view.iso">2.5D view</span></button>
-            <button data-z="signs" id="btn-signs" class="menu-item toggle hidden" type="button" title="Name signs above the schools, banks, hospitals and other special buildings" data-i18n-title="view.signs.tip"><span data-i18n="view.signs">Building signs</span></button>
+            <button data-z="signs" id="btn-signs" class="menu-item toggle hidden" type="button" title="The name and picture of a building when you point at it" data-i18n-title="view.signs.tip"><span data-i18n="view.signs">Building names</span></button>
             <button id="btn-postcard" class="menu-item" type="button" title="Save what the map shows now, with the town's name, year and headline numbers, as a picture" data-i18n-title="view.postcard.tip"><span data-i18n="view.postcard">Save a postcard</span></button>
             <button id="btn-storycam" class="menu-item toggle" type="button" title="Big moments (a town record, your cast's wedding or death) slow the game briefly and the camera flies there" data-i18n-title="view.storycam.tip"><span data-i18n="view.storycam">Story moments</span></button>
             <button id="btn-direct" class="menu-item toggle" type="button" title="Each New Year, choose one small thing for the town (a festival, a clinic day, a scholarship, a tax break). It changes the town, so the town is marked directed." data-i18n-title="view.direct.tip"><span data-i18n="view.direct">Director's yearly choice</span></button>
@@ -145,6 +145,7 @@
 <script src="js/core/i18n.js"></script>
 <script src="js/i18n/en.js"></script>
 <script src="js/i18n/en-moments.js"></script>
+<script src="js/i18n/place-names.js"></script>
 <script src="js/data/countries/countries.js"></script>
 <script src="js/data/countries/my.js"></script>
 <script src="js/data/countries/uk.js"></script>
@@ -155,7 +156,11 @@
 <script src="js/data/town.js"></script>
 <script src="js/data/town-real.js"></script>
 <script src="js/data/town-maps.js"></script>
+<script src="js/data/maps/mixed-kampung.js"></script>
 <script src="js/data/maps/mixed-pekan.js"></script>
+<script src="js/data/maps/mixed-bandar.js"></script>
+<script src="js/data/maps/mixed-bandaraya.js"></script>
+<script src="js/data/maps/mixed-metropolis.js"></script>
 <script src="js/data/region-map.js"></script>
 <script src="js/sim/ledger.js"></script>
 <script src="js/sim/systems.js"></script>
@@ -230,6 +235,7 @@
 <script src="js/render/tiles.js"></script>
 <script src="js/render/renderer.js"></script>
 <script src="js/render/iso-kit.js"></script>
+<script src="js/render/iso-looks.js"></script>
 <script src="js/render/iso-homes.js"></script>
 <script src="js/render/iso-ground.js"></script>
 <script src="js/render/iso-people.js"></script>
@@ -250,6 +256,7 @@
 <script src="js/render/iso-us.js"></script>
 <script src="js/render/iso-cn.js"></script>
 <script src="js/render/iso-work.js"></script>
+<script src="js/render/iso-film.js"></script>
 <script src="js/render/iso-air.js"></script>
 <script src="js/render/iso-size.js"></script>
 <script src="js/render/iso-ends.js"></script>
@@ -309,6 +316,7 @@
 <script src="js/ui/sheet.js"></script>
 <script src="js/ui/shell.js"></script>
 <script src="js/ui/storybook.js"></script>
+<script src="js/render/setup-art.js"></script>
 <script src="js/ui/setup.js"></script>
 <script src="js/main.js"></script>
 </body>

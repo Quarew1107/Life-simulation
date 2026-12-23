@@ -407,11 +407,11 @@
     if (o.sit) { sitLeg(-1); sitLeg(1); }
     arm(-far, A(-far)); if (o.armFront && o.armFront.includes(far)) arm(far, A(far));
     // head
-    g.save(); g.translate((lean * 1.3 + (o.hx || 0)) * fx, -B.hy); g.rotate((o.tilt || 0) * fx); head(kit, o); g.restore();
+    g.save(); g.translate((lean * 1.3 + (o.hx || 0)) * fx, -B.hy); g.rotate((o.tilt || 0) * fx); if (o.neck && !back && !hat0 && looks()) looks().neck(o.neck, pen(kit, B.r), (B.sh + 1 - B.hy) / B.r, o.neckC || C.tomato); g.scale(...HEAD); head(kit, o); g.restore();
     g.restore();
   }
   function hairBack(k, o, lean) {
-    const { g, F, B, col, back } = k, r = B.r; if (back) return; g.save(); g.translate((lean * 1.3) * (o.flip ? -1 : 1), -B.hy); g.rotate((o.tilt || 0) * (o.flip ? -1 : 1));
+    const { g, F, B, col, back } = k, r = B.r; if (back) return; g.save(); g.translate((lean * 1.3) * (o.flip ? -1 : 1), -B.hy); g.rotate((o.tilt || 0) * (o.flip ? -1 : 1)); g.scale(...HEAD); if (o.hat === 'tudung') { g.restore(); return; } if (looks() && !(o.hat && !looks().LIGHT.has(o.hat) && o.hairKind === 'afro')) looks().behind(o.hairKind, pen(k, r));
     if (o.hairKind === 'bunches') for (const s of [-1, 1]) F([[s * r * 0.8, r * 0.62], [s * r * 1.25, r * 0.98], [s * r * 1.62, r * 0.6], [s * r * 1.55, -r * 0.05], [s * r * 1.3, -r * 0.35], [s * r * 1.05, r * 0.1]], col.hair);
     if (o.hairKind === 'ponytail') F([[r * 0.7, r * 0.8], [r * 1.35, r * 0.85], [r * 1.7, r * 0.2], [r * 1.55, -r * 0.7], [r * 1.3, -r * 1.05], [r * 1.2, -r * 0.4], [r * 0.95, r * 0.2]], col.hair);
     if (o.hairKind === 'bun') F(oval(r * 0.45, r * 1.38, r * 0.42, r * 0.38), col.hair);
@@ -438,7 +438,7 @@
     else { Ln([[-r * 0.46, -r * 0.47], [-r * 0.36, -r * 0.57], [-r * 0.23, -r * 0.61], [-r * 0.1, -r * 0.57], [0, -r * 0.46]], 1.9); }
   }
   function beard(k, o, r) { const q = p => p.map(a => [a[0] * r, a[1] * r, a[2]]), c = o.beardCol || k.col.hair; if (o.beard === 'goatee') k.F(q([[-0.4, -0.72], [-0.22, -0.68], [-0.04, -0.72], [-0.1, -1.0], [-0.24, -1.08], [-0.36, -0.98]]), c, { w: 1.3 });
-    else { k.F(q([[-0.98, -0.12, 1], [-0.72, -0.32], [-0.24, -0.36], [0.4, -0.32], [0.86, 0.02, 1], [0.88, -0.45], [0.5, -0.94], [-0.1, -1.12], [-0.6, -0.92], [-0.96, -0.45]]), c, { w: 1.4 }); k.F(q([[-0.48, -0.5], [-0.24, -0.46], [0, -0.5], [-0.08, -0.68], [-0.24, -0.72], [-0.4, -0.66]]), k.col.skin, { w: 0, off: [0, 0] }); } }
+    else { k.F(q([[-0.98, -0.12, 1], [-0.72, -0.32], [-0.24, -0.36], [0.4, -0.32], [0.86, 0.02, 1], [0.88, -0.38], [0.58, -0.8], ...(o.beard === 'long' ? [[0.3, -1.3], [-0.14, -1.62], [-0.52, -1.26]] : [[0.16, -1.08], [-0.17, -1.17], [-0.54, -0.98]]), [-0.86, -0.6], [-0.96, -0.3]]), c, { w: 1.4 }); k.F(q([[-0.48, -0.5], [-0.24, -0.46], [0, -0.5], [-0.08, -0.68], [-0.24, -0.72], [-0.4, -0.66]]), k.col.skin, { w: 0, off: [0, 0] }); } }
   // Clothes details drawn over the plain top: worked out from the body's own size, so they fit every build.
   function wear(k, w, d) { const { g, F, Ln, dot, B, back, M } = k, y = f => B.sh + 2 - (B.sh - d.hem) * f, X = (B.bw + B.hw) / 2, m = d.lean * 0.6 - (back ? 0 : 1.5), wash = (p, c) => { trace(g, M(p)); g.fillStyle = c; g.fill(); };
     const band = (f, c, h = 3.4) => { const a = X - 0.6; wash([[m * 0 - a, y(f)], [0, y(f) - 1.4], [a, y(f)], [a, y(f) - h], [0, y(f) - h - 1.4], [-a, y(f) - h]], c); };
@@ -461,19 +461,30 @@
     if (w === 'pack') { for (const s of [-1, 1]) Ln([[s * B.bw * 0.62, y(0)], [s * B.bw * 0.6, y(0.7)]], 2.8, C.tomato); if (back) { F([[-X * 0.8, y(0.05)], [X * 0.8, y(0.05)], [X * 0.86, y(1)], [-X * 0.86, y(1)]], C.tomato, { w: 1.6 }); Ln([[-X * 0.6, y(0.6)], [X * 0.6, y(0.6)]], 1.3); } }
     if (w === 'badge' && !back) { dot(X * 0.42, y(0.32), 2, 2.2, C.yellow); Ln([[m, y(0.1)], [m, y(0.95)]], 1.2); }
   }
-  const SHAPE = { oval: [1, 1, 1], round: [1.06, 0.97, 1.1], square: [1.0, 1, 1.22], heart: [1.02, 1, 0.8], long: [0.92, 1.06, 0.95] }; // width, height, jaw
+  const FACES = { // the lower face by shape: cheek, jaw and a real chin (owner, Dec 2026: the ball looked too round)
+    oval: [[-0.97, -0.16], [-0.87, -0.52], [-0.52, -0.9], [-0.17, -1.05], [0.2, -0.96], [0.62, -0.66], [0.89, -0.24]],
+    round: [[-0.98, -0.2], [-0.9, -0.58], [-0.55, -0.88], [-0.14, -0.98], [0.3, -0.91], [0.74, -0.64], [0.95, -0.24]],
+    square: [[-0.96, -0.2], [-0.92, -0.62], [-0.62, -0.96], [-0.18, -1.05], [0.28, -1.0], [0.77, -0.72], [0.94, -0.26]],
+    heart: [[-0.98, -0.06], [-0.84, -0.42], [-0.46, -0.84], [-0.19, -1.05], [0.1, -0.9], [0.54, -0.54], [0.88, -0.12]],
+    long: [[-0.94, -0.18], [-0.83, -0.6], [-0.5, -1.0], [-0.17, -1.17], [0.22, -1.07], [0.6, -0.74], [0.86, -0.26]],
+  };
+  // The outline of the face; a child's is a little shorter and softer. The whole head is drawn a little narrower than high (HEAD).
+  const HEAD = [0.94, 1.02], skullOf = (shape, kid) => [[0, 0.98], [-0.7, 0.77], [-0.98, 0.2], ...(FACES[shape] || FACES.oval).map((p, i) => (kid ? [p[0] * 0.5 + FACES.round[i][0] * 0.5, (p[1] * 0.5 + FACES.round[i][1] * 0.5) * 0.97] : p)), [0.98, 0.16], [0.7, 0.77]];
+  // The pen for the extra looks (js/render/iso-looks.js), in the head's own numbers.
+  const pen = (k, r) => { const q = p => p.map(a => [a[0] * r, a[1] * r, a[2]]); return { F: (p, c, z) => k.F(q(p), c, Object.assign({ off: [-2, -1.6] }, z)), Ln: (p, w, c) => k.Ln(q(p), w, c), O: (a, b, rx, ry) => oval(a, b, rx, ry), dot: (a, b, rx, ry, c) => k.dot(a * r, b * r, rx * r, ry * r, c), wash: (p, c) => { trace(k.g, k.M(q(p)), true); k.g.fillStyle = c; k.g.fill(); }, hair: k.col.hair, skin: k.col.skin, head: k.col.head, back: k.back }; }, looks = () => (root.LES || {}).IsoLooks;
   function head(k, o) {
-    const { g, F, Ln, dot, col, B, back } = k, r = B.r, q = p => p.map(a => [a[0] * r, a[1] * r, a[2]]), H = o.hairKind || 'short', hat = o.hat;
-    const skull = q([[0, 0.98], [-0.7, 0.75], [-1.0, 0.12], [-0.93, -0.4], [-0.55, -0.82], [-0.1, -0.96], [0.45, -0.86], [0.88, -0.42], [1.0, 0.12], [0.7, 0.75]].map(a => { const z = SHAPE[o.face || 'oval']; return [a[0] * z[0] * (a[1] < -0.3 ? z[2] : 1), a[1] * z[1]]; }));
+    const LK = looks(), hat = o.hat, { g, F, Ln, dot, col, B, back } = k, r = B.r, q = p => p.map(a => [a[0] * r, a[1] * r, a[2]]), H = hat && ['afro', 'mohawk', 'quiff', 'undercut'].includes(o.hairKind) && !(LK && LK.LIGHT.has(hat)) ? 'short' : o.hairKind || 'short', a = LK && pen(k, r);
+    const skull = q(skullOf(o.face, o.age === 'child'));
     if (hat === 'tudung') {
       const out = q([[0, 1.18], [-0.72, 0.98], [-1.1, 0.38], [-1.08, -0.3], [-1.0, -0.8], [-1.12, -1.3], [-0.55, -1.75], [0.15, -1.85], [0.85, -1.62], [1.22, -1.15], [1.1, -0.65], [1.17, 0], [1.08, 0.55], [0.68, 1.02]]);
       F(out, col.head, { off: [-4, -2] });
       if (back) { Ln(q([[-0.3, -0.5], [0.05, -0.9], [0.1, -1.6]]), 1.6); Ln(q([[0.5, -0.4], [0.45, -1.0], [0.6, -1.4]]), 1.6); return; }
-      F(q([[-0.14, 0.72], [-0.68, 0.5], [-0.9, 0], [-0.78, -0.5], [-0.42, -0.82], [-0.1, -0.88], [0.3, -0.76], [0.6, -0.35], [0.64, 0.1], [0.4, 0.55]]), col.skin, { off: [-2, 1.5] });
+      F(q([[-0.14, 0.74], [-0.66, 0.52], [-0.88, 0.02], [-0.78, -0.42], [-0.48, -0.8], [-0.16, -0.95], [0.18, -0.84], [0.5, -0.46], [0.63, 0.06], [0.4, 0.56]]), col.skin, { off: [-2, 1.5] });
       face(k, o, r); Ln(q([[-0.1, -0.95], [0.3, -1.05], [0.8, -0.85]]), 1.6); Ln(q([[-0.5, -1.0], [-0.1, -1.3], [0.6, -1.35]]), 1.6); dot(-0.12 * r, -1.0 * r, r * 0.08, r * 0.08, C.yellow); return;
     }
     F(skull, col.skin, { off: [-3, -1.5] });
-    if (back) { // the back of the head is all hair
+    if (back && a && LK.behindHead(H, a)) { if (!hat) for (const s of H === 'bald' || H === 'mohawk' ? [-1, 1] : []) F(oval(s * r * 1.02, -r * 0.14, r * 0.14, r * 0.2), col.skin, { off: [-0.6, -0.6] }); }
+    else if (back) { // the back of the head is all hair
       const nape = { short: -0.55, side: -0.55, messy: -0.6, buzz: -0.38, bob: -1.0, bunches: -0.5, bun: -0.4, ponytail: -0.4, braids: -0.5 }[H], up = H === 'bun' || H === 'ponytail';
       const base = H === 'elder' ? [[-1.02, 0.1], [-0.98, -0.5], [-0.4, -0.78], [0.4, -0.78], [0.98, -0.5], [1.02, 0.1], [0.4, 0.0], [-0.4, 0.0]]
         : H === 'curly' ? cloud(0, 0.32, 1.14, 0.98, 14, 8)
@@ -506,12 +517,15 @@
       HAIR.side = [[0.84, -0.12, 1], [1.1, 0.15], [1.12, 0.7], [0.66, 1.16], [0, 1.24], [-0.5, 1.34], [-1.12, 1.0], [-1.16, 0.5], [-1.02, 0.14, 1], [-0.8, 0.52], [-0.2, 0.5], [0.3, 0.7, 1], [0.6, 0.5], [0.76, 0.24]];
       HAIR.curly = cloud(0.02, 0.72, 1.08, 0.6, 11, 8).map(p => [p[0], p[1], p[2]]);
       if (o.hairKind === 'wavy') HAIR.wavy = [[0.82, -0.3, 1], [1.2, -0.2], [1.1, 0.2], [1.24, 0.5], [0.95, 0.85], [0.6, 1.2], [0, 1.24], [-0.62, 1.16], [-1.1, 0.8], [-1.08, 0.4], [-1.18, 0.05], [-0.98, -0.2, 1], [-0.88, 0.24], [-0.5, 0.52], [0.1, 0.66, 1], [0.5, 0.42], [0.74, 0.2]];
-      if (hat === 'turban') HAIR.elder = HAIR.elder; F(q(HAIR[H]), col.hair, { off: [-2.4, -2.6] });
-      if (H !== 'elder') { Ln(q([[-0.66, 0.8], [-0.32, 0.97], [0.06, 0.98]]), 2.6, col.hair[0]); Ln(q([[0.24, 0.94], [0.36, 0.9]]), 2.6, col.hair[0]); for (const p of [[[-0.5, 0.6], [-0.42, 0.78]], [[0.32, 0.5], [0.5, 0.74]], [[0.84, 0.3], [0.88, 0.6]]]) Ln(q(p), 1.2); }
+      const own = a && LK.front[H]; if (H !== 'bald') F(q(HAIR[H] || own || HAIR.short), col.hair, { off: [-2.4, -2.6] }); else if (!hat) Ln(q([[-0.5, 0.8], [-0.2, 0.9]]), 2.2, '#FFFBF0');
+      if (own) LK.over(H, a);
+      if (H !== 'elder' && H !== 'bald') { Ln(q([[-0.66, 0.8], [-0.32, 0.97], [0.06, 0.98]]), 2.6, col.hair[0]); Ln(q([[0.24, 0.94], [0.36, 0.9]]), 2.6, col.hair[0]); for (const p of [[[-0.5, 0.6], [-0.42, 0.78]], [[0.32, 0.5], [0.5, 0.74]], [[0.84, 0.3], [0.88, 0.6]]]) Ln(q(p), 1.2); }
       if (H === 'bunches') for (const s of [-1, 1]) dot(s * r * 0.98, r * 0.62, r * 0.13, r * 0.13, o.ribbon || C.tomato);
       if (o.moustache) F(q([[-0.6, -0.5], [-0.42, -0.38], [-0.24, -0.42], [-0.06, -0.38], [0.12, -0.5], [-0.05, -0.52], [-0.24, -0.5], [-0.44, -0.53]]), C.ivory, { w: 1.3 });
-      if (o.glasses) for (const x of [-0.6, 0.14]) { trace(g, k.M(oval(x * r, -r * 0.1, r * 0.25, r * 0.24)), true); g.fillStyle = 'rgba(255,255,255,.28)'; g.fill(); stroke(g, 1.7); }
+      if (o.glasses) for (const x of [-0.6, 0.14]) { trace(g, k.M(oval(x * r, -r * 0.1, r * 0.25, r * 0.24)), true); g.fillStyle = o.glasses === 4 ? '#3E3648' : 'rgba(255,255,255,.28)'; g.fill(); stroke(g, 1.7); }
+      if (o.glasses === 4) Ln(q([[-0.38, -0.04], [-0.1, -0.04]]), 1.8); if (a && o.ear) LK.ear(o.ear, a); if (a && o.mark) LK.mark(o.mark, a);
     }
+    if (a && LK.hats[hat]) LK.hats[hat](a);
     if (hat === 'kopiah') { F(q([[-0.98, 0.42, 1], [-0.86, 1.02], [-0.3, 1.24], [0.4, 1.24], [0.9, 1.0], [1.02, 0.44, 1], [0.5, 0.36], [-0.45, 0.34]]), col.head, { off: [-4, 0] }); Ln(q([[-0.9, 0.62], [0, 0.56], [0.96, 0.64]]), 1.2, col.head[2]); }
     if (hat === 'cap') { F(q([[-0.98, 0.42, 1], [-0.9, 0.95], [-0.4, 1.28], [0.35, 1.28], [0.92, 0.95], [1.06, 0.4, 1], [0.4, 0.42], [-0.4, 0.42]]), col.head, { off: [-3, -1.5] }); if (!back) F(q([[-0.96, 0.52, 1], [-0.3, 0.5], [0.22, 0.5, 1], [-0.1, 0.26], [-0.9, 0.18], [-1.46, 0.26], [-1.4, 0.42]]), col.head, { off: [-1, -2] }); }
     if (hat === 'hardhat') { F(q([[-0.98, 0.5, 1], [-0.86, 1.05], [-0.35, 1.36], [0.35, 1.36], [0.9, 1.05], [1.04, 0.5, 1]]), col.head, { off: [-3, -2] }); F(q([[-0.3, 1.34], [-0.12, 1.46], [0.12, 1.46], [0.3, 1.34], [0.16, 0.6, 1], [-0.24, 0.6, 1]]), col.head, { w: 1.4 }); F(q([[-1.3, 0.42], [-1.1, 0.58], [0, 0.56], [1.0, 0.6], [1.16, 0.44], [0, 0.36]]), col.head, { off: [0, -1.5] }); }
@@ -544,5 +558,5 @@
     g.globalCompositeOperation = 'source-in'; g.fillStyle = INK; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over'; g.drawImage(a, 0, 0);
     return { img: out, light: li, ax: -x0 * U, ay: -y0 * U, U };
   }
-  root.IsoKit = { C, INK, OUT, IN, FINE, MASK, D, iso, mix, tones, rnd, trace, stroke, poly, line, form, limb, oval, cloud, cyl, glass, frame, gable, awning, sprite, person };
+  root.IsoKit = { C, INK, OUT, IN, FINE, MASK, D, iso, mix, tones, rnd, trace, stroke, poly, line, form, limb, oval, cloud, cyl, glass, frame, gable, awning, sprite, person, FACES, HEAD, skullOf };
 })(typeof window !== 'undefined' ? window : this);

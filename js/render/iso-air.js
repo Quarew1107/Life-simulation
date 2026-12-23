@@ -85,6 +85,13 @@
   AIR.golden = (hr, rise, set) => (hr >= set - 2.25 && hr < set + 0.25 ? Math.min(1, hr - (set - 2.25), (set + 0.25 - hr) / 0.8) : hr >= rise - 0.5 && hr < rise + 1 ? -Math.min(1, (rise + 1 - hr) / 1.2) * 0.8 : 0); // (minus = dawn)
   const cover = (g, cw, ch, c, op) => { g.globalCompositeOperation = op || 'source-over'; g.fillStyle = c; g.fillRect(0, 0, cw, ch); g.globalCompositeOperation = 'source-over'; };
   AIR.dusk = function (g, r, k) { if (!k) return; const cw = r.cv.width, ch = r.cv.height, q = g.createLinearGradient(0, 0, cw, ch), m = (a, c) => mix('#FFFFFF', c, Math.abs(k) * a); q.addColorStop(0, m(0.62, k > 0 ? '#FFD49A' : '#FFE3D0')); q.addColorStop(1, m(0.62, k > 0 ? '#D9AEBE' : '#C9CDF0')); g.setTransform(1, 0, 0, 1, 0, 0); cover(g, cw, ch, q, 'multiply'); };
+  // Where lightning strikes: the highest of a few roofs in the picture (the same roof for the whole strike).
+  let hitK = -1, hitB = -1;
+  const strike = function (r, k) {
+    if (!LES.IsoSigns) return null; const sc = r.scene, m = sc.signs || (sc.signs = LES.IsoSigns.collect(r.town, sc)), at = q => r.scr(q.x * T, q.y * T, q.h * T);
+    if (k !== hitK || !m.has(hitB)) { hitK = k; hitB = -1; const on = [...m.values()].filter(q => { const p = at(q); return p.x > r.vw * 0.08 && p.x < r.vw * 0.92 && p.y > r.vh * 0.22 && p.y < r.vh * 0.85; }); if (!on.length) return null; let best = null; for (let i = 0; i < 7; i++) { const q = on[hash(k * 31 + i) % on.length]; if (!best || q.h > best.h) best = q; } hitB = best.b.id; }
+    const p = at(m.get(hitB)); return { x: p.x * r.dpr, y: p.y * r.dpr };
+  };
   AIR.sky = function (r, g, w, t, now, fast, night) {
     if (fast) return;
     const day = w.lastDay < 0 ? 0 : w.lastDay, wx = LES.Ambience.weather(day), cw = r.cv.width, ch = r.cv.height, d = r.dpr, still = LES.U.reducedMotion(), sec = still ? 0 : (now || 0) / 1000, rnd = i => (hash(i * 7919 + 13) % 10007) / 10007;
@@ -96,11 +103,12 @@
     if (wx.id === 'heat') cover(g, cw, ch, 'rgba(255,190,90,0.14)');
     if (wx.id === 'snow') { cover(g, cw, ch, 'rgba(220,230,245,0.14)'); g.fillStyle = 'rgba(255,255,255,.95)'; g.beginPath(); for (let i = 0; i < 170; i++) { const q = (1.2 + rnd(i) * 2.1) * d, x = (rnd(i * 17) * cw + Math.sin(sec + i) * 12 * d + sec * 10 * d) % cw, y = (rnd(i * 31 + 5) * ch + sec * 34 * d * (0.6 + rnd(i))) % ch; g.moveTo(x + q, y); g.arc(x, y, q, 0, TAU); } g.fill(); }
     if (wx.id === 'rain') {
-      cover(g, cw, ch, wx.heavy ? '#B9C9DC' : '#D3DDE8', 'multiply');
-      const n = Math.round((wx.heavy ? 300 : 150) * Math.min(1.4, Math.max(0.5, cw * ch / (900 * 600 * d * d)))); g.lineCap = 'round';
-      for (const [a, k, lw] of [[0.5, 0.7, 1], [0.85, 1.15, 1.5]]) { g.globalAlpha = a; g.strokeStyle = '#DDEFF7'; g.lineWidth = lw * d; g.beginPath(); for (let i = 0; i < n / 2; i++) { const j = i + (k > 1 ? 5000 : 0), l = (9 + rnd(j * 3) * 9) * k * d, y = (rnd(j * 29 + 1) * ch + sec * 620 * d * (0.75 + rnd(j) * 0.5)) % (ch + 30) - 15, x = (rnd(j * 13) * cw + cw * 4 - y * 0.32) % cw; g.moveTo(x, y); g.lineTo(x - l * 0.32, y + l); } g.stroke(); }
+      if (wx.storm) { const q = g.createLinearGradient(0, 0, 0, ch); q.addColorStop(0, '#7F8BB4'); q.addColorStop(0.5, '#98A5C6'); q.addColorStop(1, '#A9B6D0'); cover(g, cw, ch, q, 'multiply'); } else cover(g, cw, ch, wx.heavy ? '#B9C9DC' : '#D3DDE8', 'multiply');
+      const wind = wx.storm ? 0.62 + Math.sin(sec * 0.45) * 0.1 : 0.32, n = Math.round((wx.storm ? 420 : wx.heavy ? 300 : 150) * Math.min(1.4, Math.max(0.5, cw * ch / (900 * 600 * d * d)))); g.lineCap = 'round';
+      for (const [a, k, lw] of [[0.5, 0.7, 1], [0.85, 1.15, 1.5]]) { g.globalAlpha = a; g.strokeStyle = '#DDEFF7'; g.lineWidth = lw * d; g.beginPath(); for (let i = 0; i < n / 2; i++) { const j = i + (k > 1 ? 5000 : 0), l = (9 + rnd(j * 3) * 9) * k * d, y = (rnd(j * 29 + 1) * ch + sec * 620 * d * (0.75 + rnd(j) * 0.5)) % (ch + 30) - 15, x = (rnd(j * 13) * cw + cw * 4 - y * wind) % cw; g.moveTo(x, y); g.lineTo(x - l * wind, y + l); } g.stroke(); }
       g.globalAlpha = 0.8; g.lineWidth = 1.1 * d; g.beginPath(); // splashes on the ground
       for (let i = 0; i < n / 4; i++) { const ph = (sec * 2.2 + rnd(i * 5)) % 1, c = Math.floor(sec * 2.2 + rnd(i * 5)), x = rnd(i * 41 + c * 17) * cw, y = rnd(i * 23 + c * 29) * ch, q = (1.5 + ph * 4.5) * d * Math.min(1.4, r.z); if (still) continue; g.moveTo(x - q, y); g.ellipse(x, y, q, q * 0.45, 0, Math.PI, TAU); g.moveTo(x + q * 1.1, y - q * 0.5); g.lineTo(x + q * 1.6, y - q * 1.2); g.moveTo(x - q * 1.1, y - q * 0.5); g.lineTo(x - q * 1.6, y - q * 1.2); } g.stroke(); g.globalAlpha = 1;
+      if (wx.storm) LES.Ambience.lightning(g, cw, ch, d, sec, k => strike(r, k));
     }
     const fest = LES.Ambience.festival(day), art = (LES.Countries.pack && LES.Countries.pack.art) || {};
     if (fest && (art.fireworks || ['newyear', 'merdeka']).includes(fest.id) && night > 0.5) for (let k = 0; k < 3; k++) {

@@ -133,7 +133,7 @@
   // The painted bust (canvas 32 x 44) of person p, at age `age` (default now) with expression `expr`.
   PT.bust = function (w, p, expr, age, blink) {
     if (!PT.available()) return null;
-    const a = age === undefined ? LES.P.age(w, p) : age, look = LES.Sprites.lookOf(p, a), g = PT.group(a);
+    const a = age === undefined ? LES.P.age(w, p) : age, look = LES.IsoLooks ? LES.IsoLooks.plain(LES.Sprites.lookOf(p, a)) : LES.Sprites.lookOf(p, a), g = PT.group(a);
     const key = `${p.id}|${g}|${look.skin}${look.hair}${look.shirt}${look.style}${look.scarf || ''}${look.hat || ''}${look.hatColour || ''}${look.glasses || ''}${look.beard || ''}|${expr}|${blink ? 1 : 0}`;
     let cv = cache.get(key);
     if (cv) return cv;

@@ -401,3 +401,44 @@ a.plink { display: inline-block; padding: 4px 0; margin: -4px 0; }
 #feed-filter .more-f { display: none; }
 @media (max-width: 760px), (max-width: 1100px) and (orientation: portrait) { #feed-filter .more-f { display: inline-flex; } #feed-filter:not(.open) button:not(.core):not(.more-f):not(.on) { display: none; } }
 .p-more-menu .menu-head { font-size: 11px; color: var(--muted); padding: 6px 10px 2px; border-top: 1px solid var(--line); }
+
+/* Setup with pictures to click (Dec 2026): the town of your choices on the left, the pages on the right (js/render/setup-art.js) */
+.modal-card.setup { width: min(1060px, 100%); }
+.set-body { display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 20px; align-items: start; }
+.set-left { position: sticky; top: 0; } .set-left .msgs { margin: 10px 0 0; font-size: 12.5px; }
+.set-side { background: var(--panel-2); border: 2px solid var(--story, var(--line)); border-radius: 14px; padding: 8px; display: flex; flex-direction: column; gap: 8px; }
+.set-side canvas { display: block; border-radius: 9px; max-width: 100%; }
+.set-sum { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; padding: 0 4px 4px; font-size: 13px; color: var(--soft); } .set-sum > b { font-size: 18px; line-height: 1.2; color: var(--text); overflow-wrap: anywhere; }
+.set-chip { display: inline-flex; align-items: center; gap: 6px; background: var(--raised); border-radius: 999px; padding: 4px 11px 4px 8px; font-weight: 700; font-size: 12.5px; color: var(--text); }
+@media (min-width: 761px) { .set-main { min-height: 420px; } .modal-card.setup .set-nav { position: sticky; bottom: -22px; z-index: 3; background: var(--panel); margin: 14px -24px -22px; padding: 10px 24px 16px; border-top: 2px solid var(--line); border-radius: 0 0 12px 12px !important; } }
+.set-steps li i { font-style: normal; display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 5px; border-radius: 50%; background: var(--panel-2); color: var(--text); font-size: 12px; font-weight: 800; }
+.set-steps li { cursor: pointer; }
+.set-label { display: block; font-size: 14px; font-weight: 700; margin: 0 0 6px; color: var(--text); }
+.set-page > h2.set-q { font-size: 21px; margin: 2px 0 10px; }
+.set-picks { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.set-pick { flex: 0 1 132px; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 6px 8px; text-align: center; background: var(--raised-2); color: var(--text); border: 2px solid transparent; border-radius: 12px; cursor: pointer; font: 400 13px/1.25 var(--ui); }
+.set-pick b { font-size: 13.5px; } .set-pick small { font-size: 12px; color: var(--soft); } .set-pick canvas { display: block; max-width: 100%; }
+.set-pick:hover { background: var(--gold-bg2, var(--raised)); } .set-pick.on { background: var(--gold); color: var(--on-accent); border-color: var(--story, var(--gold-dk)); } .set-pick.on small { color: inherit; }
+.set-sign { color: inherit; line-height: 0; padding: 4px 0 2px; }
+.p-country .set-pick { flex-basis: 150px; } .p-size .set-pick { flex: 1 1 116px; } .p-stage .set-pick { flex: 1 1 78px; max-width: 104px; padding: 4px 3px 6px; } .p-stage .set-pick b { font-size: 12px; } .p-stage .set-sign svg { width: 58px; } .p-stage small { font-size: 11.5px; } .p-stage .set-sign { width: 50px; height: 58px; display: grid; place-items: center; overflow: hidden; }
+.p-wealthDist .set-pick, .p-economy .set-pick, .p-crime .set-pick { flex: 1 1 130px; max-width: 200px; }
+.set-pic-field { margin-bottom: 14px; } .set-pane .set-picks + .form-grid { margin-top: 12px; }
+.set-tabs { display: flex; gap: 6px; margin-bottom: 14px; border-bottom: 2px solid var(--story, var(--line)); }
+.set-tabs button { flex: 0 1 150px; min-height: 40px; padding: 6px 10px; border: 2px solid var(--story, var(--line)); border-bottom: 0; border-radius: 12px 12px 0 0; background: transparent; color: var(--text); font: 700 14px/1.2 var(--ui); cursor: pointer; } .set-tabs button.on { background: var(--gold); color: var(--on-accent); }
+.set-pane { display: none; } .set-pane.on { display: block; } .set-pane.set-adv { background: none; clip-path: none; padding: 0; }
+.set-fold { background: var(--panel-2); border: 1.5px solid var(--line); border-radius: 12px; margin-bottom: 8px; padding: 0 14px; } .set-fold summary { cursor: pointer; font-weight: 700; padding: 11px 0; } .set-fold .form-grid { padding-bottom: 14px; }
+.how-card { gap: 8px; padding: 12px 16px 16px; align-items: stretch; } .how-card > canvas { align-self: center; max-width: 100%; } .how-faces { display: flex; justify-content: center; align-items: flex-end; gap: 10px; height: 120px; }
+.modal-card.setup .play-opts .play-sub { margin-left: 0; } .modal-card.setup .play-sub label { flex: 0 0 100%; }
+.modal-card.setup .scn-grid { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); } .scn-card, .scn-card.mini { grid-column: auto; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: 78px; padding: 8px 6px; gap: 5px; } .scn-card.mini b { font-size: 14px; }
+[data-theme="storybook"] :is(.scn-card, .set-pick) { clip-path: none; border: 2px solid var(--line) !important; border-radius: 12px !important; box-shadow: none !important; } [data-theme="storybook"] :is(.scn-card, .set-pick).on { background: var(--gold); color: var(--on-accent); border-color: var(--story) !important; }
+[data-theme="storybook"] :is(.scn-detail, .set-cast) { clip-path: none; border: 1.5px solid var(--line) !important; border-radius: 12px !important; }
+[data-theme="storybook"] .set-lang { clip-path: none; background: none; } [data-theme="storybook"] .msg { border-radius: 10px; clip-path: none; }
+@media (max-width: 760px) {
+  .set-body { grid-template-columns: minmax(0, 1fr); gap: 12px; } .set-left { display: contents; } .set-left .msgs { order: 3; margin: 0; } .set-side { flex-direction: row; align-items: center; } .set-side canvas { width: 104px !important; height: 85px !important; flex: 0 0 auto; } .set-sum { gap: 2px; } .set-sum > b { font-size: 16px; } .set-sum .set-chip { padding: 1px 8px 1px 5px; font-size: 12px; }
+  .set-steps { flex-wrap: nowrap; } .set-steps li { flex: 1 1 0; padding: 7px 6px; font-size: 12.5px; text-align: center; } .set-tabs { gap: 3px; } .set-tabs button { flex: 1 1 0; min-width: 0; padding: 5px 3px; font-size: 12.5px; }
+  .set-pick, .p-country .set-pick, .p-size .set-pick { flex: 1 1 calc(33% - 8px); } .p-country .set-pick, .p-crime .set-pick { flex-basis: calc(50% - 8px); max-width: none; } .p-wealthDist .set-pick, .p-economy .set-pick { flex: 1 1 calc(33% - 8px); }
+  .modal-card.setup .scn-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .scn-card b { font-size: 12.5px; overflow-wrap: anywhere; } .p-stage .set-pick { flex: 0 0 calc(25% - 8px); }
+  .how-card { display: grid; grid-template-columns: 112px minmax(0, 1fr); column-gap: 12px; align-items: center; min-height: 0; padding: 10px 12px 13px; } .how-card > :first-child { grid-row: 1 / 3; } .how-card > canvas { width: 112px !important; height: auto !important; } .how-card b { font-size: 17px; align-self: end; } .how-card span.d { font-size: 13.5px; align-self: start; }
+  .how-faces { height: auto; gap: 2px; } .how-faces canvas { width: 36px !important; height: 42px !important; }
+}
+.modal-card.setup .play-sub .set-picks { flex: 1 1 100%; }

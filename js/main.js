@@ -512,13 +512,16 @@
         const label = LES.Room && LES.Room.pickItem(r, sx, sy); // a keepsake in the inside view: whose it is
         const bid = !label && !r.roomState && app.world ? r.pickBuilding(sx, sy) : -1, b = bid >= 0 ? app.world.town.buildings[bid] : null; // (a building: its name and who lives there, Dec 2026)
         if (label) { tip.textContent = label; tip.style.left = `${Math.min(sx + 14, rect.width - 240)}px`; tip.style.top = `${sy + 14}px`; tip.classList.remove('hidden'); }
-        else if (b) {
+        else if (b && r.iso) { // the 2.5D view: the name sign above the building (js/render/iso-signs.js), no box at the mouse
+          tip.classList.add('hidden'); if (r.hoverB !== bid) { const n = b.home ? app.world.living.filter(q => q.alive && !q.away && q.homeId === bid).length : 0; r.hoverNote = n ? T('tip.lives', { n, count: n }) : ''; }
+        } else if (b) {
           const n = app.world.living.filter(q => q.alive && !q.away && q.homeId === bid).length;
-          tip.innerHTML = `<b>${U.esc(UI.placeName ? UI.placeName(b) : b.kind)}</b>${n ? U.esc(T('tip.lives', { n })) : U.esc(T('tip.click'))}`;
+          tip.innerHTML = `<b>${U.esc(UI.placeName ? UI.placeName(b) : b.kind)}</b>${n ? U.esc(T('tip.lives', { n, count: n })) : U.esc(T('tip.click'))}`;
           tip.style.left = `${Math.min(sx + 14, rect.width - 240)}px`; tip.style.top = `${sy + 14}px`; tip.classList.remove('hidden');
         } else tip.classList.add('hidden');
-        cv.style.cursor = '';
+        r.hoverB = b ? bid : -1; cv.style.cursor = b && r.iso ? 'pointer' : '';
       }
+      if (id >= 0) r.hoverB = -1; // (a person in front of it: the person's own box)
     });
     cv.addEventListener('pointerup', e => {
       cv.classList.remove('dragging');
@@ -546,7 +549,7 @@
       }
       drag = null;
     });
-    cv.addEventListener('pointerleave', () => { tip.classList.add('hidden'); r.hoverId = -1; });
+    cv.addEventListener('pointerleave', () => { tip.classList.add('hidden'); r.hoverId = r.hoverB = -1; });
     // Scrolling out past the whole town (after a short pause at the limit) opens the region
     // view; scrolling in over a town there opens that town.
     let atMinSince = 0;

@@ -1682,7 +1682,7 @@ LES.I18n.add('ja', {
   "ca.glasses": "眼鏡",
   "ca.beard": "ひげ",
   "ca.hat": "帽子",
-  "ca.hatc": "帽子／ターバン／ニット帽",
+  "ca.hatc": "帽子・小物の色",
   "ca.withinCast": "自作キャラクター内",
   "ca.partner": "パートナー",
   "ca.man": "男性、{age}歳",
@@ -2412,5 +2412,9 @@ LES.I18n.add("ja", {"view.postcard": "ポストカードを保存", "view.postca
 LES.I18n.add("ja", {"view.direct": "監督の年に一度の選択", "view.direct.tip": "新年ごとに町のために小さなことを一つ選びます（祭り、診療の日、奨学金、減税）。町が変わるので「監督した町」と記録されます。", "dir.title": "{year}年目：監督の選択", "dir.lead": "今年の町のために一つ選びましょう。町の金庫から支払われます。何も変えなくても構いません。", "dir.festival": "祭りに資金を出す", "dir.festival.tip": "みんな少し幸せに、ストレスも少し減ります。", "dir.clinic": "無料の診療の日", "dir.clinic.tip": "みんな少し健康になります。", "dir.scholarship": "奨学金", "dir.scholarship.tip": "町で一番貧しい10代（15歳以上）のための信託金。", "dir.taxbreak": "減税", "dir.taxbreak.tip": "大人全員に少しお金が戻ります。", "dir.cost": "金庫から{amt}", "dir.choose": "これを選ぶ", "dir.noMoney": "金庫のお金が足りません", "dir.none": "今年は何も変えない", "dir.mark": "何かを選ぶと町の歴史が変わり、「監督した町」（サンドボックス）と記録されます。", "dir.already": "この町はすでに「監督した町」です。", "dir.done": "監督の選択：{what}。次の日の始めに行われます。"}); // the director's yearly choice (Dec 2026)
 LES.I18n.add("ja", {"pace.slow": "ゆっくり", "pace.normal": "ふつう", "pace.story": "ストーリー", "pace.fast": "速い", "pace.max": "最速"}); // named paces (Dec 2026)
 LES.I18n.add("ja", {"pn.feed.more": "その他…", "sb.head": "サンドボックス：町が変わります"}); // news filters on phones, sandbox heading (Dec 2026)
-LES.I18n.add("ja", {"view.signs": "建物の看板", "view.signs.tip": "学校、銀行、病院など特別な建物の上に名前の看板を出します", "view.iso": "2.5D表示", "view.iso.tip": "町を斜めから見ます。", "view.turn": "視点を回す", "view.turnL": "視点を左に回す（Q）", "view.turnR": "視点を右に回す（E）", "view.north": "方位：赤い先が北です。クリックすると最初の向きに戻ります"}); // the 2.5D look (Dec 2026)
+LES.I18n.add("ja", {"view.signs": "建物の名前", "view.signs.tip": "建物にマウスを合わせると、名前と絵を表示します", "view.iso": "2.5D表示", "view.iso.tip": "町を斜めから見ます。", "view.turn": "視点を回す", "view.turnL": "視点を左に回す（Q）", "view.turnR": "視点を右に回す（E）", "view.north": "方位：赤い先が北です。クリックすると最初の向きに戻ります"}); // the 2.5D look (Dec 2026)
 LES.I18n.add("ja", {"look.t.storybook": "絵本", "look.d.storybook": "クリーム色の紙と茶色のインク。2.5D 表示に合わせたテーマで、別のテーマを選ばなければ一緒に切り替わります。", "ca.any": "好きな色", "ca.mood": "気分"});
+LES.I18n.add("ja", {"ca.face": "顔の形", "ca.ear": "イヤリング", "ca.neck": "首まわり", "ca.mark": "顔の特徴", "ca.tab.hair": "髪", "ca.tab.face": "顔", "ca.tab.extras": "小物", "ca.tab.clothes": "服"}); // the appearance page (Dec 2026)
+LES.I18n.glossary("ja", {"Bob": "ボブ", "Pixie cut": "ピクシーカット", "Undercut": "ツーブロック", "Quiff": "クイッフ", "Messy hair": "無造作ヘア", "Afro": "アフロ", "Locs": "ロックス", "Half-up bun": "ハーフアップ", "Two bunches": "ツインテール", "Mohawk": "モヒカン", "Bald": "スキンヘッド", "Half frames": "ハーフリム", "Cat-eye glasses": "キャットアイ眼鏡", "Sunglasses": "サングラス", "Long beard": "長いひげ", "Straw hat": "麦わら帽子", "Bucket hat": "バケットハット", "Beret": "ベレー帽", "Headband": "ヘアバンド", "Flower in the hair": "髪飾りの花", "By chance": "おまかせ", "Oval face": "たまご型", "Round face": "丸顔", "Square face": "四角顔", "Heart-shaped face": "ハート型", "Long face": "面長", "Ear studs": "スタッドピアス", "Hoop earrings": "フープピアス", "Drop earrings": "ドロップピアス", "Gold chain": "金のチェーン", "Pearl necklace": "真珠のネックレス", "Neck scarf": "スカーフ", "Bow tie": "蝶ネクタイ", "Headphones": "ヘッドホン", "Freckles": "そばかす", "Beauty spot": "ほくろ", "Plaster": "ばんそうこう", "Rosy cheeks": "赤いほっぺ"});
+LES.I18n.add("ja", {"su.tab.town": "町", "su.tab.life": "お金と犯罪", "su.tab.people": "マイキャスト", "su.rules": "この世界のルール", "su.size": "町の大きさ", "su.size.n": "{n}人", "su.years": "{n}年"});
+LES.I18n.glossary("ja", {"Hamlet": "集落", "Metro": "大都市圏"});

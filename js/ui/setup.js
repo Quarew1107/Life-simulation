@@ -1,9 +1,9 @@
-// "New world" dialog, in three steps:
-//   1. Choose a world: Malaysia today, Classic rules or one of the what-if scenarios
-//      (cards; the chosen scenario's description and options appear below them).
-//   2. Your town: the few settings people change most (population, years, starting
-//      wealth, economy, crime, seed).
-//   3. Advanced settings: everything else, grouped and folded away.
+// "New world" dialog, in three steps, with a picture of the coming town beside them (Dec 2026, like the appearance page:
+// pictures to click instead of lists; the drawings are in js/render/setup-art.js):
+//   1. How to play: watch a town, or live one life (a face for every age).
+//   2. The world: the country, then today's rules or one of the what-if scenarios.
+//   3. Your town, on four small tabs: the town (size, name, years, seed), money and crime, my people, advanced.
+// The lists behind the pictures (select elements) stay in the form, so reading the form did not change.
 // Live validation shows blockers and warnings. Picking a card fills the settings it needs;
 // editing a base rule afterwards switches the rules to Custom.
 (function (LES) {
@@ -62,6 +62,7 @@
     return cfg;
   }
 
+  const STAGE_AGE = { newborn: 0, baby: 2, child: 8, teen: 15, adult: 30, senior: 70 }; // the face on each age picture
   // Play a Life: the switch (off by default) and who to play.
   function playCard(base) {
     const on = LES.Player.on(base), cast = base.play === 'cast', roster = LES.UI.castRoster ? LES.UI.castRoster() : [];
@@ -74,7 +75,8 @@
       <div class="play-opts" id="play-opts" ${on ? '' : 'hidden'}>
         <label class="play-who"><input type="radio" name="set-play-who" value="random" ${cast ? '' : 'checked'}> <b>${esc(T('play.random'))}</b> <span class="muted">${esc(T('play.randomHelp'))}</span></label>
         <div class="play-sub" id="play-random" ${cast ? 'hidden' : ''}><label for="set-play-stage">${esc(T('play.stage'))}</label>
-          <select id="set-play-stage">${stages.map(k => `<option value="${k}" ${(base.playStage || 'any') === k ? 'selected' : ''}>${esc(T(`play.stage.${k}`))}</option>`).join('')}</select></div>
+          <select id="set-play-stage"${LES.SetupArt ? ' hidden' : ''}>${stages.map(k => `<option value="${k}" ${(base.playStage || 'any') === k ? 'selected' : ''}>${esc(T(`play.stage.${k}`))}</option>`).join('')}</select>
+          ${LES.SetupArt ? `<div class="set-picks p-stage" role="radiogroup" aria-label="${esc(T('play.stage'))}" data-for="set-play-stage">${stages.map(k => split(k, T(`play.stage.${k}`))).map(([k, name, sub]) => `<button type="button" class="set-pick" role="radio" data-v="${k}">${k === 'any' ? `<span class="set-sign">${LES.SetupArt.sign('dice')}</span>` : `<canvas data-art="stage" data-v="${k}" aria-hidden="true"></canvas>`}<b>${esc(name)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</button>`).join('')}</div>` : ''}</div>
         <label class="play-who"><input type="radio" name="set-play-who" value="cast" ${cast ? 'checked' : ''}> <b>${esc(T('play.cast'))}</b> <span class="muted">${esc(T('play.castHelp'))}</span></label>
         <div class="play-sub" id="play-cast" ${cast ? '' : 'hidden'}>
           ${roster.length ? `<select id="set-play-cast" aria-label="${esc(T('play.cast'))}">${roster.map(o => `<option value="${esc(o.id)}" ${base.playCast === o.id ? 'selected' : ''}>${esc(`${o.first} ${o.last}`)} · ${o.age}</option>`).join('')}</select>` : `<span class="muted">${esc(T('play.noCast'))}</span>`}
@@ -102,6 +104,16 @@
       <p class="note">${esc(T('su.c.note'))}</p></details>`;
   }
 
+  // Pictures to click for a list: the list itself stays in the form, hidden. draw = what each picture shows.
+  const PICS = { country: 'home', wealthDist: 'sign', economy: 'sign', crime: 'sign' };
+  const LAWLESS = ['off', 'realistic', 'lively', 'lawless']; // the crime pictures go from calm to wild
+  const split = (v, t) => { const c = /^(.*?)\s*[(（](.*)[)）]\s*$/.exec(t); return c ? [v, c[1], c[2]] : [v, t]; }; // words in brackets go on a second, smaller line
+  function picks(id, options, kind, label, cls) {
+    if (id === 'set-crime') options = options.slice().sort((a, b) => LAWLESS.indexOf(a[0]) - LAWLESS.indexOf(b[0]));
+    return `<div class="set-picks ${cls || ''}" role="radiogroup" aria-label="${esc(label)}" data-for="${id}">${options.map(([v, l, sub]) => `<button type="button" class="set-pick" role="radio" aria-checked="false" data-v="${esc(v)}">${kind === 'sign' ? `<span class="set-sign">${LES.SetupArt ? LES.SetupArt.sign(id.replace(/^set-/, ''), v) : ''}</span>` : `<canvas data-art="${kind}" data-v="${esc(v)}" aria-hidden="true"></canvas>`}<b>${esc(l)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</button>`).join('')}</div>`;
+  }
+  const SIZE_FOUNDERS = { kampung: 40, pekan: 150, bandar: 500, bandaraya: 1200, metropolis: 3000 }; // what a click on a size picture fills in
+
   function field(m, v) {
     let input;
     if (m.hidden) return `<input type="hidden" id="set-${m.key}" value="${esc(v)}">`;
@@ -109,15 +121,17 @@
     else if (m.type === 'int' || m.type === 'num') input = `<input id="set-${m.key}" type="number" step="${m.step || 1}" min="${m.min}" max="${m.max}" value="${v}">`;
     else if (m.key === 'seed') input = `<div class="seed-row"><input id="set-${m.key}" type="text" maxlength="40" value="${esc(v)}"><button class="ghost" id="set-random" type="button" title="${esc(G('Pick a random seed'))}">🎲</button></div>`;
     else input = `<input id="set-${m.key}" type="text" maxlength="40" value="${esc(v)}"${m.key === 'townName' ? ` placeholder="${esc(C.TOWN_NAME)}"` : ''}>`;
+    if (PICS[m.key] && LES.SetupArt) return `<div class="field set-pic-field" data-key="${m.key}"><b class="set-label">${esc(G(m.label))}</b>${input.replace('<select ', '<select hidden ')}${picks(`set-${m.key}`, m.options.map(([k, l]) => (m.key === 'country' ? [k, G(l)] : split(k, G(l)))), PICS[m.key], G(m.label), `p-${m.key}`)}${m.help ? `<div class="help">${esc(G(m.help))}</div>` : ''}</div>`;
     return `<div class="field" data-key="${m.key}"${m.showIf ? ' data-showif="1"' : ''}><label for="set-${m.key}">${esc(G(m.label))}</label>${input}${m.help ? `<div class="help">${esc(G(m.help))}</div>` : ''}</div>`;
   }
 
-  let step = 1; // the setup page shown (1 how to play, 2 the world, 3 your town)
+  let step = 1, tab = 'town'; // the setup page shown (1 how to play, 2 the world, 3 your town) and the tab of page 3
   LES.Setup = {
     // over: settings to show instead of the last world's (used when the country changes).
     open(app, first, over) {
       this.boot = !!first; // the setup shown at page load: Esc does not close it (evening retest 3.1)
       const base = Object.assign({}, LES.DEFAULTS, app.lastCfg || {}, over || {});
+      if (over && !over.play) for (const k of ['play', 'playStage', 'playCast']) delete base[k]; // "Watch a town" was chosen: the last game's Play a Life does not come back
       LES.Countries.ensure(base); // labels, prices and names of the chosen country
       const card = $('modal-card'), META = LES.SETTINGS_META, CARDS = cards();
       card.onclick = null;
@@ -129,39 +143,52 @@
       const adv = META.filter(m => !m.essential && m.group !== 'Scenario');
       // Three short steps, one page each (Dec 2026 redesign): how to play, the world, your town. Every field stays in
       // the form on every page, so reading the form is unchanged; a language or country change keeps the step.
-      if (!over) step = 1;
+      if (!over) { step = 1; tab = 'town'; }
+      const M = key => field(META.find(m => m.key === key), base[key]), TABS = ['town', 'life', 'people', 'more'];
       const playOn = LES.Player.on(base);
       card.innerHTML = `
         <div class="set-head"><h1>${esc(first ? T('app.title') : T('setup.newWorld'))}</h1>
           <label class="set-lang" title="${esc(T('setup.langNote'))}">🌐 <select id="set-lang" aria-label="${esc(T('common.language'))}">${LES.I18n.LANGS.map(([k, l]) => `<option value="${k}"${k === LES.I18n.lang() ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label></div>
-        <ol class="set-steps">${['setup.step1', 'setup.step2', 'setup.step3'].map((k, i) => `<li data-p="${i + 1}">${i + 1} ${esc(T(k))}</li>`).join('')}</ol>
+        <ol class="set-steps">${['setup.step1', 'setup.step2', 'setup.step3'].map((k, i) => `<li data-p="${i + 1}"><i>${i + 1}</i> ${esc(T(k))}</li>`).join('')}</ol>
+        <div class="set-body">
+        <div class="set-left"><aside class="set-side" id="set-side"><canvas id="set-town-pic" aria-hidden="true"></canvas><div class="set-sum" id="set-sum" aria-live="polite"></div></aside>
+        <div class="msgs" id="set-msgs"></div></div>
+        <div class="set-main">
         <section class="set-page" data-p="1">
           <p class="lead">${first
             ? esc(FTL('su.lead', 'A town of strangers, each born different, each chasing {goal}. Pick a world, set up your town, then watch who makes it, and why.'))
             : esc(T('setup.replace'))}</p>
           <h2 class="set-q">${esc(T('setup.s1'))}</h2>
           <div class="how-grid" role="radiogroup" aria-label="${esc(T('setup.step1'))}">
-            <button type="button" class="how-card watch${playOn ? '' : ' on'}" role="radio" aria-checked="${!playOn}" data-how="watch">${LES.icon('globe', 36)}<b>${esc(T('setup.watch.t'))}</b><span class="d">${esc(T('setup.watch.d', { goal: LES.Countries.fill('{goal}') }))}</span></button>
-            <button type="button" class="how-card play${playOn ? ' on' : ''}" role="radio" aria-checked="${playOn}" data-how="play">${LES.icon('human', 36)}<b>${esc(T('play.title'))} <span class="play-new">${esc(T('play.new'))}</span></b><span class="d">${esc(T('play.tagline'))}</span></button>
+            <button type="button" class="how-card watch${playOn ? '' : ' on'}" role="radio" aria-checked="${!playOn}" data-how="watch"><canvas data-art="watch" aria-hidden="true"></canvas><b>${esc(T('setup.watch.t'))}</b><span class="d">${esc(T('setup.watch.d', { goal: LES.Countries.fill('{goal}') }))}</span></button>
+            <button type="button" class="how-card play${playOn ? ' on' : ''}" role="radio" aria-checked="${playOn}" data-how="play"><span class="how-faces" aria-hidden="true">${[8, 27, 70].map(a => `<canvas data-art="face" data-age="${a}"></canvas>`).join('')}</span><b>${esc(T('play.title'))} <span class="play-new">${esc(T('play.new'))}</span></b><span class="d">${esc(T('play.tagline'))}</span></button>
           </div>
           ${playCard(base)}
         </section>
         <section class="set-page" data-p="2">
           <h2 class="set-q">${esc(T('setup.chooseWorld'))}</h2>
-          <div class="scn-grid" role="radiogroup" aria-label="${esc(G('World'))}">${CARDS.map(c => `<button type="button" class="scn-card${c.key === 'classic' ? ' mini' : ''}" role="radio" data-card="${c.key}">${LES.icon(c.icon, 22)}<b>${esc(G(c.name))}</b><small>${esc(G(c.short))}</small></button>`).join('')}</div>
+          ${M('country')}
+          <b class="set-label">${esc(T('su.rules'))}</b>
+          <div class="scn-grid" role="radiogroup" aria-label="${esc(G('World'))}">${CARDS.map(c => `<button type="button" class="scn-card${c.key === 'classic' ? ' mini' : ''}" role="radio" data-card="${c.key}" title="${esc(G(c.short))}">${LES.icon(c.icon, 26)}<b>${esc(G(c.name))}</b></button>`).join('')}</div>
           <div class="scn-detail" id="scn-detail"></div>
           ${META.filter(m => m.hidden).map(m => field(m, base[m.key])).join('')}
         </section>
         <section class="set-page" data-p="3">
           <h2 class="set-q">${esc(T('setup.yourTown'))}</h2>
-          <div class="form-grid">${META.filter(m => m.essential).map(m => field(m, base[m.key])).join('')}</div>
-          ${castPicker(base)}
-          <details class="set-adv"><summary>${LES.icon('sliders', 16)} ${esc(T('setup.advanced'))} <span class="muted">· ${esc(T('setup.advancedMore', { count: adv.length }))}</span></summary>
-            ${LES.SETTINGS_GROUPS.map(g => { const ms = adv.filter(m => m.group === g); return ms.length ? `<h3 class="set-group">${esc(G(g))}</h3><div class="form-grid">${ms.map(m => field(m, base[m.key])).join('')}</div>` : ''; }).join('')}
+          <div class="set-tabs" role="tablist">${TABS.map(k => `<button type="button" role="tab" id="set-tab-${k}" data-tab="${k}" aria-controls="set-pane-${k}">${esc(k === 'more' ? T('setup.advanced') : T(`su.tab.${k}`))}</button>`).join('')}</div>
+          <div class="set-pane" id="set-pane-town" role="tabpanel" data-tab="town">
+            <b class="set-label">${esc(T('su.size'))}</b>
+            ${LES.SetupArt ? picks('set-size', LES.MAP_ORDER.map(k => [k, G(LES.MAP_SIZES[k].name), T('su.size.n', { n: SIZE_FOUNDERS[k].toLocaleString('en-US'), count: SIZE_FOUNDERS[k] })]), 'size', T('su.size'), 'p-size') : ''}
+            <div class="form-grid">${['founders', 'horizonYears', 'townName', 'seed'].map(M).join('')}</div>
+          </div>
+          <div class="set-pane" id="set-pane-life" role="tabpanel" data-tab="life">${META.filter(m => m.essential && !['country', 'founders', 'horizonYears', 'townName', 'seed'].includes(m.key)).map(m => field(m, base[m.key])).join('')}</div>
+          <div class="set-pane" id="set-pane-people" role="tabpanel" data-tab="people">${castPicker(base)}</div>
+          <div class="set-pane set-adv" id="set-pane-more" role="tabpanel" data-tab="more"><p class="note">${esc(T('setup.advancedMore', { count: adv.length }))}</p>
+            ${LES.SETTINGS_GROUPS.map(g => { const ms = adv.filter(m => m.group === g); return ms.length ? `<details class="set-fold"><summary>${esc(G(g))} <span class="muted">${ms.length}</span></summary><div class="form-grid">${ms.map(m => field(m, base[m.key])).join('')}</div></details>` : ''; }).join('')}
             <p class="note">${esc(G("The engine's deeper constants (decision randomness, success curves, hiring weights) stay at the values from the design documents."))}</p>
-          </details>
+          </div>
         </section>
-        <div class="msgs" id="set-msgs"></div>
+        </div></div>
         <div class="set-nav">
           <div class="r" style="justify-content:flex-start">
             <button class="ghost" id="set-back" type="button">${esc(T('setup.back'))}</button>
@@ -227,7 +254,35 @@
           + v.warnings.map(x => `<div class="msg warn">⚠️ ${esc(LES.I18n.render(x))}</div>`).join('');
         $('set-start').disabled = v.blockers.length > 0;
         $('set-start').style.opacity = v.blockers.length ? 0.5 : 1;
+        show(cfgNow);
         return v;
+      };
+      // The pictures follow the form: which one is chosen, and the town beside the pages with its few facts.
+      const sizeOf = cfg => (cfg.mapSize && cfg.mapSize !== 'auto' && LES.MAP_SIZES[cfg.mapSize] ? cfg.mapSize : LES.suggestMapSize(Number(cfg.founders) || 100));
+      const show = cfg => {
+        const size = sizeOf(cfg), cast = cfg.play === 'cast' && (LES.UI.castRoster ? LES.UI.castRoster() : []).find(o => o.id === cfg.playCast);
+        for (const box of card.querySelectorAll('.set-picks')) {
+          const el = $(box.dataset.for), v = box.dataset.for === 'set-size' ? size : el && el.value;
+          for (const b of box.children) { const on = b.dataset.v === v; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); }
+        }
+        const c = CARDS.find(x => x.key === chosen), num = n => (Number(n) || 0).toLocaleString('en-US');
+        $('set-sum').innerHTML = `<b>${esc(cfg.townName && cfg.townName.trim() ? cfg.townName.trim() : G(C.TOWN_NAME))}</b><span>${esc(G(LES.Countries.pack.name))} · ${esc(G(LES.MAP_SIZES[size].name))}</span>
+          <span>${esc(T('su.size.n', { n: num(cfg.founders), count: Number(cfg.founders) || 0 }))} · ${esc(T('su.years', { n: num(cfg.horizonYears), count: Number(cfg.horizonYears) || 0 }))}</span>
+          <span class="set-chip">${LES.icon(c.icon, 16)} ${esc(G(c.name))}</span>
+          <span class="set-chip">${LES.icon(cfg.play ? 'human' : 'globe', 16)} ${esc(cfg.play ? (cast ? `${cast.first} ${cast.last}` : T('play.title')) : T('setup.watch.t'))}</span>`;
+        if (LES.SetupArt) LES.SetupArt.town($('set-town-pic'), 216, 176, { country: cfg.country, size, sky: true });
+      };
+      // The small pictures of a page are drawn when the page is opened.
+      const paint = () => {
+        const A = LES.SetupArt; if (!A) return; const cc = $('set-country').value;
+        for (const c of card.querySelectorAll('.set-page.on canvas[data-art]')) {
+          if (c.dataset.done || !c.offsetParent) continue; c.dataset.done = 1; const k = c.dataset.art;
+          if (k === 'home') A.town(c, 128, 92, { country: c.dataset.v, size: 'home' });
+          else if (k === 'size') A.town(c, 112, 88, { country: cc, size: c.dataset.v });
+          else if (k === 'watch') A.town(c, 210, 120, { country: cc, size: 'bandar' });
+          else if (k === 'face') A.face(c, 74, { country: cc, age: Number(c.dataset.age), sex: Number(c.dataset.age) === 27 ? 'M' : 'F', style: { 8: 11, 27: 5, 70: 8 }[c.dataset.age], shirt: { 8: '#FFC94D', 27: '#2EC4B6', 70: '#8E6BB8' }[c.dataset.age] });
+          else if (k === 'stage') A.face(c, 50, { country: cc, age: STAGE_AGE[c.dataset.v], style: STAGE_AGE[c.dataset.v] < 3 ? 0 : 1 });
+        }
       };
       // Picking base rules fills their settings; editing one of them switches the rules to Custom.
       const syncPreset = e => {
@@ -302,6 +357,9 @@
         step = Math.max(1, Math.min(3, n));
         for (const el of card.querySelectorAll('.set-page')) el.classList.toggle('on', Number(el.dataset.p) === step);
         for (const el of card.querySelectorAll('.set-steps li')) { const p = Number(el.dataset.p); el.classList.toggle('on', p === step); el.classList.toggle('done', p < step); }
+        for (const el of card.querySelectorAll('.set-pane')) el.classList.toggle('on', el.dataset.tab === tab);
+        for (const el of card.querySelectorAll('.set-tabs button')) { const on = el.dataset.tab === tab; el.classList.toggle('on', on); el.setAttribute('aria-selected', on); }
+        paint();
         $('set-back').classList.toggle('hidden', step === 1);
         $('set-load').classList.toggle('hidden', step !== 1);
         $('set-next').classList.toggle('hidden', step === 3);
@@ -310,6 +368,13 @@
         card.scrollTop = 0;
       };
       $('set-next').onclick = () => go(step + 1);
+      for (const el of card.querySelectorAll('.set-tabs button')) el.onclick = () => { tab = el.dataset.tab; go(3); };
+      for (const box of card.querySelectorAll('.set-picks')) for (const b of box.children) b.onclick = () => { // a click on a picture = the same change in the form
+        const size = box.dataset.for === 'set-size', el = $(size ? 'set-founders' : box.dataset.for); if (!el) return;
+        if (size && $('set-mapSize')) $('set-mapSize').value = 'auto';
+        el.value = size ? SIZE_FOUNDERS[b.dataset.v] : b.dataset.v;
+        el.dispatchEvent(new Event(size ? 'input' : 'change', { bubbles: true }));
+      };
       $('set-back').onclick = () => go(step - 1);
       $('set-quick').onclick = () => $('set-start').click();
       for (const el of card.querySelectorAll('.set-steps li')) el.onclick = () => go(Number(el.dataset.p));
@@ -317,7 +382,7 @@
         const play = el.dataset.how === 'play';
         $('set-play').checked = play;
         for (const x of card.querySelectorAll('[data-how]')) { const on = x === el; x.classList.toggle('on', on); x.setAttribute('aria-checked', on); }
-        playSync(); refresh();
+        playSync(); refresh(); paint();
       };
       go(step);
       $('set-load').onclick = () => $('set-load-file').click();

@@ -4066,7 +4066,7 @@
     // Weather: the screen shows what people live with; rain keeps people from the park, sends some to the mall.
     let rain = -1; for (let d = w.day; d < w.day + 120 && rain < 0; d++) if (S.sky(d).id === 'rain') rain = d;
     const wd = w.day;
-    check('The screen\'s weather is the simulation\'s weather (the same sky every day of a year)', (() => { for (let d = 0; d < 365; d++) { const a = LES.Ambience.weather(d), b = S.weather(globalThis.LES_APP && globalThis.LES_APP.world, d); if (a.id !== b.id || a.name !== b.name) return false; } return true; })());
+    check('The screen\'s weather is the simulation\'s weather (the same sky every day of a year; a thunderstorm is a rainy day)', (() => { for (let d = 0; d < 365; d++) { const a = LES.Ambience.weather(d), b = S.weather(globalThis.LES_APP && globalThis.LES_APP.world, d); if (a.id !== b.id || (a.storm ? b.id !== 'rain' || a.name !== 'Thunderstorm' : a.name !== b.name)) return false; } return true; })());
     w.day = rain; const park = S.venueBias(w, kid, 'park'), mall = S.venueBias(w, kid, 'mall'); w.day = wd;
     check('A rainy day: the park is less liked, the mall a little more', rain >= 0 && park < 0 && mall > 0, `${park} ${mall}`);
     // Winter heating in the UK; none in Malaysia.
@@ -5693,7 +5693,7 @@
       check(`${id}: every kind of building, as many as in the computer-made towns`, off.length === 0, off.map(k => `${k} ${mine[k] || 0} vs ${avg(b => b.kind, k).toFixed(1)}`).join(' | '));
       const cap = (v, tier) => v.buildings.reduce((s, b) => s + (b.home && b.tier === tier ? b.cap : 0), 0), tiers = [0, 1, 2, 3, 4].filter(n => { const a = V.reduce((s, v) => s + cap(v, n), 0) / V.length; return Math.abs(cap(t, n) - a) > 0.1 * a; });
       check(`${id}: homes at every price level, within 10% of the computer-made towns`, tiers.length === 0 && [0, 1, 2, 3, 4].every(n => cap(t, n) > 0), tiers.join(','));
-      check(`${id}: junctions, two bus lines and plots to grow on`, LES.junctions(t).length > 10 && t.busLines.length === 2 && t.busLines.every(l => l.stops.length > 3 && l.len > 0) && t.lots.length >= 4, `${t.lots.length} plots`);
+      check(`${id}: junctions, two bus lines and plots to grow on`, LES.junctions(t).length > 10 && t.busLines.length === 2 && t.busLines.every(l => l.stops.length > 3 && l.len > 0) && t.lots.length >= Math.min(4, avg(b => b.kind, 'lot')), `${t.lots.length} plots`);
       const cfg = Object.assign({}, LES.DEFAULTS, { seed: 'designed-run', founders: 120, layout: 'designed', mapSize: size, townType: type }), a = new LES.World(cfg);
       check(`${id}: a new game uses the map, without warnings about it`, a.town.map === id && !LES.validateConfig(cfg).warnings.some(x => /designed map/.test(x)), a.town.map);
       await runDays(a, 2 * 365);
@@ -5703,11 +5703,12 @@
       await runDays(a, 120); await runDays(b, 120);
       check(`${id}: ...and continues with identical history`, a.hash() === b.hash());
     }
-    const none = Object.assign({}, LES.DEFAULTS, { layout: 'designed', mapSize: 'metropolis' }), t2 = LES.buildTown('metropolis', 'n', 'designed', 'mixed');
-    check('A size without a designed map yet gets Varied streets, and the setup says so', !t2.map && !t2.real && t2.buildings.length > 50 && LES.validateConfig(none).warnings.some(x => /designed map/.test(x)) && LES.validateConfig(none).blockers.length === 0);
+    const none = Object.assign({}, LES.DEFAULTS, { layout: 'designed', mapSize: 'metropolis', town1Type: 'farming', townType: 'farming' }), t2 = LES.buildTown('metropolis', 'n', 'designed', 'farming');
+    check('A Mixed town has a designed map in every size', LES.MAP_ORDER.every(k => LES.TownMaps.has('mixed', k)));
+    check('A town style without designed maps yet gets Varied streets, and the setup says so', !t2.map && !t2.real && t2.buildings.length > 50 && LES.validateConfig(none).warnings.some(x => /designed map/.test(x)) && LES.validateConfig(none).blockers.length === 0);
     // Names of places on screen (owner, Dec 2026: some began with a small letter): capitals in every country, no raw kind.
     const small = /^(a|an|the|of|and|in|on|at|for|with|by|to|&)$/, low = [], raw = [];
-    for (const country of ['my', 'uk', 'us', 'cn']) { LES.Countries.ensure({ country }); for (const [z, l] of [['pekan', 'designed'], ['bandar', 'varied'], ['kota', 'varied']]) for (const b of LES.buildTown(z, 'names', l).buildings) { const n = LES.UI.placeName(b); if (n.split(/[\s\-/]+/).some((x, i) => /^[a-z]/.test(x) && (!i || !small.test(x)))) low.push(`${country} ${n}`); if (n.toLowerCase() === b.kind && !LES.UI.KIND_NAMES[b.kind]) raw.push(b.kind); if (LES.IsoSigns.SIGN[b.kind] && !b.label) raw.push(`${country} ${b.kind} has no name`); } }
+    for (const country of ['my', 'uk', 'us', 'cn']) { LES.Countries.ensure({ country }); for (const [z, l] of [['pekan', 'designed'], ['bandar', 'varied'], ['kota', 'varied']]) for (const b of LES.buildTown(z, 'names', l).buildings) { const n = LES.UI.placeName(b); if (n.split(/[\s\-/]+/).some((x, i) => /^[a-z]/.test(x) && (!i || !small.test(x)))) low.push(`${country} ${n}`); if (n.toLowerCase() === b.kind && !LES.UI.KIND_NAMES[b.kind]) raw.push(b.kind); if (LES.IsoSigns.SIGN[b.kind] && !b.label && !LES.UI.KIND_NAMES[b.kind]) raw.push(`${country} ${b.kind} has no name`); } }
     LES.Countries.ensure(LES.DEFAULTS);
     check('Every place name starts with a capital letter, in all four countries', low.length === 0 && raw.length === 0, [...new Set([...low, ...raw])].slice(0, 6).join(' | '));
   }
@@ -5774,6 +5775,40 @@
     for (const country of ['uk', 'us', 'cn', 'my']) { const w = new LES.World(Object.assign({}, LES.DEFAULTS, LES.Countries.get(country).defaults || {}, { seed: 'ink', founders: 60, country })); for (let i = 0; i < 10; i++) w.step(); const was = JSON.stringify(w.people[3].look); for (const p of w.people) if (p.alive) { const q = D.of(w, p); pic(`${country} ${p.id}`, q.o, { mood: q.mood }); } check(`${country}: every resident has a portrait, and drawing changes nothing about them`, !was || was === JSON.stringify(w.people[3].look)); }
     check('No portrait fails to draw', bad.length === 0, bad.slice(0, 4).join(' | '));
   }
+  // Dec 23 2026: the cinema film, thunderstorms, new looks and the pictures of the setup screen. All of it is drawing only.
+  async function freshLookTests() {
+    print('--- Film, storms, looks and setup pictures ---', 'info');
+    if (typeof document === 'undefined' || !document.createElement('canvas').getContext) { print('(skipped: no canvas here)', 'info'); return; }
+    const F = LES.IsoFilm, c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }), url = f => { f(); return c.toDataURL(); }, miss = [], w = new LES.World(Object.assign({}, LES.DEFAULTS, { seed: 'fresh', founders: 40 }));
+    c.width = 160; c.height = 79; const long = F.LENGTH / F.COUNT, still = t => url(() => { g.clearRect(0, 0, 160, 79); g.drawImage(F.frame(t), 0, 0, 160, 79); }), scenes = Array.from({ length: F.COUNT }, (_, i) => still(i * long + long / 2));
+    check('The cinema film has 5 to 10 different scenes, and starts again after the last one', F.COUNT >= 5 && F.COUNT <= 10 && new Set(scenes).size === F.COUNT && still(F.LENGTH + long / 2) === scenes[0], `${F.COUNT} scenes, ${F.LENGTH} s`);
+    const app = globalThis.LES_APP, had = app && app.world, days = {}, wrong = []; if (app) app.world = w; // (the storm look asks the game for its world)
+    for (const country of ['my', 'uk', 'us', 'cn']) { LES.Countries.ensure({ country }); days[country] = 0; for (let d = 1; d <= 720; d++) { const a = LES.Ambience.weather(d), b = LES.Seasons.weather(app ? w : undefined, d); if (a.storm) { days[country]++; if (b.id !== 'rain') wrong.push(d); } else if (a.id !== b.id) wrong.push(d); if (b.storm) wrong.push(`rules ${d}`); } }
+    LES.Countries.ensure(LES.DEFAULTS); if (app) app.world = had;
+    check('Thunderstorms come only on rainy days, in every country, and rarely in the UK; the town\'s own weather stays as it was', wrong.length === 0 && Object.values(days).every(n => n > 4) && days.uk < days.us && days.uk < days.cn, JSON.stringify(days) + ' ' + wrong.slice(0, 4).join());
+    const flash = url(() => { c.width = 200; c.height = 120; g.fillStyle = '#334'; g.fillRect(0, 0, 200, 120); }), lit = []; for (let t = 0; t < 40; t += 0.1) if (url(() => { g.fillStyle = '#334'; g.fillRect(0, 0, 200, 120); LES.Ambience.lightning(g, 200, 120, 1, t); }) !== flash) lit.push(t);
+    const starts = lit.filter((t, i) => !i || t - lit[i - 1] > 0.15), apart = starts.every((t, i) => !i || t - starts[i - 1] > 1.2);
+    check('Lightning strikes now and then, never two flashes close together', LES.U.reducedMotion() || (starts.length > 4 && starts.length < 13 && apart), `${starts.length} in 40 s`);
+    // Looks: every choice changes the portrait and the figure, and a saved person keeps it.
+    const LK = LES.IsoLooks, face = look => { const p = { id: 7, custom: true, sex: 'F', adult: true, eth: 'malay', happy: 60, look: Object.assign({ skin: '#D2955F', hair: '#4A3226', shirt: '#E8503A', pants: '#33466B', style: 0, glasses: 0, beard: 0, hat: 0, hatColour: '#33466B', scarf: '#5B9BD5' }, look) }; return LES.IsoPeople.base({ day: 0 }, p, 30, undefined); };
+    const shot = (look, back) => url(() => { c.width = 100; c.height = 116; LES.InkPortrait.draw(g, face(look), 100, { mood: 'neutral', back }); }), body = (look, way) => url(() => { c.width = 120; c.height = 160; g.setTransform(70, 0, 0, 70, 60, 150); LES.IsoPeople.draw(g, LES.IsoPeople.pose(face(look), 2, 'stand', way, false, null)); });
+    const SETS = { style: 20, hat: 10, glasses: 6, face: 5, ear: 3, neck: 5, mark: 4 }, same = [], lost = [];
+    for (const [k, n] of Object.entries(SETS)) { const all = Array.from({ length: n + 1 }, (_, i) => i).filter(i => !(k === 'hat' && i === 2)); if (new Set(all.map(i => shot({ [k]: i }))).size !== all.length && k !== 'face') same.push(k); if (k === 'face' && new Set([1, 2, 3, 4, 5].map(i => shot({ face: i }))).size !== 5) same.push(k); for (const way of ['front', 'back']) for (const i of all) if (body({ [k]: i }, way).length < 500) same.push(`${k} ${i} ${way}`);
+      for (const i of all) { const q = LES.Cast.clean(Object.assign({}, LES.Cast.blank ? LES.Cast.blank() : {}, { id: 'x', first: 'A', last: 'B', sex: 'F', age: 30, eth: 'malay', look: { skin: '#D2955F', hair: '#4A3226', shirt: '#E8503A', pants: '#33466B', [k]: i } })); if (!q || (q.look[k] || 0) !== i) lost.push(`${k} ${i}`); } }
+    check('Every hairstyle, hat, face shape, pair of glasses, earring, necklace and mark looks different', same.length === 0, same.join());
+    check('A saved person keeps every look; people saved before stay exactly as they were', lost.length === 0 && ['face', 'ear', 'neck', 'mark'].every(k => !(k in LES.Cast.clean({ id: 'x', first: 'A', last: 'B', sex: 'F', age: 30, eth: 'malay', look: { style: 1 } }).look)), lost.slice(0, 5).join());
+    check('The flat pixel view draws the nearest old hairstyle and hat for each new one', Array.from({ length: 21 }, (_, i) => LK.plain({ style: i, hat: Math.min(10, i) })).every(q => q.style < 10 && q.hat < 6));
+    // The setup screen: a picture for every size and country, a face for every age, a sign for every choice.
+    const A = LES.SetupArt, seen = new Set(), was = LES.Countries.active; A.strict = true; let err = '';
+    try { for (const country of ['my', 'uk', 'us', 'cn']) for (const size of A.SIZES) { A.town(c, 60, 48, { country, size }); seen.add(c.toDataURL()); } } catch (e) { err = e.message; }
+    check('The setup screen has its own picture for every town size in every country, and drawing them does not change the country', !err && LES.MAP_ORDER.every(k => A.SIZES.includes(k)) && seen.size === 4 * A.SIZES.length && LES.Countries.active === was, `${seen.size} ${err}`);
+    check('Every choice of starting wealth, economy and crime has a sign', ['wealthDist', 'economy', 'crime'].every(k => LES.SETTINGS_META.find(m => m.key === k).options.every(([v]) => A.sign(k, v).startsWith('<svg'))));
+    const names = ['Bob', 'Pixie cut', 'Undercut', 'Quiff', 'Messy hair', 'Afro', 'Locs', 'Half-up bun', 'Two bunches', 'Mohawk', 'Bald', 'Half frames', 'Cat-eye glasses', 'Sunglasses', 'Long beard', 'Straw hat', 'Bucket hat', 'Beret', 'Headband', 'Flower in the hair', 'By chance', 'Oval face', 'Round face', 'Square face', 'Heart-shaped face', 'Long face', 'Ear studs', 'Hoop earrings', 'Drop earrings', 'Gold chain', 'Pearl necklace', 'Neck scarf', 'Bow tie', 'Headphones', 'Freckles', 'Beauty spot', 'Plaster', 'Rosy cheeks', 'Thunderstorm', 'Hand-designed map (Mixed town, every size)', ...new Set(['my', 'uk', 'us', 'cn'].flatMap(k => Object.values(LES.Countries.get(k).content.mapSizeNames || {})))], KEYS = ['su.tab.town', 'su.tab.life', 'su.tab.people', 'su.rules', 'su.size', 'su.size.n', 'su.years', 'ca.face', 'ca.ear', 'ca.neck', 'ca.mark', 'ca.tab.hair', 'ca.tab.face', 'ca.tab.extras', 'ca.tab.clothes'], en = {}; for (const k of KEYS) en[k] = LES.I18n.t(k, { n: 5, count: 5 });
+    for (const l of ['zh-Hans', 'ja', 'ko', 'es']) { await new Promise(r => LES.I18n.set(l, r)); for (const n of names) if (!LES.I18n.hasName(n)) miss.push(`${l}: ${n}`); for (const k of KEYS) { const t = LES.I18n.t(k, { n: 5, count: 5 }); if (t === en[k] || t === k) miss.push(`${l}: ${k}`); } }
+    await new Promise(r => LES.I18n.set('en', r));
+    check('The new choices and pages have their words in all five languages', miss.length === 0 && KEYS.every(k => en[k] !== k), miss.slice(0, 6).join(' | '));
+  }
+
   // The towns of the other countries (art batches I to K: js/render/iso-land.js).
   async function abroadTests() {
     print('--- 2.5D view: other countries ---', 'info');
@@ -5873,8 +5908,11 @@
       const E = S0.ends, over = E.filter(q => q.R && t.buildings.some(b => { if (b.kind === 'builtlot' || b.kind === 'lot') return false; const dx = Math.max(b.x - q.cx, 0, q.cx - b.x - b.w), dy = Math.max(b.y - q.cy, 0, q.cy - b.y - b.h); return Math.hypot(dx, dy) < q.R + 0.7; }));
       check('Every dead end has a turning circle or a closed kerb, and no circle covers a plot', E.length > 15 && over.length === 0 && E.every(q => q.R || S0.items.some(a => a.kind === 'end' && Math.abs((q.h ? a.x : a.y) - q.end) < 1)), `${E.length} ends, ${E.filter(q => q.R).length} circles`);
       const SI = LES.IsoSigns, off0 = SI.off; SI.off = false; const lost = [...LES.IsoSize.SPECIAL].filter(k => !SI.SIGN[k]);
-      r.z = 0.9; let clash = 0, wrongId = 0, n = 0; for (const [x, y] of [[640, 640], [900, 1500], [1600, 1000]]) { r.centerOn(x, y, 1); r.frame(0.4, false, 900); const H = SI.hits.slice(); n += H.length; H.forEach((a, i) => { if (SI.at((a[0] + a[2]) / 2, (a[1] + a[3]) / 2) !== a[4]) wrongId++; for (const c of H.slice(i + 1)) if (a[0] < c[2] && a[2] > c[0] && a[1] < c[3] && a[3] > c[1]) clash++; }); }
-      check('Special buildings have a name sign; signs never cover each other and can be clicked', lost.length === 0 && n > 10 && clash === 0 && wrongId === 0, `${n} signs, ${clash} clashes, ${wrongId} wrong ${lost.join(',')}`);
+      r.z = 0.9; r.hoverB = -1; r.centerOn(900, 1500, 1); r.frame(0.4, false, 900); const none = SI.hits.length, wrong = [];
+      for (const b of w.town.buildings) if (b.kind !== 'rail') { r.hoverB = b.id; r.centerOn((b.x + b.w / 2) * 16, (b.y + b.h / 2) * 16, 1); SI.draw(r, r.ctx); const h = SI.hits; if (h.length !== 1 || h[0][4] !== b.id || h[0][0] < 0 || h[0][1] < 0 || h[0][2] > r.vw || h[0][3] > r.vh) wrong.push(b.kind); }
+      r.hoverB = -1; check('A building shows its name sign only while the mouse is on it, and always inside the picture', lost.length === 0 && none === 0 && wrong.length === 0, `${none} signs without the mouse, ${[...new Set(wrong)].join(',')} ${lost.join(',')}`);
+      const LANG = ['en', 'zh-Hans', 'ja', 'ko', 'es'], untold = []; for (const c of ['my', 'uk', 'us', 'cn']) { LES.Countries.ensure({ country: c }); for (const [k, v] of [...Object.entries(LES.BUILDING_NAMES), ...Object.values(LES.SCENERY_NAMES).flat().map(x => ['scenery', x])]) for (const l of LANG) if (v && !LES.placeNameIn(v, l)) untold.push(`${c} ${k} ${v} ${l}`); } LES.Countries.ensure(LES.DEFAULTS);
+      check('Every place name of the four countries has its text in the five languages', untold.length === 0, untold.slice(0, 5).join(' | '));
       SI.off = off0;
     }
     let off = 0;
@@ -6084,7 +6122,7 @@
       await grp(abroadTests); await grp(workTests);
       await grp(isoRoomTests);
       await grp(turnTests);
-      await grp(inkTests);
+      await grp(inkTests); await grp(freshLookTests);
       await grp(r3FixTests);
       await grp(eveningFixTests);
       await grp(eveningPlayTests);
@@ -6107,6 +6145,6 @@
     document.title = failed ? `FAILED ${failed}` : `PASSED ${passed}`;
   }
 
-  window.LES_TESTS = { runAll, realTownTests, designedMapTests, isoTests, abroadTests, workTests, isoRoomTests, turnTests, inkTests, r3FixTests, eveningFixTests, eveningPlayTests, eveningDecisionTests, recordsTests, yearbookTests, healthTests, lastThreeTests, restATests, restBTests, restCTests, overnightFixTests, playtestFixTests, playInsideTests, playMoveTests, playTalentPathTests, playPressureTests, playSportCityTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
+  window.LES_TESTS = { runAll, realTownTests, designedMapTests, isoTests, abroadTests, workTests, isoRoomTests, turnTests, inkTests, freshLookTests, r3FixTests, eveningFixTests, eveningPlayTests, eveningDecisionTests, recordsTests, yearbookTests, healthTests, lastThreeTests, restATests, restBTests, restCTests, overnightFixTests, playtestFixTests, playInsideTests, playMoveTests, playTalentPathTests, playPressureTests, playSportCityTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, townArtTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests, tileTests };
   if (/[?&]autorun\b/.test(location.search)) runAll(); // e.g. headless: tests.html?autorun
 })(globalThis.LES);

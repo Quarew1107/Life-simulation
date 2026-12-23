@@ -203,6 +203,7 @@
     // view: 'front' | 'back' | 'side' (facing right) | 'sideL' (facing left);
     // build (adults): 0 slim, 1 average (default), 2 broad; pose: 'sit' or nothing
     person(look, group, frame, outfit, view, build, pose) {
+      if (LES.IsoLooks) look = LES.IsoLooks.plain(look);
       view = view || 'front';
       const adultish = group === 'adult' || group === 'elder';
       build = adultish && build !== undefined ? build : 1;

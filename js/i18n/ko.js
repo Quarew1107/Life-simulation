@@ -1682,7 +1682,7 @@ LES.I18n.add('ko', {
   "ca.glasses": "안경",
   "ca.beard": "수염",
   "ca.hat": "모자",
-  "ca.hatc": "모자 / 터번 / 비니",
+  "ca.hatc": "모자·소품 색",
   "ca.withinCast": "내 캐릭터 목록 안에서",
   "ca.partner": "연인",
   "ca.man": "남성, {age}세",
@@ -2412,5 +2412,9 @@ LES.I18n.add("ko", {"view.postcard": "엽서 저장", "view.postcard.tip": "지�
 LES.I18n.add("ko", {"view.direct": "감독의 연간 선택", "view.direct.tip": "새해마다 마을을 위해 작은 일 하나를 고릅니다(축제, 진료의 날, 장학금, 감세). 마을이 바뀌므로 '감독한 마을'로 표시됩니다.", "dir.title": "{year}년 차: 감독의 선택", "dir.lead": "올해 마을을 위해 하나를 고르세요. 마을 금고에서 지불합니다. 아무것도 바꾸지 않아도 됩니다.", "dir.festival": "축제 후원", "dir.festival.tip": "모두 조금 더 행복하고 스트레스가 줄어듭니다.", "dir.clinic": "무료 진료의 날", "dir.clinic.tip": "모두 조금 더 건강해집니다.", "dir.scholarship": "장학금", "dir.scholarship.tip": "마을에서 가장 가난한 청소년(15세 이상)을 위한 신탁금.", "dir.taxbreak": "감세", "dir.taxbreak.tip": "모든 성인에게 돈이 조금 돌아갑니다.", "dir.cost": "금고에서 {amt}", "dir.choose": "이것으로", "dir.noMoney": "금고에 돈이 부족합니다", "dir.none": "올해는 아무것도 바꾸지 않기", "dir.mark": "무엇이든 고르면 마을의 역사가 바뀌어 '감독한 마을'(샌드박스)로 표시됩니다.", "dir.already": "이 마을은 이미 '감독한 마을'입니다.", "dir.done": "감독의 선택: {what}. 다음 날이 시작될 때 일어납니다."}); // the director's yearly choice (Dec 2026)
 LES.I18n.add("ko", {"pace.slow": "느리게", "pace.normal": "보통", "pace.story": "이야기", "pace.fast": "빠르게", "pace.max": "최대"}); // named paces (Dec 2026)
 LES.I18n.add("ko", {"pn.feed.more": "더보기…", "sb.head": "샌드박스: 마을이 바뀝니다"}); // news filters on phones, sandbox heading (Dec 2026)
-LES.I18n.add("ko", {"view.signs": "건물 이름표", "view.signs.tip": "학교, 은행, 병원 같은 특별한 건물 위에 이름표를 보여 줍니다", "view.iso": "2.5D 보기", "view.iso.tip": "마을을 비스듬히 봅니다.", "view.turn": "시점 돌리기", "view.turnL": "시점을 왼쪽으로 돌리기(Q)", "view.turnR": "시점을 오른쪽으로 돌리기(E)", "view.north": "나침반: 빨간 끝이 북쪽입니다. 클릭하면 처음 방향으로 돌아갑니다"}); // the 2.5D look (Dec 2026)
+LES.I18n.add("ko", {"view.signs": "건물 이름", "view.signs.tip": "건물에 마우스를 올리면 이름과 그림을 보여 줍니다", "view.iso": "2.5D 보기", "view.iso.tip": "마을을 비스듬히 봅니다.", "view.turn": "시점 돌리기", "view.turnL": "시점을 왼쪽으로 돌리기(Q)", "view.turnR": "시점을 오른쪽으로 돌리기(E)", "view.north": "나침반: 빨간 끝이 북쪽입니다. 클릭하면 처음 방향으로 돌아갑니다"}); // the 2.5D look (Dec 2026)
 LES.I18n.add("ko", {"look.t.storybook": "그림책", "look.d.storybook": "크림색 종이와 갈색 잉크. 2.5D 보기에 맞춘 테마로, 다른 테마를 고르지 않으면 함께 적용됩니다.", "ca.any": "원하는 색", "ca.mood": "기분"});
+LES.I18n.add("ko", {"ca.face": "얼굴형", "ca.ear": "귀걸이", "ca.neck": "목 장식", "ca.mark": "얼굴 특징", "ca.tab.hair": "머리", "ca.tab.face": "얼굴", "ca.tab.extras": "소품", "ca.tab.clothes": "옷"}); // the appearance page (Dec 2026)
+LES.I18n.glossary("ko", {"Bob": "단발머리", "Pixie cut": "픽시 컷", "Undercut": "투블럭", "Quiff": "퀴프", "Messy hair": "헝클어진 머리", "Afro": "아프로", "Locs": "드레드록", "Half-up bun": "반묶음 머리", "Two bunches": "양갈래 머리", "Mohawk": "모히칸", "Bald": "대머리", "Half frames": "반무테 안경", "Cat-eye glasses": "캣아이 안경", "Sunglasses": "선글라스", "Long beard": "긴 수염", "Straw hat": "밀짚모자", "Bucket hat": "벙거지 모자", "Beret": "베레모", "Headband": "머리띠", "Flower in the hair": "머리 꽃 장식", "By chance": "무작위", "Oval face": "계란형", "Round face": "둥근형", "Square face": "각진형", "Heart-shaped face": "하트형", "Long face": "긴 얼굴형", "Ear studs": "스터드 귀걸이", "Hoop earrings": "링 귀걸이", "Drop earrings": "드롭 귀걸이", "Gold chain": "금목걸이", "Pearl necklace": "진주 목걸이", "Neck scarf": "목도리", "Bow tie": "나비넥타이", "Headphones": "헤드폰", "Freckles": "주근깨", "Beauty spot": "점", "Plaster": "반창고", "Rosy cheeks": "발그레한 볼"});
+LES.I18n.add("ko", {"su.tab.town": "마을", "su.tab.life": "돈과 범죄", "su.tab.people": "내 인물", "su.rules": "이 세계의 규칙", "su.size": "마을 크기", "su.size.n": "{n}명", "su.years": "{n}년"});
+LES.I18n.glossary("ko", {"Hamlet": "작은 마을", "Metro": "대도시"});

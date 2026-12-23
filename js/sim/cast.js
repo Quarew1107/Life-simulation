@@ -39,6 +39,7 @@
       partner: word(s.partner, ''), parents: (Array.isArray(s.parents) ? s.parents : []).map(x => word(x, '')).filter(Boolean).slice(0, 2),
       look: Object.fromEntries(Object.entries(b.look).map(([k, d]) => [k, typeof d === 'number' ? Math.round(num(s.look && s.look[k], 0, 20, d)) : colour(s.look && s.look[k], d)])),
     };
+    for (const [k, max] of [['face', 5], ['ear', 3], ['neck', 5], ['mark', 4]]) { const v = Math.round(num(s.look && s.look[k], 0, max, 0)); if (v) o.look[k] = v; } // looks added in Dec 2026: kept only when chosen
     if (s.town !== undefined) o.town = Math.round(num(s.town, 0, 2, 0));
     return o;
   };

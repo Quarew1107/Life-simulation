@@ -26,7 +26,7 @@
   const TIER = { flat: 1, terrace: 2, condo: 3, bungalow: 4 };
   LES.UI.KIND_NAMES = KIND_NAMES;
   const kindText = b => caps(G(kindName(b.kind) || b.kind[0].toUpperCase() + b.kind.slice(1)));
-  LES.UI.placeName = b => (b.label ? caps(G(b.label)) : kindText(b)); // (the map's building tip, Dec 2026)
+  LES.UI.placeName = b => (b.label ? caps((LES.placeNameIn && LES.placeNameIn(b.label, LES.I18n.lang())) || G(b.label)) : kindText(b)); // (the map's building tip, Dec 2026)
   const kindName = kind => {
     const c = LES.Countries.active, tiers = LES.C.TIERS && LES.C.TIERS.housing;
     if (c && c !== 'my') {

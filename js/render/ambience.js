@@ -82,7 +82,24 @@
   // ---- Weather: north-east monsoon (Nov-Feb) is rainy; mid-year can bring haze ----
   A.weather = function (day) { // the simulation's weather (js/sim/seasons.js), with the town's haze, smog or heatwave
     const gw = globalThis.LES_APP && LES_APP.world;
-    return LES.Seasons.weather(gw, day);
+    const wx = LES.Seasons.weather(gw, day);
+    return wx.id === 'rain' && rnd(day * 53 + 19) < (wx.heavy ? 0.55 : 0.25) * (LES.Countries.active === 'uk' ? 0.35 : 1) ? Object.assign({}, wx, { name: 'Thunderstorm', heavy: true, storm: true }) : wx; // (a look and a name only: the town's rules see the same rain as before)
+  };
+  // ---- Lightning in a thunderstorm: at most one soft flash every 3 seconds, then a drawn bolt that fades. Nothing flashes with reduced motion. ----
+  // aim(k) gives the screen point strike k hits (canvas pixels), or null for a random one.
+  A.lightning = function (g, cw, ch, d, sec, aim) {
+    if (LES.U.reducedMotion()) return;
+    const k = Math.floor(sec / 3.4), t = sec - k * 3.4 - 0.4 - rnd(k * 7 + 2) * 1.6; if (t < 0 || t > 1.1 || rnd(k * 11 + 3) < 0.22) return;
+    const glow = t < 0.09 ? t / 0.09 : Math.max(0, 1 - (t - 0.09) / 0.9), sheet = rnd(k * 5 + 1) < 0.3; // (sheet: far away, only a glow in the clouds)
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = `rgba(226,232,255,${(sheet ? 0.13 : 0.18) * glow})`; g.fillRect(0, 0, cw, ch);
+    if (!sheet && t < 0.7) {
+      const p = (aim && aim(k)) || { x: cw * (0.15 + rnd(k * 3) * 0.7), y: ch * (0.35 + rnd(k * 13) * 0.4) }, x0 = p.x + (rnd(k * 17) - 0.5) * ch * 0.35, n = 9, pts = [], a = Math.min(1, (0.7 - t) / 0.4);
+      for (let i = 0; i <= n; i++) { const f = i / n, w = i && i < n ? (rnd(k * 101 + i) - 0.5) * 2 * (26 * d + p.y * 0.05) : 0; pts.push([x0 + (p.x - x0) * f + w, -12 * d + (p.y + 12 * d) * f]); }
+      const q = pts[5], s = rnd(k * 29) < 0.5 ? -1 : 1, twig = [q, [q[0] + s * 22 * d, q[1] + p.y * 0.07], [q[0] + s * 16 * d, q[1] + p.y * 0.13], [q[0] + s * 44 * d, q[1] + p.y * 0.21]];
+      g.globalAlpha = a; g.lineJoin = 'miter'; g.lineCap = 'round'; const R = 60 * d, h = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, R); h.addColorStop(0, 'rgba(255,246,190,.75)'); h.addColorStop(1, 'rgba(255,246,190,0)'); g.fillStyle = h; g.fillRect(p.x - R, p.y - R, 2 * R, 2 * R);
+      for (const [c, w] of [['rgba(190,200,255,.4)', 17], ['#4A3B6B', 8], ['#FFF3A8', 4.6], ['#FFFFFF', 1.8]]) for (const [l, m] of [[twig, 0.6], [pts, 1]]) { g.strokeStyle = c; g.lineWidth = w * m * d; g.beginPath(); l.forEach(v => g.lineTo(v[0], v[1])); g.stroke(); }
+    }
+    g.restore();
   };
   // ---- Snow spells (review task 5): worked out in js/sim/seasons.js (rules revision 16 closes schools on them) ----
   A.snowSpells = winter => LES.Seasons.snowSpells(winter);
@@ -251,15 +268,16 @@
       }
     }
     if (wx.id === 'rain') {
-      g.fillStyle = 'rgba(40,60,90,0.12)'; g.fillRect(0, 0, cw, ch);
+      g.fillStyle = wx.storm ? 'rgba(24,30,62,0.34)' : 'rgba(40,60,90,0.12)'; g.fillRect(0, 0, cw, ch);
       g.strokeStyle = 'rgba(200,220,255,0.35)'; g.lineWidth = 1;
       g.beginPath();
       const n = wx.heavy ? 260 : 120;
       for (let i = 0; i < n; i++) {
         const x = (rnd(i * 13) * cw + sec * 60) % cw, y = (rnd(i * 29 + 1) * ch + sec * 700 * (0.7 + rnd(i))) % ch;
-        g.moveTo(x, y); g.lineTo(x - 3, y + 10);
+        g.moveTo(x, y); g.lineTo(x - (wx.storm ? 7 : 3), y + (wx.storm ? 13 : 10));
       }
       g.stroke();
+      if (wx.storm) A.lightning(g, cw, ch, r.dpr, sec);
     }
     // New Year / Merdeka night fireworks
     const fest = A.festival(day);

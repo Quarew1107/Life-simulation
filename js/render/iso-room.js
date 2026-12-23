@@ -290,7 +290,7 @@
     const its = plan.items, end = its[its.length - 1]; let L = r._isoLay; // (a match adds its podium or table to a fresh plan every frame: the pieces themselves stay the same)
     if (!L || L.first !== its[0] || L.count !== its.length || L.last !== end.id) { L = RM.layout(plan); L.uid = ++uid; L.first = its[0]; L.count = its.length; L.last = end.id; r._isoLay = L; }
     const D = L.D, wide = L.cols + D + 0.7, high = (L.cols + D) / 2 + WALL + 1.0, u = Math.min(cw / wide, ch / high), ox = (cw - (L.cols - D) * u) / 2, oy = (ch - ((L.cols + D) / 2 + 0.22 - WALL - 0.1) * u) / 2;
-    const dark = RM.dark(hr), night = dark > 0.03, lampOn = hr >= 19 || hr < 6.5, spr = r._spr, lv = LES.Iso.level(u / 16); spr.night = night; spr.cap = 44e6;
+    const film = L.base === 'cinema' && LES.IsoFilm && L.walls.find(a => a.q.id === 'pub.cinema_screen'), dark = Math.max(film ? 0.42 : 0, RM.dark(hr)), night = dark > 0.03, lampOn = hr >= 19 || hr < 6.5, spr = r._spr, lv = LES.Iso.level(u / 16); spr.night = night; spr.cap = 44e6;
     // The floor and the walls.
     const key = `${b.id}|${sig}|${L.uid}|${u.toFixed(2)}|${cw}x${ch}`; let S = kept.get(key);
     if (!S || S.w !== w) {
@@ -301,6 +301,12 @@
     }
     g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(S.cv, 0, 0);
     let li = null; if (night) { li = r._roomLi || (r._roomLi = document.createElement('canvas')); if (li.width !== S.li.width || li.height !== S.li.height) { li.width = S.li.width; li.height = S.li.height; } li = li.getContext('2d'); li.setTransform(1, 0, 0, 1, 0, 0); li.globalCompositeOperation = 'copy'; li.drawImage(S.li, 0, 0); li.globalCompositeOperation = 'source-over'; }
+    if (film) { // the film on the screen (js/render/iso-film.js), on the slant of the wall; its light goes to the light layer too
+      const it = film.q, x0 = Math.max(it.w / 2 + 0.06, Math.min(L.cols - it.w / 2 - 0.06, film.cx)) - it.w / 2 + 0.5, z1 = liftOf(it) + 1.92, pic = LES.IsoFilm.frame(sec);
+      const lay = (c, k) => { c.setTransform(3 * u * k / pic.width, 1.5 * u * k / pic.width, 0, 1.48 * u * k / pic.height, (ox + (x0 - 0.13) * u) * k, (oy + ((x0 + 0.13) / 2 - z1) * u) * k); }; // (0.13: the front of the frame)
+      g.save(); lay(g, 1); g.beginPath(); for (const [a, c] of [[7, 0], [pic.width - 7, 0], [pic.width, 70], [pic.width, pic.height], [0, pic.height], [0, 70]]) g.lineTo(a, c); g.clip(); g.drawImage(pic, 0, 0); g.restore(); // (the curtains hang over the top corners)
+      if (li) { lay(li, 0.5); li.fillStyle = '#000'; li.fillRect(0, 0, pic.width, pic.height); li.globalAlpha = 0.4; li.drawImage(pic, 0, 0); li.globalAlpha = 1; li.setTransform(1, 0, 0, 1, 0, 0); const X = (ox + (x0 + 1.5 - 1.6) * u) / 2, Y = (oy + (x0 + 3.1) / 2 * u) / 2, R = 3.4 * u / 2, q = li.createRadialGradient(X, Y, 1, X, Y, R); q.addColorStop(0, 'rgba(190,214,255,.34)'); q.addColorStop(1, 'rgba(190,214,255,0)'); li.save(); li.translate(0, Y * 0.45); li.scale(1, 0.55); li.fillStyle = q; li.fillRect(X - R, Y - R, 2 * R, 2 * R); li.restore(); }
+    }
     const put = (s, X, Y, z, k = 1) => { const sx = ox + (X - Y - s.ax * k) * u, sy = oy + ((X + Y) / 2 - z - s.ay * k) * u, W = s.w * k * u, H = s.h * k * u; g.drawImage(s.img, sx, sy, W, H); if (li && s.lit) li.drawImage(s.lit, sx / 2, sy / 2, W / 2, H / 2); return [sx, sy, W, H]; };
     const pic = (it, o, extra = '', draw) => spr.get(`rm|${it.id}|${extra}`, lv, DR.box(it, 'L'), draw || ((q, e) => { DR.cast = null; DR.draw(q, e, it, o || {}); }), true);
     // What stands in the room, and who.
