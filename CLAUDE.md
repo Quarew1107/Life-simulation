@@ -82,6 +82,8 @@ those first.
 - **Dec 24 2026: the Dec 23 playtest report is done and merged into `main`** (three batches; plan, results and the 13 decisions in `docs/PLAYTEST_DEC23_PLAN.md`; the owner let
   Claude decide them). For code: start towns with `app.startWorld` (maps load on demand), new view settings go into `stillKey()` in `main.js`,
   and report wording changes go behind the `show` flag so the check values stay.
+- **Dec 24 2026 (later): the Dec 24 playtest report is worked through on `feature/25d-maps`, local commits only** (ask before the push). Results, decisions and the
+  changes that need the owner's yes because they move a stored value: `docs/PLAYTEST_DEC24_PLAN.md`.
 - **Dec 11 2026:** all 13 short sound effects made by code and in the game (`tools/make-sfx.py`, compare on
   `tools/sound-board.html`); the sound effects are ours to use; the licence of the music (Gemini) for a paid game is NOT cleared yet, see `Sound effects/CREDITS.md`.
 - **Waiting on the owner:** listening to the new sounds and music in game, publishing (`docs/WEBSITE.md`), and a

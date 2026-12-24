@@ -152,7 +152,7 @@ def game(only=()):
 
     async def work(tab):
         await tab.call('Emulation.setDeviceMetricsOverride', {'width': 1280, 'height': 800, 'deviceScaleFactor': 1, 'mobile': False})
-        await tab.call('Page.addScriptToEvaluateOnNewDocument', {'source': "try{if(!sessionStorage.kept){localStorage.clear();localStorage.setItem('les-tour','1');}}catch(e){}"})
+        await tab.call('Page.addScriptToEvaluateOnNewDocument', {'source': "try{if(!sessionStorage.kept){localStorage.clear();indexedDB.deleteDatabase('les-saves');localStorage.setItem('les-tour','1');}}catch(e){}"})
         while todo:
             n = todo.pop(0)
             tab.errs.clear()
