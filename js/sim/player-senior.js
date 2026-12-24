@@ -39,15 +39,19 @@
   Pl.keepsWorking = (w, p, age, statutory) => !!(w.player && w.player.id === p.id && w.player.keepWorking && !statutory && age < 70);
 
   // ---- The end of a life, and who comes next ----
-  const LIFE_KEYS = ['traits', 'bonds', 'rep', 'memories', 'loans', 'introduced', 'referral', 'persuaded', 'dating', 'married', 'coupled', 'lastPartner', 'babyWish', 'affair', 'school', 'schoolBoost', 'boost', 'club', 'allowance', 'friends', 'effort',
+  const LIFE_KEYS = ['rival', 'traits', 'bonds', 'rep', 'memories', 'loans', 'introduced', 'referral', 'persuaded', 'dating', 'married', 'coupled', 'lastPartner', 'babyWish', 'affair', 'school', 'schoolBoost', 'boost', 'club', 'allowance', 'friends', 'effort',
     'plan', 'homeTier', 'stand', 'ran', 'hadJob', 'jobLost', 'quitDay', 'noJobSince', 'idxPeak', 'kidSchools', 'kidBoost', 'askedSchool', 'carers', 'volunteered',
     'trip', 'exercise', 'snap', 'yearStart', 'lowMonths', 'stressMonths', 'keepWorking', 'evCool', 'cool', 'hours', 'hoursDay'];
+  const lastGoal = new WeakMap(); // person -> how far the life goal had got (asked every day below; not saved)
+  Pl.DAILY.push((w, p) => { if (p && p.alive && !st(w).ended) Pl.legacy(w, p); });
   // The legacy of a life (Dec 2026, "life goal + legacy"): the chosen life goal and how far it got, goals reached,
   // descendants, peak wealth and lifetime happiness, and a score of 0-5 stars. Reading only.
   Pl.legacy = function (w, p) {
     const G = LES.Goals, d = p.goal && G ? G.DEFS[p.goal.id] : null;
     let prog = 0;
     try { prog = d && d.progress ? U.clamp(d.progress(w, p, p.goal), 0, 1) : 0; } catch (e) { prog = 0; }
+    // After a death the estate has already taken the job, the home and the money: the goal counts as it stood on the last day.
+    const alive = lastGoal.get(p); if (p.alive) lastGoal.set(p, { goal: p.goal, prog }); else if (alive && alive.goal === p.goal) prog = Math.max(prog, alive.prog);
     const kids = p.children.length, grand = p.children.reduce((t, id) => t + (w.people[id] ? w.people[id].children.length : 0), 0);
     const peak = Math.max(p.peakNw || 0, p.nw || 0), million = U.RM ? U.RM(1e6) : 1e8, happy = p.happyAvg || p.happy || 0;
     const parts = [d ? prog : 0.5, Math.min(1, (kids + grand) / 6), Math.min(1, peak / million), U.clamp((happy - 40) / 40, 0, 1)];

@@ -22,14 +22,15 @@ music and five languages (English, Simplified Chinese, Japanese, Korean, Spanish
    listed in HANDOFF section 0. Start from `playtest` unless the owner says otherwise.
 2. **Run:** double-click `Start Simulation.bat`, or open `index.html` in Edge or Chrome. In the setup screen, the
    *Play a Life* card picks a random resident or your own character (and a life stage) to play.
-3. **Tests** need Python 3.11+ with `pip install websockets`, and Microsoft Edge (there is no Node on the owner's
-   laptop; `tools/headless.js` also works if you have Node):
+3. **Tests** need Python 3.11+ with `pip install websockets`, and Microsoft Edge (Node: an installed one, or the one inside VS Code):
    ```
-   python tools/edge.py tests.html "await LES_TESTS.runAll(), document.getElementById('out').textContent" 2700
+   python tools/test.py
    ```
-   - The full suite has about 974 checks and takes 17 to 30 minutes. Run it in the background.
-   - One group: replace `runAll()` with, for example, `playSportCityTests()`. The group names are in `window.LES_TESTS` at
-     the end of `js/tests/tests.js`.
+   - It runs everything: the suite in the browser, checks on the real game page, the suite in Node, and the website copy. It ends
+     with ALL GREEN or NOT GREEN. The number of checks is in `docs/TEST_COUNTS.md` (written by the run; not repeated elsewhere).
+     About 17 minutes; run it in the background.
+   - One group: `python tools/test.py browser playSportCityTests` (or `node`, or `game` for a page check). The group names are in
+     `window.LES_TESTS` at the end of `js/tests/tests.js`.
    - Run only one headless browser at a time.
    - You can also open `tests.html` in a browser and click *Run all tests*.
 4. **Preview while working:** `python -m http.server 8765` in the project folder, then open http://localhost:8765. Scripts are

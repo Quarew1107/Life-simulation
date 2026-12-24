@@ -72,6 +72,22 @@
     return 'file';
   };
 
+  // ---- Menu -> About this game: version, credits, what is stored here and how to delete it ----
+  RS.about = function (app) {
+    const card = $('modal-card'), v = LES.BUILD === 'dev' ? T('ab.dev') : LES.BUILD; card.classList.remove('wide'); card.onclick = null;
+    card.innerHTML = `<h1>${esc(T('ab.title'))}</h1><p class="lead">${esc(T('app.title'))} · ${esc(T('ab.version', { v }))}</p>
+      <h3>${esc(T('ab.privacy.t'))}</h3><p>${esc(T('ab.privacy'))}</p><h3>${esc(T('ab.credits.t'))}</h3><p>${esc(T('ab.credits'))}</p>
+      <div class="modal-actions"><button class="ghost" id="ab-del">${esc(T('ab.del'))}</button><span class="spacer"></span><button class="primary" data-close>${esc(T('yr.close'))}</button></div>`;
+    $('modal').classList.remove('hidden');
+    card.querySelector('[data-close]').onclick = () => $('modal').classList.add('hidden');
+    $('ab-del').onclick = async () => { if (await RS.ask({ title: T('ab.del.t'), body: T('ab.del.b'), buttons: [['', T('ui.cancel'), 'primary'], ['yes', T('ab.del')]] }) === 'yes') RS.wipe().then(() => location.reload()); };
+  };
+  // Everything this game keeps in the browser: its settings, cast and bookmarks (all named les-...) and the two autosaves.
+  RS.wipe = async function () {
+    if (LES.Keep) { LES.Keep.stop = true; for (const id of ['auto', 'before']) { try { await LES.Keep.remove(id); } catch (e) { /* nothing kept */ } } }
+    for (const k of Object.keys(localStorage)) if (/^les-/.test(k)) localStorage.removeItem(k);
+  };
+
   // ---- Are you sure? ----
   // q: { title, body, buttons: [[id, text, 'primary'?], ...] }; the promise gives the id, or '' for Esc. The first button has the focus.
   let open = null;

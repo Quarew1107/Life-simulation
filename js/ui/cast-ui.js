@@ -167,7 +167,8 @@
     const w = app.world, level = UI.castAlertLevel();
     let c = castOf.get(w);
     if (!c || c.n !== w.people.length) castOf.set(w, c = { n: w.people.length, list: w.people.filter(p => p.custom) });
-    const cast = c.list;
+    const SP = LES.Spectator; if (SP) SP.sync(w); // (people you bookmarked are followed like your cast; of a bookmarked family, the person)
+    const cast = SP && SP.marks.length ? c.list.concat(SP.marks.map(m => w.people[m.id]).filter(p => p && !p.custom)) : c.list;
     let shown = 0;
     for (const p of cast) {
       const log = p.log, last = log[log.length - 1], prev = seen.get(p);

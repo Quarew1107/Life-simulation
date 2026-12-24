@@ -342,7 +342,7 @@
   function renderSpeed() {
     const el = $('speed'), i = app.speedIdx, open = el.dataset.open === '1', had = el.contains(document.activeElement) && document.activeElement.matches(':focus-visible') ? document.activeElement.dataset.s : null;
     const q = x => U.esc(x), ic = (n, z) => (LES.lineIcon ? LES.lineIcon(n, z + 4, 1.7) : '');
-    el.innerHTML = `<button class="pause ${app.paused ? 'on' : ''}" data-s="pause" title="${q(T('speed.pause'))}" aria-label="${q(T('speed.pause'))}">${ic(app.paused ? 'play' : 'pause', 18)}</button>`
+    el.innerHTML = `<button class="pause ${app.paused ? 'on' : ''}" data-s="pause" title="${q(T('speed.pause'))}" aria-label="${q(T('speed.pause'))}" aria-pressed="${!!app.paused}">${ic(app.paused ? 'play' : 'pause', 18)}</button>`
       + `<div class="spd-step"><button data-s="down" title="${q(T('speed.slower'))}" aria-label="${q(T('speed.slower'))}"${i <= 0 ? ' disabled' : ''}>${ic('chev-left', 16)}</button>`
       + `<button class="spd-now" data-s="menu" aria-haspopup="true" aria-expanded="${open}" title="${q(T('speed.choose'))}"><small>${q(T('speed.title'))}</small><b>${paceBar(i)}</b></button>`
       + `<button data-s="up" title="${q(T('speed.faster'))}" aria-label="${q(T('speed.faster'))}"${i >= SPEEDS.length - 1 ? ' disabled' : ''}>${ic('chev-right', 16)}</button></div>`
@@ -693,6 +693,7 @@
     app.createPerson = () => { if (!app.world || app.world.ended || !$('modal').classList.contains('hidden')) return; app.paused = true; renderSpeed(); UI.openCastCreator(-1); };
     $('btn-cast').addEventListener('click', () => { app.createPerson(); $('btn-cast').blur(); });
     $('btn-save').addEventListener('click', () => app.saveWorld());
+    $('btn-about').addEventListener('click', () => LES.Rescue.about(app));
     $('btn-new').addEventListener('click', () => { app.paused = true; renderSpeed(); LES.Setup.open(app, false); });
     $('btn-report').addEventListener('click', async () => { if (app.world && app.world.day < 365 && !app.halt && await LES.Rescue.ask({ title: T('rp.early.t'), body: T('rp.early'), buttons: [['', T('rp.early.no'), 'primary'], ['yes', T('rp.early.yes')]] }) !== 'yes') return; if (UI.guideDone) UI.guideDone('report'); try { LES.Report.open(app.world, app.prevSummary); } catch (e) { console.error(e); showError(T('err.report', { msg: e.message })); } });
     // Rename the town shown (C08): a display label only; past log lines and paper issues keep their names.

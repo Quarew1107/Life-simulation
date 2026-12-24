@@ -137,4 +137,4 @@ pushed:
 7. **Phones, the language check, the first-run tour and help.**
 
 **What does not change:** the simulation, saves, keyboard shortcuts and the report's content. The UI only reads the
-town, so the fingerprints and the 974 tests are not affected. The full suite still runs after every phase.
+town, so the fingerprints and the tests are not affected. The full suite still runs after every phase.

@@ -167,7 +167,8 @@
   };
   Pl.moment = function (w, kind, params) {
     const s = st(w), m = { kind, day: w.day, params: params || {}, big: !!(Pl.MOMENTS[kind] || {}).big, sound: (Pl.MOMENTS[kind] || {}).sound || null, seq: (s.momentSeq = (s.momentSeq || 0) + 1) };
-    s.moments = s.moments || []; s.moments.push(m); if (s.moments.length > 60) s.moments.shift();
+    s.moments = s.moments || []; s.moments.push(m);
+    while (s.moments.length > 160) { const i = s.moments.findIndex(x => !x.big); s.moments.splice(i < 0 ? 0 : i, 1); } // (small ones go first: at 60, a long life lost its childhood and its wedding)
     Pl.journal(w, { kind: 'moment', moment: kind, key: `moment.${kind}`, params: m.params, imp: m.big ? 2 : 1 });
     return m;
   };

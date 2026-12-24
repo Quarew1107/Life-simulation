@@ -44,6 +44,8 @@
     }
     const r = s.rival, q = w.people[r.pid];
     if (!q) return;
+    if (r.gone) return;
+    if (p.partnerId === q.id) { r.gone = w.day; Pl.journal(w, { kind: 'rival', key: 'rival.together', params: { name: P.name(q) }, imp: 2 }); return; } // (no longer a rival)
     if (!here(q)) { if (!r.gone) { r.gone = w.day; Pl.journal(w, { kind: 'rival', key: q.alive ? 'rival.left' : 'rival.died', params: { name: P.name(q) }, imp: 1 }); } return; }
     for (const [k, f] of Object.entries(Pl.RIVAL_MILESTONES)) {
       if (!r.them[k] && f(w, q)) { r.them[k] = w.day; if (!r.me[k]) Pl.journal(w, { kind: 'rival', key: `rival.ahead.${k}`, params: { name: P.name(q) }, imp: 1 }); }

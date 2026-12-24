@@ -23,7 +23,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .pos { color: var(--green); }
 .neg { color: var(--red); }
 
-#app { display: flex; flex-direction: column; height: 100vh; }
+#app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
 
 /* ---------- Top bar ---------- */
 #topbar {

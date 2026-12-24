@@ -26,11 +26,11 @@ git checkout feature/playable-life
 
 ## 3. Run it
 - **The app:** double-click `Start Simulation.bat` (or open `index.html` in Edge or Chrome).
-- **All the tests** (5 to 14 minutes):
+- **All the tests** (about 17 minutes):
   ```
-  python tools/edge.py tests.html "await LES_TESTS.runAll(), document.getElementById('out').textContent" 2700
+  python tools/test.py
   ```
-  The result ends with "N passed, 0 failed".
+  The result ends with ALL GREEN.
 
 ## 4. What carries over, and what doesn't
 - **Claude's working rules** are in `CLAUDE.md`, which Claude reads automatically. The project's state and

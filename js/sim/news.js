@@ -16,8 +16,10 @@
     if (!p || e.text.includes(p.first) || e.text.includes(p.last)) return e.text;
     return `${LES.P.name(p)} ${/^[A-Z][a-z]/.test(e.text) ? e.text[0].toLowerCase() + e.text.slice(1) : e.text}`;
   };
+  // (a look-behind stops the whole file in browsers older than Safari 16.4: there every capital counts as a name)
+  const NAMES = (() => { try { return new RegExp("(?<=\\S\\s)\\p{Lu}[\\p{L}'’.-]*", 'gu'); } catch (e) { return /[A-Z][A-Za-z'’.-]*/g; } })();
   // The kind of event a sentence tells, without its names, numbers and brackets ("Kilat gang opened a chapter in ...").
-  N.family = e => { const gang = e.cat === 'crime' && /\b(gang|chapter|syndicate|turf)\b/i.test(e.text); return gang ? 'gang' : `${e.cat}|${e.text.replace(/\([^)]*\)/g, '').replace(/[\d.,%]+/g, '#').replace(/(?<=\S\s)\p{Lu}[\p{L}'’.-]*/gu, '@').replace(/(@\s*)+/g, '@ ').trim()}`; };
+  N.family = e => { const gang = e.cat === 'crime' && /\b(gang|chapter|syndicate|turf)\b/i.test(e.text); return gang ? 'gang' : `${e.cat}|${e.text.replace(/\([^)]*\)/g, '').replace(/[\d.,%]+/g, '#').replace(NAMES, '@').replace(/(@\s*)+/g, '@ ').trim()}`; };
   // Display only: one appointment is told twice by the town ("Appointed X by ..." and "... is the new X"), and an office
   // filled twice in a day has a first holder of a few hours. Going from the newest event back, the later ones are repeats.
   N.repeats = function () {
@@ -33,6 +35,15 @@
       const k = varied ? N.family(e) : ''; if (varied && (kinds[k] = (kinds[k] || 0) + 1) > (k === 'gang' ? 2 : 1)) continue; // one story of each kind, two about gangs
       out.push({ day: e.day, text: N.headline(w, e), cat: e.cat || 'life', imp: e.imp || 0, pid: e.pid === undefined ? -1 : e.pid });
       if (out.length >= N.STORIES) break;
+    }
+    // The lead of the varied issue names somebody whenever anybody did something (playtest report, Dec 24 2026: three leads in four were
+    // about nobody), unless the town's own news is really big; and it is not last month's lead again.
+    if (varied && out.length) {
+      const is = (w.news && w.news.issues) || [], last = is.length && (is[is.length - 1].varied || [])[0], was = last ? N.family(last) : '', e0 = sorted[0];
+      if (!((e0.imp || 0) >= 3) && (out[0].pid < 0 || N.family(out[0]) === was)) {
+        const e = sorted.find(x => (x.imp || 0) >= 1 && x.pid >= 0 && w.people[x.pid] && N.family({ cat: x.cat || 'life', text: N.headline(w, x) }) !== was);
+        if (e) { const text = N.headline(w, e), i = out.findIndex(x => x.text === text && x.pid === e.pid), it = i >= 0 ? out.splice(i, 1)[0] : { day: e.day, text, cat: e.cat || 'life', imp: e.imp || 0, pid: e.pid }; out.unshift(it); out.length = Math.min(out.length, N.STORIES); }
+      }
     }
     return out;
   };

@@ -67,6 +67,7 @@
   // Translate a key. Falls back to English, then to the key (recorded once in I.missing()).
   I.t = function (key, params) {
     if (params && params.vr && /^ev\.[^.]+\.(title|body)$/.test(key) && (I.has(`${key}.v${params.vr}`) || I.has(`${key}.v${params.vr}`, 'en'))) key = `${key}.v${params.vr}`; // (another wording of a moment that comes back: Player.VARIANTS)
+    if (/^ev\.FA-/.test(key) && LES.Countries && LES.Countries.active && LES.Countries.active !== 'my' && I.has(`${key}.abroad`, 'en')) key = `${key}.abroad`; // (a kopitiam or a pasar malam belongs to a Malaysian town)
     if (I.touch && I.has(`${key}.touch`, 'en')) key = `${key}.touch`; // (a phone or a tablet: "tap" and "pinch", no keys)
     let s = pick((dict[lang] || {})[key], params, lang);
     if (s === null) {
@@ -135,7 +136,9 @@
   I.sentence = look; // the same lookup: a sentence, or a short name (an activity, a place)
   I.ev = (eventId, part, params) => I.t(`ev.${eventId}.${part}`, params);
   // A saved text record: an old plain English string, or { key, params } written by newer code.
-  I.render = rec => (rec && typeof rec === 'object' && rec.key ? I.t(rec.key, rec.params) : I.sentence(String(rec === undefined || rec === null ? '' : rec)));
+  // ("for 1 years" in an old news line is shown as "for 1 year"; the stored line stays as it is)
+  const one = s => (lang === 'en' ? s.replace(/(^|[^\d.,])1 (year|month|day)s\b/g, '$11 $2') : lang === 'es' ? s.replace(/(^|[^\d.,])1 años\b/g, '$11 año').replace(/(^|[^\d.,])1 meses\b/g, '$11 mes') : s);
+  I.render = rec => (rec && typeof rec === 'object' && rec.key ? I.t(rec.key, rec.params) : one(I.sentence(String(rec === undefined || rec === null ? '' : rec))));
   // Numbers and percentages in the reader's language (money stays with the country pack: U.fmtMoney).
   I.num = (n, opts) => { try { return new Intl.NumberFormat(lang, opts).format(n); } catch (e) { return String(n); } };
 

@@ -83,7 +83,7 @@ those first.
   Claude decide them). For code: start towns with `app.startWorld` (maps load on demand), new view settings go into `stillKey()` in `main.js`,
   and report wording changes go behind the `show` flag so the check values stay.
 - **Dec 11 2026:** all 13 short sound effects made by code and in the game (`tools/make-sfx.py`, compare on
-  `tools/sound-board.html`); every sound is now commercially usable (music: Gemini, see `Sound effects/CREDITS.md`).
+  `tools/sound-board.html`); the sound effects are ours to use; the licence of the music (Gemini) for a paid game is NOT cleared yet, see `Sound effects/CREDITS.md`.
 - **Waiting on the owner:** listening to the new sounds and music in game, publishing (`docs/WEBSITE.md`), and a
   native speaker's review of the Chinese (`docs/PL-17_REVIEW.md`).
 
@@ -126,11 +126,9 @@ those first.
   - Update HANDOFF, then commit and push to the working branch (now `playtest`).
 
 ## Practical notes
-- **No Node here.** Run tests in headless Microsoft Edge:
-  - `python tools/edge.py tests.html "await LES_TESTS.runAll(), document.getElementById('out').textContent" 2700`
-    runs the whole suite (5 to 14 minutes);
-  - `await LES_TESTS.<group>()` runs one group.
-  - It needs Python and the `websockets` package. Run only one headless browser at a time.
+- **Tests: `python tools/test.py`** runs everything (browser suite, checks on the real page, Node, website copy) and must end ALL GREEN;
+  about 17 minutes, in the background. Parts: `python tools/test.py browser|node|game|dist [names]`. Counts: `docs/TEST_COUNTS.md` only.
+  - It needs Python, the `websockets` package and Edge; Node comes from VS Code. Run only one headless browser at a time.
 - **Translations:** `python tools/i18n-check.py audit|scan --lang <code>` finds untranslated data names and
   English left on screen (any language); how to add a language: `docs/TRANSLATING.md`.
 - **Previewing:** the `life-sim` server in `.claude/launch.json` (python http.server on port 8765; local only, not on GitHub). Scripts are

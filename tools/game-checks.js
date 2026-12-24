@@ -266,4 +266,18 @@
     const b = c && c.querySelector('button'); if (b) b.focus(); A.paused = false; key(' ', 'Space'); ok('Space pauses with the New Year card open', A.paused === true, document.activeElement.id);
     A.paused = false; LES.Challenges.open(A); const d = w.day, f = A.dayFrac; await wait(400); ok('The town waits behind an open window', w.day === d && A.dayFrac === f); $('#modal [data-close]').click(); await wait(300); ok('...and goes on when it closes', A.dayFrac !== f || w.day !== d); quiet();
   };
+
+  // ---- Batches 5 and 6 ----
+  C.bookmarkAlerts = async ok => {
+    const w = await start({ seed: 'bm', founders: 80 }); quiet(); LES.Store.set('les-tour', '1'); days(3); const p = w.living.find(q => q.adult && !q.custom); LES.Spectator.toggleBookmark(w, p.id, false);
+    const said = []; const was = UI.toast; UI.toast = (h, ...a) => { said.push(h); return was(h, ...a); }; UI.castAlerts(A); LES.P.log(w, p, 'Opened a small shop', 'biz', 1); UI.castAlerts(A); UI.toast = was;
+    ok('A bookmarked person\'s big news is announced, as for your cast', said.some(h => h.includes(LES.P.name(p))), said.join(' | '));
+  };
+  C.about = async ok => {
+    await start({ seed: 'ab', founders: 40 }); quiet(); LES.Store.set('les-tour', '1'); days(2); await LES.Keep.save('test'); $('#btn-about').click(); const t = $('#modal-card').textContent;
+    ok('Menu, About: version, privacy, credits', shown('#ab-del') && t.includes(T('ab.privacy')) && t.includes('Pixelarticons') && /version/.test(t));
+    LES.Store.set('les-look', '{"size":"large"}'); localStorage.setItem('someone-else', '1'); await LES.Rescue.wipe();
+    ok('Deleting removes the kept towns and settings, and nothing of other pages', (await LES.Keep.list()).length === 0 && !Object.keys(localStorage).some(k => /^les-/.test(k)) && localStorage.getItem('someone-else') === '1'); localStorage.removeItem('someone-else');
+    ok('...and nothing is written again before the page starts afresh', await LES.Keep.save('test') === false); LES.Keep.stop = false; $('#modal').classList.add('hidden');
+  };
 })();

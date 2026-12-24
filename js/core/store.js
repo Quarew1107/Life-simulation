@@ -1,5 +1,10 @@
 // What the browser keeps for the player (small settings, My cast, bookmarks). One door for every write, so a full or blocked
 // storage is always said and never looks like it worked (playtest Dec 24 2026: writes failed in silence).
+// Rounded rectangles for browsers without them (Safari before 16, Firefox before 112): without this the map stayed empty.
+if (typeof CanvasRenderingContext2D !== 'undefined') for (const C of [CanvasRenderingContext2D, typeof Path2D !== 'undefined' ? Path2D : null]) if (C && !C.prototype.roundRect) C.prototype.roundRect = function (x, y, w, h, r) {
+  const q = Math.max(0, Math.min(Math.abs(w) / 2, Math.abs(h) / 2, Number(Array.isArray(r) ? r[0] : r) || 0));
+  this.moveTo(x + q, y); this.arcTo(x + w, y, x + w, y + h, q); this.arcTo(x + w, y + h, x, y + h, q); this.arcTo(x, y + h, x, y, q); this.arcTo(x, y, x + w, y, q); this.closePath();
+};
 (function (LES) {
   'use strict';
   LES.BUILD = 'dev'; // tools/build-site.py writes the version of the website copy here

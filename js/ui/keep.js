@@ -40,7 +40,7 @@
 
   KP.save = async function (why) {
     const w = app && app.world;
-    if (!w || !run || app.halt || app.checkOff || KP._busy || w.day < 1 || w.day === keptDay || (LES.Setup && LES.Setup.boot && LES.Setup.isOpen())) return false;
+    if (KP.stop || !w || !run || app.halt || app.checkOff || KP._busy || w.day < 1 || w.day === keptDay || (LES.Setup && LES.Setup.boot && LES.Setup.isOpen())) return false;
     KP._busy = true;
     try {
       const t0 = performance.now(), text = LES.Save.toJSON(app.region || w), meta = KP.meta(app), cost = performance.now() - t0;

@@ -54,7 +54,7 @@ made now, and your plan for the art. **Wait for the owner's approval before buil
   If you cannot call it, write the prompts for the owner to paste instead.
 
 ## 3. Tests (run before every commit)
-- `python tools/edge.py tests.html "await LES_TESTS.runAll(), document.getElementById('out').textContent" 2700`
+- `python tools/test.py`
   runs the full suite in headless Microsoft Edge. It takes 20-40 minutes and must end "0 failed". Run only one
   headless browser at a time.
 - Art groups to run first: `townArtTests`, `peopleArtTests`, `buildingArtTests`, `roomTests`, `publicRoomTests`,
