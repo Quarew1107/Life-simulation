@@ -66,6 +66,10 @@ twenty under 0.47 (2 towns: 0.46 and 0.48), lawless under 20% in prison (2 towns
 - Older Safari and Firefox: rounded rectangles, no pattern that stops a file. About this game: version, privacy, credits, delete my data.
   Page icon, preview texts, licences and a README in the website copy. Five life cards without Malaysian words abroad.
 
+### After Batch 6: two gaps closed
+- A cast member who moves in before a challenge is won now marks the win, and a very rich one makes it a sandbox town (before: no mark).
+- Keepsake of a life: `js/ui/keepsake.js`, on the page of a life that ended; a file on a computer, the share sheet on a phone.
+
 ## Decisions 1 to 8 (made by Claude, Dec 24 2026)
 | # | Decision | Why |
 | --- | --- | --- |
@@ -75,7 +79,7 @@ twenty under 0.47 (2 towns: 0.46 and 0.48), lawless under 20% in prison (2 towns
 | 4 | Marked in challenges first, then on by default for a watched town at up to Story speed; first choice free, cost by town size | a say in the first minutes; a challenge or a played life is not touched |
 | 5 | No new limit on pop-ups | measured: about 6 big news a year and 9 for a cast, inside the 12 to 20 the report asks for |
 | 6 | No new cards this round; five cards corrected | replacing cards needs the owner to read them |
-| 7 | The rival ends with the life (or by becoming the partner) | an heir had a dead stranger as a rival |
+| 7 | The rival ends with the life (or by becoming the partner); the page at the end of a life names the partner of the last day, and "Save a keepsake" makes a picture of the life. No archive of past lives yet | an heir had a dead stranger as a rival; a partner who was not married was forgotten at death |
 | 8 | "Old families" as the default start is NOT done | it changes every new town and moves the stored hash of the shipped settings |
 
 ## Waiting for the owner
@@ -95,6 +99,6 @@ line in `CLAUDE.md` said the music was cleared and is corrected), licence of the
 
 ## Checked and left for later
 - If the first town of a region dies out, the region's calendar stops at that day (reproduced by force; needs all its people to die).
-- Not started: the third town of a region appearing late, cast arrivals on replay, share pictures, past-lives archive, session quests, replacing cards,
+- Not started: the third town of a region appearing late, cast arrivals on replay, past-lives archive, session quests, replacing cards,
   Spanish "localidad" (needs a native reader), Malaysian moon calendar, patronymics, minimap and chart descriptions for screen
   readers, a store of slots.

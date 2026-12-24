@@ -280,4 +280,13 @@
     ok('Deleting removes the kept towns and settings, and nothing of other pages', (await LES.Keep.list()).length === 0 && !Object.keys(localStorage).some(k => /^les-/.test(k)) && localStorage.getItem('someone-else') === '1'); localStorage.removeItem('someone-else');
     ok('...and nothing is written again before the page starts afresh', await LES.Keep.save('test') === false); LES.Keep.stop = false; $('#modal').classList.add('hidden');
   };
+
+  C.keepsake = async ok => {
+    const w = await start({ seed: 'ks', founders: 120, play: 'random', playStage: 'adult' }); quiet(); LES.Store.set('les-tour', '1'); const s = w.player, p = w.people[s.id];
+    const q = w.living.find(x => x.adult && x.alive && !x.away && x !== p && x.partnerId === null && x.sex !== p.sex && !p.parents.includes(x.id) && !p.children.includes(x.id)); if (p.partnerId === null) { p.partnerId = q.id; q.partnerId = p.id; } const other = w.people[p.partnerId];
+    for (let i = 0; i < 3; i++) { for (const x of (s.inbox || []).slice()) LES.Player.autoDecide(w, x.uid); w.step(); } LES.Player.moment(w, 'firstJob', { job: 'Cook' }); w.die(p, 'illness'); w.step(); UI.setTab('life'); UI.update(true); await wait(80);
+    const t = document.body.textContent; ok('The page of a life remembered names the partner of the last day, also when they were not married', s.ended && t.includes(T('remember.partner', { other: LES.P.name(other) })), s.ended && s.ended.partner);
+    const f = LES.Keepsake.facts(w), c = LES.Keepsake.make(w), px = c.getContext('2d').getImageData(540, 300, 1, 1).data; ok('The keepsake has the name, the partner, the moments and a face', f.name === LES.P.name(p) && f.lines[0].includes(LES.P.name(other)) && f.moments.length > 0 && c.width === 1080 && px[3] === 255);
+    let file = ''; const was = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { file = this.download; }; const b = $('[data-keepsake]'); if (b) b.click(); await until(() => file); HTMLAnchorElement.prototype.click = was; ok('The button saves a picture with the name', file === `${LES.P.name(p)}.png`, file);
+  };
 })();

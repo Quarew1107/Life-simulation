@@ -5105,6 +5105,8 @@
     months(200, 0); check('A result stays what it was, years after the fortune is gone', CH.state(x) === 'won' && CH.result(x).day === won.day);
     check('An untouched run is a clean one', CH.mark(x) === '' && !/\(/.test(CH.line(x)), CH.line(x));
     const help = (kind, day) => { x.intervention = { pending: [], events: [{ kind, day, status: 'applied' }], nextId: 2, applied: 1, modified: true, directed: kind === 'DIRECT' }; const m = CH.mark(x); delete x.intervention; return m; };
+    x.cfg.castArrivals = [{ day: won.day - 5, town: 0, specs: [Object.assign(LES.Cast.blank(), { first: 'Rich', last: 'One', cash: LES.DEFAULTS.goalRM })] }]; const came = CH.mark(x), rich = LES.God.sandbox(x); x.cfg.castArrivals[0].day = won.day + 5; const later = CH.mark(x); delete x.cfg.castArrivals;
+    check('Somebody you made who moves in before the win is marked too, and a rich one makes a sandbox town', came === 'changed' && rich && later === '', `${came} ${rich} ${later}`);
     check('Help before the win is marked; what happens after it is not', help('WINDFALL', won.day - 5) === 'sandbox' && help('DIRECT', won.day - 5) === 'directed' && help('WINDFALL', won.day + 5) === '');
     const eq = mk('equal'); eq.history = [{ day: 19 * 365, gini: 0.7 }, { day: 20 * 365 + 3, gini: 0.45 }, { day: 25 * 365, gini: 0.9 }]; eq.day = 25 * 365;
     check('"Still equal at twenty" is decided at twenty, not on the day somebody looks', CH.state(eq) === 'won');

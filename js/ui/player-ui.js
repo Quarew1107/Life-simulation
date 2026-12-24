@@ -262,11 +262,11 @@
     const kids = p.children.length, grand = p.children.reduce((t, id) => t + w.people[id].children.length, 0);
     const qual = p.quals.length ? (LES.C.COURSE_BY_ID[p.quals[p.quals.length - 1]] || { name: p.quals[p.quals.length - 1] }).name : '';
     const big = (s.moments || []).filter(m => m.big && m.day >= (e.since || 0) && m.day <= e.day).slice(-6);
-    const partner = s.married ? w.people[s.married.pid] : p.partnerId !== null ? w.people[p.partnerId] : null;
+    const partner = LES.Keepsake.partner(w), left = partner && partner.alive && !partner.away && e.why === 'died';
     return `<div class="card life-remember"><canvas id="life-remember-pic" width="72" height="96" aria-hidden="true"></canvas><div><h3>${esc(T('remember.title'))}</h3><div class="life-name">${esc(P.name(p))}</div>
       <div class="muted">${esc(T('remember.years', { from: U.fmtDate(p.birthDay), to: U.fmtDate(e.day), age: e.age }))}${e.why === 'died' && p.causeOfDeath ? ` · ${esc(G(p.causeOfDeath))}` : ''}</div>
-      <ul class="list-plain small">${partner ? `<li>❤️ ${esc(T('remember.partner', { other: P.name(partner) }))}</li>` : ''}<li>👪 ${esc(T('remember.family', { kids: { key: 'remember.kids', params: { count: kids } }, grand: { key: 'remember.grand', params: { count: grand } } }))}</li>${qual ? `<li>🎓 ${esc(G(qual))}</li>` : ''}<li>💰 ${esc(e.nw > 0 ? T('remember.worth', { worth: U.fmtMoney(e.nw) }) : T('remember.peak', { worth: U.fmtMoney(p.peakNw || 0) }))}</li></ul>
-      ${big.length ? `<div class="life-chips">${big.map(m => `<span class="life-chip">${esc(T(`moment.${m.kind}`, m.params))}</span>`).join('')}</div>` : ''}${legacyHtml(e)}</div></div>`;
+      <ul class="list-plain small">${partner ? `<li>❤️ ${esc(T('remember.partner', { other: P.name(partner) }))}${left ? ` · ${esc(T('remember.leaves', { other: partner.first, age: Math.floor(P.age(w, partner)) }))}` : ''}</li>` : ''}<li>👪 ${esc(T('remember.family', { kids: { key: 'remember.kids', params: { count: kids } }, grand: { key: 'remember.grand', params: { count: grand } } }))}</li>${qual ? `<li>🎓 ${esc(G(qual))}</li>` : ''}<li>💰 ${esc(e.nw > 0 ? T('remember.worth', { worth: U.fmtMoney(e.nw) }) : T('remember.peak', { worth: U.fmtMoney(p.peakNw || 0) }))}</li></ul>
+      ${big.length ? `<div class="life-chips">${big.map(m => `<span class="life-chip">${esc(T(`moment.${m.kind}`, m.params))}</span>`).join('')}</div>` : ''}${legacyHtml(e)}<p><button type="button" class="ghost" data-keepsake="1">🖼️ ${esc(T('ks.save'))}</button></p></div></div>`;
   }
   // The legacy line on the remembrance card (Dec 2026): stars, the life goal and how far it got, goals reached.
   function legacyHtml(e) {
@@ -689,6 +689,7 @@
       if (b.dataset.succ) { const err = Pl.succeed(w, Number(b.dataset.succ), b.dataset.how); if (err) UI.toast(esc(T(`succ.err.${err}`))); else { UI._lifeSearch = ''; UI.app.focusPlayer(); } redraw(); return; }
       if (b.dataset.succage) { const q = Pl.sameAge(w); if (q && !Pl.succeed(w, q.id, 'age')) UI.app.focusPlayer(); redraw(); return; }
       if (b.dataset.succrandom) { const q = Pl.randomHeir(w); if (q && !Pl.succeed(w, q.id, 'random')) UI.app.focusPlayer(); redraw(); return; }
+      if (b.dataset.keepsake) { LES.Keepsake.save(w); return; }
       if (b.dataset.spectate) { Pl.spectate(w); redraw(); return; }
       if (b.dataset.watch) { if (!(LES.Room && LES.Room.watch && LES.Room.watch(UI.app.renderer, w))) UI.toast(esc(T('sport.noWatch'))); return; } // watch your last match in the stadium
       const a = actionOf(b);

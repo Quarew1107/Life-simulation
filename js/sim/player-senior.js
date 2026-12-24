@@ -61,7 +61,7 @@
   Pl.endLife = function (w, p) {
     const s = st(w);
     const life = s.chain.length ? s.chain[s.chain.length - 1] : { day: s.since };
-    s.ended = { day: w.day, id: p.id, why: p.alive ? 'away' : 'died', age: Math.floor(P.age(w, p)), since: life.day, nw: s.snap ? s.snap.nw : p.nw }; // worth on the last day (before the estate)
+    s.ended = { day: w.day, id: p.id, why: p.alive ? 'away' : 'died', age: Math.floor(P.age(w, p)), since: life.day, nw: s.snap ? s.snap.nw : p.nw, partner: s.snap && s.snap.partner !== null && s.snap.partner !== undefined ? s.snap.partner : p.partnerId }; // worth and partner on the last day (before the estate)
     s.ended.legacy = Pl.legacy(w, p); // the life goal and the legacy (Dec 2026)
     for (const c of s.pending.splice(0)) { // one receipt each, nothing carried out or paid
       c.status = 'rejected'; c.code = p.alive ? 'away' : 'dead'; c.day = w.day;

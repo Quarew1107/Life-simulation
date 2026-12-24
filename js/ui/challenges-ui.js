@@ -73,7 +73,8 @@
   CH.mark = function (w) {
     if (!CH.of(w)) return '';
     if (!CH.fits(w.cfg)) return 'changed';
-    const st = w.intervention, r = CH.result(w); if (!st || !st.modified) return '';
+    const st = w.intervention, r = CH.result(w); if ((w.cfg.castArrivals || []).some(a => a && (!r || a.day <= r.day))) return 'changed'; // (somebody you made moved in)
+    if (!st || !st.modified) return '';
     const ev = st.events.filter(e => e.status === 'applied'), all = ev.length >= (st.applied || 0), was = all ? ev.filter(e => !r || e.day <= r.day) : [{ kind: '' }];
     return !was.length ? '' : was.every(e => e.kind === 'DIRECT') ? 'directed' : 'sandbox';
   };

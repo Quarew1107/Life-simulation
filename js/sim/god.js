@@ -12,7 +12,7 @@
   // A "sandbox start" (owner's decision, evening retest Dec 2026): a cast member began with a tenth of the goal or more,
   // so a win in this town is not a normal one. Reading the settings only; nothing in the simulation changes.
   G.RICH_SHARE = 0.1;
-  G.richStart = cfg => !!cfg && LES.Cast && LES.Cast.list(cfg.cast).some(s => s.cash >= G.RICH_SHARE * (cfg.goalRM || Infinity));
+  G.richStart = cfg => !!cfg && LES.Cast && LES.Cast.list(cfg.cast).concat(...(Array.isArray(cfg.castArrivals) ? cfg.castArrivals : []).map(a => LES.Cast.list(a && a.specs))).some(s => s.cash >= G.RICH_SHARE * (cfg.goalRM || Infinity)); // (also somebody who arrives later)
   G.sandbox = w => G.intervened(w) || G.richStart(w && w.cfg); // (a directed town is intervened too)
 
   // Who would be affected (for the confirmation window): children in their care, partner, businesses they run.
