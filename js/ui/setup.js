@@ -223,6 +223,12 @@
 
       // Scenario options live in the detail box (kept in the form so readForm sees them).
       const optsHtml = key => META.filter(m => m.scenario === key).map(m => field(m, base[m.key])).join('');
+      // What a scenario does not say by itself (playtest Dec 24 2026, bug 10): what stays unequal, and how long until it begins.
+      const BEGINS = { reset: 'resetYear', eduban: 'banYear', pandemic: 'pandemicYear', robots: 'robotYear' };
+      const know = k => {
+        const y = BEGINS[k] && Number(($(`set-${BEGINS[k]}`) || {}).value || base[BEGINS[k]] || LES.DEFAULTS[BEGINS[k]]), t = LES.I18n.has(`su.know.${k}`) ? T(`su.know.${k}`) : '';
+        return y || t ? `<p class="su-mut" id="su-know"><b>${esc(T('su.know'))}.</b> ${esc([t, y ? T('su.when', { y, min: Math.round(y * 6.1), count: 2 }) : ''].filter(Boolean).join(' '))}</p>` : '';
+      };
       const renderDetail = () => {
         const c = CARDS.find(x => x.key === chosen);
         for (const el of card.querySelectorAll('[data-card]')) el.setAttribute('aria-checked', el.dataset.card === chosen);
@@ -231,10 +237,11 @@
         const opts = optsHtml(chosen);
         const sets = c.cfg ? Object.entries(c.cfg).map(([k, v]) => { const m = meta(k); return m ? `<li>${esc(G(m.label))}: ${esc(G(m.options ? (m.options.find(o => o[0] === v) || [, v])[1] : v))}</li>` : ''; }).join('') : '';
         $('scn-detail').innerHTML = `<h2>${esc(G(c.name))}</h2><p>${esc(localTerms(G(c.desc)))}</p>
-          ${opts ? `<div class="su-grid">${opts}</div>` : ''}<h3>${esc(T('su.watch'))}</h3><ul>${c.watch.map(x => `<li>${esc(G(x))}</li>`).join('')}</ul>
+          ${opts ? `<div class="su-grid">${opts}</div>` : ''}${know(c.key)}<h3>${esc(T('su.watch'))}</h3><ul>${c.watch.map(x => `<li>${esc(G(x))}</li>`).join('')}</ul>
           ${sets ? `<details class="su-fold"><summary>${esc(T('su.changes'))}</summary><ul>${sets}</ul></details>` : ''}`;
         $('scn-detail').scrollTop = 0;
         for (const id in keep) if ($(id)) $(id).value = keep[id];
+        if ($('su-know')) $('su-know').outerHTML = know(c.key);
       };
       // A new country: its own defaults (life expectancy, leader title, term), then the form again in its words.
       // Interface language: words only; the form keeps what was typed (the world is not touched).
@@ -359,6 +366,7 @@
         if (e.target.id === 'set-country') return reopen(e.target.value, chosen === 'classic' ? { scenario: 'none' } : null);
         if (e.target.id === 'set-play' || e.target.name === 'set-play-who') playSync();
         castSync(e); syncPreset(e); refresh();
+        if ($('su-know') && Object.values(BEGINS).includes(String(e.target.id).slice(4))) $('su-know').outerHTML = know(chosen);
       };
       const playSync = () => {
         const on = $('set-play').checked, cast = !!document.querySelector('input[name=set-play-who][value=cast]:checked');
@@ -471,8 +479,9 @@
         if (refresh().blockers.length) return;
         const cfg = readForm(base);
         cfg.seed = cfg.seed.trim();
+        const gone = cfg.challenge && LES.Challenges && !LES.Challenges.fits(cfg); if (gone) delete cfg.challenge; // other settings: no longer that challenge
         LES.Setup.remember(cfg);
-        app.startWorld(cfg, () => LES.Setup.close());
+        app.startWorld(cfg, () => { LES.Setup.close(); if (gone) LES.UI.toast(esc(T('ch.gone'))); });
       };
       card.scrollTop = 0;
       const on = focusTo || (step === 3 ? '#set-start' : step === 1 ? (kept ? '#set-continue' : '#set-quick') : '#set-next'); focusTo = '';

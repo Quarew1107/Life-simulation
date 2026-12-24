@@ -24,6 +24,14 @@
     ids.delete(p.id);
     return [...ids].map(id => w.people[id]).filter(q => here(q) && P.isAdult(w, q));
   };
+  // The most a job pays however often one asks (playtest Dec 24 2026, bug 7: every raise used to build on the one before without
+  // end, 50 times the pay in 14 years): twice the market's pay for the job and its level; an athlete, half as much again as clubs
+  // offer for the rating. Only the played life's own requests look at it.
+  Pl.payTop = function (w, q) {
+    const j = q.job, d = j && C.JOB_BY_ID[j.jobId]; if (!d) return Infinity;
+    if (j.sport && j.jobId === 'athlete' && LES.SportCareer) return LES.SportCareer.wage(w, 'athlete', LES.Sport.rating(q)) * 1.5;
+    return wageFor(w, d) * 2 * (1 + 0.3 * ((j.level || 1) - 1));
+  };
   const wageFor = (w, j) => Math.round(w.px(j.salary * w.macro().wageMult) / 1000) * 1000;
   // The posts of your business with how many are filled: [{ job, n, have }].
   Pl.staffPosts = function (w, p) {
@@ -67,7 +75,7 @@
     },
     RAISE_STAFF: {
       hours: 1, cooldown: 30, adult: true, key: a => `raisestaff:${a.pid}`,
-      check(w, p, a) { return !on(w) ? 'off' : !myBiz(w, p) ? 'no_biz' : !staffMember(w, p, a) ? 'not_staff' : null; },
+      check(w, p, a) { return !on(w) ? 'off' : !myBiz(w, p) ? 'no_biz' : !staffMember(w, p, a) ? 'not_staff' : staffMember(w, p, a).job.salary * 1.08 > Pl.payTop(w, staffMember(w, p, a)) ? 'paid_top' : null; },
       params(w, p, a) { const q = w.people[a.pid]; return { other: q ? P.name(q) : '' }; },
       run(w, p, a) {
         const q = staffMember(w, p, a);
@@ -95,6 +103,7 @@
   // A real boss: an employee of a resident business asks the owner, who decides.
   Pl.bossOf = (w, p) => { const b = p.job && p.job.biz >= 0 ? w.biz[p.job.biz] : null; const o = b && b.open && BS() && BS().STAFF[b.type] && b.managerId >= 0 ? w.people[b.managerId] : null; return here(o) ? { boss: o, biz: b } : null; };
   const was = Pl.HANDLERS.ASK_RAISE && Pl.HANDLERS.ASK_RAISE.run;
+  if (was) { const may = Pl.HANDLERS.ASK_RAISE.check; Pl.HANDLERS.ASK_RAISE.check = (w, p, a) => may(w, p, a) || (p.job.salary * 1.08 > Pl.payTop(w, p) ? 'paid_top' : null); }
   if (was) Pl.HANDLERS.ASK_RAISE.run = function (w, p, a) {
     const bb = on(w) ? Pl.bossOf(w, p) : null;
     if (!bb) return was(w, p, a);

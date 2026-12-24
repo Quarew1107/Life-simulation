@@ -16,7 +16,7 @@
     g.fillStyle = '#f3ecdc'; g.font = `bold ${Math.round(26 * s)}px "Silkscreen", monospace`; g.textBaseline = 'top';
     g.fillText(`${LES.townName(w)} · ${T('pn.race.year', { year: U.dayToDate(Math.max(0, w.day)).year })}`, 18 * s, src.height + 14 * s);
     g.font = `${Math.round(16 * s)}px Inter, sans-serif`; g.fillStyle = '#b9c0cc';
-    g.fillText(T('pc.line', { n: w.counts.living, name: rich ? P.name(rich) : '-', amt: rich ? U.fmtMoney(rich.nw) : '-', taken: rec ? rec.taken : 0, of: rec ? rec.of : 0 }), 18 * s, src.height + 52 * s);
+    g.fillText(T('pc.line', { n: w.counts.living, name: rich ? P.name(rich) : '-', amt: rich ? U.fmtMoney(rich.nw) : '-', taken: rec ? rec.taken : 0, of: rec ? rec.of : 0 }) + (LES.Challenges && LES.Challenges.words(w) ? ` · ${LES.Challenges.words(w)}` : '') + (LES.God && LES.God.sandbox(w) ? ` · ${T('pc.sandbox')}` : ''), 18 * s, src.height + 52 * s);
     return c;
   };
   PC.save = function (app) {

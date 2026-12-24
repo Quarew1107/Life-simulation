@@ -34,6 +34,7 @@
   Pl.LOTTO = [[0.00001, 10000], [0.02, 10], [0.15, 2]]; // chance, prize as tickets
   const electing = w => !!(w.gov && LES.Gov && !LES.Gov.appointed());
 
+  Pl.salePrice = b => (b.profitHist.length >= 12 ? b.equity : Math.min(b.equity, Math.max(0, Math.round(b.cash + b.fixed - b.debt + Math.max(0, b.typeDef.multiple * U.sum(b.profitHist) * (1 - C.CORP_TAX))))));
   Object.assign(Pl.HANDLERS, {
     START_BIZ: {
       hours: 8, cooldown: 120, adult: true, key: () => 'startbiz',
@@ -63,10 +64,12 @@
         return { code: 'ok', params: { biz: b.name, amt: U.fmtMoney(amt) } };
       },
     },
+    // A buyer wants a year of books: a firm younger than that is worth what it has and has earned so far, not one good month
+    // counted twelve times (playtest Dec 24 2026, bug 6: RM400,000 became RM10.9 million in a month, again and again).
     SELL_BIZ: {
       hours: 6, cooldown: 30, adult: true, key: () => 'sellbiz',
       check(w, p) { const b = myBiz(w, p); return !b ? 'no_biz' : b.equity <= 0 ? 'worthless' : null; },
-      run(w, p) { const b = myBiz(w, p), cash = p.cash; F.sellBiz(w, b, 'the owner sold it'); st(w).played = true; return { code: 'ok', params: { biz: b.name, amt: U.fmtMoney(Math.max(0, p.cash - cash)) } }; },
+      run(w, p) { const b = myBiz(w, p), cash = p.cash; b.equity = Pl.salePrice(b); F.sellBiz(w, b, 'the owner sold it'); st(w).played = true; return { code: 'ok', params: { biz: b.name, amt: U.fmtMoney(Math.max(0, p.cash - cash)) } }; },
     },
     CLOSE_BIZ: {
       hours: 6, cooldown: 30, adult: true, key: () => 'closebiz',

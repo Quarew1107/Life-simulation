@@ -4764,6 +4764,11 @@
     const pay0 = f.job.salary, b0 = (w.player.bonds || {})[f.id];
     const c2 = req(w, 'RAISE_STAFF', { pid: f.id });
     check('A raise: 8% more pay, and they grow closer to you', c2 === 'ok' && f.job.salary >= pay0 * 1.07 && w.player.bonds[f.id] > b0);
+    // Playtest Dec 24 2026, bugs 6 and 7: raises stop at a ceiling, and one good month does not sell for five years of them.
+    let ups = 1, last = ''; for (; ups < 60 && last !== 'paid_top'; ups++) last = req(w, 'RAISE_STAFF', { pid: f.id });
+    check('Raises stop at about twice what the job pays (they went on for ever), and the reason is worded', last === 'paid_top' && ups > 4 && ups < 20 && f.job.salary <= Pl.payTop(w, f) && I.has('cmd.RAISE_STAFF.paid_top'), `${ups} raises, ${f.job.salary}`);
+    { const eq = b.equity, ph = b.profitHist.slice(), month = w.px(300000); b.profitHist = [month]; F.valueBiz(b); const young = Pl.salePrice(b), paper = b.equity; b.profitHist = Array(12).fill(month); F.valueBiz(b); const year = Pl.salePrice(b);
+      check('A firm with one good month sells for that month, one with a year of books for its full value', young < paper / 4 && year === b.equity && year === paper, `${young} of ${paper}`); b.profitHist = ph; b.equity = eq; }
     const b1 = w.player.bonds[f.id], c3 = req(w, 'LET_GO', { pid: f.id });
     check('Letting someone go: their job ends and they take it badly (less close)', c3 === 'ok' && !f.job && w.player.bonds[f.id] < b1 && !w.checkInvariants().length);
     // ChatGPT's 15 business moments (BZ-001..015): each has its situation, names and requests in the game.
@@ -5066,8 +5071,10 @@
     check('Three choices are offered each year (with their cost)', opts.length === 3 && opts.every(o => o.cost > 0), JSON.stringify(opts));
     const ok = opts.find(o => o.ok);
     if (ok) {
-      const cash0 = t.gov.treasury.cash; G.requestDirect(t, ok.key); t.step();
-      check('A choice is paid by the treasury and marks the town as directed', G.directed(t) && G.sandbox(t) && t.gov.treasury.cash < cash0 + 1 && t.checkInvariants().length === 0);
+      const twin = LES.Save.fromJSON(LES.Save.toJSON(t)); G.requestDirect(t, ok.key); const q = t.intervention.pending[0]; t.step(); twin.step();
+      check('The first choice is free (the treasury has what it would have had) and marks the town as directed', q.free === true && q.status === 'applied' && G.directed(t) && G.sandbox(t) && (ok.key === 'taxbreak' || t.gov.treasury.cash === twin.gov.treasury.cash) && t.checkInvariants().length === 0, `${t.gov.treasury.cash} ${twin.gov.treasury.cash}`);
+      t.gov.treasury.cash += 1e9; t.ledger.sec.ABROAD.bal -= 1e9; const two = G.directOptions(t)[0], cash0 = t.gov.treasury.cash; G.requestDirect(t, two.key); const q2 = t.intervention.pending[0]; t.step();
+      check('The next one is paid by the treasury', !two.free && q2.free === false && q2.status === 'applied' && t.gov.treasury.cash < cash0 && t.checkInvariants().length === 0);
     } else check('A choice is paid by the treasury and marks the town as directed (no affordable choice in this town: only the marking is checked)', !G.directed(t));
   }
 
@@ -5082,13 +5089,30 @@
     }
     // Challenges: the code names the challenge and its seed; a challenge town is the same town as its settings.
     const code = CH.code({ cfg: CH.config('million15') }), back = CH.parse(code);
-    check('A challenge code goes there and back (challenge and seed)', !!back && back.id === 'million15' && back.seed === 'challenge-million15' && !CH.parse('LES-nope-x') && !CH.parse('<script>'), code);
+    check('A challenge code goes there and back (challenge and seed)', !!back && back.id === 'million15' && back.seed === 'challenge-million15' && back.country === 'my' && back.rev === D.rulesRev && !CH.parse('LES-nope-x') && !CH.parse('LES2-million15-xx-18-a') && CH.parse('LES2-million15-my-999-a').newer === true && CH.parse('LES-small-abc').seed === 'abc' && !CH.parse('<script>'), code);
     const a = new LES.World(CH.config('small')), bcfg = CH.config('small'); delete bcfg.challenge; const b = new LES.World(bcfg);
     for (let d = 0; d < 365; d++) { a.step(); b.step(); if (d % 120 === 0) await yieldUI(); }
     check('A challenge town runs exactly as its settings without the challenge', a.hash() === b.hash() && a.cfg.founders === 40);
     check('A challenge is neither won nor lost in its first year, and says how it is going', CH.state(a) === null && /\d/.test(CH.line(a)), CH.line(a));
-    const t = (a.milestoneList || [])[1]; a.firsts = Object.assign({}, a.firsts, { [t]: { pid: a.living[0].id, day: a.day, age: 40 } });
-    check('Reaching the goal in time wins it', CH.state(a) === 'won');
+// Playtest Dec 24 2026, bug 5: a fortune counts when it is held for a year; a result stays; help and changed settings are marked.
+    const mk = (id, cfg) => { const x = new LES.World(Object.assign(CH.config(id, 'ch-held'), { founders: 40 }, cfg)); x.cfg.founders = LES.DEFAULTS.founders; return x; }, x = mk('million15'), t1 = x.milestoneList[1], who = x.living.find(p => p.adult);
+    const months = (n, nw) => { for (let i = 0; i < n; i++) { const r = Object.assign({}, x.history[x.history.length - 1] || {}, { day: (x.history.length + 1) * 30, price: 1 }); x.history.push(r); x.day = r.day; for (const p of x.people) p.nwHist.push([r.day, p === who ? nw : 0]); } who.peakNw = Math.max(who.peakNw, nw); };
+    x.history.length = 0; for (const p of x.people) p.nwHist.length = 0;
+    months(8, t1 * 1.2); months(1, t1 * 0.3); const spike = CH.state(x), again = CH.line(x);
+    check('A fortune of eight months does not win "a millionaire by year 15" (it did after one day)', spike === null && /\d/.test(again), again);
+    months(11, t1 * 1.1); const near = CH.state(x), line = CH.line(x); months(1, t1 * 1.1); const won = CH.result(x);
+    check('Held for twelve months it wins, and the box counts the months', near === null && line.includes('11') && won && won.s === 'won' && won.pid === who.id, line);
+    months(200, 0); check('A result stays what it was, years after the fortune is gone', CH.state(x) === 'won' && CH.result(x).day === won.day);
+    check('An untouched run is a clean one', CH.mark(x) === '' && !/\(/.test(CH.line(x)), CH.line(x));
+    const help = (kind, day) => { x.intervention = { pending: [], events: [{ kind, day, status: 'applied' }], nextId: 2, applied: 1, modified: true, directed: kind === 'DIRECT' }; const m = CH.mark(x); delete x.intervention; return m; };
+    check('Help before the win is marked; what happens after it is not', help('WINDFALL', won.day - 5) === 'sandbox' && help('DIRECT', won.day - 5) === 'directed' && help('WINDFALL', won.day + 5) === '');
+    const eq = mk('equal'); eq.history = [{ day: 19 * 365, gini: 0.7 }, { day: 20 * 365 + 3, gini: 0.45 }, { day: 25 * 365, gini: 0.9 }]; eq.day = 25 * 365;
+    check('"Still equal at twenty" is decided at twenty, not on the day somebody looks', CH.state(eq) === 'won');
+    const c0 = CH.config('small', 'my seed/é', 'uk'), ok0 = CH.fits(c0), c1 = Object.assign({}, c0, { founders: 500 }), cast = Object.assign({}, c0, { cast: [{ first: 'A' }] });
+    const b2 = CH.parse(CH.code({ cfg: c0 })); check('A challenge with other settings, or a cast, is no longer that challenge; country and seed may differ', ok0 && !CH.fits(c1) && !CH.fits(cast) && CH.mark({ cfg: c1 }) === 'changed');
+    check('The code carries country, rules version and any seed: the town is the same one', b2.seed === 'my seed/é' && b2.country === 'uk' && JSON.stringify(CH.config(b2.id, b2.seed, b2.country, b2.rev)) === JSON.stringify(Object.assign({}, c0, { rulesRev: b2.rev })));
+    // The Compare town of a scenario keeps nothing the scenario had set.
+    if (LES.Compare) { const plain = Object.assign({}, D, { seed: 'cmp' }), left = LES.Scenarios.LIST.map(sc => { const c = LES.Compare.config(Object.assign({}, plain, sc.cfg || {}, { scenario: sc.id }), 'national'); return LES.SETTINGS_META.filter(m => m.key !== 'preset' && String(c[m.key]) !== String(Object.assign({}, plain, LES.PRESETS.national.values)[m.key])).map(m => `${sc.id}.${m.key}`); }).flat(); check('"Compare with today\'s rules" leaves nothing of the scenario in the other town', !left.length, left.join()); }
   }
 
   async function restATests() {
@@ -6017,25 +6041,6 @@
     LES.Countries.ensure(LES.DEFAULTS);
   }
 
-  async function runAll() {
-    out.textContent = '';
-    passed = 0; failed = 0;
-    const t0 = performance.now();
-    // One crashing group fails on its own; the rest still run (evening retest 3.8: a crash in Node stopped ~70 groups).
-    const grp = async (f, ...a) => { try { await f(...a); } catch (err) { failed++; print(`CRASH in ${f.name}: ${err.stack || err}`, 'fail'); } };
-    try {
-      await grp(unitTests);
-      await grp(townTests);
-      await grp(goalTests);
-      await grp(foundationTests);
-      await grp(societyTests);
-      await grp(crimeTests);
-      await grp(govTests);
-      await grp(fiscalTests);
-      await grp(scenarioTests);
-      await grp(regionTests);
-      await grp(castTests);
-      await grp(countryTests);
   // Playtest Dec 24 2026, Batch 2.2: files saved by earlier versions. js/tests/saves-v1.js holds real version-1 saves.
   async function saveVersionTests() {
     print('--- Saves of earlier versions ---', 'info');
@@ -6059,6 +6064,25 @@
     LES.Countries.ensure(LES.DEFAULTS);
   }
 
+  async function runAll() {
+    out.textContent = '';
+    passed = 0; failed = 0;
+    const t0 = performance.now();
+    // One crashing group fails on its own; the rest still run (evening retest 3.8: a crash in Node stopped ~70 groups).
+    const grp = async (f, ...a) => { try { await f(...a); } catch (err) { failed++; print(`CRASH in ${f.name}: ${err.stack || err}`, 'fail'); } };
+    try {
+      await grp(unitTests);
+      await grp(townTests);
+      await grp(goalTests);
+      await grp(foundationTests);
+      await grp(societyTests);
+      await grp(crimeTests);
+      await grp(govTests);
+      await grp(fiscalTests);
+      await grp(scenarioTests);
+      await grp(regionTests);
+      await grp(castTests);
+      await grp(countryTests);
       await grp(ukTests);
       await grp(usTests);
       await grp(cnTests);

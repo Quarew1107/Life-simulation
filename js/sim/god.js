@@ -74,23 +74,26 @@
   // (G.directed) and counts as a sandbox like Fate. Queued and carried out at the start of the next day.
   G.DIRECT = ['festival', 'clinic', 'scholarship', 'taxbreak'];
   G.directed = w => !!(w && w.intervention && w.intervention.directed);
-  const directCost = (w, k) => Math.round(LES.U.RM({ festival: 2e4, clinic: 3e4, scholarship: 2e4, taxbreak: 4e4 }[k]) * w.price * Math.max(1, w.counts.living / 500));
-  G.directOptions = w => (w.gov && w.gov.treasury && w.cfg.government !== 'off' ? G.DIRECT.filter((k, i) => i !== (LES.U.dayToDate(Math.max(0, w.day)).year % 4)).map(k => ({ key: k, cost: directCost(w, k), ok: w.gov.treasury.cash >= directCost(w, k) })) : []);
+  const directCost = (w, k) => Math.round(LES.U.RM({ festival: 2e4, clinic: 3e4, scholarship: 2e4, taxbreak: 4e4 }[k]) * w.price * Math.max(0.1, w.counts.living / 500)); // (by the town's size: a small town's clinic day is a small one)
+  // The first choice of a town costs its treasury nothing: the state pays (in its first year a town has nothing saved).
+  G.directFree = w => !G.directed(w) && !(w.intervention && w.intervention.pending.some(c => c.kind === 'DIRECT'));
+  G.directOptions = w => (w.gov && w.gov.treasury && w.cfg.government !== 'off' ? G.DIRECT.filter((k, i) => i !== (LES.U.dayToDate(Math.max(0, w.day)).year % 4)).map(k => ({ key: k, cost: directCost(w, k), free: G.directFree(w), ok: G.directFree(w) || w.gov.treasury.cash >= directCost(w, k) })) : []);
   G.requestDirect = function (w, key) {
     if (!G.DIRECT.includes(key)) return { error: 'Unknown choice.' };
     const st = state(w);
     if (st.pending.some(c => c.kind === 'DIRECT')) return { error: 'A choice is already on its way.' };
-    const command = { id: `${w.townIdx || 0}-${st.nextId++}`, kind: 'DIRECT', target: -1, choice: key, requestedDay: w.day, status: 'pending' };
+    const command = { id: `${w.townIdx || 0}-${st.nextId++}`, kind: 'DIRECT', target: -1, choice: key, free: G.directFree(w), requestedDay: w.day, status: 'pending' };
     st.pending.push(command);
     return { command, townIdx: w.townIdx || 0 };
   };
   function applyDirect(w, c) {
     const T = w.gov && w.gov.treasury, cost = directCost(w, c.choice), L = w.ledger, here = w.living.filter(p => p.alive && !p.away);
-    if (!T || T.cash < cost) return 'skipped';
-    if (c.choice === 'festival') { L.move(T, 'cash', L.sec.ABROAD, 'bal', cost); for (const p of here) { p.happy = Math.min(100, p.happy + 3); p.stress = Math.max(0, p.stress - 2); } }
-    else if (c.choice === 'clinic') { L.move(T, 'cash', L.sec.ABROAD, 'bal', cost); for (const p of here) p.health = Math.min(100, p.health + 5); }
-    else if (c.choice === 'scholarship') { const kid = here.filter(p => !p.adult && LES.P.age(w, p) >= 15).sort((a, b) => (a.nw - b.nw) || (a.id - b.id))[0]; if (!kid) return 'skipped'; L.move(T, 'cash', kid, 'trust', cost); }
-    else if (c.choice === 'taxbreak') { const ad = here.filter(p => p.adult); if (!ad.length) return 'skipped'; const each = Math.floor(cost / ad.length); for (const p of ad) L.move(T, 'cash', p, 'cash', each); }
+    if (!T || !c.free && T.cash < cost) return 'skipped';
+    const give = (to, key, amt) => (c.free ? L.pay('ABROAD', to, key, amt) : L.move(T, 'cash', to, key, amt)), spend = () => { if (!c.free) L.move(T, 'cash', L.sec.ABROAD, 'bal', cost); };
+    if (c.choice === 'festival') { spend(); for (const p of here) { p.happy = Math.min(100, p.happy + 3); p.stress = Math.max(0, p.stress - 2); } }
+    else if (c.choice === 'clinic') { spend(); for (const p of here) p.health = Math.min(100, p.health + 5); }
+    else if (c.choice === 'scholarship') { const kid = here.filter(p => !p.adult && LES.P.age(w, p) >= 15).sort((a, b) => (a.nw - b.nw) || (a.id - b.id))[0]; if (!kid) return 'skipped'; give(kid, 'trust', cost); }
+    else if (c.choice === 'taxbreak') { const ad = here.filter(p => p.adult); if (!ad.length) return 'skipped'; const each = Math.floor(cost / ad.length); for (const p of ad) give(p, 'cash', each); }
     w.pushFeed({ day: w.day, pid: -1, text: `The director's choice this year: ${c.choice} (a directed town)`, cat: 'politics', imp: 2 });
     return 'applied';
   }

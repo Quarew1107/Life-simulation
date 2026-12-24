@@ -77,12 +77,13 @@
   YU.check = function (app) {
     const w = app && app.world;
     if (!w) return;
+    firstDirect(app, w); if (YU.want === w) YU.offerDirect(app);
     const n = (w.yearbook || []).length, s = seen.get(w);
     seen.set(w, n);
     if (s === undefined || n <= s) return;
     const e = w.yearbook[n - 1];
     if (w.day - e.day > 30) return;
-    if (YU.directOn() && LES.God && LES.God.directOptions && LES.God.directOptions(w).length) YU.offerDirect(app); // (the director's yearly choice, when turned on)
+    if (directHere(app, w)) YU.offerDirect(app); // (the director's yearly choice)
     if (!YU.on() || app.turbo || app.speedDps && app.speedDps() === Infinity) return;
     YU.show(app, e);
   };
@@ -91,19 +92,27 @@
   // The director's yearly choice (Dec 2026, "Add 11"): off unless View -> "Director's yearly choice" is on. On New Year
   // the game pauses and offers three small choices paid by the town treasury, or no change. Choosing marks the town as
   // "directed" (a sandbox, like Fate).
-  YU.directOn = () => { try { return localStorage.getItem('les-direct') === '1'; } catch (e) { return false; } };
+  // On unless switched off (Dec 24 2026; before, off unless switched on). A challenge or a life being played is left alone unless the
+  // player switched the choice on themselves, and above the Story speed the years go by too fast to be stopped each time.
+  // The first one comes in the first summer and is free, so a new player has a say in the first minutes.
+  YU.directOn = () => LES.Store.get('les-direct') !== '0';
+  const directHere = (app, w) => YU.directOn() && LES.God && LES.God.directOptions && LES.God.directOptions(w).length > 0 && (LES.Store.get('les-direct') === '1' || (!w.cfg.challenge && !(w.player && w.player.id >= 0) && app.speedIdx <= 4));
+  const summer = new WeakSet();
+  const firstDirect = (app, w) => { if (w.day < 150 || w.day > 200 || summer.has(w)) return; summer.add(w); if (LES.God.directFree(w) && directHere(app, w)) YU.offerDirect(app); };
   YU.offerDirect = function (app) {
     const w = app.world, opts = LES.God.directOptions(w), card = $('modal-card');
-    if (!$('modal').classList.contains('hidden')) return;
-    if (!app.paused) app.togglePause();
+    if (!$('modal').classList.contains('hidden') || LES.Rescue.asking()) { YU.want = w; return; } // (another window is open: asked when it closes)
+    YU.want = null; if (!opts.length) return;
+    const ran = !app.paused; app.paused = true; // (the clock goes on by itself after the answer)
+    const done = () => { $('modal').classList.add('hidden'); if (ran) app.paused = false; };
     card.classList.remove('wide'); card.onclick = null;
     card.innerHTML = `<h1>🎬 ${esc(T('dir.title', { year: U.dayToDate(Math.max(0, w.day)).year }))}</h1><p class="lead">${esc(T('dir.lead'))}</p>
-      <div class="ch-grid">${opts.map(o => `<div class="card ch-card"><b>${esc(T(`dir.${o.key}`))}</b><p>${esc(T(`dir.${o.key}.tip`))}</p><p class="note">${esc(T('dir.cost', { amt: U.fmtMoney(o.cost) }))}</p><button class="primary" data-dir="${o.key}" ${o.ok ? '' : 'disabled'}>${esc(o.ok ? T('dir.choose') : T('dir.noMoney'))}</button></div>`).join('')}</div>
+      <div class="ch-grid">${opts.map(o => `<div class="card ch-card"><b>${esc(T(`dir.${o.key}`))}</b><p>${esc(T(`dir.${o.key}.tip`))}</p><p class="note">${esc(o.free ? T('dir.free') : T('dir.cost', { amt: U.fmtMoney(o.cost) }))}</p><button class="primary" data-dir="${o.key}" ${o.ok ? '' : 'disabled'}>${esc(o.ok ? T('dir.choose') : T('dir.noMoney'))}</button></div>`).join('')}</div>
       <p class="note">${LES.God.directed(w) ? esc(T('dir.already')) : esc(T('dir.mark'))}</p>
       <div class="modal-actions"><span class="spacer"></span><button class="ghost" data-close>${esc(T('dir.none'))}</button></div>`;
     $('modal').classList.remove('hidden');
-    for (const b of card.querySelectorAll('[data-dir]')) b.onclick = () => { const out = LES.God.requestDirect(w, b.dataset.dir); $('modal').classList.add('hidden'); if (out.error && UI.toast) UI.toast(esc(out.error)); else if (UI.toast) UI.toast(`🎬 ${esc(T('dir.done', { what: T(`dir.${b.dataset.dir}`) }))}`); };
-    card.querySelector('[data-close]').onclick = () => $('modal').classList.add('hidden');
+    for (const b of card.querySelectorAll('[data-dir]')) b.onclick = () => { const out = LES.God.requestDirect(w, b.dataset.dir); done(); if (out.error && UI.toast) UI.toast(esc(out.error)); else if (UI.toast) UI.toast(`🎬 ${esc(T('dir.done', { what: T(`dir.${b.dataset.dir}`) }))}`); };
+    card.querySelector('[data-close]').onclick = done;
   };
 
   // ---- News -> Years: the archive ----

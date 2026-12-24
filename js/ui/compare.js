@@ -34,7 +34,9 @@
   };
   CMP.config = function (cfg, kind) {
     const t = CMP.target(cfg, kind), preset = t === 'national' ? 'national' : 'classic';
-    const c = Object.assign({}, cfg, LES.PRESETS[preset].values, { scenario: 'none', preset });
+    const sc = LES.Scenarios && LES.Scenarios.BY_ID[cfg.scenario], c = Object.assign({}, cfg);
+    if (sc) for (const k of Object.keys(sc.cfg || {})) c[k] = LES.DEFAULTS[k]; // what the scenario had set (equal money, no migration...) belongs to it
+    Object.assign(c, LES.PRESETS[preset].values, { scenario: 'none', preset }); delete c.challenge;
     if (t === 'classic') c.country = LES.Countries.DEFAULT; // the original rules are Malaysia's
     return c;
   };

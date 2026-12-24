@@ -209,4 +209,34 @@
     if (del && del.isConnected) del.click(); else if ($('[data-cast=del]')) $('[data-cast=del]').click(); await until(() => shown('#ask'), 2000); const y = $('#ask [data-a=yes]'); if (y) y.click(); await wait(60);
     ok('Deleting someone from My cast asks first', asked && kept && UI.castRoster().length === 0, `asked ${asked}, kept ${kept}`);
   };
+
+  // ---- Batch 3: challenges, the yearly choice, what a scenario does not say ----
+  C.challengeCard = async ok => {
+    let w = await start(LES.Challenges.config('small', 'cc')); quiet(); days(3);
+    const LC = LES.Challenges, page = () => { UI.update(true); return document.body.textContent; };
+    ok('The race box says how the challenge is going', page().includes(T('ch.small.t')));
+    LES.God.request(w, w.living.find(p => p.adult).id, 'WINDFALL'); days(1);
+    ok('Help from God Mode is marked in the race box and in the dialog', LC.mark(w) === 'sandbox' && LC.line(w).includes(T('ch.tag.sandbox')) && LES.God.sandbox(w) && (() => { LC.open(A); const t = $('#modal-card').textContent; $('#modal').classList.add('hidden'); return t.includes(T('ch.mark.sandbox')) && t.includes(LC.code(w)); })());
+    const c = LC.BY_ID.small, was = c.check; c.check = x => ({ s: 'won', day: x.day, pid: x.living[0].id }); A.paused = false; LC.check(A); await until(() => shown('#ask')); const card = $('#ask').textContent;
+    ok('A result is a card that stays until it is closed, with the code and the mark', card.includes(T('ch.msg.won', { what: T('ch.small.t') })) && card.includes(LC.code(w)) && card.includes(T('ch.mark.sandbox')) && A.paused, card.slice(0, 200));
+    ok('The postcard says it too', LC.words(w).includes(T('ch.won')) && LC.words(w).includes(T('ch.tag.sandbox')), LC.words(w)); c.check = was; key('Escape'); await wait(40);
+    A.lastCfg = Object.assign({}, w.cfg); LES.Setup.open(A, false); $('#set-founders').value = 500; $('#set-founders').dispatchEvent(new Event('input', { bubbles: true })); $('#set-start').click();
+    await until(() => A.world !== w || shown('#ask')); if (shown('#ask')) { $('#ask [data-a=go]').click(); await until(() => A.world !== w); } await wait(60);
+    ok('Other settings: an ordinary town, and it says so', !A.world.cfg.challenge && A.world.cfg.founders === 500 && document.body.textContent.includes(T('ch.gone')), A.world.cfg.challenge);
+  };
+  C.yearlyChoice = async ok => {
+    let w = await start({ seed: 'yc', founders: 120 }); quiet(); A.speedIdx = 3;
+    const other = $('#modal'); $('#modal-card').textContent = 'x'; other.classList.remove('hidden'); days(151); UI.update(true); ok('With another window open the choice waits', !$('#modal [data-dir]')); other.classList.add('hidden'); A.paused = false; UI.update(true);
+    const b = $$('#modal [data-dir]'); ok('The first yearly choice comes in the first summer, is free, and stops the clock', b.length === 3 && b.every(x => !x.disabled) && $('#modal-card').textContent.includes(T('dir.free')) && A.paused, b.length);
+    if (b[0]) b[0].click(); ok('After the answer the clock goes on', !A.paused && !shown('#modal')); days(1); ok('The choice is carried out', LES.God.directed(A.world) && A.world.checkInvariants().length === 0);
+    w = await start(LES.Challenges.config('small', 'yc2')); quiet(); days(151); UI.update(true); ok('A challenge is left alone', !shown('#modal'));
+    w = await start({ seed: 'yc3', founders: 120, play: 'random', playStage: 'adult' }); quiet(); days(151); UI.update(true); ok('So is a life being played', !shown('#modal [data-dir]'));
+    LES.Store.set('les-direct', '0'); w = await start({ seed: 'yc4', founders: 120 }); quiet(); days(151); UI.update(true); ok('Switched off, it never comes', !shown('#modal'));
+  };
+  C.scenarioNotes = async ok => {
+    LES.Setup.open(A, false); const see = k => { $(`[data-card="${k}"]`).click(); return $('#su-know') ? $('#su-know').textContent : ''; };
+    ok('Born Equal says that only the start is equal', see('equal').includes(T('su.know.equal')));
+    const r = see('reset'), y = $('#set-resetYear'); y.value = '50'; y.dispatchEvent(new Event('change', { bubbles: true }));
+    ok('The Great Reset says how long until it begins, and follows the year chosen', /\d/.test(r) && $('#su-know').textContent !== r && $('#su-know').textContent.includes('305'), r + ' / ' + $('#su-know').textContent); LES.Setup.close();
+  };
 })();

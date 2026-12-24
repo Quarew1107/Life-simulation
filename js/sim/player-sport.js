@@ -158,7 +158,7 @@
         const R = Pl.rng(w), s = SP.sportOf(p), r = SP.rating(p) + R.normal(0, 3), params = sportP(w, p);
         st(w).played = true;
         if (SC().isPro(p)) {
-          if (r < (p.job.club ? SC().SIGN : SC().PRO) + 3 || R.next() < 0.4) return { code: 'no_raise', params };
+          if (r < (p.job.club ? SC().SIGN : SC().PRO) + 3 || R.next() < 0.4 || (Pl.payTop && p.job.salary * 1.1 > Pl.payTop(w, p))) return { code: 'no_raise', params };
           p.job.salary = Math.round(p.job.salary * 1.1 / 1000) * 1000; p.job.contractEnd = Math.max(p.job.contractEnd, w.day + 365);
           return { code: 'raise', params: Object.assign(params, { pay: U.fmtMoney(p.job.salary) }) };
         }
