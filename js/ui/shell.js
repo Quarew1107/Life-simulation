@@ -45,6 +45,7 @@
     }
     return b;
   }
+  const life = k => { const m = k.endsWith('.t') ? `${k.slice(0, -2)}.life.t` : `${k}.life`; return window.LES_APP && LES_APP.world && playing() && LES.I18n.has(m) ? m : k; }; // (a life being played has its own words)
   UI.tourStep = function (i) {
     document.querySelectorAll('.tour-target').forEach(el => el.classList.remove('tour-target'));
     if (i >= STEPS.length) { UI.tourEnd(); return; }
@@ -55,7 +56,7 @@
     const using = box.contains(document.activeElement) && document.activeElement !== box; // the keyboard was on Next
     (id === 'tabs' && $('me') ? $('me') : el).classList.add('tour-target');
     const last = i === STEPS.length - 1;
-    box.innerHTML = `<div class="tour-n">${i + 1} / ${STEPS.length}</div><b>${LES.U.esc(T(`${key}.t`))}</b><p>${LES.U.esc(T(key))}</p>
+    box.innerHTML = `<div class="tour-n">${i + 1} / ${STEPS.length}</div><b>${LES.U.esc(T(life(`${key}.t`)))}</b><p>${LES.U.esc(T(life(key)))}</p>
       <div class="tour-acts">${last ? '' : `<button type="button" class="ghost" data-tour="skip">${LES.U.esc(T('tour.skip'))}</button>`}<button type="button" class="primary" data-tour="next">${LES.U.esc(T(last ? 'tour.done' : 'tour.next'))}</button></div>`;
     box.classList.remove('hidden');
     placeTour();
@@ -86,6 +87,20 @@
     LES.Store.set('les-tour', '1');
   };
   UI.tourStart = () => { closeAll(); UI.tourStep(0); };
+  UI.touring = () => tourAt >= 0;
+  // The first time a town is watched: not four bubbles but one question about somebody (playtest report, Dec 24 2026). It waits for
+  // the first election (the first days), or takes the richest person where there is none. The tour stays under Menu.
+  let teach = null;
+  UI.teach = function (app) {
+    const w = app && app.world; if (!w || teach !== w || LES.Rescue.asking() || !modalClosed()) return;
+    const id = w.gov && w.gov.president >= 0 ? w.gov.president : -1, won = id >= 0; if (!won && w.day < 5) return;
+    teach = null; LES.Store.set('les-tour', '1');
+    const P = LES.P, p = won ? w.people[id] : w.living.filter(q => q.alive && q.adult && !q.away).sort((a, b) => (b.nw - a.nw) || (a.id - b.id))[0]; if (!p) return;
+    LES.Rescue.ask({ title: T(won ? 'teach.won' : 'teach.rich', { name: P.name(p) }), body: T('teach.body', { name: p.first, age: Math.floor(P.age(w, p)), n: w.counts.living }), buttons: [['yes', T('teach.follow'), 'primary'], ['', T('teach.watch')]] })
+      .then(a => { if (a === 'yes') { if (UI.guideDone) UI.guideDone('follow'); app.select(p.id, true); if (app.renderer) app.renderer.follow = true; } if (UI.toast) UI.toast(LES.U.esc(T(matchMedia('(pointer: coarse)').matches ? 'teach.speed.touch' : 'teach.speed'))); });
+  };
+  const modalClosed = () => $('modal').classList.contains('hidden');
+  const playing = () => { const x = LES_APP.region ? LES_APP.region.base : LES_APP.world.cfg; return !!(LES.Player && LES.Player.on(x)); };
   const tourDone = () => { try { return localStorage.getItem('les-tour') === '1'; } catch (e) { return true; } };
 
   // ---- Appearance (Dec 2026, docs/THEMES_PLAN.md): colour theme, text size, colour-blind colours ----
@@ -170,7 +185,7 @@
         if (opener && opener.isConnected && !opener.getClientRects().length) { const pp = POPS.find(([, p]) => $(p).contains(opener)); opener = pp ? $(pp[0]) : null; } // (opened from a menu that has closed: its button)
         if (opener && opener.isConnected && !opener.closest('[inert]')) opener.focus({ preventScroll: true });
         else if (!document.activeElement || document.activeElement === document.body || modal.contains(document.activeElement)) $('map').focus({ preventScroll: true });
-        if (!tourDone() && window.LES_APP && LES_APP.world) UI.tourStart(); // the first time a town is shown: with the town, not after it
+        if (!tourDone() && window.LES_APP && LES_APP.world) { if (playing()) UI.tourStart(); else teach = LES_APP.world; } // the first time a town is shown: with the town, not after it
         opener = null;
       }
     };

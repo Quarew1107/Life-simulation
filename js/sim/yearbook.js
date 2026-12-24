@@ -20,17 +20,19 @@
     return w.history[0] || null;
   }
   // How big a news line is as the year's headline (0: not a headline).
-  function score(e) {
-    const t = String(e.text || '');
+  function score(e, w) {
+    const t = String(e.text || ''), who = e.pid >= 0 && w.people[e.pid];
     if (/REACHED THE GOAL|^First in /.test(t)) return 100;
     if (e.cat === 'politics' && /won the election|elected/i.test(t)) return 80;
     if (e.cat === 'politics' && /died in office/.test(t)) return 75;
-    if ((e.imp || 0) >= 3) return 70;
+    if ((e.imp || 0) >= 3) return who ? 70 : 60;
     if (/^Died aged/.test(t) && (e.imp || 0) >= 2) return 55;
-    if (e.cat === 'economy' && (e.imp || 0) >= 2) return 40;
-    if ((e.imp || 0) >= 2) return 30;
+    if ((e.imp || 0) >= 2) return who ? 50 : e.cat === 'economy' ? 24 : 20; // somebody's story before the town's weather and budget
+    if ((e.imp || 0) >= 1 && who && who.adult) return 22;
     return 0;
   }
+  // A story without its names and numbers, to tell a repeat.
+  const plot = t => String(t).replace(/\p{Lu}[\p{L}'’-]*/gu, '').replace(/[\d.,]+/g, '').replace(/\s+/g, ' ').trim();
 
   // Called at the end of December (World.monthClose). The year is the calendar year that ends today.
   Y.yearEnd = function (w) {
@@ -40,9 +42,10 @@
     const now = w.history[w.history.length - 1], before = rowAt(w, start - 1);
     // The year's biggest story from the news (the town's records won this year come first).
     let head = null, best = 0;
+    const old = new Set(yb.slice(-4).filter(x => x.head && x.head.text).map(x => plot(x.head.text))); // the last four years' stories
     for (const e of w.feed) {
       if (e.day < start || e.day > end) continue;
-      const s = score(e);
+      let s = score(e, w); if (s && s < 80 && old.has(plot(String(e.text)))) s = Math.ceil(s / 4); // (told lately)
       if (s > best || (s === best && s > 0 && head && e.day > head.day)) { best = s; head = { text: e.text, pid: e.pid === undefined ? -1 : e.pid, day: e.day }; }
     }
     const rec = [];
@@ -58,6 +61,7 @@
       if (!rose || d > rose.d || (d === rose.d && p.id < rose.pid)) rose = { pid: p.id, d };
       if (!fell || d < fell.d || (d === fell.d && p.id < fell.pid)) fell = { pid: p.id, d };
     }
+    if (!head && rose && rose.d > 0) head = { rose: rose.d, pid: rose.pid, day: end }; // a quiet year: who did best (small towns abroad had an empty card)
     let born = 0, died = 0;
     for (const p of w.people) {
       if (p.birthDay >= start && p.birthDay <= end && p.came === undefined) born++;

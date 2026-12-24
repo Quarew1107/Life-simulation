@@ -163,6 +163,7 @@
     const due = (k, ms) => { if (force || !UI.last[k] || now - UI.last[k] > ms) { UI.last[k] = now; return true; } return false; };
     if (due('top', 200)) UI.renderTop();
     if (due('records', 500) && LES.RecordsUI) LES.RecordsUI.check(app); // a new town record: celebrate it
+    if (due('teach', 700) && UI.teach) UI.teach(app); // the first question, once per visitor
     if (due('yearbook', 500) && LES.YearbookUI) LES.YearbookUI.check(app); // New Year: the year in review
     if (due('health', 2000) && LES.Health) LES.Health.check(app); // a town-health chip that turns worse
     if (due('challenge', 1000) && LES.Challenges) LES.Challenges.check(app); // a challenge won or lost
@@ -507,7 +508,10 @@
       ${ent.length ? `<div class="card"><h3>${esc(T('pn.wouldBe'))}</h3><ul class="list-plain">${pick(ent)}</ul></div>` : ''}`;
     if (w.lastDay < 1) { // before the first day: the welcome
       const rich = adults.slice().sort((a, b) => b.nw - a.nw).slice(0, 3);
-      return `${UI.guideHtml()}<div class="card"><h3>${esc(T('pn.welcome', { town: LES.townName(w) }))}</h3>${UI.helpHtml(w)}</div>
+      const old = adults.slice().sort((a, b) => (P.age(w, b) - P.age(w, a)) || (a.id - b.id))[0], used = new Set();
+      const three = [[rich[0], 'rich'], [ent[0], 'ent'], [young[0], 'young'], [old, 'old']].filter(([p]) => p && !used.has(p.id) && used.add(p.id)).slice(0, 3);
+      const meet = `<div class="card" id="meet"><h3>${esc(T('meet.title'))}</h3><ul class="list-plain">${three.map(([p, k]) => `<li><span>${UI.plink(w, p.id)}<br><small class="muted">${esc(T(`meet.${k}`, { age: Math.floor(P.age(w, p)), amt: U.fmtMoney(p.nw) }))}</small></span></li>`).join('')}</ul><p class="note">${esc(T('meet.race', { first: U.fmtMoney((w.milestoneList || [])[1] || w.goal), goal: U.fmtMoney(w.goal) }))}${w.cfg.goalMode === 'real' ? ` ${esc(T('meet.y1'))}` : ''}</p></div>`;
+      return `${UI.guideHtml()}${meet}<div class="card"><h3>${esc(T('pn.welcome', { town: LES.townName(w) }))}</h3>${UI.helpHtml(w)}</div>
         <div class="card"><h3>${esc(T('pn.richestNow'))}</h3><ul class="list-plain">${pick(rich)}</ul></div>${extra}`;
     }
     return UI.guideHtml() + UI.glanceHtml(w) + extra;
@@ -718,6 +722,7 @@
       const e = w.feed[i];
       if (f === 'cast' ? !(e.pid >= 0 && w.people[e.pid].custom) : f !== 'all' && !(e.cat === f || (f === 'wealth' && e.cat === 'money'))) continue;
       if (f === 'all' && e.cat === 'money' && CUTBACK.test(e.text)) continue; // (old saves) these are under Wealth
+      if (f === 'all' && e.day <= 0 && e.cat === 'wealth' && e.imp < 3) continue; // what people brought with them on the first day is not news (they are under Wealth)
       if (once(e)) continue;
       const name = e.pid >= 0 && !e.text.includes(P.name(w.people[e.pid])) ? `<span class="nm">${esc(P.name(w.people[e.pid]))}</span> — ` : '';
       rows.push(`<div class="feed-row imp${e.imp}" data-pid="${e.pid}"${e.pid >= 0 ? ` role="button" tabindex="0" data-day="${e.day}"` : ''}><span class="when">${U.fmtMonthYear(e.day)}</span><span>${CAT_ICON[e.cat] || '•'}</span><span class="txt">${name}${esc(LES.I18n.render(e.text))}</span></div>`);

@@ -61,7 +61,7 @@
       else { app.region = null; w = new LES.World(cfg); }
     } catch (e) { if (LES.Countries.active !== was) LES.Countries.use(was); showError(T('err.create', { msg: e.message })); console.error(e); return false; }
     app.useWorld(w);
-    app.speedIdx = app.firstSpeed(); renderSpeed();
+    app.speedIdx = app.firstSpeed(); app.awaiting = cfg.play === 'random' && cfg.playStage === 'newborn'; if (app.awaiting) app.speedIdx = 5; renderSpeed();
     if (LES.Player.on(cfg)) { // Play a Life: choose who you play, then follow them
       const r = LES.Player.begin(app.region || w);
       if (r && (r.note || r.error)) UI.toast(U.esc(r.note || r.error));
@@ -365,12 +365,16 @@
     if (lifeBlocked()) return;
     if (!byDirector) UI.director.resumeSpeed = null;
     app.speedIdx = i; app.paused = false; renderSpeed();
-    if (!byDirector) { const k = PREFS(); k[lifeOn() ? 'life' : 'watch'] = i; LES.Store.set('les-speed', JSON.stringify(k)); }
   };
+  // The player's own choice (a button or a key), remembered for the next town; the game's own slowing down is not.
+  app.pickSpeed = function (i) { if (lifeBlocked()) return; app.setSpeed(i); const k = PREFS(); k[lifeOn() ? 'life' : 'watch'] = i; LES.Store.set('les-speed', JSON.stringify(k)); };
   // A new town starts at the pace chosen last time (a day a second to watch, Story for a life, the first time); never faster than Story.
   const PREFS = () => { try { const v = JSON.parse(LES.Store.get('les-speed') || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } };
   const lifeOn = () => !!(app.world && LES.Player.on(app.region ? app.region.base : app.world.cfg));
   app.firstSpeed = () => { const v = PREFS()[lifeOn() ? 'life' : 'watch']; return Number.isInteger(v) && v >= 0 && v < SPEEDS.length ? Math.min(v, 4) : lifeOn() ? 4 : 3; };
+  // The town waits while a window (the first tour, a list of challenges, a question) is being read; nothing is missed behind it.
+  const reading = () => !$('modal').classList.contains('hidden') || LES.Rescue.asking() || !!(UI.touring && UI.touring());
+  app.reading = reading;
   app.togglePause = function () { if (app.world && app.world.ended) return; if (app.paused && lifeBlocked()) return; app.paused = !app.paused; renderSpeed(); if (app.paused) LES.Keep.save('pause'); };
   function stepDay() {
     if (!app.world || app.world.ended || lifeBlocked()) return;
@@ -414,7 +418,7 @@
   const pauseReq = () => { const w = app.world; if (!w) return null; if (w.pauseRequested) return w.pauseRequested; if (app.region) for (const t of app.region.towns) if (t.pauseRequested) return t.pauseRequested; return null; };
   const pumpWanted = () => {
     const w = app.world;
-    return !!w && !app.paused && !w.ended && !pauseReq() && SPEEDS[app.speedIdx].dps >= 10 && !document.hidden;
+    return !!w && !app.paused && !w.ended && !pauseReq() && !reading() && SPEEDS[app.speedIdx].dps >= 10 && !document.hidden;
   };
   function kickPump() {
     if (pumpOn || !pumpWanted()) return;
@@ -453,7 +457,7 @@
     last = now;
     lastFrameAt = performance.now();
     const w = app.world;
-    if (w && !app.paused && !w.ended) {
+    if (w && !app.paused && !w.ended && !reading()) {
       const sp = SPEEDS[app.speedIdx];
       app.fast = sp.dps >= 1;
       if (sp.dps >= 10) {
@@ -489,6 +493,7 @@
       if (note !== app._roomNote) { app._roomNote = note; $('room-note').classList.toggle('hidden', !note); }
       if (LES.Album) LES.Album.tick(app, now);
       LES.Keep.tick();
+      if (app.awaiting && app.world) { const s = (app.region ? app.region.towns[0] : app.world).player; if (!s || !s.waiting) { if (app.speedIdx === 5) app.speedIdx = app.firstSpeed(); app.awaiting = false; renderSpeed(); app.focusPlayer(); UI.toast(esc(T('teach.born', { name: s && app.world.people[s.id] ? P.name(app.world.people[s.id]) : '' }))); } }
       UI.update(false);
     }
     if (w) UI.directorTick(now);
@@ -674,11 +679,11 @@
       const s = b.dataset.s, el = $('speed');
       if (s === 'pause') app.togglePause();
       else if (s === 'menu') { el.dataset.open = el.dataset.open === '1' ? '' : '1'; renderSpeed(); return; }
-      else if (s === 'down') { const d = PACES.filter(k => k < app.speedIdx); app.setSpeed(d.length ? d[d.length - 1] : Math.max(0, app.speedIdx - 1)); } // (the arrows go pace to pace)
-      else if (s === 'up') { const u = PACES.find(k => k > app.speedIdx); app.setSpeed(u !== undefined ? u : Math.min(SPEEDS.length - 1, app.speedIdx + 1)); }
+      else if (s === 'down') { const d = PACES.filter(k => k < app.speedIdx); app.pickSpeed(d.length ? d[d.length - 1] : Math.max(0, app.speedIdx - 1)); } // (the arrows go pace to pace)
+      else if (s === 'up') { const u = PACES.find(k => k > app.speedIdx); app.pickSpeed(u !== undefined ? u : Math.min(SPEEDS.length - 1, app.speedIdx + 1)); }
       else if (s === 'night') { app.skipNights = !app.skipNights; LES.Store.set('les-nights', app.skipNights ? '1' : '0'); renderSpeed(); return; }
       else if (s === 'turbo') { app.setTurbo(!app.turbo); return; }
-      else { el.dataset.open = ''; app.setSpeed(Number(s)); renderSpeed(); }
+      else { el.dataset.open = ''; app.pickSpeed(Number(s)); renderSpeed(); }
       document.activeElement.blur(); // so Space toggles pause instead of re-clicking
     });
     $('btn-step').addEventListener('click', () => { stepDay(); $('btn-step').blur(); });
@@ -689,7 +694,7 @@
     $('btn-cast').addEventListener('click', () => { app.createPerson(); $('btn-cast').blur(); });
     $('btn-save').addEventListener('click', () => app.saveWorld());
     $('btn-new').addEventListener('click', () => { app.paused = true; renderSpeed(); LES.Setup.open(app, false); });
-    $('btn-report').addEventListener('click', () => { if (UI.guideDone) UI.guideDone('report'); try { LES.Report.open(app.world, app.prevSummary); } catch (e) { console.error(e); showError(T('err.report', { msg: e.message })); } });
+    $('btn-report').addEventListener('click', async () => { if (app.world && app.world.day < 365 && !app.halt && await LES.Rescue.ask({ title: T('rp.early.t'), body: T('rp.early'), buttons: [['', T('rp.early.no'), 'primary'], ['yes', T('rp.early.yes')]] }) !== 'yes') return; if (UI.guideDone) UI.guideDone('report'); try { LES.Report.open(app.world, app.prevSummary); } catch (e) { console.error(e); showError(T('err.report', { msg: e.message })); } });
     // Rename the town shown (C08): a display label only; past log lines and paper issues keep their names.
     const sub = $('town-sub');
     if (sub) { sub.title = T('ui.rename.tip'); sub.style.cursor = 'pointer'; sub.addEventListener('click', () => app.renameTown()); }
@@ -697,9 +702,9 @@
       if (LES.Setup.isOpen() || !$('modal').classList.contains('hidden') || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
       // Space pauses, unless the keyboard is on a button or link: then Space presses it, as everywhere else (overnight
       // report B3). After a mouse click the button is not keyboard-focused (:focus-visible), so Space still pauses.
-      const ae = document.activeElement, keyFocus = ae && ae !== document.body && ae.matches(':focus-visible') && ae.closest('button, a[href], summary, [role=button], [role=tab], [role=menuitem], [role=checkbox], [role=switch], [role=radio]');
+      const ae = document.activeElement, keyFocus = ae && ae !== document.body && ae.matches(':focus-visible') && !ae.closest('#year-card') && ae.closest('button, a[href], summary, [role=button], [role=tab], [role=menuitem], [role=checkbox], [role=switch], [role=radio]'); // (the New Year card comes by itself: Space still pauses)
       if (e.code === 'Space') { if (keyFocus) return; e.preventDefault(); app.togglePause(); }
-      else if (e.key >= '1' && e.key <= '8') app.setSpeed(Number(e.key) - 1);
+      else if (e.key >= '1' && e.key <= '8') app.pickSpeed(Number(e.key) - 1);
       else if (e.key === 's' || e.key === 'S') stepDay();
       else if (e.key === 'f' || e.key === 'F') app.action('follow');
       else if ((e.key === 'q' || e.key === 'Q' || e.key === 'e' || e.key === 'E') && !e.ctrlKey && !e.metaKey && !e.altKey) app.turnView(e.key.toLowerCase() === 'q' ? 1 : -1);

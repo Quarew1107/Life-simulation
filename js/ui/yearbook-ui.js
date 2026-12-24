@@ -19,6 +19,7 @@
   function headline(w, h) {
     if (!h) return esc(T('yr.quiet'));
     if (h.rec) return esc(T('yr.record', { what: LES.RecordsUI ? LES.RecordsUI.label(w, LES.Records.LIST.find(r => r.key === h.rec)) : h.rec })) + ` ${name(w, h.pid)}`;
+    if (h.rose) return T('yr.roseHead', { name: name(w, h.pid), amt: esc(U.fmtMoney(h.rose)) });
     const txt = esc(LES.I18n.render ? LES.I18n.render(h.text) : String(h.text)), p = h.pid >= 0 ? w.people[h.pid] : null;
     return p && !String(h.text).includes(p.first) ? `${name(w, h.pid)}: ${txt}` : txt; // (a person's news line does not say their name: the news list shows it beside)
   }

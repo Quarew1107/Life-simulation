@@ -198,7 +198,7 @@
   };
   C.remembers = async ok => {
     ok('The first time: a day a second to watch', A.firstSpeed() === 3);
-    A.setSpeed(6); A.skipNights = true; $('#speed [data-s=night]').click(); LES.Setup.remember(Object.assign({}, LES.DEFAULTS, { founders: 220, crime: 'realistic', seed: 'not-this' }));
+    A.setSpeed(1); ok('A slow-down by the game is not taken for a choice', A.firstSpeed() === 3); A.pickSpeed(6); A.skipNights = true; $('#speed [data-s=night]').click(); LES.Setup.remember(Object.assign({}, LES.DEFAULTS, { founders: 220, crime: 'realistic', seed: 'not-this' }));
     await start(); quiet(); ok('A new town starts at the last pace, but never faster than Story', A.speedIdx === 4, A.speedIdx);
     ok('Skipping nights is remembered', LES.Store.get('les-nights') === '0');
     const l = LES.Setup.last(); ok('The last settings come back, without the seed', l && l.founders === 220 && l.crime === 'realistic' && !('seed' in l));
@@ -238,5 +238,32 @@
     ok('Born Equal says that only the start is equal', see('equal').includes(T('su.know.equal')));
     const r = see('reset'), y = $('#set-resetYear'); y.value = '50'; y.dispatchEvent(new Event('change', { bubbles: true }));
     ok('The Great Reset says how long until it begins, and follows the year chosen', /\d/.test(r) && $('#su-know').textContent !== r && $('#su-know').textContent.includes('305'), r + ' / ' + $('#su-know').textContent); LES.Setup.close();
+  };
+
+  // ---- Batch 4: the first minutes ----
+  C.firstTown = async ok => {
+    LES.Store.remove('les-tour'); LES.Setup.open(A, true); await wait(60);
+    ok('The first page starts a town with one press, named on the button', $('#set-quick').textContent.includes('Bandar Rezeki') && $('#set-quick').classList.contains('su-go') && $('#set-next').textContent === T('su.customise'));
+    $('[data-how=play]').click(); ok('Play a Life is one press away too', $('#set-quick').textContent === T('su.heroLife', { town: 'Bandar Rezeki' })); $('[data-how=watch]').click();
+    const was = A.world; $('#set-quick').click(); await until(() => A.world !== was && $('#modal').classList.contains('hidden')); const w = A.world;
+    ok('Watching starts at a day a second', A.speedIdx === 3 && w.cfg.founders === 500); quiet();
+    UI.update(true); const side = document.body.textContent; ok('Three people to follow, and what the race is about', $$('#meet li').length === 3 && side.includes(T('meet.y1')), $$('#meet li').length);
+    days(3); UI.update(true); await until(() => shown('#ask')); const p = w.people[w.gov.president];
+    ok('One question instead of the tour: somebody just won the election', p && $('#ask').textContent.includes(LES.P.name(p)) && !shown('#tour'), $('#ask').textContent.slice(0, 80));
+    A.paused = false; const d0 = w.day, f0 = A.dayFrac; await wait(600); ok('The town waits while it is being read', w.day === d0 && A.dayFrac === f0 && A.reading());
+    $('#ask [data-a=yes]').click(); await wait(80); ok('Follow: the person is chosen and the map goes with them', A.selected === p.id && A.renderer.follow === true && LES.Store.get('les-tour') === '1'); quiet();
+    const row = $$('#feed-list .feed-row').length; UI.setTab('feed'); UI.update(true); ok('The money people brought with them is not first-day news', !w.feed.filter(e => e.day <= 0 && e.cat === 'wealth' && e.imp < 3).some(e => $('#feed-list').textContent.includes(LES.I18n.render(e.text))), row);
+    $('#btn-report').click(); await until(() => shown('#ask')); ok('The report says that it needs a year', $('#ask').textContent.includes(T('rp.early.t'))); key('Escape'); await wait(40); ok('...and stays closed', !LES.Report.isOpen());
+  };
+  C.newborn = async ok => {
+    LES.Store.set('les-tour', '1'); const w = await start({ seed: 'nb', founders: 300, play: 'random', playStage: 'newborn' });
+    ok('Waiting for a birth runs fast', w.player.waiting && A.speedIdx === 5, A.speedIdx); quiet(); let n = 0; while (w.player.waiting && n++ < 500) w.step(); A.paused = false; await until(() => !A.awaiting);
+    ok('With the birth the pace goes back to the story, on the baby', !w.player.waiting && (A.speedIdx === 4 || (A.speedIdx === 0 && $('.life-moment-count'))) && A.selected === w.player.id, `${n} days, waiting ${w.player.waiting}, awaiting ${A.awaiting}, speed ${A.speedIdx}, ${A.selected} ${w.player.id}`); quiet();
+  };
+  C.spaceAndYear = async ok => {
+    LES.Store.set('les-tour', '1');
+    LES.Store.set('les-direct', '0'); const w = await start({ seed: 'sp', founders: 80 }); quiet(); UI.update(true); days(366); UI.update(true); const c = $('#year-card'); ok('The New Year card is there', !!c);
+    const b = c && c.querySelector('button'); if (b) b.focus(); A.paused = false; key(' ', 'Space'); ok('Space pauses with the New Year card open', A.paused === true, document.activeElement.id);
+    A.paused = false; LES.Challenges.open(A); const d = w.day, f = A.dayFrac; await wait(400); ok('The town waits behind an open window', w.day === d && A.dayFrac === f); $('#modal [data-close]').click(); await wait(300); ok('...and goes on when it closes', A.dayFrac !== f || w.day !== d); quiet();
   };
 })();

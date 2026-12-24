@@ -863,7 +863,7 @@
       UI._momentSeq = m.seq;
       if (w.day - m.day > 2) continue;
       if (!m.big) { lifeToast(`✨ ${esc(T(`moment.${m.kind}`, m.params))}`, U.fmtDate(m.day), s.id, false, false); continue; }
-      const was = app.pauseReason === 'moment' || !app.paused ? app.speedIdx : null;
+      const was = app.pauseReason === 'moment' || !app.paused ? (app.awaiting ? app.firstSpeed() : app.speedIdx) : null; // (after the fast wait for a birth: the story's pace)
       app.pauseReason = null;
       const blocked = !!Pl.urgent(w);
       const m2 = Object.assign({}, m, { resumeIdx: blocked || was === null || was === 0 ? null : was });

@@ -6064,6 +6064,24 @@
     LES.Countries.ensure(LES.DEFAULTS);
   }
 
+  // Playtest Dec 24 2026, Batch 4: the school question once a child, the year's headline.
+  async function firstMinutesTests() {
+    print('--- The first minutes: one school question a child, the headline of the year ---', 'info');
+    const Pl = LES.Player, D = LES.DEFAULTS, P = LES.P; LES.Countries.ensure(D);
+    let w = null, p = null, kid = null;
+    for (let k = 0; k < 30 && !kid; k++) { w = new LES.World(Object.assign({}, D, { seed: `sch-${k}`, founders: 200, play: 'random', playStage: 'adult' })); Pl.begin(w); p = Pl.person(w); kid = w.living.find(c => !c.adult && P.age(w, c) >= 11 && P.age(w, c) < 12.5 && c.careOf === undefined ? p.careOf.includes(c.id) : p.careOf.includes(c.id) && P.age(w, c) >= 11 && P.age(w, c) < 12.5); }
+    if (kid) {
+      const s = w.player; let times = 0, left = 0;
+      for (let d = 0; d < 400; d++) { w.step(); if (!s.inbox) continue; const it = s.inbox.find(x => x.ev === 'AD-041' && x.params.pid === kid.id); if (it) { times++; const r = Pl.choose(w, it.uid, 'public'); if (r.error) left++; } for (const x of s.inbox.slice()) if (x.ev !== 'AD-041') Pl.autoDecide(w, x.uid); if (d % 60 === 0) await yieldUI(); }
+      check('A child\'s secondary school is asked once, and "public" for a child in a public school is an answer (it stayed open 30 days)', times === 1 && left === 0, `${times} times, ${left} refused`);
+    } else check('A played parent with a child of eleven was found', false);
+    const y = new LES.World(Object.assign({}, D, { seed: 'head', founders: 60 })); for (let d = 0; d < 6 * 365 + 2; d++) { y.step(); if (d % 200 === 0) await yieldUI(); }
+    const yb = y.yearbook, plot = h => String(h.text || h.rec || 'rose').replace(/\p{Lu}[\p{L}'’-]*/gu, '').replace(/[\d.,]+/g, '');
+    check('Every year has a headline, also in a small town', yb.length >= 6 && yb.every(e => e.head), yb.map(e => (e.head ? '1' : '0')).join(''));
+    check('Most headlines name somebody', yb.filter(e => e.head && e.head.pid >= 0).length >= Math.ceil(yb.length * 0.6), yb.map(e => (e.head.text || e.head.rec || 'rose').slice(0, 40)).join(' | '));
+    check('No headline two years running', yb.every((e, i) => !i || (e.head.rec && e.head.rec !== yb[i - 1].head.rec) || plot(e.head) !== plot(yb[i - 1].head)), yb.map(e => plot(e.head).slice(0, 25)).join(' | '));
+  }
+
   async function runAll() {
     out.textContent = '';
     passed = 0; failed = 0;
@@ -6171,7 +6189,7 @@
       await grp(turnTests);
       await grp(inkTests); await grp(freshLookTests); await grp(heritageSetupTests); await grp(townScreenTests); await grp(lifeScreenTests); await grp(newPictureTests); await grp(oneViewTests);
       await grp(dec23Tests);
-      await grp(shippedTests); await grp(delistTests); await grp(saveVersionTests);
+      await grp(shippedTests); await grp(delistTests); await grp(saveVersionTests); await grp(firstMinutesTests);
       await grp(r3FixTests);
       await grp(eveningFixTests);
       await grp(eveningPlayTests);
@@ -6194,6 +6212,6 @@
     document.title = failed ? `FAILED ${failed}` : `PASSED ${passed}`;
   }
 
-  window.LES_TESTS = { runAll, shippedTests, delistTests, saveVersionTests, dec23Tests, realTownTests, designedMapTests, isoTests, abroadTests, workTests, isoRoomTests, turnTests, inkTests, freshLookTests, heritageSetupTests, townScreenTests, lifeScreenTests, newPictureTests, oneViewTests, r3FixTests, eveningFixTests, eveningPlayTests, eveningDecisionTests, recordsTests, yearbookTests, healthTests, lastThreeTests, restATests, restBTests, restCTests, overnightFixTests, playtestFixTests, playInsideTests, playMoveTests, playTalentPathTests, playPressureTests, playSportCityTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests };
+  window.LES_TESTS = { runAll, shippedTests, delistTests, saveVersionTests, firstMinutesTests, dec23Tests, realTownTests, designedMapTests, isoTests, abroadTests, workTests, isoRoomTests, turnTests, inkTests, freshLookTests, heritageSetupTests, townScreenTests, lifeScreenTests, newPictureTests, oneViewTests, r3FixTests, eveningFixTests, eveningPlayTests, eveningDecisionTests, recordsTests, yearbookTests, healthTests, lastThreeTests, restATests, restBTests, restCTests, overnightFixTests, playtestFixTests, playInsideTests, playMoveTests, playTalentPathTests, playPressureTests, playSportCityTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests };
   if (/[?&]autorun\b/.test(location.search)) runAll(); // e.g. headless: tests.html?autorun
 })(globalThis.LES);
