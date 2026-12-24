@@ -33,18 +33,23 @@
   };
   app.richest = () => { const ids = app.richIds(); return ids.length ? app.world.people[ids[0]] : null; };
 
-  function showError(msg) {
-    const b = $('error-banner');
-    b.textContent = msg;
-    b.classList.remove('hidden');
-    clearTimeout(showError.t);
-    showError.t = setTimeout(() => b.classList.add('hidden'), 15000);
-  }
+  const RS = LES.Rescue, showError = msg => RS.notice(msg);
+  // A town that stopped because of a fault stays stopped (app.halt): whatever asks it to run gets the box that explains why.
+  app.halt = null; app.checkOff = false; app.keptDay = 0; // keptDay: the day this town was started, loaded or last saved
+  { let paused = true; Object.defineProperty(app, 'paused', { enumerable: true, get: () => paused || !!app.halt, set(v) { if (!v && app.halt) { RS.showHalt(app); return; } paused = !!v; } }); }
 
   // Start a town: at once, or (a type of town whose map is not here yet) as soon as its map has arrived. then() runs once it has started.
-  app.startWorld = function (cfg, then) {
-    if (app._starting) return; app._starting = true; // (one start at a time)
-    LES.TownMaps.ready(cfg, ok => { app._starting = false; if (!ok) { showError(T('ui.mapFail')); return; } if (app.newWorld(cfg) && then) then(); });
+  // A town with unsaved days in it is only replaced after a question (sure = true: already asked).
+  app.startWorld = function (cfg, then, sure) {
+    if (app._starting) return;
+    const v = LES.validateConfig(cfg);
+    if (v.blockers.length) { showError(LES.I18n.render(v.blockers[0])); return; } // (settings from a file or a code: say it before anything changes)
+    const go = () => {
+      app._starting = true; // (one start at a time)
+      const slow = setTimeout(() => UI.toast(U.esc(T('ui.mapWait'))), 700);
+      LES.TownMaps.ready(cfg, ok => { app._starting = false; clearTimeout(slow); if (!ok) { showError(T('ui.mapFail')); return; } if (app.newWorld(cfg) && then) then(); });
+    };
+    if (sure) go(); else RS.replace(app, go);
   };
   app.newWorld = function (cfg) {
     if (app.world && app.world.lastDay > 365) { try { app.prevSummary = LES.Report.summary(app.world); } catch (e) { console.error(e); } }
@@ -54,7 +59,7 @@
     try {
       if (cfg.towns && cfg.towns !== '1') { app.region = LES.makeRegion(cfg); w = app.region.towns[0]; } // several towns
       else { app.region = null; w = new LES.World(cfg); }
-    } catch (e) { if (LES.Countries.active !== was) LES.Countries.use(was); showError(`Could not create world: ${e.message}`); console.error(e); return false; }
+    } catch (e) { if (LES.Countries.active !== was) LES.Countries.use(was); showError(T('err.create', { msg: e.message })); console.error(e); return false; }
     app.useWorld(w);
     if (LES.Player.on(cfg)) { // Play a Life: choose who you play, then follow them
       const r = LES.Player.begin(app.region || w);
@@ -102,7 +107,8 @@
   // Show a world (new or loaded): reset selection, camera, feed and audio.
   app.useWorld = function (w) {
     app.view = 'town';
-    app.world = w;
+    app.halt = null; app.checkOff = false; RS.showHalt(app); // (another town: a fault of the one before is gone with it)
+    app.world = w; app.keptDay = w.day;
     if (app.fillOverlays) app.fillOverlays();
     app.lastCfg = app.region ? app.region.base : w.cfg; // a region's shared settings hold its cast arrivals
     app.selected = -1;
@@ -125,7 +131,8 @@
   // ---- Save / load (gzip-compressed JSON where the browser supports it) ----
   app.saveWorld = async function () {
     const w = app.world;
-    if (!w) return;
+    let ok = false;
+    if (!w) return false;
     const wasPaused = app.paused;
     app.paused = true; renderSpeed();
     try {
@@ -138,22 +145,46 @@
       const d = U.dayToDate(w.day);
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `LES-${w.cfg.seed}-Y${d.year}-${U.MONTH_NAMES[d.month]}${d.dom}.${ext}`;
+      a.download = `LES-${w.cfg.seed}-Y${d.year}-${U.MONTH_NAMES[d.month]}${d.dom}${app.halt ? '-stopped' : ''}.${ext}`;
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-      UI.toast(`💾 Saved ${U.esc(a.download)}`);
-    } catch (e) { console.error(e); showError(`Save failed: ${e.message}`); }
-    app.paused = wasPaused; renderSpeed();
+      UI.toast(`💾 ${U.esc(T('save.done', { file: a.download }))}`);
+      app.keptDay = w.day; ok = true;
+    } catch (e) { console.error(e); showError(T('err.save', { msg: e.message })); }
+    if (!app.halt) app.paused = wasPaused;
+    renderSpeed();
+    return ok;
   };
-  app.loadWorld = async function (file) {
+  // Reads a chosen file in pieces, so a small file that unpacks into an enormous one is refused early and not read to the end.
+  // The limits are far above any town the game can make (500 founders after ten years: about 10 million characters).
+  const MAX_FILE = 100e6, MAX_TEXT = 350e6, friendly = key => Object.assign(new Error(T(key)), { friendly: true });
+  async function readSave(file) {
+    if (file.size > MAX_FILE) throw friendly('err.tooBig');
+    const read = b => (b.arrayBuffer ? b.arrayBuffer() : new Response(b).arrayBuffer()); // (older Safari)
+    const head = new Uint8Array(await read(file.slice(0, 2)));
+    let stream = file.stream ? file.stream() : new Response(file).body;
+    if (head[0] === 0x1f && head[1] === 0x8b) {
+      if (typeof DecompressionStream !== 'function') throw friendly('err.noDecompress');
+      stream = stream.pipeThrough(new DecompressionStream('gzip'));
+    }
+    const rd = stream.getReader(), dec = new TextDecoder(), parts = [];
+    let n = 0;
+    for (;;) {
+      const { done, value } = await rd.read();
+      if (done) break;
+      const t = dec.decode(value, { stream: true }); n += t.length; parts.push(t);
+      const bad = n > MAX_TEXT ? 'err.tooBig' : n > 5e6 && !/^\s*\{\s*"app"\s*:\s*"LES"/.test(parts.slice(0, 3).join('').slice(0, 200)) ? 'err.notSave' : '';
+      if (bad) { rd.cancel().catch(() => {}); throw friendly(bad); }
+    }
+    parts.push(dec.decode());
+    return parts.join('');
+  }
+  // The whole file is read and tried out before the running town is touched; a town with unsaved days is asked about first.
+  app.loadWorld = async function (file, sure) {
+    if (!sure && !await RS.replace(app, () => {})) return false;
     const prevCountry = LES.Countries.active; // decoding switches to the save's country: switch back if it fails
     try {
-      let bytes = new Uint8Array(await file.arrayBuffer());
-      if (bytes[0] === 0x1f && bytes[1] === 0x8b) {
-        if (typeof DecompressionStream !== 'function') throw new Error(T('err.noDecompress'));
-        bytes = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
-      }
-      const text = new TextDecoder().decode(bytes), loaded = LES.Save.fromJSON(text);
+      const text = await readSave(file), loaded = LES.Save.fromJSON(text);
       const errs = loaded.checkInvariants();
       if (errs.length) throw new Error(`the saved world failed its consistency checks (${errs[0]})`);
       { const trial = LES.Save.fromJSON(text); for (let d = 0; d < 2; d++) trial.step(); } // a copy must run before the running town is replaced
@@ -164,7 +195,7 @@
       app.focusPlayer(); // a played world opens on its player
       app.paused = true; renderSpeed();
       LES.Setup.close();
-      UI.toast(`📂 Loaded ${U.esc(file.name)} (${U.fmtDate(w.day)})`);
+      UI.toast(`📂 ${U.esc(T('save.loaded', { file: file.name, date: U.fmtDate(w.day) }))}`);
       return true;
     } catch (e) {
       console.error(e);
@@ -278,17 +309,16 @@
 
   function safeStep() {
     const w = app.world;
+    if (app.halt) return;
     try {
       if (app.region) app.region.step(); else w.step();
-      if (w.date.lastOfMonth && w.date.month % 3 === 2) {
+      if (w.date.lastOfMonth && w.date.month % 3 === 2 && !app.checkOff) {
         const errs = app.region ? app.region.checkInvariants() : w.checkInvariants();
-        if (errs.length) { console.error('Invariant violations', errs); showError(`Consistency check failed on ${U.fmtDate(w.lastDay)}: ${errs[0]}`); }
+        if (errs.length) { console.error('Invariant violations', errs); RS.halt(app, 'check', errs.slice(0, 12).join('\n')); }
       }
     } catch (e) {
-      app.paused = true;
-      renderSpeed();
       console.error(e);
-      showError(T('err.sim', { date: U.fmtDate(w.day), seed: w.cfg.seed, msg: e.message }));
+      RS.halt(app, 'crash', e);
     }
   }
 
@@ -317,7 +347,7 @@
   app.renderSpeed = renderSpeed;
   app.setTurbo = function (on) {
     app.turbo = !!on; renderSpeed();
-    try { localStorage.setItem('les-turbo', app.turbo ? '1' : '0'); } catch (e) { /* private window: per session only */ }
+    LES.Store.set('les-turbo', app.turbo ? '1' : '0');
   };
   // byDirector = true when Director mode slows down for a shot; a speed the user picks
   // themselves always wins and cancels the Director's planned resume.
@@ -587,7 +617,7 @@
       if (b.dataset.z === 'room') { // inside view on/off (remembered); turning it on follows the selected person
         r.roomOn = !r.roomOn;
         b.classList.toggle('on', r.roomOn);
-        try { localStorage.setItem('les-room', r.roomOn ? '1' : '0'); } catch (err) { /* private window */ }
+        LES.Store.set('les-room', r.roomOn ? '1' : '0');
         if (r.roomOn && r.selectedId >= 0) r.follow = true;
         return;
       }
@@ -646,7 +676,7 @@
     $('btn-cast').addEventListener('click', () => { app.createPerson(); $('btn-cast').blur(); });
     $('btn-save').addEventListener('click', () => app.saveWorld());
     $('btn-new').addEventListener('click', () => { app.paused = true; renderSpeed(); LES.Setup.open(app, false); });
-    $('btn-report').addEventListener('click', () => { if (UI.guideDone) UI.guideDone('report'); try { LES.Report.open(app.world, app.prevSummary); } catch (e) { console.error(e); showError(`Report failed: ${e.message}`); } });
+    $('btn-report').addEventListener('click', () => { if (UI.guideDone) UI.guideDone('report'); try { LES.Report.open(app.world, app.prevSummary); } catch (e) { console.error(e); showError(T('err.report', { msg: e.message })); } });
     // Rename the town shown (C08): a display label only; past log lines and paper issues keep their names.
     const sub = $('town-sub');
     if (sub) { sub.title = T('ui.rename.tip'); sub.style.cursor = 'pointer'; sub.addEventListener('click', () => app.renameTown()); }
@@ -690,6 +720,7 @@
     app.regionView = new LES.RegionView(app.renderer);
     UI.init(app);
     initInput();
+    RS.init();
     app.newWorld(Object.assign({}, LES.DEFAULTS));
     app.paused = true;
     renderSpeed();

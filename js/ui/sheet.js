@@ -22,7 +22,7 @@
   window.addEventListener('les-lang', () => apply()); // the handle's label in the new language (PL-17)
   UI.sheet = {
     get: () => state,
-    set(s) { if (!STATES.includes(s) || s === state) return; state = s; try { localStorage.setItem(KEY, s); } catch (e) { /* ignore */ } apply(); },
+    set(s) { if (!STATES.includes(s) || s === state) return; state = s; LES.Store.set(KEY, s); apply(); },
     // At least this open (used when a decision waits); never lowers it.
     atLeast(s) { if (phone() && STATES.indexOf(state) < STATES.indexOf(s)) UI.sheet.set(s); },
   };

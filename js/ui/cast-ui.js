@@ -15,16 +15,32 @@
     for (const s of x) if (!s.id) s.id = uid();
     return x;
   };
-  const save = list => { try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) { /* storage unavailable */ } };
+  const save = list => LES.Store.set(KEY, JSON.stringify(list), 'data'); // false: the browser did not keep it (and the player has been told)
   UI.castRoster = load;
+  // Add the people of a "My cast" file to the saved list. Someone who is already there (the same person: name, age and all
+  // abilities) is left out and counted; a file or a list that is too big is refused before anything changes.
+  UI.CAST_MAX = 200;
+  const sameKey = s => JSON.stringify([s.first, s.last, s.sex, s.age, s.eth, s.att, s.pers]);
+  UI.castImport = async function (file) {
+    const no = (k, p) => Object.assign(new Error(T(k, p)), { friendly: true });
+    if (file.size > 2e6) throw no('ca.tooBig', { max: UI.CAST_MAX });
+    const x = JSON.parse(await new Response(file).text()), list = load();
+    if (!Array.isArray(x)) throw new Error('not a list');
+    if (x.length > UI.CAST_MAX) throw no('ca.tooBig', { max: UI.CAST_MAX });
+    const ids = new Set(list.map(s => s.id)), have = new Set(list.map(sameKey)), all = x.filter(s => s && s.att && s.pers).map(LES.Cast.clean).filter(Boolean), add = [];
+    if (!all.length) throw new Error('nobody in the file');
+    for (const s of all) { const k = sameKey(s); if (have.has(k)) continue; have.add(k); if (!s.id || ids.has(s.id)) s.id = uid(); ids.add(s.id); add.push(s); }
+    if (list.length + add.length > UI.CAST_MAX) throw no('ca.listFull', { max: UI.CAST_MAX });
+    if (add.length && !save(list.concat(add))) return { added: 0, same: all.length - add.length, msg: '' }; // (not kept: the player has been told)
+    return { added: add.length, same: all.length - add.length, msg: T(add.length < all.length ? 'ca.importedSome' : 'ca.imported', { n: add.length, count: add.length, same: all.length - add.length }) };
+  };
   // Delete a saved person for good; anyone linked to them (partner, children) stays, without the link.
   UI.castDelete = function (id) {
     const list = load(), i = list.findIndex(s => s.id === id);
     if (i < 0) return false;
     list.splice(i, 1);
     for (const s of list) { if (s.partner === id) s.partner = ''; s.parents = s.parents.filter(x => x !== id); }
-    save(list);
-    return true;
+    return save(list);
   };
 
   const RELS = [['', 'As usual for their community'], ['islam', 'Islam'], ['buddhism', 'Buddhism'], ['christianity', 'Christianity'], ['hinduism', 'Hinduism'], ['none', 'No religion']];
@@ -190,7 +206,7 @@
         ${roster.length ? `<ul class="list-plain">${roster.map((s, i) => `<li><span><b>${esc(s.first)} ${esc(s.last)}</b> <span class="muted">${esc(String(s.age))} · ${esc(G(C.ETHNIC_NAMES[s.eth] || s.eth))} · ${esc(G(C.STRATEGY_NAMES[s.strategy] || ''))}</span></span><span><button class="ghost" data-cast="add" data-i="${i}">${t('ca.addTown')}</button> <button class="ghost" data-cast="edit" data-i="${i}">${t('ca.editBtn')}</button> <button class="ghost" data-cast="del" data-i="${i}" title="${t('ca.remove')}">✕</button></span></li>`).join('')}</ul>` : `<p class="note">${t('ca.noSaved')}</p>`}
         <div class="modal-actions"><button class="primary" data-cast="new">＋ ${t('ca.create')}</button><span class="spacer"></span><button class="ghost" data-cast="export">${t('ca.export')}</button><button class="ghost" data-cast="import">${t('ca.import')}</button><input type="file" id="cast-file" accept=".json,application/json" hidden></div>
         <div class="note">${t('ca.note')}</div></div>`;
-    el.onchange = e => { if (e.target.id === 'cast-alert') { try { localStorage.setItem(ALERT_KEY, e.target.value); } catch (err) { /* storage unavailable */ } } };
+    el.onchange = e => { if (e.target.id === 'cast-alert') { LES.Store.set(ALERT_KEY, e.target.value); } };
     el.onclick = e => {
       const b = e.target.closest('[data-cast]');
       if (!b) return;
@@ -201,7 +217,7 @@
       else if (b.dataset.cast === 'add' && list[i]) UI.addCast(list[i]);
       else if (b.dataset.cast === 'del' && list[i]) { UI.castDelete(list[i].id); UI.renderCast(true); }
       else if (b.dataset.cast === 'export') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(list, null, 1)], { type: 'application/json' })); a.download = 'my-cast.json'; a.click(); }
-      else if (b.dataset.cast === 'import') { const f = $('cast-file'); f.onchange = async () => { try { const x = JSON.parse(await f.files[0].text()); if (!Array.isArray(x)) throw new Error('not a list'); const ids = new Set(list.map(s => s.id)), add = x.filter(s => s && s.att && s.pers).map(LES.Cast.clean).filter(Boolean); for (const s of add) { if (!s.id || ids.has(s.id)) s.id = uid(); ids.add(s.id); } save(list.concat(add)); UI.renderCast(true); } catch (err) { UI.toast(t('ca.badFile')); } }; f.click(); }
+      else if (b.dataset.cast === 'import') { const f = $('cast-file'); f.onchange = async () => { try { const r = await UI.castImport(f.files[0]); if (r.msg) UI.toast(esc(r.msg)); if (r.added) UI.renderCast(true); } catch (err) { LES.Rescue.notice(err.friendly ? err.message : T('ca.badFile')); } }; f.click(); }
     };
   };
 })(globalThis.LES = globalThis.LES || {});

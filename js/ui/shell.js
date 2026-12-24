@@ -83,7 +83,7 @@
     document.querySelectorAll('.tour-target').forEach(el => el.classList.remove('tour-target'));
     const b = $('tour'), had = b && b.contains(document.activeElement); if (b) b.classList.add('hidden');
     if (had) $('map').focus({ preventScroll: true });
-    try { localStorage.setItem('les-tour', '1'); } catch (e) { /* private window */ }
+    LES.Store.set('les-tour', '1');
   };
   UI.tourStart = () => { closeAll(); UI.tourStep(0); };
   const tourDone = () => { try { return localStorage.getItem('les-tour') === '1'; } catch (e) { return true; } };
@@ -98,7 +98,7 @@
   UI.design = () => { const L = look(); return L.theme === 'contrast' ? 'contrast' : L.design; };
   UI.setDesign = id => UI.setLook(id === 'contrast' ? { theme: 'contrast' } : Object.assign({ design: id === 'evening' ? 'evening' : 'heritage' }, look().theme === 'contrast' ? { theme: undefined } : {}));
   UI.setLook = function (change) {
-    try { localStorage.setItem('les-look', JSON.stringify(Object.assign(saved(), change))); } catch (e) { mem = Object.assign(saved(), change); /* private window: this visit only */ }
+    if (!LES.Store.set('les-look', JSON.stringify(Object.assign(saved(), change)))) mem = Object.assign(saved(), change); // (not kept: this visit only)
     const L = look(), h = document.documentElement;
     if (UI.design() === 'evening') h.dataset.design = 'evening'; else delete h.dataset.design;
     if (L.theme && L.theme !== 'dusk') h.dataset.theme = L.theme; else delete h.dataset.theme;
@@ -196,7 +196,7 @@
     for (const id of ['btn-new', 'btn-save', 'btn-cast', 'btn-tour', 'btn-lab', 'btn-challenges']) $(id).addEventListener('click', () => setPop('btn-menu', false));
     // The Lab (Dec 2026): Compare moved here from Town -> Overview, out of the players' way. Not for a group of towns.
     $('btn-challenges').addEventListener('click', () => { if (LES.Challenges && LES_APP.world) LES.Challenges.open(LES_APP); }); // Menu -> Challenges (Dec 2026)
-    document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-guideclose]')) { const g = UI.guide(); g.closed = 1; try { localStorage.setItem('les-guide', JSON.stringify(g)); } catch (err) { /* private window */ } UI.last = {}; UI.update(true); } }); // close the first-steps card
+    document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-guideclose]')) { const g = UI.guide(); g.closed = 1; LES.Store.set('les-guide', JSON.stringify(g)); UI.last = {}; UI.update(true); } }); // close the first-steps card
     $('btn-lab').addEventListener('click', () => { if (LES_APP.world && !LES_APP.region && LES.Compare) LES.Compare.open(LES_APP); else if (UI.toast) UI.toast(LES.U.esc(T('menu.lab.region'))); });
     $('btn-tour').addEventListener('click', () => UI.tourStart());
     $('btn-load').addEventListener('click', () => { setPop('btn-menu', false); $('menu-load-file').click(); });

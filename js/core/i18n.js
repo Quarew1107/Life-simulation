@@ -146,7 +146,7 @@
     const finish = () => {
       lang = code;
       if (typeof document !== 'undefined') { document.documentElement.lang = code; I.apply(document); try { window.dispatchEvent(new Event('les-lang')); } catch (e) { /* old browser */ } }
-      try { localStorage.setItem('les-lang', code); } catch (e) { /* private window */ }
+      LES.Store.set('les-lang', code);
       if (done) done(code);
     };
     if (code === 'en' || I.loaded(code) || typeof document === 'undefined') { finish(); return; }

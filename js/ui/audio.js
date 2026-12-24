@@ -33,7 +33,7 @@
   const Au = LES.Audio = { on: false, music: 0.6, sfx: 0.8, scene: null };
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
-    set(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) { /* storage blocked */ } },
+    set(k, v) { LES.Store.set(k, String(v)); },
   };
   const saved = (k, def) => { // older versions had one 'les-volume' slider
     const v = store.get(k) ?? store.get('les-volume');

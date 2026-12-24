@@ -72,7 +72,7 @@
     for (const c of card.querySelectorAll('canvas[data-ph]')) { const [li, i] = c.dataset.ph.split(':').map(Number); AL.draw(c, w, lives[li].list[i]); }
     $('modal').classList.remove('hidden');
     $('album-close').onclick = () => $('modal').classList.add('hidden');
-    $('album-cards').onchange = e => { try { localStorage.setItem('les-moment-cards', e.target.checked ? '1' : '0'); } catch (err) { /* private window */ } };
+    $('album-cards').onchange = e => { LES.Store.set('les-moment-cards', e.target.checked ? '1' : '0'); };
   };
 
   AL.cardsOn = () => { try { return localStorage.getItem('les-moment-cards') !== '0'; } catch (e) { return true; } };

@@ -47,7 +47,7 @@
   side.insertBefore(me, $('tabs'));
   const cv = me.querySelector('canvas'); let shown = '';
   const fanOn = () => !body.classList.contains('fan-off');
-  function fan(on) { body.classList.toggle('fan-off', !on); label(); if (!phone()) try { localStorage.setItem('les-fan', on ? '1' : '0'); } catch (e) { /* private window */ } }
+  function fan(on) { body.classList.toggle('fan-off', !on); label(); if (!phone()) LES.Store.set('les-fan', on ? '1' : '0'); }
   UI.fan = fan;
   try { if (phone() || localStorage.getItem('les-fan') === '0') body.classList.add('fan-off'); } catch (e) { /* private window */ }
   const who = () => { const app = UI.app, w = app && app.world; if (!w) return null; const t = LES.Player.town(app.region || w), s = t && LES.Player.summary(t); return (s && !s.waiting && t.people[t.player.id]) || w.people[app.selected] || null; };

@@ -6,7 +6,7 @@
   'use strict';
   const SP = LES.Spectator = { spotlight: -1, marks: [], seedKey: '', bursts: [] };
   const KEY = w => `les-bookmarks:${w.cfg.country || 'my'}:${w.cfg.seed}`;
-  const store = () => { try { if (typeof localStorage !== 'undefined' && SP.seedKey) localStorage.setItem(SP.seedKey, JSON.stringify(SP.marks)); } catch (e) { /* private window: memory only */ } };
+  const store = () => { if (typeof localStorage !== 'undefined' && SP.seedKey) LES.Store.set(SP.seedKey, JSON.stringify(SP.marks), 'data'); };
   // Load this world's bookmarks the first time it is shown.
   SP.sync = function (w) {
     const k = KEY(w);

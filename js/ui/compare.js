@@ -91,7 +91,8 @@
   CMP.run = function (w, onProgress, kind) {
     const K = LES.Countries;
     const guarded = fn => { const before = K.active; try { return fn(); } finally { if (K.active !== before) K.use(before); } };
-    return new Promise((resolve, reject) => LES.TownMaps.ready(w.cfg, () => { // (a loaded town may be of a type whose map is not here yet)
+    return new Promise((resolve, reject) => LES.TownMaps.ready(w.cfg, ok => { // (a loaded town may be of a type whose map is not here yet)
+      if (!ok) { reject(Object.assign(new Error(LES.I18n.t('ui.mapFail')), { plain: true })); return; }
       let b;
       try { b = guarded(() => new LES.World(CMP.config(w.cfg, kind))); } catch (e) { reject(e); return; }
       const end = w.day, slice = () => {
@@ -130,6 +131,6 @@
     const wasPaused = app.paused; app.paused = true;
     CMP.run(w, f => { const e = $('cmp-pct'), bar = $('cmp-bar'); if (e) e.textContent = `${Math.round(f * 100)}%`; if (bar) bar.style.width = `${Math.round(f * 100)}%`; }, t)
       .then(base => { app.compare = { seed: w.cfg.seed, day: w.day, kind: t, label, base }; app.paused = wasPaused; if (!$('modal').classList.contains('hidden') && $('cmp-pct')) show(CMP.table(CMP.summary(w), base, label) + `<p class="note">${esc(T('cm.inReport'))}</p>`); })
-      .catch(e => { app.paused = wasPaused; show(`<p class="neg">${esc(T('cm.failed', { msg: e.message }))}</p>`); });
+      .catch(e => { app.paused = wasPaused; show(`<p class="neg">${esc(e.plain ? e.message : T('cm.failed', { msg: e.message }))}</p>`); });
   };
 })(globalThis.LES = globalThis.LES || {});

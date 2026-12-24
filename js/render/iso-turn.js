@@ -16,7 +16,7 @@
   TR.flip = { box: b => [-b[2], b[1], -b[0], b[3]], draw: fn => (g, e) => { const l = e && e !== g ? [g, e] : [g]; for (const c of l) { c.save(); c.scale(-1, 1); } fn(g, e); for (const c of l) c.restore(); } };
   // The remembered side.
   TR.saved = () => { try { return (Number(localStorage.getItem('les-iso-turn')) || 0) & 3; } catch (e) { return 0; } };
-  TR.save = r => { try { localStorage.setItem('les-iso-turn', String(r)); } catch (e) { /* private window: for this visit only */ } };
+  TR.save = r => { LES.Store.set('les-iso-turn', String(r)); };
 
   const STALL = { mamak: 1, hawker: 1 }; // their tables always stand on the open side
   TR.building = function (r, W, H, b) {

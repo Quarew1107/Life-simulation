@@ -27,11 +27,14 @@
     return [...new Set(types)].filter(t => TYPES.includes(t)).flatMap(t => SIZES.map(z => `${t}-${z}`)).filter(id => !TM.maps[id]);
   };
   // Calls then() at once when everything is here, otherwise when it has arrived (then(false) when a file could not be read).
+  TM.WAIT = 20000;
   TM.ready = function (cfg, then) {
     const ids = (cfg.layout || LES.DEFAULTS.layout) === 'designed' ? TM.missing(cfg) : []; let left = ids.length, ok = true;
     if (!left || typeof document === 'undefined') { then(true); return; }
     for (const id of ids) {
-      const el = document.createElement('script'), done = good => { ok = ok && good; if (!--left) then(ok); };
+      // A file that never answers counts as not read after 20 seconds, so a start can never hang; a late one is still kept for next time.
+      const el = document.createElement('script'), wait = setTimeout(() => done(false), TM.WAIT); let told = false;
+      const done = good => { if (told) return; told = true; clearTimeout(wait); if (!good) el.remove(); ok = ok && good && !!TM.maps[id]; if (!--left) then(ok); };
       el.onload = () => done(true); el.onerror = () => done(false); el.src = `js/data/maps/${id}.js`; document.head.appendChild(el);
     }
   };

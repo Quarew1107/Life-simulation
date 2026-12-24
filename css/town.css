@@ -246,3 +246,12 @@ html:not([data-design="evening"]) #app#app #tabs button { margin-bottom: var(--s
 @media (max-width: 560px) { #report-overlay .report-bar { flex-wrap: wrap; } #report-overlay .report-title { flex: 1 0 100%; } #report-overlay .report-bar button { flex: 1 1 0; padding: 6px; } #report-overlay .report-bar .spacer { display: none; } }
 /* The New Year card on a phone: below the date card and the race box */
 @media (max-width: 760px), (max-width: 1100px) and (orientation: portrait) { #app#app .year-card:not(.in-modal) { top: var(--tt, 12px); } }
+/* When something went wrong: the one-line message, the box of a town that stopped, the question before a town is replaced (js/ui/rescue.js) */
+#error-banner { display: flex; align-items: center; gap: 10px; bottom: calc(16px + var(--sa-b, 0px)); width: max-content; max-width: min(720px, calc(100vw - 24px)); }
+#error-banner.hidden, #halt-banner.hidden { display: none; }
+#error-banner .x { flex: none; min-width: 44px; min-height: 44px; background: none; border: 0; color: inherit; font-size: 16px; cursor: pointer; }
+#halt-banner { position: fixed; z-index: 71; left: 50%; top: calc(16px + var(--sa-t, 0px)); transform: translateX(-50%); width: min(560px, calc(100vw - 24px)); max-height: calc(100vh - 32px); overflow-y: auto; box-sizing: border-box; padding: 16px 18px; background: var(--panel); color: var(--text); border: 2px solid var(--bad-tx); border-radius: 8px; box-shadow: 0 14px 44px rgb(var(--ink-rgb) / .45); }
+#halt-banner b { font-size: 17px; } #halt-banner p { margin: 6px 0 12px; line-height: 1.5; } #halt-banner .said { margin: 8px 0 0; min-height: 1.5em; }
+#halt-banner .acts { display: flex; flex-wrap: wrap; gap: 8px; } #halt-banner .acts button { min-height: 44px; }
+#ask { z-index: 80; } #ask .ask-card { width: min(520px, 100%); } #ask p { line-height: 1.5; margin: 8px 0 0; }
+#ask .modal-actions { flex-wrap: wrap; justify-content: flex-start; } #ask .modal-actions button { min-height: 44px; }

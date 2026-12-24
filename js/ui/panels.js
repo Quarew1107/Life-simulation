@@ -16,7 +16,7 @@
     UI.app = app;
     if (LES.YearbookUI) LES.YearbookUI.wire(app); // News -> Years, View -> Year in review
     { const pc = $('btn-postcard'); if (pc) pc.addEventListener('click', () => { if (LES.Postcard) LES.Postcard.save(app); }); } // View -> Save a postcard
-    { const b = $('btn-storycam'); if (b) { b.classList.toggle('on', UI.storyOn()); b.addEventListener('click', () => { const on = !UI.storyOn(); try { localStorage.setItem('les-storycam', on ? '1' : '0'); } catch (e) { /* private window */ } b.classList.toggle('on', on); if (!on) UI.director.story.length = 0; }); } } // View -> Story moments
+    { const b = $('btn-storycam'); if (b) { b.classList.toggle('on', UI.storyOn()); b.addEventListener('click', () => { const on = !UI.storyOn(); LES.Store.set('les-storycam', on ? '1' : '0'); b.classList.toggle('on', on); if (!on) UI.director.story.length = 0; }); } } // View -> Story moments
     // The side panel's sections (Dec 2026 redesign): a click opens the section on the page last seen there.
     document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => { const sec = b.dataset.sec; UI.setTab(sec && UI.secLast[sec] ? UI.secLast[sec] : b.dataset.tab); }));
     $('subtabs').addEventListener('click', e => { const b = e.target.closest('[data-sub]'); if (b) UI.setTab(b.dataset.sub); });
@@ -297,7 +297,7 @@
     const realNw = P.realWorth(w, p);
     const gwP = P.goalWorth(w, p), nxP = UI.nextMilestone(w, gwP);
     const invIdx = Math.round(p.inv.idx * w.mkt.idx), invStk = P.stockValue(w, p);
-    const holdings = Object.keys(p.inv.st).map(tk => `${tk} ${U.fmtMoney(p.inv.st[tk] * w.mkt.byTk[tk].price)}`).join(', ');
+    const holdings = Object.keys(p.inv.st).filter(tk => w.mkt.byTk[tk]).map(tk => `${tk} ${U.fmtMoney(p.inv.st[tk] * w.mkt.byTk[tk].price)}`).join(', ');
     const e = p.earned;
 
     let html = `
@@ -491,7 +491,7 @@
   // the card is closed (remembered in this browser). Display only.
   UI.GUIDE = ['follow', 'people', 'report', 'festival'];
   UI.guide = () => { try { return JSON.parse(localStorage.getItem('les-guide') || '{}'); } catch (e) { return {}; } };
-  UI.guideDone = k => { const g = UI.guide(); if (g[k]) return; g[k] = 1; try { localStorage.setItem('les-guide', JSON.stringify(g)); } catch (e) { /* private window */ } };
+  UI.guideDone = k => { const g = UI.guide(); if (g[k]) return; g[k] = 1; LES.Store.set('les-guide', JSON.stringify(g)); };
   UI.guideHtml = function () {
     const g = UI.guide();
     if (g.closed || UI.GUIDE.every(k => g[k])) return '';
@@ -631,7 +631,7 @@
       if (px === null) side.style.removeProperty('--side-w');
       else side.style.setProperty('--side-w', `${Math.round(U.clamp(px, SIDE_MIN, maxW()))}px`);
       if (!raf) raf = requestAnimationFrame(() => { raf = 0; window.dispatchEvent(new Event('resize')); UI.update(true); });
-      if (save) try { if (px === null) localStorage.removeItem(SIDE_KEY); else localStorage.setItem(SIDE_KEY, String(Math.round(px))); } catch (e) { /* private window: this session only */ }
+      if (save) { if (px === null) LES.Store.remove(SIDE_KEY); else LES.Store.set(SIDE_KEY, String(Math.round(px))); }
     };
     try { const v = Number(localStorage.getItem(SIDE_KEY)); if (v >= SIDE_MIN) apply(v, false); } catch (e) { /* storage blocked */ }
     let drag = null;

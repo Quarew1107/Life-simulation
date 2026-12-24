@@ -30,7 +30,7 @@
   const kept = {}, shape = k => kept[k] || (kept[k] = new Path2D(SIGN[k][0])), widths = new Map();
   const wide = (g, font, text) => { const k = font + text; let w = widths.get(k); if (w === undefined) { if (widths.size > 600) widths.clear(); widths.set(k, w = g.measureText(text).width); } return w; };
   S.on = () => { try { return localStorage.getItem('les-iso-signs') !== '0'; } catch (e) { return true; } };
-  S.set = on => { try { localStorage.setItem('les-iso-signs', on ? '1' : '0'); } catch (e) { /* private window: for this visit only */ } S.off = !on; };
+  S.set = on => { LES.Store.set('les-iso-signs', on ? '1' : '0'); S.off = !on; };
   S.name = b => (LES.UI && LES.UI.placeName ? LES.UI.placeName(b) : b.label || b.kind);
   S.disc = function (g, kind, x, y, r) {
     const q = SIGN[kind]; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fillStyle = q[1]; g.fill(); g.strokeStyle = INK; g.lineWidth = 1.6; g.stroke();

@@ -7,7 +7,7 @@
   const T = (k, p) => LES.I18n.t(k, p), G = s => LES.I18n.g(s); // G: data names in the reader's language (PL-17)
   const $ = id => document.getElementById(id);
   const pref = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } };
-  const setPref = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* private window */ } };
+  const setPref = (k, v) => { LES.Store.set(k, v); };
   UI.lifeCat = 'work';
   UI._lifeOpen = new Set();   // folded sections the player has opened (kept open across redraws)
   UI._lifeInputs = {};        // what the player typed in number boxes (kept across redraws)

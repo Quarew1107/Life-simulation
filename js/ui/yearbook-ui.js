@@ -123,12 +123,12 @@
   // Buttons: News -> Years, View -> Year in review.
   YU.wire = function (app) {
     const d = $('btn-direct');
-    if (d) { d.classList.toggle('on', YU.directOn()); d.addEventListener('click', () => { const on = !YU.directOn(); try { localStorage.setItem('les-direct', on ? '1' : '0'); } catch (e) { /* private window */ } d.classList.toggle('on', on); }); }
+    if (d) { d.classList.toggle('on', YU.directOn()); d.addEventListener('click', () => { const on = !YU.directOn(); LES.Store.set('les-direct', on ? '1' : '0'); d.classList.toggle('on', on); }); }
     const y = $('btn-years'), v = $('btn-yearcard');
     if (y) y.addEventListener('click', () => YU.open(app));
     if (v) {
       v.classList.toggle('on', YU.on());
-      v.addEventListener('click', () => { const on = !YU.on(); try { localStorage.setItem('les-yearcard', on ? '1' : '0'); } catch (e) { /* private window */ } v.classList.toggle('on', on); if (!on) close(); });
+      v.addEventListener('click', () => { const on = !YU.on(); LES.Store.set('les-yearcard', on ? '1' : '0'); v.classList.toggle('on', on); if (!on) close(); });
     }
   };
 })(globalThis.LES = globalThis.LES || {});
