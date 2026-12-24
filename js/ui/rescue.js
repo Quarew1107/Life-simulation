@@ -90,11 +90,12 @@
 
   // ---- Are you sure? ----
   // q: { title, body, buttons: [[id, text, 'primary'?], ...] }; the promise gives the id, or '' for Esc. The first button has the focus.
-  let open = null;
-  RS.asking = () => !!open;
+  let open = null, coming = 0; // (coming: asked for, on screen in a moment)
+  RS.asking = () => !!open || coming > 0;
   RS.ask = async function (q) {
     if (open) open('');
-    await new Promise(r => setTimeout(r, 0)); // (a dialog that has just closed first gives the focus back)
+    coming++; await new Promise(r => setTimeout(r, 0)); coming--; // (a dialog that has just closed first gives the focus back)
+    if (open) open(''); // (another one opened meanwhile: it gets its answer, this one takes the place)
     return new Promise(resolve => {
       const el = box('ask', 'alertdialog'), back = document.activeElement, behind = [$('app'), $('modal')].filter(Boolean), was = behind.map(x => x.inert);
       el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'ask-t'); el.setAttribute('aria-describedby', 'ask-b'); el.className = 'modal';

@@ -49,8 +49,8 @@ Test counts: `docs/TEST_COUNTS.md`. The one command: `python tools/test.py`.
 | Scenario texts | promised more than happens | a "Good to know" line for Born Equal, Meritocracy, Great Reset, Robot Age and Eternal Life, and how long until an event |
 
 Challenge targets, from measured towns with 500 founders: a millionaire by year 5 (won 2 of 4), small town by year 20 (3 of 7), equal at
-twenty under 0.47 (2 towns: 0.46 and 0.48), lawless under 20% in prison (2 towns: 19% and 20%), 10 million by year 30 (0 of 2, hard),
-50 years without a government at happiness 70 (1 town, just won). The last three rest on very few towns.
+twenty under 0.47 (3 of 4; 0.44 to 0.48), lawless under 20% in prison (1 of 3; 19% to 22.5%), 10 million by year 30 (0 of 2, hard),
+50 years without a government at happiness 70 (1 town, just at the limit). The last three rest on very few towns.
 
 ### Batch 4: the first minutes (0cad62e)
 - "Start Bandar Rezeki" is the main button, "Customise the town" the second one, and Play a Life is one press away.
@@ -68,6 +68,8 @@ twenty under 0.47 (2 towns: 0.46 and 0.48), lawless under 20% in prison (2 towns
 
 ### After Batch 6: two gaps closed
 - A cast member who moves in before a challenge is won now marks the win, and a very rich one makes it a sandbox town (before: no mark).
+- Two questions in the same moment ("Replace this town?" and "Follow ...?"): one was lost and never answered. The later one now
+  takes the place and the earlier one is answered. Found by the check of the website copy.
 - Keepsake of a life: `js/ui/keepsake.js`, on the page of a life that ended; a file on a computer, the share sheet on a phone.
 
 ## Decisions 1 to 8 (made by Claude, Dec 24 2026)

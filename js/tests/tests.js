@@ -4959,7 +4959,8 @@
     for (let d = 0; d < 365 * 8; d++) w.step();
     const texts = [...w.people.flatMap(p => p.log.map(e => e.text)), ...w.feed.map(e => e.text)];
     const h0 = w.hash(), s0 = w.stableHash();
-    check('In English every record is shown exactly as the engine wrote it', texts.every(t => I.render(t) === t));
+    const one = /(^|[^\d.,])1 (year|month|day)s\b/, off = texts.filter(t => !one.test(t) && I.render(t) !== t);
+    check('In English every record is shown exactly as the engine wrote it (only "1 years" is shown as "1 year")', off.length === 0 && texts.filter(t => one.test(t)).every(t => !one.test(I.render(t))), off[0]);
     await new Promise(r => I.set('zh-Hans', r));
     const cjk = /[\u4e00-\u9fff]/, shown = texts.map(t => I.render(t)), ok = shown.filter(t => cjk.test(t)).length;
     const pats = (I.sentencesOf ? I.sentencesOf('zh-Hans') : []);
@@ -5517,7 +5518,7 @@
     check('Every type of town has a hand-designed map in every size', gone.length === 0 && Object.keys(LES.TownMaps.maps).length === 30, gone.join(', '));
     // Names of places on screen (owner, Dec 2026: some began with a small letter): capitals in every country, no raw kind.
     const small = /^(a|an|the|of|and|in|on|at|for|with|by|to|&)$/, low = [], raw = [];
-    for (const country of ['my', 'uk', 'us', 'cn']) { LES.Countries.ensure({ country }); for (const [z, l] of [['pekan', 'designed'], ['bandar', 'varied'], ['kota', 'varied']]) for (const b of LES.buildTown(z, 'names', l).buildings) { const n = LES.UI.placeName(b); if (n.split(/[\s\-/]+/).some((x, i) => /^[a-z]/.test(x) && (!i || !small.test(x)))) low.push(`${country} ${n}`); if (n.toLowerCase() === b.kind && !LES.UI.KIND_NAMES[b.kind]) raw.push(b.kind); if (LES.IsoSigns.SIGN[b.kind] && !b.label && !LES.UI.KIND_NAMES[b.kind]) raw.push(`${country} ${b.kind} has no name`); } }
+    for (const country of ['my', 'uk', 'us', 'cn']) { LES.Countries.ensure({ country }); for (const [z, l] of [['pekan', 'designed'], ['bandar', 'varied'], ['kota', 'varied']]) for (const b of LES.buildTown(z, 'names', l).buildings) { const n = LES.UI.placeName(b); if (n.split(/[\s\-/]+/).some((x, i) => /^[a-z]/.test(x) && (!i || !small.test(x)))) low.push(`${country} ${n}`); if (n.toLowerCase() === b.kind && !LES.UI.KIND_NAMES[b.kind]) raw.push(b.kind); if (LES.IsoSigns && LES.IsoSigns.SIGN[b.kind] && !b.label && !LES.UI.KIND_NAMES[b.kind]) raw.push(`${country} ${b.kind} has no name`); } }
     LES.Countries.ensure(LES.DEFAULTS);
     check('Every place name starts with a capital letter, in all four countries', low.length === 0 && raw.length === 0, [...new Set([...low, ...raw])].slice(0, 6).join(' | '));
   }

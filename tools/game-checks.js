@@ -289,4 +289,15 @@
     const f = LES.Keepsake.facts(w), c = LES.Keepsake.make(w), px = c.getContext('2d').getImageData(540, 300, 1, 1).data; ok('The keepsake has the name, the partner, the moments and a face', f.name === LES.P.name(p) && f.lines[0].includes(LES.P.name(other)) && f.moments.length > 0 && c.width === 1080 && px[3] === 255);
     let file = ''; const was = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { file = this.download; }; const b = $('[data-keepsake]'); if (b) b.click(); await until(() => file); HTMLAnchorElement.prototype.click = was; ok('The button saves a picture with the name', file === `${LES.P.name(p)}.png`, file);
   };
+
+  // Two questions in the same moment: the later one is on screen, the earlier one is answered with '' (it used to stay without an answer).
+  C.twoQuestions = async ok => {
+    await start({ seed: 'tq', founders: 40 }); quiet(); LES.Store.set('les-tour', '1'); const R = LES.Rescue, q = t => ({ title: t, body: 'b', buttons: [['', 'No', 'primary'], ['yes', 'Yes']] }); let a = null, b = null;
+    R.ask(q('first')).then(v => { a = v; }); const busy = R.asking(); R.ask(q('second')).then(v => { b = v; });
+    await until(() => shown('#ask')); await wait(60); ok('A question about to open already counts as open', busy);
+    ok('The earlier question gets its answer, the later one is shown', a === '' && $('#ask-t').textContent === 'second', `${a} ${$('#ask-t').textContent}`);
+    $('#ask [data-a=yes]').click(); await wait(30); ok('The later one is answered and the page can be used again', b === 'yes' && !R.asking() && !$('#app').inert, String(b));
+    days(40); let went = false; LES.Rescue.replace(A, () => { went = true; }); LES.Store.set('les-tour', '0'); UI.update(true); await until(() => shown('#ask')); await wait(900); const go = $('#ask [data-a=go]'); if (go) go.click(); await until(() => went, 3000);
+    ok('"Replace this town?" is not pushed aside by the first question', went); LES.Store.set('les-tour', '1');
+  };
 })();
