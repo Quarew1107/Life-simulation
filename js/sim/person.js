@@ -67,7 +67,7 @@
 
   P.stockValue = function (w, p) {
     let v = 0;
-    for (const tk in p.inv.st) v += p.inv.st[tk] * w.mkt.byTk[tk].price;
+    for (const tk in p.inv.st) { const s = w.mkt.byTk[tk]; if (s) v += p.inv.st[tk] * s.price; } // (an unlisted share is worth nothing)
     return Math.round(v);
   };
   P.invValue = (w, p) => Math.round(p.inv.idx * w.mkt.idx) + P.stockValue(w, p);

@@ -713,6 +713,7 @@
           if (!q.children.includes(p.id)) errs.push(`P${p.id} missing child link from ${pid}`);
         }
         if (p.job && p.job.shiftsMonth > this.date.dom) errs.push(`P${p.id} more shifts than days`);
+        for (const tk in p.inv.st) if (!this.mkt.byTk[tk]) errs.push(`P${p.id} holds ${tk}, which is not listed`);
         if (!Number.isFinite(p.nw)) errs.push(`P${p.id} net worth not finite`);
         if (p.partnerId !== null) {
           const q = this.people[p.partnerId];

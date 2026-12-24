@@ -94,7 +94,7 @@
     }
     if (need - got > 0 && p.inv.idx > 0) got += F.sell(w, p, 'idx', need - got, why || 'needed cash'); // (got is 0 here before rules revision 9)
     if (need - got > 0) {
-      const tks = Object.keys(p.inv.st).sort((a, b) => p.inv.st[b] * w.mkt.byTk[b].price - p.inv.st[a] * w.mkt.byTk[a].price);
+      const tks = Object.keys(p.inv.st).filter(tk => w.mkt.byTk[tk]).sort((a, b) => p.inv.st[b] * w.mkt.byTk[b].price - p.inv.st[a] * w.mkt.byTk[a].price);
       for (const tk of tks) {
         if (need - got <= 0) break;
         got += F.sell(w, p, tk, need - got, why || 'needed cash');
@@ -324,7 +324,7 @@
 
   F.sellFraction = function (w, p, frac, includeIdx, why) {
     let got = 0;
-    for (const tk of Object.keys(p.inv.st)) got += F.sell(w, p, tk, p.inv.st[tk] * w.mkt.byTk[tk].price * frac, why);
+    for (const tk of Object.keys(p.inv.st)) if (w.mkt.byTk[tk]) got += F.sell(w, p, tk, p.inv.st[tk] * w.mkt.byTk[tk].price * frac, why);
     if (includeIdx && p.inv.idx > 0) got += F.sell(w, p, 'idx', p.inv.idx * w.mkt.idx * frac, why);
     return got;
   };

@@ -114,12 +114,13 @@
     if (LES.Region && w instanceof LES.Region) { // a region of towns: reconnect each town to it
       LES.upgradeConfig(w.base);
       w.towns.forEach(t => S.checkShape(t, data.country || LES.Countries.DEFAULT));
-      w.towns.forEach((t, i) => { t.afterLoad(); LES.Region.attach(t, w, i, t.townName); });
+      w.towns.forEach((t, i) => { t.afterLoad(); LES.Region.attach(t, w, i, t.townName); LES.Market.prune(t); });
       return w;
     }
     if (!(w instanceof LES.World)) throw new Error('Save: file does not contain a world.');
     S.checkShape(w, data.country || LES.Countries.DEFAULT);
     w.afterLoad();
+    LES.Market.prune(w);
     return w;
   };
   // A save edited by hand (or damaged) can miss parts the consistency checks never look at; it would load and then

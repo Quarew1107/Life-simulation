@@ -109,12 +109,23 @@
   // company is listed (IPO) in its place, so the exchange keeps 8 companies.
   M.delist = function (w, s) {
     const mk = w.mkt, R = w.rng.market;
-    let holders = 0;
-    for (const p of w.people) {
-      if (!p.inv.st[s.tk]) continue;
-      delete p.inv.st[s.tk];
-      holders++;
-      if (p.alive && !p.away) LES.P.log(w, p, `${s.def.name} went bust; shares became worthless`, 'money', 0);
+    const clear = t => { // everyone in this town who holds the share loses it
+      let n = 0;
+      for (const p of t.people) {
+        if (!(s.tk in p.inv.st)) continue;
+        const had = p.inv.st[s.tk];
+        delete p.inv.st[s.tk];
+        if (!had) continue;
+        n++;
+        if (p.alive && !p.away) LES.P.log(t, p, `${s.def.name} went bust; shares became worthless`, 'money', 0);
+      }
+      return n;
+    };
+    const holders = clear(w);
+    // Sister towns trade on the same exchange: a share left behind there had no price and stopped the game (playtest Dec 24 2026).
+    if (w.region) for (const t of w.region.towns) if (t !== w) {
+      const n = clear(t);
+      if (n) t.pushFeed({ day: t.day, pid: -1, text: `${s.def.name} (${s.tk}) collapsed and was delisted from ${LES.Countries.pack.names.exchange}; ${n} residents lost their shares`, cat: 'economy', imp: 2 });
     }
     w.pushFeed({ day: w.day, pid: -1, text: `${s.def.name} (${s.tk}) collapsed and was delisted from ${LES.Countries.pack.names.exchange}${holders ? `; ${holders} residents lost their shares` : ''}`, cat: 'economy', imp: 2 });
     const used = new Set(mk.stocks.map(x => x.tk));
@@ -129,6 +140,13 @@
     s.fund = s.price; s.trend = Math.log(s.price); s.dev = 0; s.netEma = 0; s.hist = [];
     mk.byTk[s.tk] = s;
     w.pushFeed({ day: w.day, pid: -1, text: `New listing: ${def.name} (${s.tk}) IPO on ${LES.Countries.pack.names.exchange} at ${U.fmtPrice(s.price)} per share`, cat: 'economy', imp: 1 });
+  };
+
+  // Drops shares of companies that are not listed (any more). For saves made before the fix above; a healthy town has none.
+  M.prune = function (w) {
+    let n = 0;
+    for (const p of w.people) for (const tk of Object.keys((p.inv && p.inv.st) || {})) if (!w.mkt.byTk[tk]) { delete p.inv.st[tk]; n++; }
+    return n;
   };
 
   M.monthly = function (w) {
