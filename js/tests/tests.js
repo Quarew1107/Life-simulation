@@ -3117,9 +3117,11 @@
     const bo = big(), bn = big({ play: 'random', playStage: 'adult' }); Pl.begin(bn); bn.player.autoMinor = true;
     for (let d = 0; d < 20; d++) { bo.step(); bn.step(); } // warm up
     const time = (w, n) => { const t0 = performance.now(); for (let d = 0; d < n; d++) { if (w.player) for (const it of (w.player.inbox || []).slice()) Pl.autoDecide(w, it.uid); w.step(); } return (performance.now() - t0) / n; };
-    let mo = 0, mn = 0;
-    for (let k = 0; k < 3; k++) { mo += time(bo, 20); mn += time(bn, 20); } // interleaved, so both see the same machine load
-    check('A 2,500-person town: a played life costs well under 25% extra time per day', mn <= mo * 1.25 && bn.checkInvariants().length === 0, `${(mo / 3).toFixed(1)} ms/day off, ${(mn / 3).toFixed(1)} ms/day with a played life (${bo.living.length} people)`);
+    // Both towns take turns, day by day, and the quickest runs are compared: something else running on the computer can only
+    // make a run slower, never quicker, so this measures the game and not the machine (it failed now and then before Dec 24 2026).
+    let mo = Infinity, mn = Infinity, tries = 0;
+    do { for (let k = 0; k < 6; k++) { mo = Math.min(mo, time(bo, 6)); mn = Math.min(mn, time(bn, 6)); } } while (mn > mo * 1.25 && ++tries < 4);
+    check('A 2,500-person town: a played life costs well under 25% extra time per day', mn <= mo * 1.25 && bn.checkInvariants().length === 0, `${mo.toFixed(1)} ms/day off, ${mn.toFixed(1)} ms/day with a played life (${bo.living.length} people)`);
     // 5. Outcomes over 15 years and 3 seeds: a played life (decided by the character) leaves the town's
     // population, wealth, schooling and deaths within ordinary seed-to-seed noise of a town without one.
     const stats = w => { const ad = w.living.filter(q => q.alive && !q.away && P.isAdult(w, q)), nw = ad.map(q => P.netWorth(w, q) - (LES.Housing && (q.own || q.lets) ? LES.Housing.wealth(w, q) : 0)).sort((a, b) => a - b); // (homes apart: owning is a step of a whole home's value, so a median with homes in it jumps; ownership is its own figure below)
@@ -3230,10 +3232,10 @@
     // Drawing the room and the town; the simulation must not notice (same save, step by step).
     const twin = new LES.World(Object.assign({}, LES.DEFAULTS, { seed: 'room-view', founders: 160 }));
     for (let d = 0; d < 400; d++) twin.step();
-    let t0 = performance.now(), n = 0;
-    for (let d = 0; d < 30; d++) { for (const h of [6.5, 12, 19.5, 23.5]) { r.frame(at(h), false, d * 1000 + h * 50); n++; } w.step(); twin.step(); }
-    const changeMs = (performance.now() - t0) / n; // (every one of these pictures is a new scene: other people, other places)
-    r.frame(at(19.5), false, 5000); t0 = performance.now(); for (let k = 0; k < 40; k++) r.frame(at(19.5), false, 5000 + k * 16); const roomMs = (performance.now() - t0) / 40;
+    let t0 = performance.now(); const mid = a => a.sort((x, y) => x - y)[a.length >> 1], many = []; // (the middle time of many pictures: one interruption by the computer does not count)
+    for (let d = 0; d < 30; d++) { for (const h of [6.5, 12, 19.5, 23.5]) { t0 = performance.now(); r.frame(at(h), false, d * 1000 + h * 50); many.push(performance.now() - t0); } w.step(); twin.step(); }
+    const changeMs = mid(many); // (every one of these pictures is a new scene: other people, other places)
+    r.frame(at(19.5), false, 5000); const same = []; for (let k = 0; k < 40; k++) { t0 = performance.now(); r.frame(at(19.5), false, 5000 + k * 16); same.push(performance.now() - t0); } const roomMs = mid(same);
     check('Thirty days drawn in the inside view leave the simulation exactly as without it', LES.Save.toJSON(w).replace(/"saved":"[^"]*",/, '') === LES.Save.toJSON(twin).replace(/"saved":"[^"]*",/, '')); // the save time differs
     r.roomOn = false; t0 = performance.now();
     for (let k = 0; k < 40; k++) r.frame(at(12), false, k * 100);
@@ -5977,6 +5979,44 @@
     }
   }
 
+  // Playtest Dec 24 2026, Batch 0: the game as it is shipped (500 founders, a hand-designed map), ten years, two runs: the same
+  // town both times and the same as the recording. The other stored fingerprints use the earlier 100-founder settings.
+  // A change here means new games play differently: never update it without the owner's yes.
+  async function shippedTests() {
+    print('--- The shipped settings, ten years ---', 'info');
+    const GOLD = { hash: '649b112d99684eedbf81d52b97480e9c', pop: 563 };
+    const cfg = Object.assign({}, LES.DEFAULTS, { layout: SHIPPED.layout, founders: SHIPPED.founders, seed: 'golden-2026' }), a = new LES.World(cfg), b = new LES.World(cfg);
+    await runDays(a, 3650); await runDays(b, 3650);
+    check('Two runs of the shipped settings give the same town after ten years', a.stableHash() === b.stableHash() && a.checkInvariants().length === 0);
+    check('It is the recorded town', a.stableHash() === GOLD.hash && a.counts.living === GOLD.pop, `${a.stableHash()}, ${a.counts.living} people`);
+  }
+
+  // Playtest Dec 24 2026, Batch 1.1: a company leaves the exchange while someone in a sister town holds its shares. The share
+  // stayed there without a price and the region stopped for good (seed longrun-region-cn, day 3300); its save could not be opened.
+  async function delistTests() {
+    print('--- A company collapses in a region ---', 'info');
+    for (const country of ['my', 'uk', 'us', 'cn']) {
+      const r = LES.makeRegion(Object.assign({}, LES.DEFAULTS, LES.Countries.get(country).defaults, { country, seed: 'delist', founders: 60, towns: '3' }));
+      for (let d = 0; d < 30; d++) r.step();
+      const s = r.lead.mkt.stocks[0], tk = s.tk, two = r.towns[1], three = r.towns[2], q = two.living.find(p => p.alive && p.adult), gone = three.living.find(p => p.alive && p.adult && !p.partnerId);
+      q.inv.st[tk] = (q.inv.st[tk] || 0) + 5; gone.inv.st[tk] = 3;
+      const before = LES.Save.toJSON(r); LES.Market.delist(r.lead, s);
+      const left = r.towns.reduce((n, t) => n + t.people.filter(p => tk in p.inv.st).length, 0), told = [two, three].every(t => t.feed.some(e => e.text.includes(`(${tk}) collapsed`)));
+      let err = ''; try { for (let d = 0; d < 60; d++) r.step(); } catch (e) { err = e.message; }
+      check(`${country}: nobody in any town keeps the share, each town with a holder hears about it, and the region goes on`, left === 0 && told && !err && r.checkInvariants().length === 0, err || `${left} left, told ${told}, ${r.checkInvariants()[0] || ''}`);
+      // Saves from before the fix: one made before the collapse, and one that already holds the dead share.
+      let ok = ''; try { const x = LES.Save.fromJSON(before); LES.Market.delist(x.lead, x.lead.mkt.stocks[0]); x.step(); const y = LES.Save.fromJSON(before); y.towns[1].people[q.id].inv.st.DEAD = 7; const z = LES.Save.fromJSON(LES.Save.toJSON(y)); if ('DEAD' in z.towns[1].people[q.id].inv.st) ok = 'still there'; for (let d = 0; d < 40; d++) z.step(); ok = ok || z.checkInvariants()[0] || ''; } catch (e) { ok = e.message; }
+      check(`${country}: a save with such a share in it loads, drops it and goes on`, ok === '', ok);
+    }
+    const w = small(); w.step(); w.living[0].inv.st.DEAD = 1;
+    check('The consistency check notices a share of a company that is not listed', w.checkInvariants().some(e => /holds DEAD/.test(e)));
+    check('Without a price such a share is worth nothing (and never stops a day)', LES.P.stockValue(w, w.living[0]) >= 0); w.step();
+    const cn = LES.makeRegion(Object.assign({}, LES.DEFAULTS, LES.Countries.get('cn').defaults, { country: 'cn', seed: 'longrun-region-cn', founders: 60, towns: '3', layout: SHIPPED.layout })); let err = '';
+    try { while (cn.day < 3700) { cn.step(); if (cn.day % 400 === 0) await yieldUI(); } } catch (e) { err = `day ${cn.day}: ${e.message}`; }
+    check('The region of the report runs past the day it used to stop (3,300)', !err && cn.day === 3700 && (cn.lead.mkt.retired || []).length > 0 && cn.checkInvariants().length === 0, err || cn.checkInvariants()[0] || `${cn.lead.mkt.retired}`);
+    LES.Countries.ensure(LES.DEFAULTS);
+  }
+
   async function runAll() {
     out.textContent = '';
     passed = 0; failed = 0;
@@ -6084,6 +6124,7 @@
       await grp(turnTests);
       await grp(inkTests); await grp(freshLookTests); await grp(heritageSetupTests); await grp(townScreenTests); await grp(lifeScreenTests); await grp(newPictureTests); await grp(oneViewTests);
       await grp(dec23Tests);
+      await grp(shippedTests); await grp(delistTests);
       await grp(r3FixTests);
       await grp(eveningFixTests);
       await grp(eveningPlayTests);
@@ -6106,6 +6147,6 @@
     document.title = failed ? `FAILED ${failed}` : `PASSED ${passed}`;
   }
 
-  window.LES_TESTS = { runAll, dec23Tests, realTownTests, designedMapTests, isoTests, abroadTests, workTests, isoRoomTests, turnTests, inkTests, freshLookTests, heritageSetupTests, townScreenTests, lifeScreenTests, newPictureTests, oneViewTests, r3FixTests, eveningFixTests, eveningPlayTests, eveningDecisionTests, recordsTests, yearbookTests, healthTests, lastThreeTests, restATests, restBTests, restCTests, overnightFixTests, playtestFixTests, playInsideTests, playMoveTests, playTalentPathTests, playPressureTests, playSportCityTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests };
+  window.LES_TESTS = { runAll, shippedTests, delistTests, dec23Tests, realTownTests, designedMapTests, isoTests, abroadTests, workTests, isoRoomTests, turnTests, inkTests, freshLookTests, heritageSetupTests, townScreenTests, lifeScreenTests, newPictureTests, oneViewTests, r3FixTests, eveningFixTests, eveningPlayTests, eveningDecisionTests, recordsTests, yearbookTests, healthTests, lastThreeTests, restATests, restBTests, restCTests, overnightFixTests, playtestFixTests, playInsideTests, playMoveTests, playTalentPathTests, playPressureTests, playSportCityTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests };
   if (/[?&]autorun\b/.test(location.search)) runAll(); // e.g. headless: tests.html?autorun
 })(globalThis.LES);

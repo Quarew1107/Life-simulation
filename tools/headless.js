@@ -11,6 +11,9 @@ const ROOT = path.join(__dirname, '..', 'js');
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 // Load every script listed in index.html that lives in core/, data/ or sim/ (the engine).
 const files = [...html.matchAll(/<script src="js\/((?:core|data|sim)\/[^"]+)"/g)].map(m => m[1]);
+// The page loads the maps of a mixed town and asks for the others when a town needs them; here they are all loaded at once
+// (playtest Dec 24 2026: with five of the 30 maps, most map checks never ran and an industrial town could not start).
+for (const f of fs.readdirSync(path.join(ROOT, 'data', 'maps')).sort()) if (f.endsWith('.js') && !files.includes(`data/maps/${f}`)) files.push(`data/maps/${f}`);
 for (const f of files) vm.runInThisContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), { filename: f });
 const LES = globalThis.LES;
 
@@ -65,7 +68,7 @@ if (mode === 'hash') {
   console.log(LES.Calibration.table(rows));
 } else if (mode === 'tests') {
   // The browser test suite (js/tests/tests.js) with a minimal stand-in for the page.
-  const out = { textContent: '', appendChild(el) { this.textContent += el.textContent; process.stdout.write(el.textContent); } };
+  const out = { textContent: '', appendChild(el) { this.textContent += el.textContent; process.stdout.write(el.textContent); }, querySelector: () => null, querySelectorAll: () => [] };
   // The language files: English as the page loads it; the others when a test switches language. I18n.set adds a
   // <script> tag to document.head, so this stand-in runs the file at once and calls its onload (before Dec 2026 the
   // stand-in had no head, and i18nTests crashed on the first language switch).
@@ -78,11 +81,16 @@ if (mode === 'hash') {
   };
   globalThis.window = globalThis; globalThis.location = { search: '' };
   if (typeof globalThis.dispatchEvent !== 'function') globalThis.dispatchEvent = () => true;
+  if (typeof globalThis.addEventListener !== 'function') globalThis.addEventListener = () => {};
   for (const m of html.matchAll(/<script src="(js\/i18n\/[^"]+)"/g)) runFile(m[1]);
-  // Three screen modules that engine tests use (the report, Compare, the spectator): evening retest 3.8.
-  for (const f of ['ui/report.js', 'ui/compare.js', 'ui/spectator.js']) { try { vm.runInThisContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), { filename: f }); } catch (e) { console.log(`(could not load ${f} in Node: ${e.message})`); } }
+  // The screen modules of the test page (js/ui/): the report, the yearbook, records and so on make text, which works without a
+  // page. What draws (js/render/) is left out: there is no canvas here.
+  const page = fs.readFileSync(path.join(__dirname, '..', 'tests.html'), 'utf8');
+  for (const m of page.matchAll(/<script src="js\/(ui\/[^"]+)"/g)) { try { vm.runInThisContext(fs.readFileSync(path.join(ROOT, m[1]), 'utf8'), { filename: m[1] }); } catch (e) { console.log(`(could not load ${m[1]} in Node: ${e.message})`); } }
   vm.runInThisContext(fs.readFileSync(path.join(ROOT, 'tests', 'fixtures.js'), 'utf8'), { filename: 'fixtures.js' });
   vm.runInThisContext(fs.readFileSync(path.join(ROOT, 'tests', 'tests.js'), 'utf8'), { filename: 'tests.js' });
+  // Groups about the picture on the screen: they stop, or make no check, where there is no page to draw on. The browser runs them whole.
+  const BROWSER_ONLY = ('abroadTests buildingArtTests compareTests dec23Tests festivalArtTests freshLookTests heritageSetupTests homeKindTests inkTests isoRoomTests isoTests memoryTests oneViewTests peopleArtTests publicRoomTests roomTests seasonsTests talentArtTests talentTests townScreenTests turnTests workTests').split(' ');
   const which = args.only ? args.only.split(',') : null;
   (async () => {
     // only=invariantSweep:3:60 passes arguments
@@ -106,6 +114,9 @@ if (mode === 'hash') {
     if (crashed.length) console.log(`CRASHED\n  ${crashed.join('\n  ')}`);
     if (page.length) console.log(`Needs the browser (stopped part-way: ${page.length})\n  ${page.join('\n  ')}`);
     if (empty.length) console.log(`Needs the browser (no check ran: ${empty.length}): ${empty.join(', ')}`);
+    // For tools/test.py: a group that could not run here must be on the list below, or the run is not green.
+    const partial = page.map(x => x.split(':')[0]).concat(empty);
+    console.log(`SUMMARY ${JSON.stringify({ passed: n(/^\s*PASS/gm), fails: out.textContent.match(/^\s*FAIL.*/gm) || [], crashed, page: partial, surprise: partial.filter(g => !BROWSER_ONLY.includes(g)) })}`);
     process.exitCode = fails || crashed.length ? 1 : page.length || empty.length ? 2 : 0; // 2: nothing failed, but not everything could run here
   })();
 } else if (mode === 'bench') {

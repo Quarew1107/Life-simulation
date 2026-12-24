@@ -1,0 +1,145 @@
+// Checks on the real game page (index.html), run by `python tools/test.py game`. The test page (tests.html) does not load
+// js/main.js, so what only the game itself does (starting, stopping, loading, asking) is checked here. Each check gets a fresh
+// page with empty storage. ok(name, condition, detail) records one result.
+(function () {
+  const A = LES_APP, UI = LES.UI, T = (k, p) => LES.I18n.t(k, p), $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const wait = ms => new Promise(r => setTimeout(r, ms)), until = async (f, ms = 8000) => { const t0 = performance.now(); while (performance.now() - t0 < ms) { if (f()) return true; await wait(30); } return !!f(); };
+  const shown = s => { const e = $(s); return !!e && !e.classList.contains('hidden') && e.getClientRects().length > 0; };
+  const start = (c, sure = true) => new Promise(r => A.startWorld(Object.assign({}, LES.DEFAULTS, { founders: 60, seed: 'gc' }, c), () => { LES.Setup.close(); r(A.world); }, sure));
+  const days = n => { for (let i = 0; i < n; i++) (A.region || A.world).step(); UI.update(true); };
+  const key = (k, code) => window.dispatchEvent(new KeyboardEvent('keydown', { key: k, code: code || k, bubbles: true, cancelable: true }));
+  const quiet = () => { A.paused = true; A.renderSpeed(); };
+  const file = (text, name = 't.json') => new File([text], name);
+  const gz = async text => new Uint8Array(await new Response(new Blob([text]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
+  const G = window.LES_GAME = { checks: {} }, C = G.checks;
+  G.run = async name => { const out = []; try { await C[name]((n, c, d) => out.push([n, !!c, d === undefined ? '' : String(d)])); } catch (e) { out.push([`${name} ran to the end`, false, String(e.stack || e)]); } return out; };
+
+  // ---- Batch 1.2: a town that stopped stays stopped ----
+  C.crashLatch = async ok => {
+    const w = await start(); quiet(); days(3);
+    let calls = 0; w.step = () => { calls++; throw new Error('forced fault'); };
+    A.paused = false; await until(() => !!A.halt);
+    if (!A.halt) $('#btn-step').click();
+    ok('A fault in a day stops the town and shows the box', A.halt && A.halt.kind === 'crash' && shown('#halt-banner') && A.paused);
+    ok('The box is announced (role alert) and offers a copy, the details and a restart', $('#halt-banner').getAttribute('role') === 'alert' && ['save', 'copy', 'reload', 'x'].every(k => $(`#halt-banner [data-h=${k}]`)));
+    ok('The details name the seed, the day and the fault', /seed gc/.test(A.halt.details) && /forced fault/.test(A.halt.details) && /day \d+/.test(A.halt.details));
+    const n = calls;
+    for (let i = 0; i < 8; i++) key(String(i + 1), `Digit${i + 1}`);
+    key(' ', 'Space'); key('s', 'KeyS'); $('#btn-step').click(); for (const b of ['pause', 'up', 'down']) { const e = $(`#speed [data-s=${b}]`); if (e) e.click(); }
+    A.setSpeed(7); A.togglePause(); await wait(500);
+    ok('Play, every speed key, the arrows, Space and +1 day do not run it again', calls === n && A.paused, `${calls} calls, was ${n}`);
+    window.dispatchEvent(new ErrorEvent('error', { message: 'another problem' }));
+    ok('A later message does not cover or replace the box', shown('#halt-banner') && /another problem/.test($('#error-banner').textContent));
+    $('#halt-banner [data-h=x]').click();
+    ok('It can be closed; the town stays stopped', !shown('#halt-banner') && !!A.halt && A.paused);
+    $('#speed [data-s=pause]').click();
+    ok('Pressing Play then shows it again', shown('#halt-banner') && calls === n);
+    delete w.step; // (a save cannot hold the forced fault)
+    let name = ''; const cl = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { name = this.download; };
+    $('#halt-banner [data-h=save]').click(); await until(() => $('#halt-banner .said').textContent); HTMLAnchorElement.prototype.click = cl;
+    ok('Save a copy works and marks the file', /stopped/.test(name) && $('#halt-banner .said').textContent === T('rs.savedCopy'), name);
+    await start({ seed: 'gc2' }); const d0 = A.world.day; A.paused = false; A.setSpeed(5); await wait(900); quiet();
+    ok('Another town runs normally', !A.halt && !shown('#halt-banner') && A.world.day > d0, `day ${d0} to ${A.world.day}`);
+  };
+  C.checkLatch = async ok => {
+    const w = await start(); quiet(); const real = w.checkInvariants; w.checkInvariants = () => ['forced mistake'];
+    A.setSpeed(6); await until(() => !!A.halt, 20000);
+    const at = w.day; await wait(400);
+    ok('A failed consistency check stops the town like a fault', A.halt && A.halt.kind === 'check' && shown('#halt-banner') && w.day === at, `day ${at}`);
+    ok('Its details hold the mistake', A.halt && /forced mistake/.test(A.halt.details));
+    $('#halt-banner [data-h=on]').click(); A.setSpeed(6); await wait(900); quiet();
+    ok('"Keep playing" is a choice the player can make', !A.halt && w.day > at, `day ${at} to ${w.day}`);
+    w.checkInvariants = real;
+  };
+
+  // ---- Batch 1.3: a question before an unsaved town is replaced ----
+  C.replaceAsks = async ok => {
+    const w = await start({ seed: 'fresh' }); quiet(); days(5);
+    let went = false; A.startWorld(Object.assign({}, LES.DEFAULTS, { founders: 40, seed: 'n1' }), () => { went = true; });
+    await until(() => went); ok('A fresh town is replaced without a question', went && !LES.Rescue.asking() && A.world !== w); LES.Setup.close();
+    const old = await start({ seed: 'aged' }); quiet(); days(45); const h = old.hash();
+    const paths = {
+      'a new world from the setup': async () => { LES.Setup.open(A, false); await wait(150); $('#set-start').click(); },
+      'a challenge': async () => { LES.Challenges.open(A); await wait(60); $('[data-ch]').click(); },
+      'a loaded file': async () => { A.loadWorld(file(LES.Save.toJSON(old))); },
+    };
+    for (const k in paths) {
+      await paths[k](); await until(() => shown('#ask'), 3000);
+      ok(`Before ${k}: the player is asked`, shown('#ask') && $('#ask').getAttribute('role') === 'alertdialog' && $('#ask').contains(document.activeElement));
+      key('Escape'); await wait(150);
+      ok(`Before ${k}: Esc keeps the town as it was`, !shown('#ask') && A.world === old && old.hash() === h && old.day === 45); LES.Setup.close(); $('#modal').classList.add('hidden');
+    }
+    let done = false; A.startWorld(Object.assign({}, LES.DEFAULTS, { founders: 40, seed: 'n2' }), () => { done = true; });
+    await until(() => shown('#ask')); $('#ask [data-a=go]').click(); await until(() => done);
+    ok('"Go on without saving" starts the new town', done && A.world !== old && A.world.cfg.seed === 'n2'); quiet(); days(40);
+    const cl = HTMLAnchorElement.prototype.click; let name = ''; HTMLAnchorElement.prototype.click = function () { name = this.download; };
+    done = false; A.startWorld(Object.assign({}, LES.DEFAULTS, { founders: 40, seed: 'n3' }), () => { done = true; });
+    await until(() => shown('#ask')); $('#ask [data-a=save]').click(); await until(() => done); HTMLAnchorElement.prototype.click = cl;
+    ok('"Save it, then go on" saves first', done && /n2/.test(name), name);
+  };
+
+  // ---- Batch 1.4: files that are too big, wrong, or double ----
+  C.imports = async ok => {
+    const w = await start({ seed: 'keep' }); quiet(); days(20); const h = w.hash(), j = LES.Save.toJSON(w);
+    const same = () => A.world === w && w.hash() === h && LES.Save.toJSON(w).replace(/"saved":"[^"]*",/, '') === j.replace(/"saved":"[^"]*",/, ''), said = () => $('#error-banner span').textContent;
+    const bomb = await gz('a'.repeat(120e6)), t0 = performance.now();
+    ok('A small file that unpacks into 120 MB of rubbish is refused early', await A.loadWorld(new File([bomb], 'bomb.json.gz'), true) === false && said().includes(T('err.notSave')) && same(), `${bomb.length} bytes, ${Math.round(performance.now() - t0)} ms`);
+    ok('A file over the size limit is refused unread', await A.loadWorld({ name: 'huge.json', size: 5e9, slice() { throw new Error('read'); } }, true) === false && said().includes(T('err.tooBig')) && same());
+    ok('A damaged file is refused in plain words', await A.loadWorld(file(j.slice(0, j.length / 2)), true) === false && said().includes(T('err.loadDamaged')) && same());
+    const big = `${j.slice(0, -1)},"pad":"${'x'.repeat(12e6)}"}`;
+    ok('A large real save (over 12 MB) still loads', await A.loadWorld(new File([await gz(big)], 'big.json.gz'), true) === true && A.world.hash() === h); quiet();
+    const p = (n, i) => Object.assign(LES.Cast.blank(), { id: `x${i}`, first: n, last: 'Test', age: 30 }), list = [p('Aina', 1), p('Ben', 2)], f = x => new File([JSON.stringify(x)], 'cast.json');
+    const a = await UI.castImport(f(list)), b = await UI.castImport(f(list.concat(p('Chen', 3))));
+    ok('My cast: people already in the list are left out, and it says so', a.added === 2 && b.added === 1 && b.same === 2 && UI.castRoster().length === 3 && b.msg === T('ca.importedSome', { n: 1, count: 1, same: 2 }), b.msg);
+    let msg = ''; try { await UI.castImport(f(Array.from({ length: 3000 }, (_, i) => p(`N${i}`, i)))); } catch (e) { msg = e.friendly ? e.message : `? ${e.message}`; }
+    ok('My cast: a list of 3,000 people is refused and nothing is added', msg === T('ca.tooBig', { max: UI.CAST_MAX }) && UI.castRoster().length === 3, msg);
+  };
+  C.storageFull = async ok => {
+    const w = await start(); quiet(); days(2); const set = Storage.prototype.setItem;
+    Storage.prototype.setItem = () => { throw new DOMException('full', 'QuotaExceededError'); };
+    try {
+      LES.Spectator.toggleBookmark(w, w.living[0].id, false);
+      ok('A bookmark that could not be kept is said', shown('#error-banner') && $('#error-banner').textContent.includes(T('store.fullData')));
+      $('#error-banner .x').click(); ok('The message can be closed', !shown('#error-banner'));
+      const r = await UI.castImport(new File([JSON.stringify([Object.assign(LES.Cast.blank(), { first: 'Q', last: 'Q' })])], 'c.json'));
+      ok('An import that could not be kept does not claim it worked', r.added === 0 && !r.msg && UI.castRoster().length === 0 && shown('#error-banner'));
+      $('#error-banner .x').click(); A.setTurbo(true); const once = shown('#error-banner'); if (once) $('#error-banner .x').click(); A.setTurbo(false);
+      ok('A setting that could not be kept is said once', once && !shown('#error-banner'));
+    } finally { Storage.prototype.setItem = set; }
+  };
+
+  // ---- Batch 1.5: a map that does not arrive ----
+  C.lazyMaps = async ok => {
+    const w = await start(); quiet(); days(3); const h = w.hash(), add = document.head.appendChild; LES.TownMaps.WAIT = 400;
+    const block = how => { document.head.appendChild = function (el) { if (/maps\//.test(el.src || '')) { if (how === 'fail') setTimeout(() => el.onerror(new Event('error')), 5); return el; } return add.call(this, el); }; };
+    const open = () => new Promise(r => { A.startWorld(Object.assign({}, LES.DEFAULTS, { founders: 40, seed: 'm', town1Type: 'resort' }), () => r('started'), true); setTimeout(() => r('no'), 1500); });
+    for (const how of ['fail', 'hang']) {
+      block(how); const r = await open();
+      ok(`A map file that ${how === 'fail' ? 'cannot be read' : 'never answers'}: a plain message, and the old town is still there`, r === 'no' && $('#error-banner').textContent.includes(T('ui.mapFail')) && A.world === w && w.hash() === h && !A._starting);
+      $('#error-banner .x').click();
+    }
+    let msg = ''; const cfg = w.cfg.townType; w.cfg.townType = 'resort'; try { await LES.Compare.run(w, null, 'classic'); } catch (e) { msg = e.message; } w.cfg.townType = cfg;
+    ok('Compare says the same instead of failing with a technical text', msg === T('ui.mapFail'), msg);
+    document.head.appendChild = add; LES.TownMaps.WAIT = 20000;
+    ok('Trying again works', await open() === 'started' && A.world.town.map.startsWith('resort'));
+  };
+
+  // ---- Batch 1.6: settings that cannot be ----
+  C.unknownCountry = async ok => {
+    const w = await start(); quiet(); days(3); const h = w.hash(), bad = Object.assign({}, LES.DEFAULTS, { country: 'atlantis' });
+    let v = null; try { v = LES.validateConfig(bad); } catch (e) { v = { blockers: [], err: e.message }; }
+    ok('Checking settings with an unknown country gives a message, not a fault', v.blockers.length > 0 && !v.err, v.err || v.blockers[0]);
+    let threw = ''; try { A.startWorld(bad, null, true); A.startWorld(Object.assign({}, bad, { towns: '3' }), null, true); } catch (e) { threw = e.message; }
+    ok('Starting such a town: a message, and the town on screen is untouched', !threw && shown('#error-banner') && A.world === w && w.hash() === h && LES.Countries.active === 'my', threw);
+  };
+
+  // ---- Batch 1.7: the button inside a downloaded report ----
+  C.reportButton = async ok => {
+    const w = await start(); quiet(); days(40);
+    const fr = document.createElement('iframe'); document.body.appendChild(fr);
+    await new Promise(r => { fr.onload = r; fr.srcdoc = LES.Report.html(w, null, false, true); });
+    let err = '', name = ''; fr.contentWindow.onerror = m => { err = m; return true; }; fr.contentWindow.HTMLAnchorElement.prototype.click = function () { name = this.download; };
+    fr.contentDocument.querySelector('button[onclick*="createObjectURL"]').click();
+    ok('A downloaded report can be downloaded again from its own button', !err && /^les-report-/.test(name), err || name); fr.remove();
+  };
+})();
