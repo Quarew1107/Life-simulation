@@ -86,8 +86,10 @@ if (mode === 'hash') {
   // The screen modules of the test page (js/ui/): the report, the yearbook, records and so on make text, which works without a
   // page. What draws (js/render/) is left out: there is no canvas here.
   const page = fs.readFileSync(path.join(__dirname, '..', 'tests.html'), 'utf8');
-  for (const m of page.matchAll(/<script src="js\/(ui\/[^"]+)"/g)) { try { vm.runInThisContext(fs.readFileSync(path.join(ROOT, m[1]), 'utf8'), { filename: m[1] }); } catch (e) { console.log(`(could not load ${m[1]} in Node: ${e.message})`); } }
+  // (shell, setup, rescue and keep build the page itself, so they need a real one.)
+  for (const m of page.matchAll(/<script src="js\/(ui\/[^"]+)"/g)) if (!/ui\/(shell|setup|rescue|keep)\.js/.test(m[1])) { try { vm.runInThisContext(fs.readFileSync(path.join(ROOT, m[1]), 'utf8'), { filename: m[1] }); } catch (e) { console.log(`(could not load ${m[1]} in Node: ${e.message})`); } }
   vm.runInThisContext(fs.readFileSync(path.join(ROOT, 'tests', 'fixtures.js'), 'utf8'), { filename: 'fixtures.js' });
+  vm.runInThisContext(fs.readFileSync(path.join(ROOT, 'tests', 'saves-v1.js'), 'utf8'), { filename: 'saves-v1.js' });
   vm.runInThisContext(fs.readFileSync(path.join(ROOT, 'tests', 'tests.js'), 'utf8'), { filename: 'tests.js' });
   // Groups about the picture on the screen: they stop, or make no check, where there is no page to draw on. The browser runs them whole.
   const BROWSER_ONLY = ('abroadTests buildingArtTests compareTests dec23Tests festivalArtTests freshLookTests heritageSetupTests homeKindTests inkTests isoRoomTests isoTests memoryTests oneViewTests peopleArtTests publicRoomTests roomTests seasonsTests talentArtTests talentTests townScreenTests turnTests workTests').split(' ');

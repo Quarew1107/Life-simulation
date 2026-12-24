@@ -142,4 +142,71 @@
     fr.contentDocument.querySelector('button[onclick*="createObjectURL"]').click();
     ok('A downloaded report can be downloaded again from its own button', !err && /^les-report-/.test(name), err || name); fr.remove();
   };
+
+  // ---- Batch 2.1: autosave and Continue ----
+  const twin = (w, n) => { const t = LES.Save.fromJSON(LES.Save.toJSON(A.region || w)); for (let d = 0; d < n; d++) t.step(); return (t.towns || [t]).map(x => x.hash()).join('/'); }, hashOf = () => (A.region ? A.region.towns : [A.world]).map(x => x.hash()).join('/');
+  const keepCheck = (cfg, look) => async ok => {
+    let w = await start(cfg); quiet(); days(70); const h0 = hashOf(), b0 = look(w);
+    ok('An autosave is made and changes nothing in the town', await LES.Keep.save('test') === true && hashOf() === h0);
+    ok('A second one on the same day is not needed', await LES.Keep.save('test') === false);
+    const later = twin(w, 30);
+    await start({ seed: 'other', founders: 40 }); quiet(); // the page is as good as new: another town, then the first page
+    const k = await LES.Keep.list(); ok('The browser lists the town', k[0].id === 'auto' && k[0].meta.day === 70 && k[0].meta.town === 'Bandar Rezeki', JSON.stringify(k.map(x => x.meta.seed)));
+    LES.Setup.open(A, true); await LES.Setup.findKept(A, true); await wait(60);
+    ok('The first page offers Continue, with the keyboard on it', shown('#set-continue') && $('#set-continue').textContent.includes(LES.U.fmtDate(70)) && document.activeElement === $('#set-continue'), $('#set-continue').textContent);
+    $('#set-continue').click(); await until(() => $('#modal').classList.contains('hidden'));
+    ok('Continue brings back the same town: day, people, buildings', A.world.day === 70 && hashOf() === h0 && look(A.world) === b0 && (!A.region) === (cfg.towns === undefined));
+    ok('...and its next 30 days are the same as without leaving', twin(A.world, 30) === later);
+    days(5); await LES.Keep.save('test'); const k2 = await LES.Keep.list();
+    ok('Continuing goes on in the same place (no second copy of the same town)', k2.length === 1 && k2[0].meta.day === 75, JSON.stringify(k2.map(x => [x.id, x.meta.seed, x.meta.day])));
+    await start({ seed: 'new-one', founders: 40 }); quiet(); days(3); await LES.Keep.save('test'); const k3 = await LES.Keep.list();
+    ok('A new town does not throw the old one away', k3.length === 2 && k3[0].meta.seed === 'new-one' && k3[1].meta.seed === cfg.seed);
+    LES.Setup.open(A, true); await LES.Setup.findKept(A, true); ok('The first page offers both', shown('#su-before') && $('#su-before').textContent.includes(LES.U.fmtDate(75)), $('#su-before').textContent);
+  };
+  C.autosaveTown = keepCheck({ seed: 'kt' }, w => w.town.buildings.length);
+  C.autosaveRegion = keepCheck({ seed: 'kr', towns: '3', founders: 40 }, () => A.region.towns.map(t => t.town.buildings.length).join());
+  C.autosaveLife = keepCheck({ seed: 'kl', play: 'random', playStage: 'adult' }, w => LES.P.name(w.people[w.player.id]));
+  C.autosaveFaults = async ok => {
+    let w = await start({ seed: 'good' }); quiet(); days(20); await LES.Keep.save('test');
+    w.step = () => { throw new Error('forced fault'); }; w.day += 0; A.paused = false; await until(() => !!A.halt); delete w.step; w.day++;
+    ok('A stopped town is never written over the good autosave', await LES.Keep.save('test') === false && (await LES.Keep.list())[0].meta.day === 20); w.day--;
+    ok('The box offers the way back', shown('#halt-banner [data-h=back]')); $('#halt-banner [data-h=back]').click(); await until(() => !A.halt);
+    ok('Back to the last autosave', !A.halt && A.world !== w && A.world.day === 20 && A.world.cfg.seed === 'good');
+    days(2); const put = IDBObjectStore.prototype.put; IDBObjectStore.prototype.put = () => { throw new DOMException('full', 'QuotaExceededError'); };
+    const r = await LES.Keep.save('test'); IDBObjectStore.prototype.put = put;
+    ok('No room for the autosave: said on the screen and under Menu, Save', r === false && $('#error-banner').textContent.includes(T('keep.fail')) && (() => { $('#btn-menu').click(); return $('#keep-note').textContent === T('keep.off'); })());
+    ok('...and the last good one is still there', (await LES.Keep.list())[0].meta.day === 20);
+    ok('It works again when there is room', await LES.Keep.save('test') === true);
+  };
+  C.autosaveBig = async ok => { // as large as a 500-founder town after ten years (10 million characters)
+    const w = await start({ seed: 'big', founders: 100 }); quiet(); days(5); w.pad = Array.from({ length: 1.1e6 }, (_, i) => `x${i}`); const h = w.hash(), n = LES.Save.toJSON(w).length;
+    ok('A town of over 10 million characters is kept', n > 1e7 && await LES.Keep.save('test') === true, `${(n / 1e6).toFixed(1)}M`);
+    ok('...and comes back', await LES.Keep.resume(A, 'auto') === true && A.world !== w && A.world.hash() === h && A.world.pad.length === 1.1e6);
+  };
+
+  // ---- Batch 2.2 to 2.4 ----
+  C.saveVersions = async ok => {
+    const w = await start({ seed: 'v' }); quiet(); days(3); const j = LES.Save.toJSON(w), said = () => $('#error-banner span').textContent, load = x => A.loadWorld(file(x), true);
+    ok('A save of a later version: said in plain words, not "damaged"', await load(j.replace('"version":1', '"version":9')) === false && said().includes(T('err.saveNewer')) && A.world === w, said());
+    ok('A save that points at something this version does not have: said so', await load(j.replace(/"\$c":"C\.JOBS\.\d+"/, '"$c":"C.JOBS.99999"')) === false && said().includes(T('err.saveContent')), said());
+    ok('A damaged save: said so', await load(j.slice(0, 5000)) === false && said().includes(T('err.loadDamaged')), said());
+    ok('A file of something else: said so', await load('{"hello":1}') === false && said().includes(T('err.notSave')), said());
+    await new Promise(r => LES.I18n.set('es', r)); await load(j.replace('"version":1', '"version":9')); ok('In the player\'s language', /versión más nueva/.test(said()), said());
+    const names = [w, { cfg: Object.assign({}, w.cfg, { country: 'uk' }), day: 3 }, { cfg: Object.assign({}, w.cfg, { play: 'random' }), day: 3 }, { base: w.cfg, towns: [1, 2, 3], day: 3 }, { cfg: Object.assign({}, w.cfg, { challenge: 'small' }), day: 3 }].map(x => LES.Save.fileName(x));
+    ok('Files of the same seed and day have different names', new Set(names).size === 5, names.join(' '));
+    ok('Letters of every language stay in a file name; signs that files cannot have do not', LES.Save.fileName({ cfg: Object.assign({}, w.cfg, { seed: '北京/ñ:1' }), day: 3 }).includes('北京_ñ_1'));
+  };
+  C.remembers = async ok => {
+    ok('The first time: a day a second to watch', A.firstSpeed() === 3);
+    A.setSpeed(6); A.skipNights = true; $('#speed [data-s=night]').click(); LES.Setup.remember(Object.assign({}, LES.DEFAULTS, { founders: 220, crime: 'realistic', seed: 'not-this' }));
+    await start(); quiet(); ok('A new town starts at the last pace, but never faster than Story', A.speedIdx === 4, A.speedIdx);
+    ok('Skipping nights is remembered', LES.Store.get('les-nights') === '0');
+    const l = LES.Setup.last(); ok('The last settings come back, without the seed', l && l.founders === 220 && l.crime === 'realistic' && !('seed' in l));
+    const odd = ['{', '[]', '"x"', 'null', '{"founders":"many","crime":7}', '{"founders":-5}', '{"scenario":"nope"}'], got = odd.map(v => { LES.Store.set('les-setup', v); LES.Store.set('les-speed', v); try { const c = LES.Setup.last(); return (!c || LES.validateConfig(Object.assign({}, LES.DEFAULTS, c)).blockers.length === 0) && Number.isInteger(A.firstSpeed()); } catch (e) { return false; } });
+    ok('Broken stored values are ignored', got.every(Boolean), got.join());
+    await UI.castImport(new File([JSON.stringify([Object.assign(LES.Cast.blank(), { first: 'Del', last: 'Me' })])], 'c.json')); UI.lbMode = 'cast'; UI.setTab('leaders'); UI.renderCast(true); await wait(60);
+    const del = $('[data-cast=del]'); if (del) del.click(); await until(() => shown('#ask'), 2000); const asked = shown('#ask'); key('Escape'); await wait(50); const kept = UI.castRoster().length === 1;
+    if (del && del.isConnected) del.click(); else if ($('[data-cast=del]')) $('[data-cast=del]').click(); await until(() => shown('#ask'), 2000); const y = $('#ask [data-a=yes]'); if (y) y.click(); await wait(60);
+    ok('Deleting someone from My cast asks first', asked && kept && UI.castRoster().length === 0, `asked ${asked}, kept ${kept}`);
+  };
 })();

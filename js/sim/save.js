@@ -8,6 +8,13 @@
   'use strict';
   const S = LES.Save = {};
   S.VERSION = 1;
+  // When the file format changes: raise VERSION by one and add the step that turns a file of the version before into the new one
+  // (MIGRATE[1] makes a version-2 file out of a version-1 file, and so on). Old saves then open by themselves. Never remove a step:
+  // js/tests/saves-v1.js holds real version-1 saves that every later version must open (saveVersionTests).
+  // Only raise it for a change old files cannot be read with; new fields with a default need no new version.
+  S.MIGRATE = {};
+  // Content that was renamed or moved in the game's tables: 'C.JOBS.3': 'C.JOBS.4'. A save points at its jobs and businesses by these paths.
+  S.MOVED = {};
 
   // Classes that can appear inside a world, restored with their prototype.
   const classes = () => ({ World: LES.World, RNG: LES.RNG, Ledger: LES.Ledger, WhySlot: LES.Actions.WhySlot, Region: LES.Region });
@@ -67,11 +74,23 @@
 
   // Errors a player can act on carry friendly = true; anything else means a damaged file (the game shows one plain
   // message and keeps the details in the console).
-  const bad = msg => Object.assign(new Error(msg), { friendly: true });
+  // key: the text the player sees, in their language; the message is for the console.
+  const bad = (msg, key, p) => Object.assign(new Error(msg), { friendly: true, key, p });
+  // A file of an earlier version, step by step up to this one.
+  S.migrate = function (data) {
+    const from = Number(data.version);
+    if (!Number.isInteger(from) || from < 1) throw bad(`No file version (${data.version}).`, 'err.notSave');
+    if (from > S.VERSION) throw bad(`File version ${from}, this game reads up to ${S.VERSION}.`, 'err.saveNewer');
+    for (let v = from; v < S.VERSION; v++) {
+      if (!S.MIGRATE[v]) throw bad(`No step from file version ${v} to ${v + 1}.`, 'err.saveOlder');
+      data = S.MIGRATE[v](data) || data; data.version = v + 1;
+    }
+    return data;
+  };
   S.decode = function (data) {
-    if (!data || data.app !== 'LES' || !Array.isArray(data.table)) throw bad('Not a Life Evolution Simulator save file.');
-    if (Number(data.version) !== S.VERSION) throw bad(`This save comes from another version of the game (file version ${data.version}, this game reads ${S.VERSION}).`);
-    if (!LES.Countries.get(data.country || LES.Countries.DEFAULT)) throw bad(`This save is from a country this version does not have (${data.country}).`);
+    if (!data || data.app !== 'LES' || !Array.isArray(data.table)) throw bad('Not a Life Evolution Simulator save file.', 'err.notSave');
+    data = S.migrate(data);
+    if (!LES.Countries.get(data.country || LES.Countries.DEFAULT)) throw bad(`This save is from a country this version does not have (${data.country}).`, 'err.saveCountry', { country: String(data.country).slice(0, 40) });
     const was = LES.Countries.active;
     LES.Countries.use(data.country || LES.Countries.DEFAULT); // content tables of the save's country
     try { return S.rebuild(data); } catch (e) { if (was && LES.Countries.active !== was) LES.Countries.use(was); throw e; } // (a file that cannot be read changes nothing)
@@ -91,7 +110,7 @@
     const val = (x, owner, key) => {
       if (x === null || typeof x !== 'object') return x;
       if ('$r' in x) return out[x.$r];
-      if ('$c' in x) { const o = ci.byPath.get(x.$c) || ci.byPath.get(x.$c.replace(/\.malaysia\b/g, '.national')); if (!o) throw new Error(`Save: missing content ${x.$c}`); return o; }
+      if ('$c' in x) { const o = ci.byPath.get(x.$c) || ci.byPath.get(S.MOVED[x.$c]) || ci.byPath.get(String(x.$c).replace(/\.malaysia\b/g, '.national')); if (!o) throw bad(`Save: missing content ${x.$c}`, 'err.saveContent'); return o; }
       if ('$u' in x) return undefined;
       if ('$n' in x) return Number(x.$n);
       if ('$fn' in x) { fns.push({ owner, key, name: x.$fn }); return null; }
@@ -136,6 +155,14 @@
     if (!w.counts || ['adults', 'children', 'living'].some(k => !Number.isFinite(w.counts[k]))) fail('counts');
     if (!Array.isArray(w.people) || !w.people.length || !w.town || !Array.isArray(w.town.buildings)) fail('people or town');
     if (w.people.some(p => !p || !Number.isFinite(p.birthDay) || p.birthDay > w.day)) fail('a birthday');
+  };
+
+  // LES-Life-my-500-world-12-Y3-Jan2: the way of playing, country, founders (and towns), seed and date, so two towns never share a name.
+  S.fileName = function (x, date) {
+    const base = x.cfg || x.base, n = x.towns ? x.towns.length : 1, d = LES.U.dayToDate(x.day);
+    const kind = base.play && base.play !== 'off' ? 'Life' : base.challenge ? `Challenge-${base.challenge}` : n > 1 ? 'Region' : 'Town';
+    const name = `LES-${kind}-${LES.Countries.of(base)}-${base.founders}${n > 1 ? `x${n}` : ''}-${base.seed}-Y${d.year}-${LES.U.MONTH_NAMES[d.month]}${d.dom}`;
+    return name.replace(/[\u0000-\u001f\\/:*?"<>|]+/g, '_').replace(/\s+/g, ' ').slice(0, 150); // (letters of every language stay)
   };
 
   S.toJSON = world => JSON.stringify(S.encode(world));

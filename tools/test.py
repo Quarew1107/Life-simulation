@@ -18,8 +18,8 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import edge
 import websockets
 ROOT = edge.ROOT
-OUT = pathlib.Path(tempfile.gettempdir()) / 'les-test-output'
-OUT.mkdir(exist_ok=True)
+OUT = pathlib.Path(tempfile.gettempdir()) / 'les-test-output' / (f'part-{os.getpid()}' if sys.argv[2:] else ROOT.name.replace(' ', '-')) # (a part run beside a full one keeps its own files)
+OUT.mkdir(parents=True, exist_ok=True)
 WINDOWS = int(os.environ.get("WINDOWS", 6))
 TIMES = OUT / 'times.json'
 sys.stdout.reconfigure(encoding='utf-8', line_buffering=True)
@@ -145,7 +145,7 @@ def browser(only=()):
 
 def game(only=()):
     src = (ROOT / 'tools/game-checks.js').read_text(encoding='utf-8')
-    names, t0, res = re.findall(r'^  C\.(\w+) = async', src, re.M), time.time(), {}
+    names, t0, res = re.findall(r'^  C\.(\w+) = (?:async|keepCheck)', src, re.M), time.time(), {}
     if set(only) - set(names): raise SystemExit(f'No such check: {", ".join(sorted(set(only) - set(names)))}')
     names = [n for n in names if not only or n in only]
     todo = list(names)
@@ -224,8 +224,9 @@ for (let d = 0; d < 40; d++) A.world.step();
 LES.UI.update(true);
 const text = LES.Save.toJSON(A.world), hash = A.world.hash();
 // a town of a type whose map is not in the page, so the files that load later are tried too
-out.later = await new Promise(r => { A.startWorld(Object.assign({}, LES.DEFAULTS, { founders: 60, seed: 'dist', town1Type: 'farming' }), () => r(A.world.town.map)); setTimeout(() => r('no answer'), 15000); });
-out.loaded = await A.loadWorld(new File([text], 'smoke.json'));
+out.later = await new Promise(r => { A.startWorld(Object.assign({}, LES.DEFAULTS, { founders: 60, seed: 'dist', town1Type: 'farming' }), () => r(A.world.town.map)); setTimeout(() => r('no answer'), 15000);
+  setTimeout(() => { const b = document.querySelector('#ask [data-a=go]'); if (b) b.click(); }, 500); }); // (40 days unsaved: the game asks first)
+out.loaded = await A.loadWorld(new File([text], 'smoke.json'), true);
 out.same = A.world.hash() === hash;
 out.lang = await new Promise(r => { LES.I18n.set('ja', () => r(LES.I18n.lang())); setTimeout(() => r(LES.I18n.lang()), 8000); });
 out.banner = document.getElementById('error-banner').classList.contains('hidden') ? '' : document.getElementById('error-banner').textContent;

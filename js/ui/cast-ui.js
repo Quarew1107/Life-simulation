@@ -215,7 +215,7 @@
       if (b.dataset.cast === 'new') UI.openCastCreator(-1);
       else if (b.dataset.cast === 'edit') UI.openCastCreator(i);
       else if (b.dataset.cast === 'add' && list[i]) UI.addCast(list[i]);
-      else if (b.dataset.cast === 'del' && list[i]) { UI.castDelete(list[i].id); UI.renderCast(true); }
+      else if (b.dataset.cast === 'del' && list[i]) { const s = list[i]; LES.Rescue.ask({ title: T('ca.remove'), body: T('su.c.del.ask', { name: `${s.first} ${s.last}` }), buttons: [['', T('ui.cancel'), 'primary'], ['yes', T('ca.remove')]] }).then(a => { if (a === 'yes') { UI.castDelete(s.id); UI.renderCast(true); } }); }
       else if (b.dataset.cast === 'export') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(list, null, 1)], { type: 'application/json' })); a.download = 'my-cast.json'; a.click(); }
       else if (b.dataset.cast === 'import') { const f = $('cast-file'); f.onchange = async () => { try { const r = await UI.castImport(f.files[0]); if (r.msg) UI.toast(esc(r.msg)); if (r.added) UI.renderCast(true); } catch (err) { LES.Rescue.notice(err.friendly ? err.message : T('ca.badFile')); } }; f.click(); }
     };

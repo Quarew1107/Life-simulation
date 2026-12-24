@@ -48,7 +48,7 @@
     b._h = h;
     const act = (k, id, main) => `<button type="button" data-h="${id}"${main ? ' class="primary"' : ''}>${esc(T(k))}</button>`;
     b.innerHTML = `<b>${esc(T(h.kind === 'crash' ? 'rs.crash.t' : 'rs.check.t'))}</b><p>${esc(T(h.kind === 'crash' ? 'rs.crash.b' : 'rs.check.b', { date: h.date }))}</p>
-      <div class="acts">${act('rs.saveCopy', 'save', true)}${act('rs.copy', 'copy')}${h.kind === 'check' ? act('rs.goOn', 'on') : ''}${act('rs.reload', 'reload')}${act('rs.close', 'x')}</div><p class="said" aria-live="polite"></p>`;
+      <div class="acts">${act('rs.saveCopy', 'save', true)}${act('rs.copy', 'copy')}${h.kind === 'check' ? act('rs.goOn', 'on') : ''}${LES.Keep && LES.Keep.last ? act('rs.back', 'back') : ''}${act('rs.reload', 'reload')}${act('rs.close', 'x')}</div><p class="said" aria-live="polite"></p>`;
     b.classList.remove('hidden');
     const said = k => { b.querySelector('.said').textContent = T(k); };
     b.onclick = e => {
@@ -58,15 +58,16 @@
       else if (k === 'save') app.saveWorld().then(ok => said(ok ? 'rs.savedCopy' : 'rs.saveFailed'));
       else if (k === 'copy') RS.copy(h.details).then(how => said(how === 'file' ? 'rs.asFile' : 'rs.copied'));
       else if (k === 'on') { app.halt = null; app.checkOff = true; b.classList.add('hidden'); if (app.renderSpeed) app.renderSpeed(); }
+      else if (k === 'back') LES.Keep.resume(app, 'auto');
       else if (k === 'reload') location.reload();
     };
   };
   // Text to the clipboard; where the browser does not allow it, as a small file.
-  RS.copy = async function (text) {
+  RS.copy = async function (text, clipOnly) { // (clipOnly: a short text that is on the screen anyway needs no file)
     try { await navigator.clipboard.writeText(text); return 'clip'; } catch (e) { /* not allowed (an old browser, or a page opened from a file) */ }
     const ta = document.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select();
     let ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
-    ta.remove(); if (ok) return 'clip';
+    ta.remove(); if (ok) return 'clip'; if (clipOnly) return '';
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' })); a.download = 'life-simulation-problem.txt'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
     return 'file';
   };
@@ -106,6 +107,7 @@
     app.paused = true; if (app.renderSpeed) app.renderSpeed();
     const a = await RS.ask({ title: T('rs.replace.t', { town: LES.townName(w) }), body: T('rs.replace.b', { date: LES.U.fmtDate(Math.max(0, w.day)), town: LES.townName(w) }),
       buttons: [['', T('rs.replace.keep'), 'primary'], ['save', T('rs.replace.save')], ['go', T('rs.replace.go')]] });
+    if (a === 'go' && LES.Keep) await LES.Keep.save('leaving'); // (it stays as the town before: the landing page offers it once more)
     if (a === 'go' || (a === 'save' && await app.saveWorld())) { go(); return true; }
     app.paused = was; if (app.renderSpeed) app.renderSpeed();
     if (no) no();

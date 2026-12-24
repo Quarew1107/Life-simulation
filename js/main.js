@@ -15,7 +15,7 @@
   const NIGHT_FF = 30; // nights run this much faster at slow speeds
 
   const app = {
-    world: null, renderer: null, paused: true, speedIdx: 2, skipNights: true, pinned: -1, dayFrac: 0, selected: -1, fast: false, lastCfg: null,
+    world: null, renderer: null, paused: true, speedIdx: 3, skipNights: LES.Store.get('les-nights') !== '0', pinned: -1, dayFrac: 0, selected: -1, fast: false, lastCfg: null,
     _rich: { t: 0, ids: [] },
     turbo: (() => { try { return localStorage.getItem('les-turbo') === '1'; } catch (e) { return false; } })(),
   };
@@ -61,6 +61,7 @@
       else { app.region = null; w = new LES.World(cfg); }
     } catch (e) { if (LES.Countries.active !== was) LES.Countries.use(was); showError(T('err.create', { msg: e.message })); console.error(e); return false; }
     app.useWorld(w);
+    app.speedIdx = app.firstSpeed(); renderSpeed();
     if (LES.Player.on(cfg)) { // Play a Life: choose who you play, then follow them
       const r = LES.Player.begin(app.region || w);
       if (r && (r.note || r.error)) UI.toast(U.esc(r.note || r.error));
@@ -108,7 +109,7 @@
   app.useWorld = function (w) {
     app.view = 'town';
     app.halt = null; app.checkOff = false; RS.showHalt(app); // (another town: a fault of the one before is gone with it)
-    app.world = w; app.keptDay = w.day;
+    app.world = w; app.keptDay = w.day; LES.Keep.begin(app);
     if (app.fillOverlays) app.fillOverlays();
     app.lastCfg = app.region ? app.region.base : w.cfg; // a region's shared settings hold its cast arrivals
     app.selected = -1;
@@ -142,10 +143,9 @@
         blob = await new Response(blob.stream().pipeThrough(new CompressionStream('gzip'))).blob();
         ext = 'json.gz';
       }
-      const d = U.dayToDate(w.day);
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `LES-${w.cfg.seed}-Y${d.year}-${U.MONTH_NAMES[d.month]}${d.dom}${app.halt ? '-stopped' : ''}.${ext}`;
+      a.download = `${LES.Save.fileName(app.region || w)}${app.halt ? '-stopped' : ''}.${ext}`;
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 5000);
       UI.toast(`💾 ${U.esc(T('save.done', { file: a.download }))}`);
@@ -180,7 +180,8 @@
     return parts.join('');
   }
   // The whole file is read and tried out before the running town is touched; a town with unsaved days is asked about first.
-  app.loadWorld = async function (file, sure) {
+  // from: what an autosave remembers about the screen (js/ui/keep.js).
+  app.loadWorld = async function (file, sure, from) {
     if (!sure && !await RS.replace(app, () => {})) return false;
     const prevCountry = LES.Countries.active; // decoding switches to the save's country: switch back if it fails
     try {
@@ -193,14 +194,20 @@
       const w = app.region ? app.region.towns[0] : loaded;
       app.useWorld(w);
       app.focusPlayer(); // a played world opens on its player
+      if (from) {
+        LES.Keep.begin(app, from.run);
+        if (app.region && from.shown > 0) app.selectTown(from.shown);
+        if (from.selected >= 0 && app.world.people[from.selected] && app.selected < 0) app.select(from.selected);
+        if (from.speed >= 0 && from.speed < SPEEDS.length) app.speedIdx = from.speed;
+      }
       app.paused = true; renderSpeed();
       LES.Setup.close();
-      UI.toast(`📂 ${U.esc(T('save.loaded', { file: file.name, date: U.fmtDate(w.day) }))}`);
+      if (!from) UI.toast(`📂 ${U.esc(T('save.loaded', { file: file.name, date: U.fmtDate(w.day) }))}`);
       return true;
     } catch (e) {
       console.error(e);
       try { if (prevCountry && LES.Countries.active !== prevCountry) LES.Countries.use(prevCountry); } catch (e2) { console.error(e2); }
-      showError(T('err.load', { file: file.name, msg: e.friendly ? e.message : T('err.loadDamaged') }));
+      showError(T('err.load', { file: file.name, msg: e.friendly ? (e.key ? T(e.key, e.p) : e.message) : T('err.loadDamaged') }));
       return false;
     }
   };
@@ -358,8 +365,13 @@
     if (lifeBlocked()) return;
     if (!byDirector) UI.director.resumeSpeed = null;
     app.speedIdx = i; app.paused = false; renderSpeed();
+    if (!byDirector) { const k = PREFS(); k[lifeOn() ? 'life' : 'watch'] = i; LES.Store.set('les-speed', JSON.stringify(k)); }
   };
-  app.togglePause = function () { if (app.world && app.world.ended) return; if (app.paused && lifeBlocked()) return; app.paused = !app.paused; renderSpeed(); };
+  // A new town starts at the pace chosen last time (a day a second to watch, Story for a life, the first time); never faster than Story.
+  const PREFS = () => { try { const v = JSON.parse(LES.Store.get('les-speed') || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } };
+  const lifeOn = () => !!(app.world && LES.Player.on(app.region ? app.region.base : app.world.cfg));
+  app.firstSpeed = () => { const v = PREFS()[lifeOn() ? 'life' : 'watch']; return Number.isInteger(v) && v >= 0 && v < SPEEDS.length ? Math.min(v, 4) : lifeOn() ? 4 : 3; };
+  app.togglePause = function () { if (app.world && app.world.ended) return; if (app.paused && lifeBlocked()) return; app.paused = !app.paused; renderSpeed(); if (app.paused) LES.Keep.save('pause'); };
   function stepDay() {
     if (!app.world || app.world.ended || lifeBlocked()) return;
     app.paused = true;
@@ -476,6 +488,7 @@
       const note = app.view !== 'region' && app.renderer.roomState === 'paused';
       if (note !== app._roomNote) { app._roomNote = note; $('room-note').classList.toggle('hidden', !note); }
       if (LES.Album) LES.Album.tick(app, now);
+      LES.Keep.tick();
       UI.update(false);
     }
     if (w) UI.directorTick(now);
@@ -663,7 +676,7 @@
       else if (s === 'menu') { el.dataset.open = el.dataset.open === '1' ? '' : '1'; renderSpeed(); return; }
       else if (s === 'down') { const d = PACES.filter(k => k < app.speedIdx); app.setSpeed(d.length ? d[d.length - 1] : Math.max(0, app.speedIdx - 1)); } // (the arrows go pace to pace)
       else if (s === 'up') { const u = PACES.find(k => k > app.speedIdx); app.setSpeed(u !== undefined ? u : Math.min(SPEEDS.length - 1, app.speedIdx + 1)); }
-      else if (s === 'night') { app.skipNights = !app.skipNights; renderSpeed(); return; }
+      else if (s === 'night') { app.skipNights = !app.skipNights; LES.Store.set('les-nights', app.skipNights ? '1' : '0'); renderSpeed(); return; }
       else if (s === 'turbo') { app.setTurbo(!app.turbo); return; }
       else { el.dataset.open = ''; app.setSpeed(Number(s)); renderSpeed(); }
       document.activeElement.blur(); // so Space toggles pause instead of re-clicking
@@ -720,12 +733,13 @@
     app.regionView = new LES.RegionView(app.renderer);
     UI.init(app);
     initInput();
-    RS.init();
+    RS.init(); LES.Keep.init(app);
     app.newWorld(Object.assign({}, LES.DEFAULTS));
     app.paused = true;
     renderSpeed();
     if (LES.Audio.wasOn()) { LES.Audio.setOn(true); showSound(true); } // starts at the first click (browser rule)
-    LES.Setup.open(app, true);
+    { const c = LES.Setup.last(); if (c) app.lastCfg = Object.assign({}, app.lastCfg, c); } // the settings of the last visit
+    LES.Setup.open(app, true); LES.Setup.findKept(app, true);
     LES.I18n.apply(document); // names for the buttons that show only a picture (English too)
     if (LES.I18n.saved() !== LES.I18n.lang()) LES.I18n.set(LES.I18n.saved(), () => { delete document.documentElement.dataset.wait; if (!$('modal').classList.contains('hidden')) LES.Setup.open(app, true); }); // the reader's language from last time
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (app.renderer.tiles) app.renderer.tiles.reset(); UI.update(true); });

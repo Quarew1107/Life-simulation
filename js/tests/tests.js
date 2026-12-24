@@ -6036,6 +6036,29 @@
       await grp(regionTests);
       await grp(castTests);
       await grp(countryTests);
+  // Playtest Dec 24 2026, Batch 2.2: files saved by earlier versions. js/tests/saves-v1.js holds real version-1 saves.
+  async function saveVersionTests() {
+    print('--- Saves of earlier versions ---', 'info');
+    const F = globalThis.LES_SAVES_V1; if (!F || typeof DecompressionStream !== 'function') { print('(no fixtures here)'); return; }
+    const S = LES.Save, text = async b => new Response(new Blob([Uint8Array.from(atob(b), c => c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+    const h = x => (x.towns || [x]).map(t => t.stableHash()).join('/'), step = x => { for (const t of x.towns || [x]) if (t.player) for (const it of (t.player.inbox || []).slice()) LES.Player.autoDecide(t, it.uid); x.step(); };
+    let j = '';
+    for (const k of ['town', 'region', 'life']) {
+      j = await text(F[k].gz); let w = null, err = ''; try { w = S.fromJSON(j); } catch (e) { err = e.message; }
+      check(`A version-1 save opens (${k}), as the same town`, w && w.day === F[k].day && h(w) === F[k].hash && w.checkInvariants().length === 0, err || h(w));
+      if (w) { for (let d = 0; d < 60; d++) step(w); check(`...and its next 60 days are those of the game that saved it (${k})`, h(w) === F[k].later, h(w)); }
+    }
+    const v = S.VERSION, tryIt = d => { try { return S.decode(d) && 'opened'; } catch (e) { return e.key || `? ${e.message}`; } };
+    check('A save of a later version is told apart from a damaged one', tryIt(Object.assign(JSON.parse(j), { version: v + 1 })) === 'err.saveNewer' && /^\?/.test(tryIt(Object.assign(JSON.parse(j), { table: JSON.parse(j).table.slice(0, 50) }))));
+    // The day the format changes: raise the version, add one step, and old files open.
+    const seen = []; S.VERSION = v + 2; const none = tryIt(JSON.parse(j)); S.MIGRATE[v] = d => { seen.push(d.version); }; S.MIGRATE[v + 1] = d => { seen.push(d.version); return d; };
+    const two = tryIt(JSON.parse(j)); delete S.MIGRATE[v]; delete S.MIGRATE[v + 1]; S.VERSION = v;
+    check('With a step for each version an old file opens; without one the player is told the file is old', none === 'err.saveOlder' && two === 'opened' && seen.join() === `${v},${v + 1}`, `${none}, ${two}, ${seen}`);
+    const p = /"\$c":"(C\.JOBS\.\d+)"/.exec(j), d = j.split(`"${p[1]}"`).join('"C.JOBS.OLD_NAME"'); const lost = tryIt(JSON.parse(d)); S.MOVED['C.JOBS.OLD_NAME'] = p[1]; const found = tryIt(JSON.parse(d)); delete S.MOVED['C.JOBS.OLD_NAME'];
+    check('A job that was renamed: one line in Save.MOVED and old files open again', lost === 'err.saveContent' && found === 'opened', `${lost}, ${found}`);
+    LES.Countries.ensure(LES.DEFAULTS);
+  }
+
       await grp(ukTests);
       await grp(usTests);
       await grp(cnTests);
@@ -6124,7 +6147,7 @@
       await grp(turnTests);
       await grp(inkTests); await grp(freshLookTests); await grp(heritageSetupTests); await grp(townScreenTests); await grp(lifeScreenTests); await grp(newPictureTests); await grp(oneViewTests);
       await grp(dec23Tests);
-      await grp(shippedTests); await grp(delistTests);
+      await grp(shippedTests); await grp(delistTests); await grp(saveVersionTests);
       await grp(r3FixTests);
       await grp(eveningFixTests);
       await grp(eveningPlayTests);
@@ -6147,6 +6170,6 @@
     document.title = failed ? `FAILED ${failed}` : `PASSED ${passed}`;
   }
 
-  window.LES_TESTS = { runAll, shippedTests, delistTests, dec23Tests, realTownTests, designedMapTests, isoTests, abroadTests, workTests, isoRoomTests, turnTests, inkTests, freshLookTests, heritageSetupTests, townScreenTests, lifeScreenTests, newPictureTests, oneViewTests, r3FixTests, eveningFixTests, eveningPlayTests, eveningDecisionTests, recordsTests, yearbookTests, healthTests, lastThreeTests, restATests, restBTests, restCTests, overnightFixTests, playtestFixTests, playInsideTests, playMoveTests, playTalentPathTests, playPressureTests, playSportCityTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests };
+  window.LES_TESTS = { runAll, shippedTests, delistTests, saveVersionTests, dec23Tests, realTownTests, designedMapTests, isoTests, abroadTests, workTests, isoRoomTests, turnTests, inkTests, freshLookTests, heritageSetupTests, townScreenTests, lifeScreenTests, newPictureTests, oneViewTests, r3FixTests, eveningFixTests, eveningPlayTests, eveningDecisionTests, recordsTests, yearbookTests, healthTests, lastThreeTests, restATests, restBTests, restCTests, overnightFixTests, playtestFixTests, playInsideTests, playMoveTests, playTalentPathTests, playPressureTests, playSportCityTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests };
   if (/[?&]autorun\b/.test(location.search)) runAll(); // e.g. headless: tests.html?autorun
 })(globalThis.LES);

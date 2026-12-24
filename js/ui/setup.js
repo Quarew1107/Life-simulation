@@ -139,9 +139,24 @@
   const askOf = key => ({ founders: 'size', mapSize: 'size', horizonYears: 'years', wealthDist: 'wealthDist', economy: 'economy', crime: 'crime', cast: 'people' }[key] || 'more');
 
   let focusTo = ''; // what the keyboard was on when the page had to be built again
+  let kept = null; // the town Continue would open (only on the page shown at the start)
   let step = 1, ask = 'size'; // the page shown (1 how to play, 2 the world, 3 your town) and the question of page 3
   const WIDE = '(min-width: 961px) and (min-height: 600px)'; // the pages around the model; smaller windows get one column (css/heritage.css)
   LES.Setup = {
+    kept: [],
+    // Ask the browser which towns it keeps; the page is up already, so the button comes in a moment later.
+    findKept(app, first) { if (!first) { this.kept = []; return Promise.resolve(); } return LES.Keep.list().then(k => { this.kept = k; if (this.boot && this.isOpen() && this.showKept) this.showKept(); }); },
+    // The settings of the last town that was started, for the next visit (not its seed, name or people).
+    KEY: 'les-setup',
+    remember(cfg) { const o = {}; for (const m of LES.SETTINGS_META) if (cfg[m.key] !== undefined && !['seed', 'townName'].includes(m.key)) o[m.key] = cfg[m.key]; for (const k of ['play', 'playStage']) if (cfg[k] && cfg.play !== 'cast') o[k] = cfg[k]; LES.Store.set(this.KEY, JSON.stringify(o)); },
+    last() { // null when nothing (or nothing usable) is kept
+      try {
+        const v = JSON.parse(LES.Store.get(this.KEY) || 'null'); if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
+        const o = {}; for (const m of LES.SETTINGS_META) if (m.key in v && typeof v[m.key] === typeof LES.DEFAULTS[m.key]) o[m.key] = v[m.key];
+        if (v.play === 'random') { o.play = 'random'; if (typeof v.playStage === 'string') o.playStage = v.playStage; }
+        return LES.validateConfig(Object.assign({}, LES.DEFAULTS, o)).blockers.length ? null : o;
+      } catch (e) { return null; }
+    },
     newSeed: () => `world-${1 + Math.floor(Math.random() * 999999)}`,
     plain: t => t.replace(/^[^\p{L}¿¡]+/u, ''), // a button's words without the little picture before them
     // over: settings to show instead of the last world's (used when the country changes).
@@ -150,6 +165,7 @@
       const base = Object.assign({}, LES.DEFAULTS, app.lastCfg || {}, over || {}, { layout: LES.DEFAULTS.layout }); // (the hand-designed streets, also after an older town)
       if (!over) base.seed = this.newSeed(); // every new game is another town, unless you type a seed
       if (over && !over.play) for (const k of ['play', 'playStage', 'playCast']) delete base[k]; // "Watch a town" was chosen: the last game's Play a Life does not come back
+      kept = first && LES.Setup.kept.length ? LES.Setup.kept[0] : null;
       LES.Countries.ensure(base); // labels, prices and names of the chosen country
       const card = $('modal-card'), META = LES.SETTINGS_META, CARDS = cards();
       card.onclick = null;
@@ -173,7 +189,7 @@
           <button id="btn-sound-setup" type="button"></button>${first ? '' : `<button id="set-cancel" type="button" title="${esc(T('setup.cancel'))}" aria-label="${esc(T('setup.cancel'))}"><svg class="ln-icon" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>`}</div>
         <div class="su-title" id="su-title"><p id="su-sum"></p></div>
         <div class="su-page" data-p="1">
-          <section class="su-left su-hello" data-pl><h1>${esc(first ? T('app.title') : T('setup.newWorld'))}</h1><p>${esc(T('su.intro', { goal: LES.Countries.fill('{goal}') }))}</p>${first ? '' : `<p class="su-mut">${esc(T('su.replace'))}</p>`}</section>
+          <section class="su-left su-hello" data-pl><h1>${esc(first ? T('app.title') : T('setup.newWorld'))}</h1><p>${esc(T('su.intro', { goal: LES.Countries.fill('{goal}'), n: Number(base.founders).toLocaleString('en-US') }))}</p>${first ? '' : `<p class="su-mut">${esc(T('su.replace'))}</p>`}<p id="su-before" class="hidden"><button type="button" class="su-link"></button></p></section>
           <section class="su-tray" data-pl><div class="su-head"><h2>${esc(T('setup.s1'))}</h2></div><div class="su-row">${howCard(base)}</div></section>
         </div>
         <div class="su-page" data-p="2">
@@ -194,9 +210,10 @@
         <div class="su-acts" id="su-acts">
           <label class="su-name" id="su-name" data-pl><small>${esc(lab('townName'))}</small>${control(meta('townName'), base.townName)}${note('townName')}</label>
           <div id="set-msgs" aria-live="polite"></div>
+          <button class="su-go su-two hidden" id="set-continue" type="button" data-pl></button>
+          <button class="${kept ? 'su-key' : 'su-go'}" id="set-quick" type="button" data-pl></button>
           <button class="su-key" id="set-load" type="button" data-pl title="${esc(LES.Setup.plain(G('Open a world saved with 💾 Save')))}">${esc(LES.Setup.plain(T('setup.load')))}</button>
           <input type="file" id="set-load-file" accept=".json,.gz,application/json,application/gzip" hidden>
-          <button class="su-key" id="set-quick" type="button" data-pl>${esc(T('setup.quick'))}</button>
           <button class="su-key" id="set-back" type="button" data-pl>${esc(T('setup.back'))}</button>
           <button class="su-go" id="set-next" type="button" data-pl>${esc(T('setup.next'))}</button>
           <button class="su-go" id="set-start" type="button" data-pl>${esc(T('setup.start'))}</button>
@@ -391,8 +408,9 @@
         for (const el of card.querySelectorAll('.su-steps button')) { const on = Number(el.dataset.p) === step; if (on) el.setAttribute('aria-current', 'step'); else el.removeAttribute('aria-current'); }
         for (const el of card.querySelectorAll('.su-ask')) el.classList.toggle('on', el.dataset.ask === ask);
         for (const el of card.querySelectorAll('[data-q]')) el.setAttribute('aria-pressed', el.dataset.q === ask);
-        for (const [id, on] of [['set-load', step === 1], ['set-quick', step === 1], ['set-back', step > 1], ['set-next', step < 3], ['set-start', step === 3], ['su-name', step === 3]]) $(id).classList.toggle('hidden', !on);
-        const was = document.activeElement; if (was && card.contains(was) && !was.getClientRects().length) $(step < 3 ? 'set-next' : 'set-start').focus({ preventScroll: true }); // the button just used is gone from this page
+        $('set-next').textContent = T(step === 1 ? 'su.customise' : 'setup.next'); $('set-next').classList.toggle('su-go', step > 1); $('set-next').classList.toggle('su-key', step === 1);
+        for (const [id, on] of [['set-continue', step === 1 && !!kept], ['set-load', step === 1], ['set-quick', step === 1], ['set-back', step > 1], ['set-next', step < 3], ['set-start', step === 3], ['su-name', step === 3]]) $(id).classList.toggle('hidden', !on);
+        const was = document.activeElement; if (was && card.contains(was) && !was.getClientRects().length) $(step === 1 ? 'set-quick' : step < 3 ? 'set-next' : 'set-start').focus({ preventScroll: true }); // the button just used is gone from this page
         paint(); LES.Plaque.dress(card); stage();
         if (!q) card.scrollTop = 0;
       };
@@ -417,13 +435,29 @@
         const b = e.target.closest && e.target.closest('[role=radio]'), way = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!b || !way) return;
         const all = [...b.closest('[role=radiogroup]').querySelectorAll('button[role=radio]')], n = all[(all.indexOf(b) + way + all.length) % all.length]; e.preventDefault(); n.focus();
       };
-      for (const el of card.querySelectorAll('[data-how]')) el.onclick = () => { $('set-play').checked = el.dataset.how === 'play'; playSync(); refresh(); paint(); };
+      for (const el of card.querySelectorAll('[data-how]')) el.onclick = () => { $('set-play').checked = el.dataset.how === 'play'; playSync(); hero(); refresh(); paint(); };
       $('set-design').onchange = e => { e.stopPropagation(); LES.UI.setDesign(e.target.value); };
       let shown = LES.UI.design();
       this.again = () => { // another window size or another design: the same form, laid out and drawn again
         if (!$('su-scene')) return; const now = LES.UI.design(); if (now !== shown) { shown = now; $('set-design').value = now; for (const c of card.querySelectorAll('canvas[data-art=face], canvas[data-art=stage]')) delete c.dataset.done; paint(); }
         LES.Plaque.dress(card); stage();
       };
+      // Start (with what is chosen here; "the usual settings" for someone who changed nothing), and Continue when this browser keeps a town.
+      const hero = () => { $('set-quick').textContent = T($('set-play') && $('set-play').checked ? 'su.heroLife' : 'su.hero', { town: LES.cleanTownName($('set-townName').value) || LES.C.TOWN_NAME }); };
+      const showKept = () => {
+        const b = $('set-continue'), k = LES.Setup.kept; kept = first && k.length ? k[0] : null;
+        if (!b) return;
+        const q = $('set-quick'), at = document.activeElement; b.classList.toggle('hidden', !kept || step !== 1); q.classList.toggle('su-go', !kept); q.classList.toggle('su-key', !!kept);
+        if (kept) { const l = LES.Keep.label(kept.meta); b.innerHTML = `<b>${esc(T('keep.continue'))}</b><small>${esc(l.town)}, ${esc(l.date)}</small>`; }
+        const old = first && k[1], p = $('su-before'); if (p) { p.classList.toggle('hidden', !old); if (old) { const l = LES.Keep.label(old.meta); p.querySelector('button').textContent = T('keep.before', l); } }
+        if (kept && (at === q || at === document.body)) b.focus({ preventScroll: true });
+        LES.Plaque.dress(card);
+      };
+      this.showKept = showKept;
+      const resume = id => LES.Keep.resume(app, id).then(ok => { if (!ok) LES.Setup.findKept(app, first); });
+      $('set-continue').onclick = () => { if (kept) resume(kept.id); };
+      { const p = $('su-before'); if (p) p.querySelector('button').onclick = () => { if (LES.Setup.kept[1]) resume(LES.Setup.kept[1].id); }; }
+      showKept(); hero(); card.addEventListener('change', () => setTimeout(() => { if ($('set-quick') && $('set-play')) hero(); }, 0));
       go(step);
       $('set-load').onclick = () => $('set-load-file').click();
       $('set-load-file').onchange = e => { const f = e.target.files[0]; if (f) app.loadWorld(f); e.target.value = ''; };
@@ -437,15 +471,16 @@
         if (refresh().blockers.length) return;
         const cfg = readForm(base);
         cfg.seed = cfg.seed.trim();
+        LES.Setup.remember(cfg);
         app.startWorld(cfg, () => LES.Setup.close());
       };
       card.scrollTop = 0;
-      const on = focusTo || (step === 3 ? '#set-start' : '#set-next'); focusTo = '';
+      const on = focusTo || (step === 3 ? '#set-start' : step === 1 ? (kept ? '#set-continue' : '#set-quick') : '#set-next'); focusTo = '';
       setTimeout(() => { const f = card.querySelector(on); if (f) f.focus({ preventScroll: true }); }, 0);
     },
     close() {
       $('modal').classList.add('hidden');
-      const card = $('modal-card'); card.classList.remove('setup', 'su'); $('modal').classList.remove('su-open'); card.onclick = card.onkeydown = card.oninput = card.onchange = null; this.again = null;
+      const card = $('modal-card'); card.classList.remove('setup', 'su'); $('modal').classList.remove('su-open'); this.showKept = null; card.onclick = card.onkeydown = card.oninput = card.onchange = null; this.again = null;
       const w = LES_APP.world;
       if (w) LES.Countries.ensure(w.cfg); // back to the running world's country
       LES.Audio.setScene(w && w.ended ? 'report' : null);

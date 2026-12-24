@@ -51,7 +51,7 @@
         <button id="btn-menu" class="ghost" type="button" data-i18n-aria="menu.open" data-icon="menu" aria-haspopup="true" aria-expanded="false" aria-controls="menu-pop"><span data-i18n="menu.open">Menu</span></button>
         <div id="menu-pop" class="pop hidden" role="menu">
           <button id="btn-new" class="menu-item primary-item" role="menuitem" type="button" title="Create a new world" data-i18n-title="ui.new.tip"><span data-i18n="menu.new">New world</span></button>
-          <button id="btn-save" class="menu-item" role="menuitem" type="button" title="Save this world to a file (load it from the New world screen)" data-i18n-title="ui.save.tip"><span data-i18n="menu.save">Save this world</span></button>
+          <button id="btn-save" class="menu-item" role="menuitem" type="button" title="Save this world to a file (load it from the New world screen)" data-i18n-title="ui.save.tip"><span data-i18n="menu.save">Save this world</span><small id="keep-note"></small></button>
           <button id="btn-load" class="menu-item" role="menuitem" type="button"><span data-i18n="menu.load">Load a saved world</span></button>
           <input type="file" id="menu-load-file" accept=".json,.gz,application/json,application/gzip" hidden>
           <button id="btn-cast" class="menu-item" role="menuitem" type="button" title="Create your own person and add them to the town now (P). Your saved people are in the Leaders tab → ★ My cast." data-i18n-title="ui.cast.tip"><span data-i18n="menu.person">Add a person</span></button>
@@ -313,6 +313,7 @@
 <script src="js/render/album-art.js"></script>
 <script src="js/render/setup-room.js"></script>
 <script src="js/ui/rescue.js"></script>
+<script src="js/ui/keep.js"></script>
 <script src="js/ui/plaque.js"></script>
 <script src="js/ui/town.js"></script>
 <script src="js/ui/life-play.js"></script>
