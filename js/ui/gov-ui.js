@@ -96,7 +96,7 @@
       <canvas class="chart" id="gv-q"></canvas>
       <h3 style="margin-top:8px">${t('gv.private')}</h3>
       ${priv.length ? `<ul class="list-plain">${priv.map(b => `<li><span><b>${esc(G(b.name))}</b> <span class="muted">${esc(G(b.typeDef.name))} · ${T('gv.owner', { name: UI.plink(w, b.founderId) })} · ${t('gv.staff', { count: w.living.filter(p => p.alive && p.job && p.job.biz === b.id).length })}${b.type === 'privschool' ? ` · ${t('gv.pupils', { count: w.living.filter(p => p.alive && p.school === b.id).length })}` : ''}</span></span><span>${t('pn.perMonth', { amt: U.fmtMoney(b.lastRevenue) })}</span></li>`).join('')}</ul>` : `<p class="note">${t('gv.noPrivate')}</p>`}
-      <div class="note">${t('gv.servicesNote', { adj: G(LES.Countries.pack.adj), n: pupils })}</div></div>`;
+      <div class="note">${t('gv.servicesNote', { adj: LES.I18n.land(LES.Countries.pack), n: pupils })}</div></div>`;
   }
 
   // Bank Negara, the sovereign fund and government-linked companies.

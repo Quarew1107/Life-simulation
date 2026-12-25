@@ -97,11 +97,18 @@
     w.pushFeed({ day: w.day, pid: -1, text: `The director's choice this year: ${c.choice} (a directed town)`, cat: 'politics', imp: 2 });
     return 'applied';
   }
+  // The log keeps the last 200, and always the first choice and the first other intervention that were carried out: whether a
+  // challenge was won before them can still be told years later.
+  function keep(st, c) {
+    st.events.push(c); if (st.events.length <= 200) return;
+    const done = st.events.filter(e => e.status === 'applied'), hold = [done.find(e => e.kind === 'DIRECT'), done.find(e => e.kind !== 'DIRECT')];
+    st.events.splice(st.events.findIndex(e => !hold.includes(e)), 1); st.firstKept = true;
+  }
   // Called at the start of World.step: carry out queued commands once, re-checking each target.
   G.apply = function (w) {
     const st = w.intervention, todo = st.pending.splice(0);
     for (const c of todo) {
-      if (c.kind === 'DIRECT') { c.status = applyDirect(w, c); if (c.status === 'applied') { st.modified = true; st.directed = true; st.applied = (st.applied || 0) + 1; } c.day = w.day; st.events.push(c); if (st.events.length > 200) st.events.shift(); continue; }
+      if (c.kind === 'DIRECT') { c.status = applyDirect(w, c); if (c.status === 'applied') { st.modified = true; st.directed = true; st.applied = (st.applied || 0) + 1; } c.day = w.day; keep(st, c); continue; }
       const p = w.people[c.target];
       if (!p || !p.alive || p.away) { c.status = 'skipped'; c.reason = !p ? 'no such person' : !p.alive ? 'already dead' : 'moved away'; }
       else if (c.kind !== 'FATE' && ACT[c.kind]) {
@@ -117,8 +124,7 @@
         st.applied = (st.applied || 0) + 1; // the log below keeps the last 200; this count keeps them all
       }
       c.day = w.day; c.rulesRev = w.cfg.rulesRev;
-      st.events.push(c);
-      if (st.events.length > 200) st.events.shift();
+      keep(st, c);
     }
   };
 })(globalThis.LES = globalThis.LES || {});

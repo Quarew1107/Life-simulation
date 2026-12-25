@@ -159,9 +159,9 @@
 
   // LES-Life-my-500-world-12-Y3-Jan2: the way of playing, country, founders (and towns), seed and date, so two towns never share a name.
   S.fileName = function (x, date) {
-    const base = x.cfg || x.base, n = x.towns ? x.towns.length : 1, d = LES.U.dayToDate(x.day);
+    const base = x.cfg || x.base, n = x.towns ? x.towns.length : 1, d = LES.U.dayToDate(Math.max(0, x.day - 1)); // (the date on the screen)
     const kind = base.play && base.play !== 'off' ? 'Life' : base.challenge ? `Challenge-${base.challenge}` : n > 1 ? 'Region' : 'Town';
-    const name = `LES-${kind}-${LES.Countries.of(base)}-${base.founders}${n > 1 ? `x${n}` : ''}-${base.seed}-Y${d.year}-${LES.U.MONTH_NAMES[d.month]}${d.dom}`;
+    const name = `LES-${kind}-${LES.Countries.of(base)}-${base.founders}${n > 1 ? `x${n}` : ''}-${String(base.seed).slice(0, 60)}-Y${d.year}-${LES.U.MONTH_NAMES[d.month]}${d.dom}`;
     return name.replace(/[\u0000-\u001f\\/:*?"<>|]+/g, '_').replace(/\s+/g, ' ').slice(0, 150); // (letters of every language stay)
   };
 

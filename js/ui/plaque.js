@@ -14,6 +14,8 @@
     s.innerHTML = `<path class="f" d="${d}"/><path class="o" d="${d}"/><path class="i" d="${notch(w, h, r, 4.2)}"/>`;
   }
   const watch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(list => { for (const e of list) if (e.target.isConnected) frame(e.target); else watch.unobserve(e.target); });
-  LES.Plaque = { dress(root) { for (const el of root.querySelectorAll('[data-pl]')) { frame(el); if (watch) watch.observe(el); } } };
+  // (new words in a button of the same size threw its frame away: put back at once)
+  const words = new MutationObserver(list => { for (const e of list) if (e.target.isConnected && !e.target.querySelector(':scope>svg.plq')) frame(e.target); });
+  LES.Plaque = { dress(root) { for (const el of root.querySelectorAll('[data-pl]')) { frame(el); if (watch) watch.observe(el); words.observe(el, { childList: true }); } } };
   LES.lineIcon = (name, size = 24, weight = 1.4) => `<svg class="ln-icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${weight}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${(LES.INK_ICONS || {})[name] || ''}</svg>`;
 })(globalThis.LES = globalThis.LES || {});

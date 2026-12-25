@@ -202,7 +202,7 @@
       }
       app.paused = true; renderSpeed();
       LES.Setup.close();
-      if (!from) UI.toast(`📂 ${U.esc(T('save.loaded', { file: file.name, date: U.fmtDate(w.day) }))}`);
+      if (!from) UI.toast(`📂 ${U.esc(T('save.loaded', { file: file.name, date: U.fmtDate(Math.max(0, w.day - 1)) }))}`);
       return true;
     } catch (e) {
       console.error(e);
@@ -373,7 +373,7 @@
   const lifeOn = () => !!(app.world && LES.Player.on(app.region ? app.region.base : app.world.cfg));
   app.firstSpeed = () => { const v = PREFS()[lifeOn() ? 'life' : 'watch']; return Number.isInteger(v) && v >= 0 && v < SPEEDS.length ? Math.min(v, 4) : lifeOn() ? 4 : 3; };
   // The town waits while a window (the first tour, a list of challenges, a question) is being read; nothing is missed behind it.
-  const reading = () => !$('modal').classList.contains('hidden') || LES.Rescue.asking() || !!(UI.touring && UI.touring());
+  const reading = () => !$('modal').classList.contains('hidden') || LES.Rescue.asking() || LES.Report.isOpen() || !!(UI.touring && UI.touring());
   app.reading = reading;
   app.togglePause = function () { if (app.world && app.world.ended) return; if (app.paused && lifeBlocked()) return; app.paused = !app.paused; renderSpeed(); if (app.paused) LES.Keep.save('pause'); };
   function stepDay() {

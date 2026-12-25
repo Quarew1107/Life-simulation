@@ -79,6 +79,7 @@
     if (say.classList.contains('hidden')) return; const app = UI.app, r = app.renderer, w = life(); if (!w || !r) return;
     const put = (dir, tail) => { if (say.dataset.dir !== dir) say.dataset.dir = dir; say.style.setProperty('--tail', `${Math.round(tail || 0)}px`); };
     if (evening()) { say.style.transform = ''; put('none'); return; }
+    if (r.vh <= 480) { put('none'); const k = document.documentElement.dataset.size === 'large' ? 1.14 : 1; say.style.transform = `translate(${Math.round(Math.max(12, Math.min(290, r.vw - say.offsetWidth * k - 82)) / k)}px, ${Math.round(14 / k)}px)`; return; } // (a phone on its side: at the top, whole; the life card makes room, css/town.css)
     const p = Pl.person(w), W = r.vw - (r.pad ? r.pad.r : 0), z = document.documentElement.dataset.size === 'large' ? 1.14 : 1, w0 = say.offsetWidth * z, h0 = say.offsetHeight * z, here = w === app.world && !p.away && ((r.screenPos || []).find(q => q.id === p.id) || (r.roomState ? null : inTown(r, p))), box = card.classList.contains('hidden') ? null : card.getBoundingClientRect();
     const min = box ? box.right + 16 : 330, max = Math.max(min, W - w0 - (W === r.vw ? 82 : 66)), seen = here && here.x > min - 10 && here.x < W - 20 && here.y > 90 && here.y < r.vh - 90;
     let x = Math.min(max, Math.max(min, (W - w0) / 2)), y = r.vh - h0 - 116, dir = 'none'; const low = r.vh - 96;

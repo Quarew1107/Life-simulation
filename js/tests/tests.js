@@ -5107,7 +5107,7 @@
     check('An untouched run is a clean one', CH.mark(x) === '' && !/\(/.test(CH.line(x)), CH.line(x));
     const help = (kind, day) => { x.intervention = { pending: [], events: [{ kind, day, status: 'applied' }], nextId: 2, applied: 1, modified: true, directed: kind === 'DIRECT' }; const m = CH.mark(x); delete x.intervention; return m; };
     x.cfg.castArrivals = [{ day: won.day - 5, town: 0, specs: [Object.assign(LES.Cast.blank(), { first: 'Rich', last: 'One', cash: LES.DEFAULTS.goalRM })] }]; const came = CH.mark(x), rich = LES.God.sandbox(x); x.cfg.castArrivals[0].day = won.day + 5; const later = CH.mark(x); delete x.cfg.castArrivals;
-    check('Somebody you made who moves in before the win is marked too, and a rich one makes a sandbox town', came === 'changed' && rich && later === '', `${came} ${rich} ${later}`);
+    check('Somebody you made who moves in before the win is marked too, and a rich one makes a sandbox town', came === 'sandbox' && rich && later === '', `${came} ${rich} ${later}`);
     check('Help before the win is marked; what happens after it is not', help('WINDFALL', won.day - 5) === 'sandbox' && help('DIRECT', won.day - 5) === 'directed' && help('WINDFALL', won.day + 5) === '');
     const eq = mk('equal'); eq.history = [{ day: 19 * 365, gini: 0.7 }, { day: 20 * 365 + 3, gini: 0.45 }, { day: 25 * 365, gini: 0.9 }]; eq.day = 25 * 365;
     check('"Still equal at twenty" is decided at twenty, not on the day somebody looks', CH.state(eq) === 'won');
@@ -6106,6 +6106,25 @@
     check('Kopitiam, pasar malam and gotong-royong stay in Malaysian towns', /kopitiam/i.test(here) && /pasar malam/.test(here) && !/kopitiam|pasar malam|gotong/i.test(there), there.slice(0, 90));
   }
 
+  // Evening playtest report of Dec 24 2026 (docs/PLAYTEST_DEC24B_PLAN.md): the wait for a birth, a new life, words in five languages.
+  async function eveningDec24Tests() {
+    print('--- Evening report of Dec 24: born within weeks, a new life starts afresh, country words ---', 'info');
+    const D = LES.DEFAULTS, Pl = LES.Player, P = LES.P, I = LES.I18n, slow = [], same = [];
+    for (const country of ['my', 'uk', 'us', 'cn']) for (const founders of [60, 150]) {
+      const land = LES.Countries.get(country), cfg = Object.assign({}, D, { country }, land.defaults || {}, { founders, seed: `nb-${country}`, play: 'random', playStage: 'newborn' }); LES.Countries.ensure(cfg);
+      const w = new LES.World(cfg), x = new LES.World(cfg); Pl.begin(w); Pl.begin(x); while (w.player.waiting && w.day < 120) { w.step(); x.step(); }
+      if (w.player.waiting || w.day > 45 || w.checkInvariants().length) slow.push(`${country} ${founders}: ${w.day}`); if (w.hash() !== x.hash()) same.push(country);
+      const p = Pl.person(w); if (p && (!p.parents.length || P.age(w, p) > 0.2)) slow.push(`${country}: not a newborn`); await yieldUI();
+    }
+    LES.Countries.ensure(D);
+    check('Start at Birth: born within about six weeks, in four countries, in towns of 60 and 150; the books balance', slow.length === 0, slow.join(', '));
+    check('...and the same settings give the same town', same.length === 0, same.join());
+    const cfg = Object.assign({}, D, { founders: 100, seed: 'nx', play: 'random', playStage: 'adult' }), a = new LES.World(cfg), b = new LES.World(Object.assign({}, cfg, { play: 'off' })); Pl.begin(a); check('Any other start leaves the first day as it was', !a.living.some(p => p.pregnancy) && a.living.length === b.living.length);
+    a.step(); const me = Pl.person(a); a.player.evNum = { x: 3 }; a.player.evSeen = { x: 1 }; a.die(me, 'illness'); a.step(); const q = Pl.randomHeir(a); Pl.succeed(a, q.id, 'random'); check('A new life meets its moments for the first time', !a.player.evNum && !a.player.evSeen);
+    const bad = [], was = I.lang(); for (const l of ['ja', 'ko', 'es', 'zh-Hans']) { await new Promise(r => I.set(l, r)); for (const c of ['my', 'uk', 'us', 'cn']) { const s = I.t('cr.ratesNote', { adj: I.land(LES.Countries.get(c)) }) + I.t('su.nat.descA', { adj: I.land(LES.Countries.get(c)), country: '', goal: '' }); if (/のの|의의|華人|중국계|Malasio|Chino\b/.test(s)) bad.push(`${l} ${c}`); } }
+    await new Promise(r => I.set(was, r)); check('The country is named properly in every language', bad.length === 0, bad.join());
+  }
+
   async function runAll() {
     out.textContent = '';
     passed = 0; failed = 0;
@@ -6213,7 +6232,7 @@
       await grp(turnTests);
       await grp(inkTests); await grp(freshLookTests); await grp(heritageSetupTests); await grp(townScreenTests); await grp(lifeScreenTests); await grp(newPictureTests); await grp(oneViewTests);
       await grp(dec23Tests);
-      await grp(shippedTests); await grp(delistTests); await grp(saveVersionTests); await grp(firstMinutesTests); await grp(storySurfaceTests);
+      await grp(shippedTests); await grp(delistTests); await grp(saveVersionTests); await grp(firstMinutesTests); await grp(storySurfaceTests); await grp(eveningDec24Tests);
       await grp(r3FixTests);
       await grp(eveningFixTests);
       await grp(eveningPlayTests);
@@ -6236,6 +6255,6 @@
     document.title = failed ? `FAILED ${failed}` : `PASSED ${passed}`;
   }
 
-  window.LES_TESTS = { runAll, shippedTests, delistTests, saveVersionTests, firstMinutesTests, storySurfaceTests, dec23Tests, realTownTests, designedMapTests, isoTests, abroadTests, workTests, isoRoomTests, turnTests, inkTests, freshLookTests, heritageSetupTests, townScreenTests, lifeScreenTests, newPictureTests, oneViewTests, r3FixTests, eveningFixTests, eveningPlayTests, eveningDecisionTests, recordsTests, yearbookTests, healthTests, lastThreeTests, restATests, restBTests, restCTests, overnightFixTests, playtestFixTests, playInsideTests, playMoveTests, playTalentPathTests, playPressureTests, playSportCityTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests };
+  window.LES_TESTS = { runAll, shippedTests, delistTests, saveVersionTests, firstMinutesTests, storySurfaceTests, eveningDec24Tests, dec23Tests, realTownTests, designedMapTests, isoTests, abroadTests, workTests, isoRoomTests, turnTests, inkTests, freshLookTests, heritageSetupTests, townScreenTests, lifeScreenTests, newPictureTests, oneViewTests, r3FixTests, eveningFixTests, eveningPlayTests, eveningDecisionTests, recordsTests, yearbookTests, healthTests, lastThreeTests, restATests, restBTests, restCTests, overnightFixTests, playtestFixTests, playInsideTests, playMoveTests, playTalentPathTests, playPressureTests, playSportCityTests, talentTests, playTalentTests, playTalentMomentTests, talentArtTests, seasonsTests, festivalTests, floodTests, playFestivalTests, festivalArtTests, tiesTests, playTiesTests, sportArtTests, playSportMomentTests, playSportTests, sportTests, sportCareerTests, sportCompTests, playStaffTests, bizStaffTests, housingTests, playHomeTests, roomTests, memoryTests, homeKindTests, publicRoomTests, momentTests, friendTests, coupleTests, councilVoteTests, heldTests, compareTests, peopleArtTests, buildingArtTests, crimeRevTests, wealthRevTests, founderTests, populationTests, i18nTests, playerTests, playCommandTests, playUiTests, playBabyTests, playChildTests, playTeenTests, playAdultTests, playFamilyTests, playSocietyTests, playWellbeingTests, playSeniorTests, playControlsTests, playFlowTests, playCatalogTests, playPacingTests, playMatrixTests, i18nSentenceTests, expansionTests, payTests, nameTests, balance, invariantSweep, determinism, unitTests, townTests, goalTests, foundationTests, societyTests, crimeTests, govTests, fiscalTests, scenarioTests, regionTests, castTests, countryTests, ukTests, usTests, cnTests, marketTests, phase6Tests, reportStatsTests, eduLevelTests, catCapTests, estateTests, statsDefTests, eduPlacesTests, townNameTests, spectatorTests, fateTests, explainTests, mobilityTests };
   if (/[?&]autorun\b/.test(location.search)) runAll(); // e.g. headless: tests.html?autorun
 })(globalThis.LES);

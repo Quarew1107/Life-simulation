@@ -39,7 +39,7 @@
       if (!q) return;
       s.rival = { pid: q.id, since: w.day, them: {}, me: {} };
       for (const [k, f] of Object.entries(Pl.RIVAL_MILESTONES)) { if (f(w, q)) s.rival.them[k] = w.day; if (f(w, p)) s.rival.me[k] = w.day; } // (what they already have counts as before the rivalry)
-      Pl.journal(w, { kind: 'rival', key: 'rival.picked', params: { name: P.name(q) }, imp: 1 });
+      Pl.journal(w, { kind: 'rival', key: P.age(w, p) < 20 ? 'rival.picked' : 'rival.pickedAdult', params: { name: P.name(q) }, imp: 1 });
       return;
     }
     const r = s.rival, q = w.people[r.pid];

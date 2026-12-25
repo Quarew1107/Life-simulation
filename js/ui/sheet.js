@@ -20,9 +20,13 @@
     }
   }
   window.addEventListener('les-lang', () => apply()); // the handle's label in the new language (PL-17)
+  let folded = '';
   UI.sheet = {
     get: () => state,
     set(s) { if (!STATES.includes(s) || s === state) return; state = s; LES.Store.set(KEY, s); apply(); },
+    // Down for the time of the tour, and back afterwards (not remembered as the player's choice).
+    fold() { if (phone() && state !== 'min') { folded = state; state = 'min'; apply(); } },
+    unfold() { if (folded && state === 'min') { state = folded; apply(); } folded = ''; },
     // At least this open (used when a decision waits); never lowers it.
     atLeast(s) { if (phone() && STATES.indexOf(state) < STATES.indexOf(s)) UI.sheet.set(s); },
   };

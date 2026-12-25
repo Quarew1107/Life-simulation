@@ -104,7 +104,7 @@
       const end = v => { if (!open) return; open = null; el.className = 'modal hidden'; el.textContent = ''; behind.forEach((x, i) => { x.inert = was[i]; }); if (back && back.isConnected) back.focus({ preventScroll: true }); resolve(v); };
       open = end;
       el.onclick = e => { const b = e.target.closest && e.target.closest('[data-a]'); if (b) end(b.dataset.a); };
-      el.querySelector('[data-a]').focus({ preventScroll: true });
+      el.tabIndex = -1; el.focus({ preventScroll: true }); // (the window, not an answer: Space, pressed to pause the town, must not choose. Enter takes the first answer)
     });
   };
   // While a question is open the keyboard belongs to it (this file is loaded before the others that listen to keys).
@@ -113,7 +113,8 @@
     e.stopImmediatePropagation();
     if (e.key === 'Escape') { e.preventDefault(); open(''); return; }
     const f = [...document.querySelectorAll('#ask [data-a]')], i = f.indexOf(document.activeElement);
-    if (e.key === 'Tab') { e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus(); } else if (e.key !== 'Enter' && e.key !== ' ') e.preventDefault();
+    if (i < 0 && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); if (e.key === 'Enter' && f[0]) f[0].click(); return; }
+    if (e.key === 'Tab') { e.preventDefault(); f[i < 0 ? (e.shiftKey ? f.length - 1 : 0) : (i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus(); } else if (e.key !== 'Enter' && e.key !== ' ') e.preventDefault();
   }, true);
 
   // Before another town takes the place of this one. go() runs at once for a fresh or saved town.
@@ -122,7 +123,7 @@
     if (!w || days < RS.ASK_DAYS) { go(); return true; }
     const was = app.paused;
     app.paused = true; if (app.renderSpeed) app.renderSpeed();
-    const a = await RS.ask({ title: T('rs.replace.t', { town: LES.townName(w) }), body: T('rs.replace.b', { date: LES.U.fmtDate(Math.max(0, w.day)), town: LES.townName(w) }),
+    const a = await RS.ask({ title: T('rs.replace.t', { town: LES.townName(w) }), body: T('rs.replace.b', { date: LES.U.fmtDate(Math.max(0, w.day - 1)), town: LES.townName(w) }),
       buttons: [['', T('rs.replace.keep'), 'primary'], ['save', T('rs.replace.save')], ['go', T('rs.replace.go')]] });
     if (a === 'go' && LES.Keep) await LES.Keep.save('leaving'); // (it stays as the town before: the landing page offers it once more)
     if (a === 'go' || (a === 'save' && await app.saveWorld())) { go(); return true; }

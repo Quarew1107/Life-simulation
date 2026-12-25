@@ -44,7 +44,7 @@
         <table class="cmp"><tr><th></th><th>${t('cr.thisTown')}</th><th>${esc(G(LES.Countries.pack.name))}${k !== 1 ? ' ×' + k : ''}</th></tr>
           ${row('cr.r.index', rates.index, CR.REF.index)}${row('cr.r.property', rates.property, CR.REF.property)}${row('cr.r.violent', rates.violent, CR.REF.violent)}
           ${row('cr.r.murder', rates.murder, CR.REF.murder)}${row('cr.r.users', last ? last.cr.users : 0, CR.REF.users)}${row('cr.r.prison', last ? last.cr.prison : 0, CR.REF.prison)}</table>
-        <div class="note">${w.counts.living < 20000 ? `${t('cr.small', { n: Math.round(rates.index * w.counts.living / 1e5), count: Math.round(rates.index * w.counts.living / 1e5), pop: w.counts.living, step: f0(1e5 / Math.max(1, w.counts.living)) })} ` : ''}${t('cr.ratesNote', { adj: G(LES.Countries.pack.adj) })}</div></div>
+        <div class="note">${w.counts.living < 20000 ? `${t('cr.small', { n: Math.round(rates.index * w.counts.living / 1e5), count: Math.round(rates.index * w.counts.living / 1e5), pop: w.counts.living, step: f0(1e5 / Math.max(1, w.counts.living)) })} ` : ''}${t('cr.ratesNote', { adj: LES.I18n.land(LES.Countries.pack) })}</div></div>
       <div class="card"><h3>${t('cr.overTime')} <small class="muted">${t('cr.per100k')}</small></h3><canvas class="chart" id="cr-rate"></canvas></div>
       ${policeCard(w, st)}
       <div class="card"><h3>${t('cr.prisonDrugs')}</h3><canvas class="chart" id="cr-pris"></canvas>

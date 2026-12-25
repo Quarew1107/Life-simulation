@@ -3,7 +3,7 @@
 // page with empty storage. ok(name, condition, detail) records one result.
 (function () {
   const A = LES_APP, UI = LES.UI, T = (k, p) => LES.I18n.t(k, p), $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-  const wait = ms => new Promise(r => setTimeout(r, ms)), until = async (f, ms = 8000) => { const t0 = performance.now(); while (performance.now() - t0 < ms) { if (f()) return true; await wait(30); } return !!f(); };
+  const wait = ms => new Promise(r => setTimeout(r, ms)), until = async (f, ms = 40000) => { const t0 = performance.now(); while (performance.now() - t0 < ms) { if (f()) return true; await wait(30); } return !!f(); };
   const shown = s => { const e = $(s); return !!e && !e.classList.contains('hidden') && e.getClientRects().length > 0; };
   const start = (c, sure = true) => new Promise(r => A.startWorld(Object.assign({}, LES.DEFAULTS, { founders: 60, seed: 'gc' }, c), () => { LES.Setup.close(); r(A.world); }, sure));
   const days = n => { for (let i = 0; i < n; i++) (A.region || A.world).step(); UI.update(true); };
@@ -153,7 +153,7 @@
     await start({ seed: 'other', founders: 40 }); quiet(); // the page is as good as new: another town, then the first page
     const k = await LES.Keep.list(); ok('The browser lists the town', k[0].id === 'auto' && k[0].meta.day === 70 && k[0].meta.town === 'Bandar Rezeki', JSON.stringify(k.map(x => x.meta.seed)));
     LES.Setup.open(A, true); await LES.Setup.findKept(A, true); await wait(60);
-    ok('The first page offers Continue, with the keyboard on it', shown('#set-continue') && $('#set-continue').textContent.includes(LES.U.fmtDate(70)) && document.activeElement === $('#set-continue'), $('#set-continue').textContent);
+    ok('The first page offers Continue, with the keyboard on it', shown('#set-continue') && $('#set-continue').textContent.includes(LES.U.fmtDate(69)) && document.activeElement === $('#set-continue'), $('#set-continue').textContent);
     $('#set-continue').click(); await until(() => $('#modal').classList.contains('hidden'));
     ok('Continue brings back the same town: day, people, buildings', A.world.day === 70 && hashOf() === h0 && look(A.world) === b0 && (!A.region) === (cfg.towns === undefined));
     ok('...and its next 30 days are the same as without leaving', twin(A.world, 30) === later);
@@ -161,7 +161,7 @@
     ok('Continuing goes on in the same place (no second copy of the same town)', k2.length === 1 && k2[0].meta.day === 75, JSON.stringify(k2.map(x => [x.id, x.meta.seed, x.meta.day])));
     await start({ seed: 'new-one', founders: 40 }); quiet(); days(3); await LES.Keep.save('test'); const k3 = await LES.Keep.list();
     ok('A new town does not throw the old one away', k3.length === 2 && k3[0].meta.seed === 'new-one' && k3[1].meta.seed === cfg.seed);
-    LES.Setup.open(A, true); await LES.Setup.findKept(A, true); ok('The first page offers both', shown('#su-before') && $('#su-before').textContent.includes(LES.U.fmtDate(75)), $('#su-before').textContent);
+    LES.Setup.open(A, true); await LES.Setup.findKept(A, true); ok('The first page offers both', shown('#su-before') && $('#su-before').textContent.includes(LES.U.fmtDate(74)), $('#su-before').textContent);
   };
   C.autosaveTown = keepCheck({ seed: 'kt' }, w => w.town.buildings.length);
   C.autosaveRegion = keepCheck({ seed: 'kr', towns: '3', founders: 40 }, () => A.region.towns.map(t => t.town.buildings.length).join());
@@ -264,7 +264,7 @@
     LES.Store.set('les-tour', '1');
     LES.Store.set('les-direct', '0'); const w = await start({ seed: 'sp', founders: 80 }); quiet(); UI.update(true); days(366); UI.update(true); const c = $('#year-card'); ok('The New Year card is there', !!c);
     const b = c && c.querySelector('button'); if (b) b.focus(); A.paused = false; key(' ', 'Space'); ok('Space pauses with the New Year card open', A.paused === true, document.activeElement.id);
-    A.paused = false; LES.Challenges.open(A); const d = w.day, f = A.dayFrac; await wait(400); ok('The town waits behind an open window', w.day === d && A.dayFrac === f); $('#modal [data-close]').click(); await wait(300); ok('...and goes on when it closes', A.dayFrac !== f || w.day !== d); quiet();
+    A.paused = false; LES.Challenges.open(A); const d = w.day, f = A.dayFrac; await wait(400); ok('The town waits behind an open window', w.day === d && A.dayFrac === f); $('#modal [data-close]').click(); ok('...and goes on when it closes', await until(() => A.dayFrac !== f || w.day !== d)); quiet();
   };
 
   // ---- Batches 5 and 6 ----
@@ -299,5 +299,51 @@
     $('#ask [data-a=yes]').click(); await wait(30); ok('The later one is answered and the page can be used again', b === 'yes' && !R.asking() && !$('#app').inert, String(b));
     days(40); let went = false; LES.Rescue.replace(A, () => { went = true; }); LES.Store.set('les-tour', '0'); UI.update(true); await until(() => shown('#ask')); await wait(900); const go = $('#ask [data-a=go]'); if (go) go.click(); await until(() => went, 3000);
     ok('"Replace this town?" is not pushed aside by the first question', went); LES.Store.set('les-tour', '1');
+  };
+
+  // ---- Evening report of Dec 24 2026 (docs/PLAYTEST_DEC24B_PLAN.md) ----
+  const onButton = () => { const e = document.activeElement; return !!(e && e.closest && e.closest('button, a[href]')); };
+  C.spaceChooses = async ok => { // Space presses the button that has the focus, so a window that opens by itself must not put it on one
+    const w = await start({ seed: 'sp', founders: 60 }); quiet(); LES.Store.set('les-tour', '1'); days(3);
+    let got = null; LES.Rescue.ask({ title: 'q', body: 'b', buttons: [['yes', 'Follow', 'primary'], ['', 'No']] }).then(v => { got = v; }); await until(() => shown('#ask'));
+    ok('A question opens with the keyboard on the window, not on an answer', !onButton() && $('#ask').contains(document.activeElement), document.activeElement.tagName);
+    key(' ', 'Space'); await wait(30); ok('Space does not answer it', got === null && LES.Rescue.asking()); key('Enter', 'Enter'); await wait(30); ok('Enter takes the first answer', got === 'yes', String(got));
+    w.day = 160; LES.YearbookUI.offerDirect(A); await wait(60); ok('The yearly choice opens with the keyboard on its title', shown('[data-dir]') && !onButton() && $('#modal-card').contains(document.activeElement), document.activeElement.outerHTML.slice(0, 60));
+    $('#modal-card [data-close]').click();
+  };
+  C.reportWaits = async ok => {
+    await start({ seed: 'rw', founders: 60 }); quiet(); LES.Store.set('les-tour', '1'); days(5); const b = $('#btn-report'); b.focus(); LES.Report.open(A.world); await wait(80);
+    ok('The town waits while the report is read', A.reading() === true); ok('The keyboard is not on Close, and the town behind cannot be reached', !onButton() && $('#app').inert === true, document.activeElement.tagName);
+    const was = A.speedIdx; $('#report-close').focus(); $('#report-close').dispatchEvent(new KeyboardEvent('keydown', { key: '7', code: 'Digit7', bubbles: true, cancelable: true })); ok('A speed key does not work behind it', A.speedIdx === was, `${was} ${A.speedIdx}`);
+    LES.Report.close(); ok('Closing it gives the town and the keyboard back', !A.reading() && !$('#app').inert && document.activeElement === b);
+  };
+  C.autosaveLatest = async ok => { // a save asked for while another one is being written must not be lost, nor written over by the older one
+    const w = await start({ seed: 'al', founders: 60 }); quiet(); days(10); const pack = LES.Keep.pack; let slow = true; LES.Keep.pack = async t => { if (slow) { slow = false; await wait(500); } return pack(t); };
+    const first = LES.Keep.save('minute'); days(3); const second = LES.Keep.save('pause'); await Promise.all([first, second]); await wait(700); LES.Keep.pack = pack;
+    ok('The latest day is the one that is kept', (await LES.Keep.list())[0].meta.day === w.day, `${(await LES.Keep.list())[0].meta.day} of ${w.day}`);
+    days(1); LES.Keep.pack = () => new Promise(() => {}); window.dispatchEvent(new Event('pagehide')); await wait(400); LES.Keep.pack = pack; ok('Leaving the page writes at once, without packing first', (await LES.Keep.list())[0].meta.day === w.day, `${(await LES.Keep.list())[0].meta.day} of ${w.day}`);
+    ok('...and that save opens again', await LES.Keep.resume(A, 'auto') === true && A.world.day === w.day && A.world.hash() === w.hash());
+  };
+  C.codesAndMarks = async ok => {
+    const CH = LES.Challenges, back = s => { const w = { cfg: Object.assign(CH.config('million5', s, 'my'), {}) }, c = CH.parse(CH.code(w)); return !!c && c.seed === s; };
+    ok('A code with any seed opens again', ['é'.repeat(34), '🎉'.repeat(30), '新'.repeat(60), 'a'.repeat(120), 'x y/z'].every(back), ['é'.repeat(34), '🎉'.repeat(30), '新'.repeat(60), 'a'.repeat(120), 'x y/z'].map(back).join());
+    CH.open(A); ok('The box takes a whole code', Number($('#ch-code').maxLength) >= CH.code({ cfg: CH.config('tenmillion30', '🎉'.repeat(60), 'my') }).length); $('#modal-card [data-close]').click();
+    const w = await start(CH.config('million5', 'cm', 'my')); quiet(); days(3); w.cfg.castArrivals = [{ day: 2, town: 0, specs: [Object.assign(LES.Cast.blank(), { first: 'Rich', last: 'One', cash: LES.DEFAULTS.goalRM })] }]; ok('A very rich person who moves in: a sandbox town, as everywhere else', CH.mark(w) === 'sandbox', CH.mark(w)); w.cfg.castArrivals = [];
+    const iv = w.intervention = { modified: false, nextId: 1, pending: [], events: [] }; w.day = 100; for (let i = 0; i < 230; i++) { iv.pending.push({ kind: 'FATE', target: 999999 - i, requestedDay: 100 }); } iv.pending.unshift({ kind: 'DIRECT', choice: 'festival', free: true }); LES.God.apply(w); iv.pending.push({ kind: 'FATE', target: w.living[0].id, requestedDay: 100 }); LES.God.apply(w);
+    ok('After more than 200 interventions the log still knows the first ones', iv.events.length <= 200 && iv.events.some(e => e.kind === 'DIRECT' && e.status === 'applied') && CH.mark(w) === 'sandbox', `${iv.events.length} ${CH.mark(w)}`);
+  };
+  C.yearlyAfford = async ok => {
+    const w = await start({ seed: 'ya', founders: 60 }); quiet(); LES.Store.set('les-tour', '1'); days(2); w.intervention = { modified: true, directed: true, nextId: 2, applied: 1, pending: [], events: [{ kind: 'DIRECT', status: 'applied', day: 1 }] };
+    const cash = w.gov.treasury.cash; w.gov.treasury.cash = 0; w.day = 365; LES.YearbookUI.offerDirect(A); await wait(40); ok('A town that can pay for nothing is not asked', !shown('[data-dir]')); if (shown('#modal')) $('#modal-card [data-close]').click();
+    w.gov.treasury.cash = 1e12; w.day = 400; LES.YearbookUI.check(A); await wait(40); ok('...it is asked as soon as there is money, the same year', shown('[data-dir]')); if (shown('#modal')) $('#modal-card [data-close]').click(); w.gov.treasury.cash = cash;
+    const b = await start({ seed: 'yb', founders: 60, play: 'random', playStage: 'newborn' }); quiet(); LES.Store.set('les-direct', '1'); if (b.player) b.player.waiting = 'birth'; b.day = 160; LES.YearbookUI.check(A); await wait(40); ok('Nobody is asked while waiting to be born', !shown('[data-dir]')); if (shown('#modal')) $('#modal-card [data-close]').click(); LES.Store.set('les-direct', '');
+  };
+  C.phoneTour = async ok => { // (the test window is wide: the rule of the phone layout is read from the page's own state)
+    await start({ seed: 'pt', founders: 60 }); quiet(); LES.UI.tourStart(); await wait(60); ok('The clock waits for the tour while it can be seen', A.reading());
+    $('#tour').style.setProperty('display', 'none', 'important'); ok('...and does not wait for a tour that cannot be seen', !A.reading()); $('#tour').style.display = ''; LES.UI.tourEnd();
+  };
+  C.plaqueStays = async ok => {
+    LES.Setup.open(A, true); await wait(300); const miss = []; for (const l of ['zh-Hans', 'ja', 'es', 'en']) { await new Promise(r => LES.I18n.set(l, r)); await wait(250); for (const v of ['play', 'watch', 'play']) { $(`#modal-card [data-how=${v}]`).click(); await wait(120); const q = $('#set-quick'); if (!q.querySelector('svg.plq')) miss.push(`${l} ${v}`); } }
+    ok('The Start button keeps its green frame in every language', miss.length === 0, miss.join()); await new Promise(r => LES.I18n.set('en', r)); LES.Setup.close();
   };
 })();

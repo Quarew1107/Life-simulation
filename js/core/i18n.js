@@ -123,6 +123,7 @@
     return v;
   };
   I.g = look;
+  I.land = pack => (lang === 'en' ? pack.adj : look(pack.name)); // ("{adj}": Malaysian prices; マレーシアの物価, precios de Malasia)
   // Whether the language lists this data name itself (it may be spelt as in English: "Barista", "Halloween").
   I.hasName = s => typeof s === 'string' && lang !== 'en' && exact(s) !== null;
   // Sentences (PL-17 step 5): the engine keeps writing plain English into its records (the fingerprints and

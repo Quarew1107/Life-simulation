@@ -193,7 +193,7 @@
     const app = UI.app, w = app.world;
     const day = Math.max(0, w.lastDay);
     $('date-text').textContent = U.fmtDate(day);
-    $('time-text').textContent = w.lastDay < 0 ? T('pn.notStarted') : app.fast ? T('pn.fastForward', { speed: app.speedLabel() }) : LES.clockAt(app.dayFrac);
+    $('time-text').textContent = app.reading && app.reading() && !app.paused ? T('pn.reading') : w.lastDay < 0 ? T('pn.notStarted') : app.fast ? T('pn.fastForward', { speed: app.speedLabel() }) : LES.clockAt(app.dayFrac);
     const sub = $('town-sub'); if (sub && sub.textContent !== LES.townName(w)) sub.textContent = LES.townName(w);
     const R = app.region, ts = $('town-switch');
     ts.classList.toggle('hidden', !R);

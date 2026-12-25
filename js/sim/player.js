@@ -33,6 +33,7 @@
     let w = towns[0], p = null, note = '';
     // Start at Birth (PL-05): wait, watching the town, for its next real birth, then live that baby's life.
     if (cfg.play === 'random' && cfg.playStage === 'newborn') {
+      expecting(w, cfg);
       w.player = { id: -1, waiting: 'birth', scan: w.people.length, how: 'birth', since: w.day, chain: [], pending: [], nextId: 1, journal: [], apps: [], inbox: [], played: false };
       return { w, p: null, note: '' };
     }
@@ -52,6 +53,19 @@
     w.player = { id: p.id, how, since: w.day, chain: [{ id: p.id, day: w.day, how }], pending: [], nextId: 1, journal: [], apps: [], inbox: [], played: false };
     return { w, p, note };
   };
+
+  // Start at Birth: one couple of the first day has been expecting for eight months, so your birth is weeks away. Without it nobody
+  // was born for at least 302 days, and in a town of 150 often not for two years (evening report, Dec 24 2026). Only in towns
+  // begun this way; the couple is chosen by the town's seed.
+  function expecting(w, cfg) {
+    const here = p => p && p.alive && !p.away && !p.inst, age = p => P.age(w, p);
+    if (w.day > 0 || w.living.some(p => p.pregnancy)) return;
+    const mums = w.living.filter(p => p.sex === 'F' && here(p) && age(p) >= 20 && age(p) <= 42 && p.partnerId !== null && here(w.people[p.partnerId]) && age(w.people[p.partnerId]) <= 60);
+    if (!mums.length) return;
+    const R = new LES.RNG(`${cfg.seed}|play|birth`), m = mums[Math.floor(R.next() * mums.length)];
+    m.pregnancy = { father: m.partnerId, due: w.day + 20 + Math.floor(R.next() * 20), twins: false };
+    P.log(w, m, 'Is expecting a baby', 'family', 0);
+  }
 
   // What the badge and panels show about the controlled person.
   Pl.summary = function (w) {

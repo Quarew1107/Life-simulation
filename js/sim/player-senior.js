@@ -41,7 +41,7 @@
   // ---- The end of a life, and who comes next ----
   const LIFE_KEYS = ['rival', 'traits', 'bonds', 'rep', 'memories', 'loans', 'introduced', 'referral', 'persuaded', 'dating', 'married', 'coupled', 'lastPartner', 'babyWish', 'affair', 'school', 'schoolBoost', 'boost', 'club', 'allowance', 'friends', 'effort',
     'plan', 'homeTier', 'stand', 'ran', 'hadJob', 'jobLost', 'quitDay', 'noJobSince', 'idxPeak', 'kidSchools', 'kidBoost', 'askedSchool', 'carers', 'volunteered',
-    'trip', 'exercise', 'snap', 'yearStart', 'lowMonths', 'stressMonths', 'keepWorking', 'evCool', 'cool', 'hours', 'hoursDay'];
+    'trip', 'exercise', 'snap', 'yearStart', 'lowMonths', 'stressMonths', 'keepWorking', 'evCool', 'cool', 'hours', 'hoursDay', 'evNum', 'evSeen']; // (evNum, evSeen: how often a moment came; a new life meets them for the first time)
   const lastGoal = new WeakMap(); // person -> how far the life goal had got (asked every day below; not saved)
   Pl.DAILY.push((w, p) => { if (p && p.alive && !st(w).ended) Pl.legacy(w, p); });
   // The legacy of a life (Dec 2026, "life goal + legacy"): the chosen life goal and how far it got, goals reached,

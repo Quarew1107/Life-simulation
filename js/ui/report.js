@@ -353,7 +353,7 @@ ${g.officials ? `<div class="card"><b>${T('rp.gv.council')}</b><table>${LES.Coun
     if (!st || !CR) return '';
     const r = CR.rates(w), k = CR.INTENSITY[w.cfg.crime], tot = Object.values(st.total).reduce((a, b) => a + b, 0);
     return `<section><h2>${T('rp.cr.title')}</h2><div class="grid">
-<div class="card"><b>${T('rp.cr.crimes')}</b> <span class="note">${T('rp.cr.intensity', { v: esc(G(w.cfg.crime)), adj: G(LES.Countries.pack.adj), k })}</span><table>${Object.keys(CR.TYPES).map(t => `<tr><td>${CR.TYPES[t].icon} ${esc(G(CR.TYPES[t].name))}</td><td>${st.total[t] || 0}</td></tr>`).join('')}<tr><td><b>${T('rp.cr.total')}</b></td><td><b>${tot}</b></td></tr></table>
+<div class="card"><b>${T('rp.cr.crimes')}</b> <span class="note">${T('rp.cr.intensity', { v: esc(G(w.cfg.crime)), adj: LES.I18n.land(LES.Countries.pack), k })}</span><table>${Object.keys(CR.TYPES).map(t => `<tr><td>${CR.TYPES[t].icon} ${esc(G(CR.TYPES[t].name))}</td><td>${st.total[t] || 0}</td></tr>`).join('')}<tr><td><b>${T('rp.cr.total')}</b></td><td><b>${tot}</b></td></tr></table>
 <p class="note">${T('rp.cr.index', { v: r.index.toFixed(0), country: G(LES.Countries.pack.name), ref: CR.REF.index })}${k !== 1 ? ' ×' + k : ''}).</p></div>
 <div class="card"><b>${T('rp.cr.justice')}</b><table>
 <tr><td>${T('rp.cr.r1')}</td><td>${st.arrests} / ${st.convictions} / ${st.acquitted}</td></tr>
@@ -575,7 +575,7 @@ ${r.head}${inApp ? '' : r.tools}${r.body}
   R.close = function () {
     const o = document.getElementById('report-overlay');
     if (!o || o.classList.contains('hidden')) return;
-    o.classList.add('hidden');
+    o.classList.add('hidden'); for (const [x, was] of R.behind || []) x.inert = was; R.behind = null;
     const f = o.querySelector('iframe'); if (f) f.srcdoc = '';
     const ap = LES.UI && LES.UI.app;
     if (LES.Audio && LES.Audio.scene === 'report' && !(ap && ap.world && ap.world.ended)) LES.Audio.setScene(null);
@@ -586,12 +586,12 @@ ${r.head}${inApp ? '' : r.tools}${r.body}
     let o = document.getElementById('report-overlay');
     if (!o) {
       o = document.createElement('div');
-      o.id = 'report-overlay'; o.className = 'report-overlay hidden';
+      o.tabIndex = -1; o.id = 'report-overlay'; o.className = 'report-overlay hidden';
       o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Simulation report');
       o.innerHTML = '<div class="report-bar"><b class="report-title">Report</b><span class="spacer"></span><button type="button" id="report-dl" title="Save the report as a file">⬇ Download</button><button type="button" id="report-print" title="Print or save as PDF">🖨 Print</button><button type="button" class="primary" id="report-close" title="Close (Esc)">✕ Close</button></div><iframe title="Simulation report"></iframe>';
       document.body.appendChild(o);
       const esc = e => { if (e.key === 'Escape' && R.isOpen()) { e.preventDefault(); e.stopImmediatePropagation(); R.close(); } };
-      window.addEventListener('keydown', e => { if (!R.isOpen()) return; if (e.key === 'Escape') esc(e); else if (!e.target.closest || !e.target.closest('.report-bar')) e.stopImmediatePropagation(); }, true);
+      window.addEventListener('keydown', e => { if (!R.isOpen()) return; if (e.key === 'Escape') esc(e); else { e.stopImmediatePropagation(); if (e.key === ' ' && e.target === o) e.preventDefault(); } }, true); // (nothing of the town behind hears a key; the bar's own buttons still work)
       o.querySelector('iframe').addEventListener('load', function () { try { this.contentWindow.addEventListener('keydown', esc); } catch (e) { /* not reachable: Close still works */ } });
       o.querySelector('#report-close').onclick = () => R.close();
       o.querySelector('#report-print').onclick = () => { const f = o.querySelector('iframe'); try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { R.download(R.cur.w, R.cur.prev); } };
@@ -606,7 +606,8 @@ ${r.head}${inApp ? '' : r.tools}${r.body}
     o.setAttribute('aria-label', G('Simulation report')); o.querySelector('iframe').title = G('Simulation report');
     o.querySelector('iframe').srcdoc = R.html(w, prev, true, true);
     o.classList.remove('hidden');
-    o.querySelector('#report-close').focus();
+    if (!R.behind) { R.behind = ['app', 'modal'].map(id => document.getElementById(id)).filter(Boolean).map(x => [x, x.inert]); for (const [x] of R.behind) x.inert = true; }
+    o.focus({ preventScroll: true }); // (the window, not Close: Space does not shut it)
   };
 
   // CSV export of every person (for Excel / research).

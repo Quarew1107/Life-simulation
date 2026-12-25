@@ -67,7 +67,7 @@
     c.innerHTML = `<div class="yr-top"><b>📅 ${esc(T('yr.title', { year: e.year, town: LES.townName(w) }))}</b><button class="x" type="button" aria-label="${esc(T('yr.close'))}" title="${esc(T('yr.close'))}">×</button></div>${YU.html(w, e, w.yearbook.length - 1)}`;
     c.querySelector('.x').onclick = close;
     c.addEventListener('click', ev => { const l = ev.target.closest('[data-pid]'); if (l) app.select(Number(l.dataset.pid), true); });
-    const arm = () => { clearTimeout(timer); timer = setTimeout(close, LIFE_MS); };
+    const arm = () => { clearTimeout(timer); timer = setTimeout(() => (app.reading && app.reading() ? arm() : close()), LIFE_MS); }; // (its time does not run out behind another window)
     c.addEventListener('mouseenter', () => clearTimeout(timer));
     c.addEventListener('mouseleave', arm);
     $('map-wrap').appendChild(c);
@@ -78,7 +78,7 @@
   YU.check = function (app) {
     const w = app && app.world;
     if (!w) return;
-    firstDirect(app, w); if (YU.want === w) YU.offerDirect(app);
+    firstDirect(app, w); if (YU.want === w && (!broke.has(w) || w.day >= broke.get(w))) YU.offerDirect(app);
     const n = (w.yearbook || []).length, s = seen.get(w);
     seen.set(w, n);
     if (s === undefined || n <= s) return;
@@ -97,17 +97,22 @@
   // player switched the choice on themselves, and above the Story speed the years go by too fast to be stopped each time.
   // The first one comes in the first summer and is free, so a new player has a say in the first minutes.
   YU.directOn = () => LES.Store.get('les-direct') !== '0';
-  const directHere = (app, w) => YU.directOn() && LES.God && LES.God.directOptions && LES.God.directOptions(w).length > 0 && (LES.Store.get('les-direct') === '1' || (!w.cfg.challenge && !(w.player && w.player.id >= 0) && app.speedIdx <= 4));
+  const directHere = (app, w) => YU.directOn() && !(w.player && w.player.waiting) && LES.God && LES.God.directOptions && LES.God.directOptions(w).length > 0 && (LES.Store.get('les-direct') === '1' || (!w.cfg.challenge && !(w.player && w.player.id >= 0) && app.speedIdx <= 4));
   const summer = new WeakSet();
   const firstDirect = (app, w) => { if (w.day < 150 || w.day > 200 || summer.has(w)) return; summer.add(w); if (LES.God.directFree(w) && directHere(app, w)) YU.offerDirect(app); };
+  // A town that can pay for none of the choices is not asked: the offer waits until its treasury can (looked at once a week), for
+  // up to 300 days; then the next New Year asks (evening report, Dec 24 2026).
+  const broke = new WeakMap(), since = new WeakMap();
   YU.offerDirect = function (app) {
     const w = app.world, opts = LES.God.directOptions(w), card = $('modal-card');
     if (!$('modal').classList.contains('hidden') || LES.Rescue.asking()) { YU.want = w; return; } // (another window is open: asked when it closes)
-    YU.want = null; if (!opts.length) return;
+    YU.want = null; if (!opts.length || w.player && w.player.waiting) return;
+    if (!opts.some(o => o.ok)) { if (!since.has(w)) since.set(w, w.day); if (w.day - since.get(w) < 300) { YU.want = w; broke.set(w, w.day + 7); } else since.delete(w); return; }
+    since.delete(w); broke.delete(w);
     const ran = !app.paused; app.paused = true; // (the clock goes on by itself after the answer)
     const done = () => { $('modal').classList.add('hidden'); if (ran) app.paused = false; };
     card.classList.remove('wide'); card.onclick = null;
-    card.innerHTML = `<h1>🎬 ${esc(T('dir.title', { year: U.dayToDate(Math.max(0, w.day)).year }))}</h1><p class="lead">${esc(T('dir.lead'))}</p>
+    card.innerHTML = `<h1 tabindex="-1" data-first>🎬 ${esc(T('dir.title', { year: U.dayToDate(Math.max(0, w.day)).year }))}</h1><p class="lead">${esc(T('dir.lead'))}</p>
       <div class="ch-grid">${opts.map(o => `<div class="card ch-card"><b>${esc(T(`dir.${o.key}`))}</b><p>${esc(T(`dir.${o.key}.tip`))}</p><p class="note">${esc(o.free ? T('dir.free') : T('dir.cost', { amt: U.fmtMoney(o.cost) }))}</p><button class="primary" data-dir="${o.key}" ${o.ok ? '' : 'disabled'}>${esc(o.ok ? T('dir.choose') : T('dir.noMoney'))}</button></div>`).join('')}</div>
       <p class="note">${LES.God.directed(w) ? esc(T('dir.already')) : esc(T('dir.mark'))}</p>
       <div class="modal-actions"><span class="spacer"></span><button class="ghost" data-close>${esc(T('dir.none'))}</button></div>`;

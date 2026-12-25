@@ -28,7 +28,7 @@
   };
   const fortune = (idx, yr) => w => { const h = held(w, idx); return h.day !== null && h.day <= yr * 365 ? { s: 'won', day: h.day, pid: h.pid } : w.day > yr * 365 ? { s: 'lost', day: yr * 365 } : null; };
   const lead = (w, idx) => { const t = (w.milestoneList || [])[idx]; if (!t) return 0; const g = Math.max(0, ...w.living.filter(p => p.alive && !p.away).map(p => P.goalWorth(w, p))); return Math.min(100, Math.floor(100 * g / t)); };
-  const money = (idx, yr) => w => { const m = held(w, idx).months; return m ? T('ch.p.held', { n: m, of: HOLD, year: year(w), last: yr }) : T('ch.p.lead', { pct: lead(w, idx), year: year(w), of: yr }); };
+  const money = (idx, yr) => w => { const m = held(w, idx).months, y = Math.min(year(w), yr); return m ? T('ch.p.held', { n: m, of: HOLD, year: y, last: yr }) : T('ch.p.lead', { pct: lead(w, idx), year: y, of: yr }); };
   const after = (yr, good) => w => { const r = at(w, yr); return r ? { s: good(r) ? 'won' : 'lost', day: r.day } : null; };
   const jailed = r => (r.cr && r.adults ? r.cr.prisoners / r.adults : 0);
   // Targets set from measured towns of the size new games have (docs/PLAYTEST_DEC24_PLAN.md): each can be won and can be lost.
@@ -60,11 +60,11 @@
   // Codes of before (LES-<challenge>-<seed>) still open: a town in Malaysia, under today's rules.
   CH.code = w => (CH.of(w) ? `LES2-${w.cfg.challenge}-${LES.Countries.of(w.cfg)}-${w.cfg.rulesRev || 1}-${encodeURIComponent(w.cfg.seed)}` : '');
   CH.parse = function (code) {
-    const s = String(code || '').trim(), m = /^LES2-([a-z0-9]+)-([a-z]{2})-(\d{1,3})-(\S{1,200})$/.exec(s), old = !m && /^LES-([a-z0-9]+)-([A-Za-z0-9-]{1,40})$/.exec(s);
+    const s = String(code || '').trim(), m = /^LES2-([a-z0-9]+)-([a-z]{2})-(\d{1,3})-(\S{1,4000})$/.exec(s), old = !m && /^LES-([a-z0-9]+)-([A-Za-z0-9-]{1,40})$/.exec(s);
     if (old) return CH.BY_ID[old[1]] ? { id: old[1], seed: old[2] } : null;
     if (!m || !CH.BY_ID[m[1]] || !LES.Countries.get(m[2]) || Number(m[3]) < 1) return null;
     let seed; try { seed = decodeURIComponent(m[4]); } catch (e) { return null; }
-    return { id: m[1], seed: seed.slice(0, 60), country: m[2], rev: Number(m[3]), newer: Number(m[3]) > LES.DEFAULTS.rulesRev };
+    return { id: m[1], seed, country: m[2], rev: Number(m[3]), newer: Number(m[3]) > LES.DEFAULTS.rulesRev };
   };
   CH.result = w => { const c = CH.of(w); return c ? c.check(w) : null; }; // { s: 'won' | 'lost', day, pid? } or null while it goes on
   CH.state = w => { const r = CH.result(w); return r ? r.s : null; };
@@ -72,10 +72,11 @@
   // or 'directed' (the yearly choice), when it happened before the result. '' = a clean run.
   CH.mark = function (w) {
     if (!CH.of(w)) return '';
-    if (!CH.fits(w.cfg)) return 'changed';
-    const st = w.intervention, r = CH.result(w); if ((w.cfg.castArrivals || []).some(a => a && (!r || a.day <= r.day))) return 'changed'; // (somebody you made moved in)
+    const st = w.intervention, r = w.history ? CH.result(w) : null, came = (w.cfg.castArrivals || []).filter(a => a && (!r || a.day <= r.day));
+    if (LES.God.richStart(Object.assign({}, w.cfg, { castArrivals: came }))) return 'sandbox'; // (the same word as on the postcard and in the race box)
+    if (!CH.fits(w.cfg) || came.length) return 'changed'; // (other settings, or somebody you made moved in)
     if (!st || !st.modified) return '';
-    const ev = st.events.filter(e => e.status === 'applied'), all = ev.length >= (st.applied || 0), was = all ? ev.filter(e => !r || e.day <= r.day) : [{ kind: '' }];
+    const ev = st.events.filter(e => e.status === 'applied'), all = st.firstKept || ev.length >= (st.applied || 0), was = all ? ev.filter(e => !r || e.day <= r.day) : [{ kind: '' }];
     return !was.length ? '' : was.every(e => e.kind === 'DIRECT') ? 'directed' : 'sandbox';
   };
 
@@ -86,7 +87,7 @@
     card.innerHTML = `<h1>🎯 ${esc(T('ch.title'))}</h1><p class="lead">${esc(T('ch.lead'))}</p>
       <p><label>${esc(T('ch.where'))} <select id="ch-country">${LES.Countries.order.map(k => `<option value="${k}"${k === LES.Countries.of(w ? w.cfg : LES.DEFAULTS) ? ' selected' : ''}>${esc(LES.I18n.g(LES.Countries.get(k).name))}</option>`).join('')}</select></label></p>
       <div class="ch-grid">${CH.LIST.filter(c => !c.old).map(c => `<div class="card ch-card"><b>${c.icon} ${esc(T(`ch.${c.id}.t`))}</b><p>${esc(T(`ch.${c.id}.g`))}</p><button class="primary" data-ch="${c.id}">${esc(T('ch.start'))}</button></div>`).join('')}</div>
-      <div class="card"><label>${esc(T('ch.codeIn'))} <input id="ch-code" type="text" maxlength="240" placeholder="LES2-million5-..." autocomplete="off"></label> <button class="ghost" id="ch-go">${esc(T('ch.play'))}</button> <span class="note" id="ch-err"></span>
+      <div class="card"><label>${esc(T('ch.codeIn'))} <input id="ch-code" type="text" maxlength="4000" placeholder="LES2-million5-..." autocomplete="off"></label> <button class="ghost" id="ch-go">${esc(T('ch.play'))}</button> <span class="note" id="ch-err"></span>
       ${cur ? `<p class="note">${esc(T('ch.yours'))} <code id="ch-mine">${esc(CH.code(w))}</code> <button class="ghost" id="ch-copy">${esc(T('ch.copy'))}</button>${CH.mark(w) ? `<br>${esc(T(`ch.mark.${CH.mark(w)}`))}` : ''}</p>` : ''}</div>
       <div class="modal-actions"><span class="spacer"></span><button class="ghost" data-close>${esc(T('yr.close'))}</button></div>`;
     $('modal').classList.remove('hidden');

@@ -18,7 +18,7 @@
   function cards() {
     const SC = LES.Scenarios, F = LES.Countries.fill, K = LES.Countries;
     // English: filled as before. Another language: its own text, with the country's name in that language (PL-17).
-    const FT = (key, en) => (LES.I18n.lang() === 'en' ? F(en) : T(key, { country: G(K.pack.name), adj: G(K.pack.adj), goal: F('{goal}') }));
+    const FT = (key, en) => (LES.I18n.lang() === 'en' ? F(en) : T(key, { country: G(K.pack.name), adj: LES.I18n.land(K.pack), goal: F('{goal}') }));
     return [
       { key: 'national', scenario: 'none', preset: 'national', name: LES.PRESETS.national.name, icon: 'flag', short: FT('su.nat.short', 'A town of strangers in today\'s {country}, calibrated to official data.'),
         desc: LES.Gov && LES.Gov.appointed() ? FT('su.nat.descA', '{adj} prices, wages, taxes, family life, religion, crime and an appointed city government. Start here if this is your first world.') : FT('su.nat.descE', '{adj} prices, wages, taxes, family life, religion, crime and an elected town government. Start here if this is your first world.'), watch: [FT('su.nat.w1', 'Who reaches {goal}, and why'), 'How class, education and luck shape lives across generations', LES.Gov && LES.Gov.appointed() ? 'Appointed leaders, laws and what they change' : 'Elections, laws and what they change'] },
@@ -290,7 +290,7 @@
       const sizeOf = cfg => (cfg.mapSize && cfg.mapSize !== 'auto' && LES.MAP_SIZES[cfg.mapSize] ? cfg.mapSize : LES.suggestMapSize(Number(cfg.founders) || 100));
       let drawn = '', now = base;
       const show = cfg => {
-        now = cfg; const size = sizeOf(cfg), num = n => (Number(n) || 0).toLocaleString('en-US');
+        now = cfg; const size = sizeOf(cfg), num = n => LES.I18n.num(Number(n) || 0);
         for (const box of card.querySelectorAll('.su-picks')) {
           const el = $(box.dataset.for), v = box.dataset.for === 'set-size' ? size : el && el.value;
           for (const b of box.children) b.setAttribute('aria-checked', b.dataset.v === v);

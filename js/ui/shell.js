@@ -85,9 +85,10 @@
     const b = $('tour'), had = b && b.contains(document.activeElement); if (b) b.classList.add('hidden');
     if (had) $('map').focus({ preventScroll: true });
     LES.Store.set('les-tour', '1');
+    if (UI.sheet) UI.sheet.unfold();
   };
-  UI.tourStart = () => { closeAll(); UI.tourStep(0); };
-  UI.touring = () => tourAt >= 0;
+  UI.tourStart = () => { closeAll(); if (UI.sheet) UI.sheet.fold(); UI.tourStep(0); }; // (a phone's panel folds away first: it covered the card)
+  UI.touring = () => { const b = $('tour'); return tourAt >= 0 && !!b && b.getClientRects().length > 0; }; // (on the screen: the town never waits for a card nobody can see)
   // The first time a town is watched: not four bubbles but one question about somebody (playtest report, Dec 24 2026). It waits for
   // the first election (the first days), or takes the richest person where there is none. The tour stays under Menu.
   let teach = null;
@@ -171,14 +172,14 @@
     // with its own close button, and focus goes back to whatever opened it.
     const modal = $('modal'), appRoot = $('app');
     let opener = null;
-    const CLOSERS = '#look-done, #album-close, #c-cancel, #cmp-close, #np-close, [data-close], .modal-close';
+    const CLOSERS = '#bursa-close, #look-done, #album-close, #c-cancel, #cmp-close, #np-close, [data-close], .modal-close';
     const isOpen = () => !modal.classList.contains('hidden');
     const syncModal = () => {
       const open = isOpen();
       if (open && !appRoot.inert) {
         opener = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
         appRoot.inert = true;
-        if (!modal.contains(document.activeElement)) { const f = modal.querySelector('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'); if (f) f.focus({ preventScroll: true }); }
+        if (!modal.contains(document.activeElement)) { const f = modal.querySelector('[data-first]') || modal.querySelector('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'); if (f) f.focus({ preventScroll: true }); } // (data-first: a window that opens by itself puts the keyboard on its title, so Space chooses nothing)
       } else if (!open && appRoot.inert) {
         appRoot.inert = false;
         $('modal-card').classList.remove('cast-card');
@@ -213,6 +214,7 @@
     $('btn-challenges').addEventListener('click', () => { if (LES.Challenges && LES_APP.world) LES.Challenges.open(LES_APP); }); // Menu -> Challenges (Dec 2026)
     document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-guideclose]')) { const g = UI.guide(); g.closed = 1; LES.Store.set('les-guide', JSON.stringify(g)); UI.last = {}; UI.update(true); } }); // close the first-steps card
     $('btn-lab').addEventListener('click', () => { if (LES_APP.world && !LES_APP.region && LES.Compare) LES.Compare.open(LES_APP); else if (UI.toast) UI.toast(LES.U.esc(T('menu.lab.region'))); });
+    $('btn-report2').addEventListener('click', () => { setPop('btn-menu', false); $('btn-report').click(); }); // (a phone has no Report button on its bar)
     $('btn-tour').addEventListener('click', () => UI.tourStart());
     $('btn-load').addEventListener('click', () => { setPop('btn-menu', false); $('menu-load-file').click(); });
     $('menu-load-file').addEventListener('change', e => { const f = e.target.files[0]; if (f) LES_APP.loadWorld(f); e.target.value = ''; });
