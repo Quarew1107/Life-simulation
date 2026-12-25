@@ -84,6 +84,7 @@ those first.
   and report wording changes go behind the `show` flag so the check values stay.
 - **Dec 24 2026 (later): the Dec 24 playtest report is worked through on `feature/25d-maps`, pushed, not merged into `main`** (the owner decides the merge). Results, decisions and the
   changes that need the owner's yes because they move a stored value: `docs/PLAYTEST_DEC24_PLAN.md`.
+- **Dec 25 2026: the evening report of Dec 24 and an own one-hour playtest are worked through** on `feature/25d-maps`: `docs/PLAYTEST_DEC24B_PLAN.md`, `docs/PLAYTEST_DEC25_OWN.md`.
 - **Dec 11 2026:** all 13 short sound effects made by code and in the game (`tools/make-sfx.py`, compare on
   `tools/sound-board.html`); the sound effects are ours to use; the licence of the music (Gemini) for a paid game is NOT cleared yet, see `Sound effects/CREDITS.md`.
 - **Waiting on the owner:** listening to the new sounds and music in game, publishing (`docs/WEBSITE.md`), and a

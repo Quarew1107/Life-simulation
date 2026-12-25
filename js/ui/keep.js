@@ -57,7 +57,7 @@
       // One transaction: the town of another run moves to 'before', this one takes its place.
       await tx('readwrite', s => {
         const q = s.get('auto');
-        q.onsuccess = () => { const was = q.result; if (n < written || KP.stop) return; written = n; if (was && was.meta && was.meta.run !== meta.run) s.put(Object.assign({}, was, { id: 'before' })); s.put({ id: 'auto', meta, data }); };
+        q.onsuccess = () => { const was = q.result; if (n < written || KP.stop) return; written = n; try { if (was && was.meta && was.meta.run !== meta.run) s.put(Object.assign({}, was, { id: 'before' })); s.put({ id: 'auto', meta, data }); } catch (e) { s.transaction.abort(); } }; // (no room: said once in plain words, below)
         return q;
       });
       if (n < written) return true;

@@ -269,9 +269,9 @@ html:not([data-design="evening"]) #app#app #tabs button { margin-bottom: var(--s
 /* (a caption never lies over the answers of a decision) */
 body:has(#life-say:not(.hidden), .life-decisions .life-event.imp) #app#app #caption { visibility: hidden; }
 #app#app#app#app .card h3 small.life-count { color: var(--acx); }
-/* (a decision comes first: the New Year card waits behind it; on a low screen the big moment too) */
+/* (a decision comes first: the New Year card and the big moment wait behind it) */
 body:has(#life-say:not(.hidden)) #app#app .year-card { visibility: hidden; }
-@media (max-height: 480px) { body:has(#life-say:not(.hidden)) .life-moment#life-moment { visibility: hidden; } }
+body:has(#life-say:not(.hidden)) .life-moment#life-moment { visibility: hidden; }
 /* Story and Planner on a phone held sideways: the whole height above the clock (there was room for one line). */
 #app#app .plan-track:has(> .plan-empty) { height: auto; min-height: 54px; } #app#app .plan-track > .plan-empty { padding: 10px 12px; }
 @media (max-height: 480px) and (orientation: landscape) {
