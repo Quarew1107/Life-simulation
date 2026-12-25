@@ -282,3 +282,5 @@ body:has(#life-say:not(.hidden)) #app#app .year-card { visibility: hidden; }
 }
 #app#app .story-first { padding: 12px 14px 0; }
 @media (max-height: 480px) and (orientation: landscape) { #app#app .life-story:has(.story-first) .story-dock { display: none; } }
+@media (max-height: 480px) and (orientation: landscape) { html:not([data-design="evening"]) #app#app #life-say { max-height: calc(100vh - 104px); } html:not([data-design="evening"]) #app#app #life-say .ls-main { max-height: calc(100vh - 140px); overflow-y: auto; } #app#app #life-say .life-event p { margin: 2px 0 5px; } #app#app #life-say .life-choices button { min-height: 36px; padding-top: 4px; padding-bottom: 4px; } }
+@media (max-height: 480px) and (orientation: landscape) { html[data-design="evening"] #app#app#app #life-say { top: 8px; bottom: auto; left: 10px; right: 82px; max-width: none; max-height: calc(100vh - 104px); display: block; padding: 10px 16px; } html[data-design="evening"] #app#app #life-say .ls-who { display: none; } html[data-design="evening"] body:has(#life-say:not(.hidden)) :is(#life-card, .tb-left, #map-tools .turn-wrap) { visibility: hidden; } }

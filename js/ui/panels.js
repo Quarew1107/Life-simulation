@@ -851,6 +851,7 @@
     if (!src.length || now < d.until || now < d.nextShot) { if (now >= d.until) $('caption').classList.add('hidden'); return; }
     for (let i = src.length - 1; i >= 0; i--) if (w.day - src[i].day > 365) src.splice(i, 1); // (at fast speeds a moment could be years old when its turn came)
     if (!src.length) return;
+    if (!d.on && (app.paused || (UI.panelHidden && !UI.panelHidden() && UI.tab !== 'person' && UI.tab !== 'life') || document.querySelector('.life-story:not(.hidden), .life-planner:not(.hidden):not(.folded)'))) return; // (nobody is pulled away from a page they are reading, or while paused)
     src.sort((a, b) => b.imp - a.imp || b.seq - a.seq);
     const e = src.shift();
     d.queue = d.queue.filter(x => w.day - x.day < 120).slice(0, 12); d.story = d.story.filter(x => w.day - x.day < 60).slice(0, 4);
