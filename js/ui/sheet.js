@@ -22,7 +22,7 @@
   window.addEventListener('les-lang', () => apply()); // the handle's label in the new language (PL-17)
   let folded = '';
   UI.sheet = {
-    get: () => state,
+    get: () => state, phone,
     set(s) { if (!STATES.includes(s) || s === state) return; state = s; LES.Store.set(KEY, s); apply(); },
     // Down for the time of the tour, and back afterwards (not remembered as the player's choice).
     fold() { if (phone() && state !== 'min') { folded = state; state = 'min'; apply(); } },

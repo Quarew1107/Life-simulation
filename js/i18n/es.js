@@ -2126,7 +2126,7 @@ LES.I18n.add('es', {
   "rp.next4": "Sigue a una familia durante generaciones en Clasificación → Vista histórica.",
   "rp.settings": "Ajustes",
   "rp.disc": "Los resultados reflejan esta simulación bajo sus supuestos, calibraciones y semilla aleatoria; no demuestran causas universales del éxito en el mundo real.",
-  "pn.dir.earlier": "{n} años antes: {text}.",
+  "pn.dir.earlier": {"one": "{count} año antes: {text}.", "other": "{count} años antes: {text}."},
   "pn.dir.ctx": "{strat} · patrimonio neto {amt}",
   "g:Cleaner": "Personal de limpieza",
   "g:Retail Assistant": "Dependiente de tienda",
@@ -2400,3 +2400,4 @@ LES.I18n.add("es", {"rival.together": "{name}, antes tu rival, ahora comparte tu
 LES.I18n.add("es", {"ev.FA-001.title.abroad": "Dos tazas en la cafetería", "ev.FA-001.body.abroad": "La cafetería está llena. El único asiento libre está junto a {rival}, que levanta la vista de su té. Hace meses que no os habláis amablemente.", "ev.FA-010.body.abroad": "El barrio organiza una limpieza comunitaria junto a los desagües. A {neighbour} le asignan la misma zona segura que a ti.", "ev.FA-011.body.abroad": "En el mercado de la tarde, {rival} coloca mercancía fuera del límite marcado. Los clientes pasan apretados y recuerdas vuestras discusiones por el espacio.", "ev.FA-045.body.abroad": "{friend} sale del mercado de la tarde con disgusto tras otra discusión con {rival}. Solo oíste el final y te piden apoyar a tu amigo."}); // playtest report, Dec 24 2026 (five life cards outside Malaysia)
 LES.I18n.add("es", {"ks.save": "Guardar un recuerdo", "remember.leaves": "{other} ({age}) sigue aquí y lo recuerda todo."}); // playtest report, Dec 24 2026 (a keepsake of a life)
 LES.I18n.add("es", {"pn.reading": "En espera mientras lees", "ca.arrived": "{name} ha llegado a {town}", "ca.arrivedWith": {"one": "{name} ha llegado a {town} con {n} familiar", "other": "{name} ha llegado a {town} con {n} familiares"}, "rival.pickedAdult": "{name} tiene más o menos tu edad y siempre va un paso por delante o por detrás. Empieza una rivalidad."}); // evening playtest report, Dec 24 2026
+LES.I18n.add("es", {"g:Sunny": "Soleado"}); // own playtest, Dec 25 2026

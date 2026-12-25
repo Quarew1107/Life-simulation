@@ -823,6 +823,19 @@
   // Story shots (Dec 2026): with the director off, the big moments still get a shot (a town record, your cast's wedding
   // or death). View -> "Story moments" switches them off (remembered).
   UI.storyOn = () => { try { return localStorage.getItem('les-storycam') !== '0'; } catch (e) { return true; } };
+  // A story shot ends where it began: your own character, the person you followed, or the piece of map you looked at.
+  // (Own playtest of Dec 25: the camera stayed with the record holder, and a player lost sight of their own life.)
+  function shotOver() {
+    const d = UI.director, b = d.back, app = UI.app, r = app.renderer; d.back = null;
+    if (!b || app.world !== b.w || app.selected !== b.pid) return; // somebody else was picked meanwhile
+    const q = b.id >= 0 && b.w.people[b.id];
+    if (q && q.alive) app.select(b.id, true); else { app.selected = -1; r.selectedId = -1; }
+    r.z = b.z; if (b.follow && q && q.alive) r.follow = true; else { r.follow = false; r.centerOn(b.at.x, b.at.y, 1); }
+    UI.lifePage = b.page; UI.setTab(b.tab); if (!b.shown && UI.panel) UI.panel(false); if (b.sheet) UI.sheet.set(b.sheet);
+    UI.update(true);
+  }
+  const stay = e => { if (UI.director.back && e.target && e.target.closest && e.target.closest('#map, #side-main')) UI.director.back = null; }; // you took over: the view stays with you
+  document.addEventListener('pointerdown', stay, true);
   UI.directorTick = function (now) {
     const d = UI.director, app = UI.app, w = app.world;
     if (now >= d.until && d.resumeSpeed !== null) {
@@ -831,21 +844,25 @@
       if (!app.paused) app.setSpeed(back, true);
       d.nextShot = now + DIRECTOR_GAP_MS;
     }
+    if (now >= d.until && d.back) shotOver();
     if (app.view === 'region') return; // the director films a town, not the region map
     const src = d.on ? d.queue : UI.storyOn() ? d.story : [];
     if (!d.on) d.queue.length = 0; // (the director's own queue only fills while it is on)
     if (!src.length || now < d.until || now < d.nextShot) { if (now >= d.until) $('caption').classList.add('hidden'); return; }
+    for (let i = src.length - 1; i >= 0; i--) if (w.day - src[i].day > 365) src.splice(i, 1); // (at fast speeds a moment could be years old when its turn came)
+    if (!src.length) return;
     src.sort((a, b) => b.imp - a.imp || b.seq - a.seq);
     const e = src.shift();
     d.queue = d.queue.filter(x => w.day - x.day < 120).slice(0, 12); d.story = d.story.filter(x => w.day - x.day < 60).slice(0, 4);
     const p = w.people[e.pid];
     if (!p || !p.alive || p.away) return;
+    const r0 = app.renderer, here = !d.on && app.selected !== p.id ? { id: app.selected, tab: UI.tab, page: UI.lifePage, shown: UI.panelHidden ? !UI.panelHidden() : true, sheet: UI.sheet ? UI.sheet.get() : null, follow: r0.follow, z: r0.z, at: r0.toMap(r0.midX, r0.midY), pid: p.id, w } : null;
     app.select(p.id, true);
-    app.renderer.follow = true;
+    app.renderer.follow = true; d.back = here;
     const age = Math.floor(P.age(w, p));
     const past = p.log.filter(x => x.day < e.day - 300 && x.imp >= 1).slice(-1)[0];
     const pastTxt = past ? (LES.I18n.lang() === 'en' ? `${past.text.charAt(0).toLowerCase()}${past.text.slice(1)}` : LES.I18n.render(past.text)) : '';
-    const ctx = past ? T('pn.dir.earlier', { n: Math.max(1, Math.round((e.day - past.day) / 365)), text: pastTxt }) : T('pn.dir.ctx', { strat: G(C.STRATEGY_NAMES[p.strategy]), amt: U.fmtMoney(p.nw) });
+    const ctx = past ? T('pn.dir.earlier', { count: Math.max(1, Math.round((e.day - past.day) / 365)), text: pastTxt }) : T('pn.dir.ctx', { strat: G(C.STRATEGY_NAMES[p.strategy]), amt: U.fmtMoney(p.nw) });
     $('caption').innerHTML = `<div class="cap-when">${U.fmtDate(e.day)} · ${esc(P.name(p))}, ${age}</div><div class="cap-text">${esc(LES.I18n.render(e.text))}</div><div class="cap-ctx">${esc(ctx)}</div>`;
     $('caption').classList.remove('hidden');
     d.until = now + DIRECTOR_SHOT_MS;

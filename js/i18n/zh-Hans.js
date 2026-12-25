@@ -2080,7 +2080,7 @@ LES.I18n.add('zh-Hans', {
   'rp.next4': "在 排行榜 → 历史最高 中跟随一个家族的几代人。",
   'rp.settings': "设置",
   'rp.disc': "结果描述的是本模拟在其设定假设、校准选择和随机种子下的结果；它们并不能证明现实中成功的普遍原因。",
-  'pn.dir.earlier': "{n} 年前：{text}。",
+  'pn.dir.earlier': "{count} 年前：{text}。",
   'pn.dir.ctx': "{strat} · 净资产 {amt}",
   'g:Cleaner': "清洁工",
   'g:Retail Assistant': "零售助理",
@@ -2350,3 +2350,4 @@ LES.I18n.add("zh-Hans", {"rival.together": "曾经的对手{name}，如今与你
 LES.I18n.add("zh-Hans", {"ev.FA-001.title.abroad": "咖啡店里的两杯茶", "ev.FA-001.body.abroad": "咖啡店里坐满了人。唯一的空位就在 {rival} 身旁，对方从茶杯前抬起头。你们已经几个月没有好好说话了。", "ev.FA-010.body.abroad": "社区正在组织集体清洁活动，清理排水沟旁的垃圾。{neighbour} 与你被分到同一个安全清洁区域。", "ev.FA-011.body.abroad": "夜市上，{rival} 把商品摆到了划定的摊位边界之外。顾客只能挤过去，你想起过去关于空间的争执。", "ev.FA-045.body.abroad": "{friend} 在夜市又与 {rival} 争吵，离开时心情很差。你只听到争执的最后部分，却被请去支持朋友。"}); // playtest report, Dec 24 2026 (five life cards outside Malaysia)
 LES.I18n.add("zh-Hans", {"ks.save": "保存纪念卡", "remember.leaves": "{other}（{age} 岁）仍在世，心中永远怀念。"}); // playtest report, Dec 24 2026 (a keepsake of a life)
 LES.I18n.add("zh-Hans", {"pn.reading": "阅读时小镇会等待", "ca.arrived": "{name}来到了{town}", "ca.arrivedWith": "{name}和{n}位家人来到了{town}", "rival.pickedAdult": "{name}和你年纪相仿，总是比你快一步或慢一步。你们的较量开始了。"}); // evening playtest report, Dec 24 2026
+LES.I18n.add("zh-Hans", {"g:Sunny": "晴朗"}); // own playtest, Dec 25 2026

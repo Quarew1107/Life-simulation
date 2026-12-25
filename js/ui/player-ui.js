@@ -657,11 +657,13 @@
     if (!w) { el.innerHTML = `<div class="card"><p>${esc(T('life.none'))}</p></div>`; UI._lifeHtml = null; return; }
     if (w.player.waiting) { el.innerHTML = `<div class="card life-head"><div><div class="life-name">👶 ${esc(T('play.waiting'))}</div><p>${esc(T('life.waiting'))}</p></div></div>`; UI._lifeHtml = null; return; }
     const p = Pl.person(w), sm = Pl.summary(w), s = w.player, cats = catsFor(sm.stage);
-    const over = !!(UI.lifeOverMap && UI.lifeOverMap()), html = over && UI.lifePage && !s.ended && p.alive ? areasHtml(w, p, cats) : `${viewsHtml()}${headHtml(w, p, sm)}
-      ${s.ended ? successionHtml(w) : !p.alive ? `<div class="card"><p>${esc(T('life.dead', { name: sm.name }))}</p></div>` : `${UI.lifeOverMap && UI.lifeOverMap() ? '' : decisionsHtml(w, p)}${UI.lifeView === 'B' && UI.planOpen ? '' : tomorrowHtml(w, p)}${areasHtml(w, p, cats)}`}
+    const first = !s.ended && p.alive && UI.sheet && UI.sheet.phone() && (Pl.urgent(w) || (UI.app.paused && UI.app.pauseReason === 'life' && inboxOf(w)[0])); // (on a phone a decision that holds the clock comes first, an everyday one too: below the rest nobody saw why the game stood still)
+    const over = !!(UI.lifeOverMap && UI.lifeOverMap()), html = over && UI.lifePage && !s.ended && p.alive ? areasHtml(w, p, cats) : `${viewsHtml()}${first ? decisionsHtml(w, p) : ''}${headHtml(w, p, sm)}
+      ${s.ended ? successionHtml(w) : !p.alive ? `<div class="card"><p>${esc(T('life.dead', { name: sm.name }))}</p></div>` : `${first || (UI.lifeOverMap && UI.lifeOverMap()) ? '' : decisionsHtml(w, p)}${UI.lifeView === 'B' && UI.planOpen ? '' : tomorrowHtml(w, p)}${areasHtml(w, p, cats)}`}
       ${latestHtml(w)}${settingsHtml(w)}`;
     if (html === UI._lifeHtml && el.firstElementChild) return; // nothing changed: leave the page alone
     el.innerHTML = html; UI._lifeHtml = html;
+    const now = first ? first.uid : ''; if (now && now !== UI._lifeFirst) { const c = el.querySelector('.life-decisions'); if (c) c.scrollIntoView({ block: 'start' }); } UI._lifeFirst = now;
     portrait($('life-portrait'), w, p);
     for (const c of el.querySelectorAll('canvas.kin-pic')) portrait(c, w, w.people[Number(c.dataset.pid)]);
     if (s.ended) portrait($('life-remember-pic'), w, w.people[s.ended.id]);

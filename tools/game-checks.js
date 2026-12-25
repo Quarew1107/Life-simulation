@@ -342,6 +342,22 @@
     await start({ seed: 'pt', founders: 60 }); quiet(); LES.UI.tourStart(); await wait(60); ok('The clock waits for the tour while it can be seen', A.reading());
     $('#tour').style.setProperty('display', 'none', 'important'); ok('...and does not wait for a tour that cannot be seen', !A.reading()); $('#tour').style.display = ''; LES.UI.tourEnd();
   };
+  C.decisionSeen = async ok => { // (own playtest of Dec 25: on phones the clock stood still and nothing on the screen said why)
+    const w = await start({ seed: 'l1', founders: 150, play: 'random', playStage: 'teen' }), Pl = LES.Player; quiet(); LES.Store.set('les-tour', '1'); const was = UI.sheet.phone, to = () => { let n = 0; while (!Pl.urgent(w) && n++ < 1500) w.step(); return !!Pl.urgent(w); };
+    ok('A decision that holds the clock comes up', to()); UI.sheet.phone = () => true; const over = UI.lifeOverMap; UI.lifeOverMap = () => false; UI.setTab('life'); UI._lifeHtml = null; UI.renderLife();
+    const el = $('#tab-life'), d = el.querySelector('.life-decisions'), h = el.querySelector('.life-head'); ok('On a phone it stands before everything else', !!d && !!h && !!(d.compareDocumentPosition(h) & 4) && el.querySelectorAll('.life-decisions').length === 1);
+    const n = el.querySelector('.life-count'), cs = getComputedStyle(n); ok('The number of decisions can be read', cs.color !== 'rgb(95, 89, 73)' && cs.color !== cs.backgroundColor, cs.color + ' on ' + cs.backgroundColor);
+    const it = Pl.urgent(w); it.quiet = true; A.paused = true; A.pauseReason = 'life'; UI._lifeHtml = null; UI.renderLife(); const d2 = el.querySelector('.life-decisions'); ok('An everyday question that holds the clock too', !!d2 && !!(d2.compareDocumentPosition(el.querySelector('.life-head')) & 4)); it.quiet = false;
+    UI.sheet.phone = was; UI.lifeOverMap = over; UI._lifeHtml = null; UI.update(true); await wait(200); const c = $('#caption'); c.classList.remove('hidden'); ok('A caption does not lie over the answers', getComputedStyle(c).visibility === 'hidden', getComputedStyle(c).visibility); c.classList.add('hidden');
+    ok('One year is "1 year"', T('pn.dir.earlier', { count: 1, text: 'x' }) === '1 year earlier: x.');
+  };
+  C.shotReturns = async ok => { // (own playtest of Dec 25)
+    const w = await start({ seed: 'sr', founders: 80, play: 'random', playStage: 'adult' }); quiet(); LES.Store.set('les-tour', '1'); days(3); A.focusPlayer(); UI.setTab('life'); UI.update(true); A.paused = true; await wait(60);
+    const d = UI.director, me = w.player.id, o = w.living.find(p => p.adult && p.id !== me && !p.away), shot = (day, now) => { d.until = 0; d.nextShot = 0; d.back = null; d.story = [{ pid: o.id, day, imp: 3, seq: 1, text: 'Opened a small shop' }]; UI.directorTick(now); };
+    shot(w.day, 1e9); ok('A story moment shows the person', A.selected === o.id); UI.directorTick(1e9 + 9500); ok('...and then your own character again', A.selected === me && UI.tab === 'life', `${A.selected} ${me} ${UI.tab}`);
+    shot(w.day, 2e9); $('#side-main').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); UI.directorTick(2e9 + 9500); ok('...unless you took over', A.selected === o.id);
+    A.focusPlayer(); w.day += 800; shot(w.day - 800, 3e9); w.day -= 800; ok('A moment of two years ago is not shown any more', A.selected === me && !d.story.length); d.until = 0; $('#caption').classList.add('hidden');
+  };
   C.plaqueStays = async ok => {
     LES.Setup.open(A, true); await wait(300); const miss = []; for (const l of ['zh-Hans', 'ja', 'es', 'en']) { await new Promise(r => LES.I18n.set(l, r)); await wait(250); for (const v of ['play', 'watch', 'play']) { $(`#modal-card [data-how=${v}]`).click(); await wait(120); const q = $('#set-quick'); if (!q.querySelector('svg.plq')) miss.push(`${l} ${v}`); } }
     ok('The Start button keeps its green frame in every language', miss.length === 0, miss.join()); await new Promise(r => LES.I18n.set('en', r)); LES.Setup.close();

@@ -2126,7 +2126,7 @@ LES.I18n.add('ko', {
   "rp.next4": "지도자 순위 → 역대 목록에서 여러 세대에 걸친 한 가족을 따라가 보세요.",
   "rp.settings": "설정",
   "rp.disc": "결과는 지정된 가정, 보정 방식과 무작위 시드에 따른 시뮬레이션 결과이며 현실에서 성공의 보편적 원인을 입증하지 않습니다.",
-  "pn.dir.earlier": "{n}년 전: {text}.",
+  "pn.dir.earlier": "{count}년 전: {text}.",
   "pn.dir.ctx": "{strat} · 순자산 {amt}",
   "g:Cleaner": "청소원",
   "g:Retail Assistant": "소매 판매 보조원",
@@ -2399,3 +2399,4 @@ LES.I18n.add("ko", {"rival.together": "한때 경쟁자였던 {name}, 이제 삶
 LES.I18n.add("ko", {"ev.FA-001.title.abroad": "찻집의 차 두 잔", "ev.FA-001.body.abroad": "찻집이 붐빕니다. 유일한 빈자리는 차를 마시는 {rival} 옆입니다. 몇 달째 다정하게 대화하지 않았습니다.", "ev.FA-010.body.abroad": "주민들이 배수로 주변 쓰레기를 줍는 공동 청소를 마련합니다. {neighbour}와 같은 안전한 청소 구역을 맡게 됩니다.", "ev.FA-011.body.abroad": "저녁 시장에서 {rival}가 표시된 노점 경계 밖에 상품을 놓았습니다. 손님들이 비좁게 지나가고 예전 자리 다툼이 떠오릅니다.", "ev.FA-045.body.abroad": "{friend}가 저녁 시장에서 {rival}와 또 다툰 뒤 속상해합니다. 마지막 부분만 들었지만 친구 편을 들어 달라는 부탁을 받습니다."}); // playtest report, Dec 24 2026 (five life cards outside Malaysia)
 LES.I18n.add("ko", {"ks.save": "기념 카드 저장", "remember.leaves": "남겨진 {other}({age}세)가 기억합니다."}); // playtest report, Dec 24 2026 (a keepsake of a life)
 LES.I18n.add("ko", {"pn.reading": "읽는 동안 멈춤", "ca.arrived": "{name}가 {town}에 도착했습니다", "ca.arrivedWith": "{name}가 가족 {n}명과 함께 {town}에 도착했습니다", "rival.pickedAdult": "{name}는 당신과 나이가 비슷하고, 왠지 늘 한발 앞서거나 뒤처집니다. 경쟁이 시작됩니다."}); // evening playtest report, Dec 24 2026
+LES.I18n.add("ko", {"g:Sunny": "화창함"}); // own playtest, Dec 25 2026

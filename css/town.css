@@ -266,3 +266,6 @@ html:not([data-design="evening"]) #app#app #tabs button { margin-bottom: var(--s
   html:not([data-design="evening"]) #app#app #life-card { left: calc(284px + var(--sa-l)); top: 14px; bottom: auto; }
 }
 @media (max-height: 480px) and (orientation: landscape) { html:not([data-design="evening"]) body:has(#life-say:not(.hidden)) :is(#life-card, #map-tools .turn-wrap) { visibility: hidden; } }
+/* (a caption never lies over the answers of a decision) */
+body:has(#life-say:not(.hidden), .life-decisions .life-event.imp) #app#app #caption { visibility: hidden; }
+#app#app#app#app .card h3 small.life-count { color: var(--acx); }

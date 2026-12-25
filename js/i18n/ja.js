@@ -2126,7 +2126,7 @@ LES.I18n.add('ja', {
   "rp.next4": "ランキング → 全期間表示で、ある家族の世代を超えた歩みを追ってみてください。",
   "rp.settings": "設定",
   "rp.disc": "この結果は、指定された仮定、調整方法、乱数シードに基づくシミュレーションの結果です。現実世界の成功要因について普遍的な因果関係を示すものではありません。",
-  "pn.dir.earlier": "{n}年前：{text}。",
+  "pn.dir.earlier": "{count}年前：{text}。",
   "pn.dir.ctx": "{strat} · 純資産{amt}",
   "g:Cleaner": "清掃員",
   "g:Retail Assistant": "販売補助員",
@@ -2399,3 +2399,4 @@ LES.I18n.add("ja", {"rival.together": "かつてのライバル、{name}と人�
 LES.I18n.add("ja", {"ev.FA-001.title.abroad": "喫茶店の二杯のお茶", "ev.FA-001.body.abroad": "喫茶店は満席です。唯一の空席はお茶を飲む {rival} の隣です。何か月も穏やかに話していません。", "ev.FA-010.body.abroad": "地域の清掃活動で排水溝のそばのごみを拾います。{neighbour} と同じ安全な清掃場所を担当することになりました。", "ev.FA-011.body.abroad": "夜の市場で {rival} が区画線の外に商品を並べています。客は窮屈そうに通り、以前の場所争いを思い出します。", "ev.FA-045.body.abroad": "{friend} が夜の市場でまた {rival} と口論し、落ち込んで帰ってきます。最後しか聞いていませんが、友達の味方を求められます。"}); // playtest report, Dec 24 2026 (five life cards outside Malaysia)
 LES.I18n.add("ja", {"ks.save": "思い出カードを保存", "remember.leaves": "残された{other}（{age}歳）が思い出を抱いて生きています。"}); // playtest report, Dec 24 2026 (a keepsake of a life)
 LES.I18n.add("ja", {"pn.reading": "読んでいる間は停止中", "ca.arrived": "{name}が{town}にやってきました", "ca.arrivedWith": "{name}が家族{n}人と{town}にやってきました", "rival.pickedAdult": "{name}はあなたと同じ年ごろで、なぜかいつも一歩先か一歩後にいます。競争の始まりです。"}); // evening playtest report, Dec 24 2026
+LES.I18n.add("ja", {"g:Sunny": "快晴"}); // own playtest, Dec 25 2026

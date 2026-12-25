@@ -2080,7 +2080,7 @@ LES.I18n.add('en', {
   'rp.next4': "Follow one family over generations in the Leaderboard → All-time view.",
   'rp.settings': "Settings",
   'rp.disc': "Results describe outcomes of this simulation under its specified assumptions, calibration choices and random seed; they do not establish universal real-world causes of success.",
-  'pn.dir.earlier': "{n} years earlier: {text}.",
+  'pn.dir.earlier': {"one": "{count} year earlier: {text}.", "other": "{count} years earlier: {text}."},
   'pn.dir.ctx': "{strat} · net worth {amt}",
   'g:Cleaner': "Cleaner",
   'g:Retail Assistant': "Retail Assistant",
@@ -2348,3 +2348,4 @@ LES.I18n.add("en", {"rival.together": "{name}, once your rival, now shares your 
 LES.I18n.add("en", {"ev.FA-001.title.abroad": "Two Cups at the Cafe", "ev.FA-001.body.abroad": "The cafe is crowded. The only empty seat is beside {rival}, who looks up from a cup of tea. Neither of you has spoken kindly for months.", "ev.FA-010.body.abroad": "The neighbourhood is organising a clean-up to clear litter beside the drains. {neighbour} is assigned the same safe cleaning area as you.", "ev.FA-011.body.abroad": "At the evening market, {rival} has placed merchandise beyond the marked stall boundary. Customers squeeze past, and you remember your previous arguments about space.", "ev.FA-045.body.abroad": "{friend} comes away upset after another argument with {rival} at the evening market. You heard only the end of the exchange and are asked to back your friend."}); // playtest report, Dec 24 2026 (five life cards outside Malaysia)
 LES.I18n.add("en", {"ks.save": "Save a keepsake", "remember.leaves": "{other} ({age}) is left behind and remembers."}); // playtest report, Dec 24 2026 (a keepsake of a life)
 LES.I18n.add("en", {"pn.reading": "Waiting while you read", "ca.arrived": "{name} arrived in {town}", "ca.arrivedWith": {"one": "{name} arrived in {town} with {n} family member", "other": "{name} arrived in {town} with {n} family members"}, "rival.pickedAdult": "{name} is about your age, and somehow always one step ahead or behind. A rivalry begins."}); // evening playtest report, Dec 24 2026
+LES.I18n.add("en", {"g:Sunny": "Sunny"}); // own playtest, Dec 25 2026
