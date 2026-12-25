@@ -11,7 +11,7 @@ text in five languages, no push without the owner. Test counts: `docs/TEST_COUNT
 | 3 | A save asked for while another was being written was lost (day 10 kept, day 13 on screen) | the latest day always wins; closing the page writes at once |
 | 4 | The town ran on behind the report, keys worked behind it, Tab left it | it waits; nothing behind it hears a key |
 | 5 | Phone upright: a first life stood still for ever, its tour hidden behind the panel | the panel folds for the tour; the clock never waits for a card nobody can see |
-| 6 | Start at Birth: 302 days at the least, in small towns often 500 to 900 | a couple is already expecting: 24 to 40 days, in all four countries |
+| 6 | Start at Birth: 302 days at the least, in small towns often 500 to 900 | the days pass ten times faster until the birth (100 a second), without a question on the way, and the text says how long it can take |
 | 7 | A challenge code with a long seed in other letters did not open; seeds over 60 letters were cut | every seed works |
 | 8 | A very rich cast member: "own settings" in one place, "sandbox" in another | "sandbox" everywhere |
 | 9 | The yearly choice when the town can pay for nothing | not asked; asked in the weeks when there is money |

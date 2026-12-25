@@ -118,7 +118,7 @@ LES.I18n.add('es', {
   'evt.chose': "Elegiste: {choice}",
   'play.stage.newborn': "Recién nacido (esperar el próximo nacimiento en el pueblo)",
   'play.waiting': "Esperando a que nazca el próximo bebé…",
-  'life.waiting': "Serás el próximo bebé que nazca en el pueblo. En un pueblo pequeño puede tardar alrededor de un año. Usa la velocidad narrativa o una más rápida mientras tanto. El juego se pausará cuando nazcas.",
+  'life.waiting': "Serás el próximo bebé que nazca en el pueblo. Tarda casi un año, y en un pueblo pequeño a menudo más, así que hasta entonces los días pasan volando. El juego se ralentiza cuando llegas.",
   'life.born': "Naciste como {name}, descendiente de {mother} y {father}.",
   'cmd.ASK_CARE.ok': "{carer} vino y pasó un rato contigo.",
   'cmd.ASK_CARE.busy': "{carer} tenía demasiado trabajo o cansancio para venir ahora.",
@@ -2400,4 +2400,3 @@ LES.I18n.add("es", {"rival.together": "{name}, antes tu rival, ahora comparte tu
 LES.I18n.add("es", {"ev.FA-001.title.abroad": "Dos tazas en la cafetería", "ev.FA-001.body.abroad": "La cafetería está llena. El único asiento libre está junto a {rival}, que levanta la vista de su té. Hace meses que no os habláis amablemente.", "ev.FA-010.body.abroad": "El barrio organiza una limpieza comunitaria junto a los desagües. A {neighbour} le asignan la misma zona segura que a ti.", "ev.FA-011.body.abroad": "En el mercado de la tarde, {rival} coloca mercancía fuera del límite marcado. Los clientes pasan apretados y recuerdas vuestras discusiones por el espacio.", "ev.FA-045.body.abroad": "{friend} sale del mercado de la tarde con disgusto tras otra discusión con {rival}. Solo oíste el final y te piden apoyar a tu amigo."}); // playtest report, Dec 24 2026 (five life cards outside Malaysia)
 LES.I18n.add("es", {"ks.save": "Guardar un recuerdo", "remember.leaves": "{other} ({age}) sigue aquí y lo recuerda todo."}); // playtest report, Dec 24 2026 (a keepsake of a life)
 LES.I18n.add("es", {"pn.reading": "En espera mientras lees", "ca.arrived": "{name} ha llegado a {town}", "ca.arrivedWith": {"one": "{name} ha llegado a {town} con {n} familiar", "other": "{name} ha llegado a {town} con {n} familiares"}, "rival.pickedAdult": "{name} tiene más o menos tu edad y siempre va un paso por delante o por detrás. Empieza una rivalidad."}); // evening playtest report, Dec 24 2026
-LES.I18n.add("es", {"life.waitingSoon": "Una pareja del pueblo espera un bebé: nacerás en unas semanas. Hasta entonces el juego va deprisa y se ralentiza cuando llegas."}); // evening playtest report, Dec 24 2026

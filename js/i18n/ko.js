@@ -118,7 +118,7 @@ LES.I18n.add('ko', {
   "evt.chose": "선택한 행동: {choice}",
   "play.stage.newborn": "신생아(마을에서 다음 출생 기다리기)",
   "play.waiting": "다음 아기가 태어나기를 기다리는 중…",
-  "life.waiting": "마을에서 다음으로 태어나는 아기로 플레이합니다. 작은 마을에서는 1년 정도 걸릴 수 있으니 그동안 스토리 속도 이상으로 진행하세요. 출생하면 게임이 일시정지됩니다.",
+  "life.waiting": "당신은 마을에서 다음에 태어날 아기입니다. 거의 1년, 작은 마을에서는 더 오래 걸리는 일이 많아 그때까지 날들이 빠르게 지나갑니다. 태어나면 게임이 느려집니다.",
   "life.born": "{name}이 태어났다. 부모는 {mother}와 {father}.",
   "cmd.ASK_CARE.ok": "{carer}가 와서 잠시 곁에 있어 주었다.",
   "cmd.ASK_CARE.busy": "{carer}는 너무 바쁘거나 피곤해서 지금 오지 못했다.",
@@ -2399,4 +2399,3 @@ LES.I18n.add("ko", {"rival.together": "한때 경쟁자였던 {name}, 이제 삶
 LES.I18n.add("ko", {"ev.FA-001.title.abroad": "찻집의 차 두 잔", "ev.FA-001.body.abroad": "찻집이 붐빕니다. 유일한 빈자리는 차를 마시는 {rival} 옆입니다. 몇 달째 다정하게 대화하지 않았습니다.", "ev.FA-010.body.abroad": "주민들이 배수로 주변 쓰레기를 줍는 공동 청소를 마련합니다. {neighbour}와 같은 안전한 청소 구역을 맡게 됩니다.", "ev.FA-011.body.abroad": "저녁 시장에서 {rival}가 표시된 노점 경계 밖에 상품을 놓았습니다. 손님들이 비좁게 지나가고 예전 자리 다툼이 떠오릅니다.", "ev.FA-045.body.abroad": "{friend}가 저녁 시장에서 {rival}와 또 다툰 뒤 속상해합니다. 마지막 부분만 들었지만 친구 편을 들어 달라는 부탁을 받습니다."}); // playtest report, Dec 24 2026 (five life cards outside Malaysia)
 LES.I18n.add("ko", {"ks.save": "기념 카드 저장", "remember.leaves": "남겨진 {other}({age}세)가 기억합니다."}); // playtest report, Dec 24 2026 (a keepsake of a life)
 LES.I18n.add("ko", {"pn.reading": "읽는 동안 멈춤", "ca.arrived": "{name}가 {town}에 도착했습니다", "ca.arrivedWith": "{name}가 가족 {n}명과 함께 {town}에 도착했습니다", "rival.pickedAdult": "{name}는 당신과 나이가 비슷하고, 왠지 늘 한발 앞서거나 뒤처집니다. 경쟁이 시작됩니다."}); // evening playtest report, Dec 24 2026
-LES.I18n.add("ko", {"life.waitingSoon": "마을의 한 부부가 아기를 기다리고 있습니다. 몇 주 안에 당신이 태어납니다. 그때까지 게임은 빠르게 진행되고, 태어나면 느려집니다."}); // evening playtest report, Dec 24 2026

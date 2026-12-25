@@ -117,7 +117,7 @@ LES.I18n.add('en', {
   'evt.chose': "You chose: {choice}",
   'play.stage.newborn': "Newborn (wait for the next birth in town)",
   'play.waiting': "Waiting for the next baby to be born…",
-  'life.waiting': "You will be the next baby born in town. In a small town that can take a year or so: use Story speed or faster until then. The game pauses when you arrive.",
+  'life.waiting': "You will be the next baby born in town. That takes most of a year, and in a small town often longer, so the days fly by until then. The game slows down when you arrive.",
   'life.born': "You were born: {name}, the child of {mother} and {father}.",
   'cmd.ASK_CARE.ok': "{carer} came and stayed with you for a while.",
   'cmd.ASK_CARE.busy': "{carer} was too busy or tired to come just now.",
@@ -2348,4 +2348,3 @@ LES.I18n.add("en", {"rival.together": "{name}, once your rival, now shares your 
 LES.I18n.add("en", {"ev.FA-001.title.abroad": "Two Cups at the Cafe", "ev.FA-001.body.abroad": "The cafe is crowded. The only empty seat is beside {rival}, who looks up from a cup of tea. Neither of you has spoken kindly for months.", "ev.FA-010.body.abroad": "The neighbourhood is organising a clean-up to clear litter beside the drains. {neighbour} is assigned the same safe cleaning area as you.", "ev.FA-011.body.abroad": "At the evening market, {rival} has placed merchandise beyond the marked stall boundary. Customers squeeze past, and you remember your previous arguments about space.", "ev.FA-045.body.abroad": "{friend} comes away upset after another argument with {rival} at the evening market. You heard only the end of the exchange and are asked to back your friend."}); // playtest report, Dec 24 2026 (five life cards outside Malaysia)
 LES.I18n.add("en", {"ks.save": "Save a keepsake", "remember.leaves": "{other} ({age}) is left behind and remembers."}); // playtest report, Dec 24 2026 (a keepsake of a life)
 LES.I18n.add("en", {"pn.reading": "Waiting while you read", "ca.arrived": "{name} arrived in {town}", "ca.arrivedWith": {"one": "{name} arrived in {town} with {n} family member", "other": "{name} arrived in {town} with {n} family members"}, "rival.pickedAdult": "{name} is about your age, and somehow always one step ahead or behind. A rivalry begins."}); // evening playtest report, Dec 24 2026
-LES.I18n.add("en", {"life.waitingSoon": "A couple in town is expecting: you will be born within a few weeks. The game goes on fast until then and slows down when you arrive."}); // evening playtest report, Dec 24 2026

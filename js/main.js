@@ -61,7 +61,7 @@
       else { app.region = null; w = new LES.World(cfg); }
     } catch (e) { if (LES.Countries.active !== was) LES.Countries.use(was); showError(T('err.create', { msg: e.message })); console.error(e); return false; }
     app.useWorld(w);
-    app.speedIdx = app.firstSpeed(); app.awaiting = cfg.play === 'random' && cfg.playStage === 'newborn'; if (app.awaiting) app.speedIdx = 5; renderSpeed();
+    app.speedIdx = app.firstSpeed(); app.awaiting = cfg.play === 'random' && cfg.playStage === 'newborn'; if (app.awaiting) app.speedIdx = 6; renderSpeed(); // (100 days a second: the first birth is 300 days away at the least, in a small town often years, and nothing is asked until then)
     if (LES.Player.on(cfg)) { // Play a Life: choose who you play, then follow them
       const r = LES.Player.begin(app.region || w);
       if (r && (r.note || r.error)) UI.toast(U.esc(r.note || r.error));
@@ -493,7 +493,7 @@
       if (note !== app._roomNote) { app._roomNote = note; $('room-note').classList.toggle('hidden', !note); }
       if (LES.Album) LES.Album.tick(app, now);
       LES.Keep.tick();
-      if (app.awaiting && app.world) { const s = (app.region ? app.region.towns[0] : app.world).player; if (!s || !s.waiting) { if (app.speedIdx === 5) app.speedIdx = app.firstSpeed(); app.awaiting = false; renderSpeed(); app.focusPlayer(); UI.toast(esc(T('teach.born', { name: s && app.world.people[s.id] ? P.name(app.world.people[s.id]) : '' }))); } }
+      if (app.awaiting && app.world) { const s = (app.region ? app.region.towns[0] : app.world).player; if (!s || !s.waiting) { if (app.speedIdx === 6) app.speedIdx = app.firstSpeed(); app.awaiting = false; renderSpeed(); app.focusPlayer(); UI.toast(esc(T('teach.born', { name: s && app.world.people[s.id] ? P.name(app.world.people[s.id]) : '' }))); } }
       UI.update(false);
     }
     if (w) UI.directorTick(now);

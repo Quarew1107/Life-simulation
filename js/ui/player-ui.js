@@ -655,7 +655,7 @@
     for (const d of el.querySelectorAll('details[data-keep]')) { if (d.open) UI._lifeOpen.add(d.dataset.keep); else UI._lifeOpen.delete(d.dataset.keep); } // as the player left them
     const w = where();
     if (!w) { el.innerHTML = `<div class="card"><p>${esc(T('life.none'))}</p></div>`; UI._lifeHtml = null; return; }
-    if (w.player.waiting) { el.innerHTML = `<div class="card life-head"><div><div class="life-name">👶 ${esc(T('play.waiting'))}</div><p>${esc(T(w.living.some(q => q.pregnancy && q.pregnancy.due - w.day < 60) ? 'life.waitingSoon' : 'life.waiting'))}</p></div></div>`; UI._lifeHtml = null; return; }
+    if (w.player.waiting) { el.innerHTML = `<div class="card life-head"><div><div class="life-name">👶 ${esc(T('play.waiting'))}</div><p>${esc(T('life.waiting'))}</p></div></div>`; UI._lifeHtml = null; return; }
     const p = Pl.person(w), sm = Pl.summary(w), s = w.player, cats = catsFor(sm.stage);
     const over = !!(UI.lifeOverMap && UI.lifeOverMap()), html = over && UI.lifePage && !s.ended && p.alive ? areasHtml(w, p, cats) : `${viewsHtml()}${headHtml(w, p, sm)}
       ${s.ended ? successionHtml(w) : !p.alive ? `<div class="card"><p>${esc(T('life.dead', { name: sm.name }))}</p></div>` : `${UI.lifeOverMap && UI.lifeOverMap() ? '' : decisionsHtml(w, p)}${UI.lifeView === 'B' && UI.planOpen ? '' : tomorrowHtml(w, p)}${areasHtml(w, p, cats)}`}

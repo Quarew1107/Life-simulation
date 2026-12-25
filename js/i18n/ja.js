@@ -118,7 +118,7 @@ LES.I18n.add('ja', {
   'evt.chose': "選んだ行動：{choice}",
   'play.stage.newborn': "新生児（町で次に生まれる子を待つ）",
   'play.waiting': "次の赤ちゃんの誕生を待っています…",
-  'life.waiting': "町で次に生まれる赤ちゃんとして人生が始まります。小さな町では1年ほどかかる場合があります。それまではストーリー速度以上にしてください。誕生するとゲームが一時停止します。",
+  'life.waiting': "あなたは町で次に生まれる赤ちゃんです。1年近く、小さな町ではもっと長くかかることが多いので、それまで日々は早送りで過ぎます。生まれるとゆっくりになります。",
   'life.born': "{mother}と{father}の子として{name}が生まれた。",
   'cmd.ASK_CARE.ok': "{carer}が来て、しばらく一緒に過ごしてくれた。",
   'cmd.ASK_CARE.busy': "{carer}は忙しいか疲れていて、今は来られなかった。",
@@ -2399,4 +2399,3 @@ LES.I18n.add("ja", {"rival.together": "かつてのライバル、{name}と人�
 LES.I18n.add("ja", {"ev.FA-001.title.abroad": "喫茶店の二杯のお茶", "ev.FA-001.body.abroad": "喫茶店は満席です。唯一の空席はお茶を飲む {rival} の隣です。何か月も穏やかに話していません。", "ev.FA-010.body.abroad": "地域の清掃活動で排水溝のそばのごみを拾います。{neighbour} と同じ安全な清掃場所を担当することになりました。", "ev.FA-011.body.abroad": "夜の市場で {rival} が区画線の外に商品を並べています。客は窮屈そうに通り、以前の場所争いを思い出します。", "ev.FA-045.body.abroad": "{friend} が夜の市場でまた {rival} と口論し、落ち込んで帰ってきます。最後しか聞いていませんが、友達の味方を求められます。"}); // playtest report, Dec 24 2026 (five life cards outside Malaysia)
 LES.I18n.add("ja", {"ks.save": "思い出カードを保存", "remember.leaves": "残された{other}（{age}歳）が思い出を抱いて生きています。"}); // playtest report, Dec 24 2026 (a keepsake of a life)
 LES.I18n.add("ja", {"pn.reading": "読んでいる間は停止中", "ca.arrived": "{name}が{town}にやってきました", "ca.arrivedWith": "{name}が家族{n}人と{town}にやってきました", "rival.pickedAdult": "{name}はあなたと同じ年ごろで、なぜかいつも一歩先か一歩後にいます。競争の始まりです。"}); // evening playtest report, Dec 24 2026
-LES.I18n.add("ja", {"life.waitingSoon": "町のある夫婦に赤ちゃんが生まれる予定です。あなたは数週間以内に生まれます。それまでは早送りで進み、生まれるとゆっくりになります。"}); // evening playtest report, Dec 24 2026

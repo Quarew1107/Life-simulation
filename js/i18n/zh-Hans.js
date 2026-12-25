@@ -117,7 +117,7 @@ LES.I18n.add('zh-Hans', {
   'evt.chose': "你选择了：{choice}",
   'play.stage.newborn': "新生儿（等待镇上下一个婴儿出生）",
   'play.waiting': "等待下一个婴儿出生……",
-  'life.waiting': "你将成为镇上下一个出生的婴儿。小镇里可能要等一年左右：在那之前请用故事速度或更快。你出生时游戏会暂停。",
+  'life.waiting': "你将是镇上下一个出生的宝宝。这需要大半年时间，小镇里往往更久，所以在此之前日子会飞快过去。你出生时游戏会慢下来。",
   'life.born': "你出生了：{name}，{mother}和{father}的孩子。",
   'cmd.ASK_CARE.ok': "{carer}过来陪了你一会儿。",
   'cmd.ASK_CARE.busy': "{carer}现在太忙或太累，没能过来。",
@@ -2350,4 +2350,3 @@ LES.I18n.add("zh-Hans", {"rival.together": "曾经的对手{name}，如今与你
 LES.I18n.add("zh-Hans", {"ev.FA-001.title.abroad": "咖啡店里的两杯茶", "ev.FA-001.body.abroad": "咖啡店里坐满了人。唯一的空位就在 {rival} 身旁，对方从茶杯前抬起头。你们已经几个月没有好好说话了。", "ev.FA-010.body.abroad": "社区正在组织集体清洁活动，清理排水沟旁的垃圾。{neighbour} 与你被分到同一个安全清洁区域。", "ev.FA-011.body.abroad": "夜市上，{rival} 把商品摆到了划定的摊位边界之外。顾客只能挤过去，你想起过去关于空间的争执。", "ev.FA-045.body.abroad": "{friend} 在夜市又与 {rival} 争吵，离开时心情很差。你只听到争执的最后部分，却被请去支持朋友。"}); // playtest report, Dec 24 2026 (five life cards outside Malaysia)
 LES.I18n.add("zh-Hans", {"ks.save": "保存纪念卡", "remember.leaves": "{other}（{age} 岁）仍在世，心中永远怀念。"}); // playtest report, Dec 24 2026 (a keepsake of a life)
 LES.I18n.add("zh-Hans", {"pn.reading": "阅读时小镇会等待", "ca.arrived": "{name}来到了{town}", "ca.arrivedWith": "{name}和{n}位家人来到了{town}", "rival.pickedAdult": "{name}和你年纪相仿，总是比你快一步或慢一步。你们的较量开始了。"}); // evening playtest report, Dec 24 2026
-LES.I18n.add("zh-Hans", {"life.waitingSoon": "镇上有一对伴侣正怀着孩子：几周之内你就会出生。在此之前游戏会快速进行，你出生时会慢下来。"}); // evening playtest report, Dec 24 2026

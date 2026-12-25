@@ -6106,20 +6106,11 @@
     check('Kopitiam, pasar malam and gotong-royong stay in Malaysian towns', /kopitiam/i.test(here) && /pasar malam/.test(here) && !/kopitiam|pasar malam|gotong/i.test(there), there.slice(0, 90));
   }
 
-  // Evening playtest report of Dec 24 2026 (docs/PLAYTEST_DEC24B_PLAN.md): the wait for a birth, a new life, words in five languages.
+  // Evening playtest report of Dec 24 2026 (docs/PLAYTEST_DEC24B_PLAN.md): a new life, words in five languages.
   async function eveningDec24Tests() {
-    print('--- Evening report of Dec 24: born within weeks, a new life starts afresh, country words ---', 'info');
-    const D = LES.DEFAULTS, Pl = LES.Player, P = LES.P, I = LES.I18n, slow = [], same = [];
-    for (const country of ['my', 'uk', 'us', 'cn']) for (const founders of [60, 150]) {
-      const land = LES.Countries.get(country), cfg = Object.assign({}, D, { country }, land.defaults || {}, { founders, seed: `nb-${country}`, play: 'random', playStage: 'newborn' }); LES.Countries.ensure(cfg);
-      const w = new LES.World(cfg), x = new LES.World(cfg); Pl.begin(w); Pl.begin(x); while (w.player.waiting && w.day < 120) { w.step(); x.step(); }
-      if (w.player.waiting || w.day > 45 || w.checkInvariants().length) slow.push(`${country} ${founders}: ${w.day}`); if (w.hash() !== x.hash()) same.push(country);
-      const p = Pl.person(w); if (p && (!p.parents.length || P.age(w, p) > 0.2)) slow.push(`${country}: not a newborn`); await yieldUI();
-    }
-    LES.Countries.ensure(D);
-    check('Start at Birth: born within about six weeks, in four countries, in towns of 60 and 150; the books balance', slow.length === 0, slow.join(', '));
-    check('...and the same settings give the same town', same.length === 0, same.join());
-    const cfg = Object.assign({}, D, { founders: 100, seed: 'nx', play: 'random', playStage: 'adult' }), a = new LES.World(cfg), b = new LES.World(Object.assign({}, cfg, { play: 'off' })); Pl.begin(a); check('Any other start leaves the first day as it was', !a.living.some(p => p.pregnancy) && a.living.length === b.living.length);
+    print('--- Evening report of Dec 24: a new life starts afresh, country words ---', 'info');
+    const D = LES.DEFAULTS, Pl = LES.Player, I = LES.I18n; LES.Countries.ensure(D);
+    const cfg = Object.assign({}, D, { founders: 100, seed: 'nx', play: 'random', playStage: 'adult' }), a = new LES.World(cfg); Pl.begin(a);
     a.step(); const me = Pl.person(a); a.player.evNum = { x: 3 }; a.player.evSeen = { x: 1 }; a.die(me, 'illness'); a.step(); const q = Pl.randomHeir(a); Pl.succeed(a, q.id, 'random'); check('A new life meets its moments for the first time', !a.player.evNum && !a.player.evSeen);
     const bad = [], was = I.lang(); for (const l of ['ja', 'ko', 'es', 'zh-Hans']) { await new Promise(r => I.set(l, r)); for (const c of ['my', 'uk', 'us', 'cn']) { const s = I.t('cr.ratesNote', { adj: I.land(LES.Countries.get(c)) }) + I.t('su.nat.descA', { adj: I.land(LES.Countries.get(c)), country: '', goal: '' }); if (/のの|의의|華人|중국계|Malasio|Chino\b/.test(s)) bad.push(`${l} ${c}`); } }
     await new Promise(r => I.set(was, r)); check('The country is named properly in every language', bad.length === 0, bad.join());
