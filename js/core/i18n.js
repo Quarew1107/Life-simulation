@@ -68,7 +68,6 @@
   I.t = function (key, params) {
     if (params && params.vr && /^ev\.[^.]+\.(title|body)$/.test(key) && (I.has(`${key}.v${params.vr}`) || I.has(`${key}.v${params.vr}`, 'en'))) key = `${key}.v${params.vr}`; // (another wording of a moment that comes back: Player.VARIANTS)
     if (/^ev\.FA-/.test(key) && LES.Countries && LES.Countries.active && LES.Countries.active !== 'my' && I.has(`${key}.abroad`, 'en')) key = `${key}.abroad`; // (a kopitiam or a pasar malam belongs to a Malaysian town)
-    if (/^ev\.FA-/.test(key) && LES.Countries && LES.Countries.active && LES.Countries.active !== 'my' && I.has(`${key}.abroad`, 'en')) key = `${key}.abroad`; // (a kopitiam or a pasar malam belongs to a Malaysian town)
     if (I.touch && I.has(`${key}.touch`, 'en')) key = `${key}.touch`; // (a phone or a tablet: "tap" and "pinch", no keys)
     let s = pick((dict[lang] || {})[key], params, lang);
     if (s === null) {

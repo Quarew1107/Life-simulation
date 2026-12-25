@@ -90,19 +90,6 @@ Licences: LICENSE (the game), assets/fonts/OFL.txt (fonts), licenses/ (icons).
 out.append('README.txt')
 
 
-# The licences of what is inside (icons), and a short note for whoever finds the folder.
-os.makedirs(os.path.join(DIST, 'licenses'), exist_ok=True)
-for f in sorted(f for f in tracked if f.startswith('docs/licenses/') and f.endswith('.txt')):
-    shutil.copyfile(os.path.join(ROOT, f), os.path.join(DIST, 'licenses', os.path.basename(f))); out.append('licenses/' + os.path.basename(f))
-open(os.path.join(DIST, 'README.txt'), 'w', encoding='utf-8', newline='\n').write(f'''Life Evolution Simulator, version {version}
-
-Open index.html in a browser (Chrome or Edge 111+, Safari 16.4+, Firefox 121+). Nothing to install, and nothing is sent anywhere.
-Your settings and the last two towns are kept in that browser; use Menu, Save this world, to keep a town as a file.
-Licences: LICENSE (the game), assets/fonts/OFL.txt (fonts), licenses/ (icons).
-''')
-out.append('README.txt')
-
-
 # 3. Version tags: the page's scripts and stylesheets, the fonts' stylesheet, and the languages loaded later.
 s = open(os.path.join(DIST, 'index.html'), encoding='utf-8', newline='').read()
 s = re.sub(r'(<script src="|<link rel="stylesheet" href=")([^"]+)"', lambda m: f'{m.group(1)}{m.group(2)}?v={version}"', s)

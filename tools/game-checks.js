@@ -382,18 +382,4 @@
     LES.Setup.open(A, true); await wait(300); const miss = []; for (const l of ['zh-Hans', 'ja', 'es', 'en']) { await new Promise(r => LES.I18n.set(l, r)); await wait(250); for (const v of ['play', 'watch', 'play']) { $(`#modal-card [data-how=${v}]`).click(); await wait(120); const q = $('#set-quick'); if (!q.querySelector('svg.plq')) miss.push(`${l} ${v}`); } }
     ok('The Start button keeps its green frame in every language', miss.length === 0, miss.join()); await new Promise(r => LES.I18n.set('en', r)); LES.Setup.close();
   };
-
-  // ---- Batches 5 and 6 ----
-  C.bookmarkAlerts = async ok => {
-    const w = await start({ seed: 'bm', founders: 80 }); quiet(); LES.Store.set('les-tour', '1'); days(3); const p = w.living.find(q => q.adult && !q.custom); LES.Spectator.toggleBookmark(w, p.id, false);
-    const said = []; const was = UI.toast; UI.toast = (h, ...a) => { said.push(h); return was(h, ...a); }; UI.castAlerts(A); LES.P.log(w, p, 'Opened a small shop', 'biz', 1); UI.castAlerts(A); UI.toast = was;
-    ok('A bookmarked person\'s big news is announced, as for your cast', said.some(h => h.includes(LES.P.name(p))), said.join(' | '));
-  };
-  C.about = async ok => {
-    await start({ seed: 'ab', founders: 40 }); quiet(); LES.Store.set('les-tour', '1'); days(2); await LES.Keep.save('test'); $('#btn-about').click(); const t = $('#modal-card').textContent;
-    ok('Menu, About: version, privacy, credits', shown('#ab-del') && t.includes(T('ab.privacy')) && t.includes('Pixelarticons') && /version/.test(t));
-    LES.Store.set('les-look', '{"size":"large"}'); localStorage.setItem('someone-else', '1'); await LES.Rescue.wipe();
-    ok('Deleting removes the kept towns and settings, and nothing of other pages', (await LES.Keep.list()).length === 0 && !Object.keys(localStorage).some(k => /^les-/.test(k)) && localStorage.getItem('someone-else') === '1'); localStorage.removeItem('someone-else');
-    ok('...and nothing is written again before the page starts afresh', await LES.Keep.save('test') === false); LES.Keep.stop = false; $('#modal').classList.add('hidden');
-  };
 })();
