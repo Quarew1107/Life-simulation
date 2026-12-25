@@ -162,6 +162,7 @@ def game(only=()):
                 await asyncio.sleep(.1)
             await tab.ev(src)
             res[n] = await tab.ev(f"return LES_GAME.run('{n}')", 300) or [[n + ' gave no answer', False, ' '.join(tab.errs)[:400]]]
+            if tab.errs: res[n].append(['No error on the page', False, ' '.join(tab.errs)[:400]])
     asyncio.run(windows(work, min(WINDOWS, len(names))))
     (OUT / 'game.txt').write_text('\n'.join(f"{'PASS' if c else 'FAIL'}  {n}: {t}{' -> ' + d if d else ''}" for n in names for t, c, d in res[n]), encoding='utf-8')
     ok = sum(1 for n in names for r in res[n] if r[1])

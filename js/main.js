@@ -452,7 +452,9 @@
   for (const e of ['pointerdown', 'pointermove', 'pointerup', 'wheel', 'keydown', 'keyup', 'touchmove', 'resize', 'les-lang']) window.addEventListener(e, () => { wakeUntil = performance.now() + 700; }, { capture: true, passive: true });
   app.wake = () => { wakeUntil = performance.now() + 700; };
   const stillKey = () => { const r = app.renderer, w = app.world, h = document.documentElement.dataset; return [app.view, r.cx, r.cy, r.z, r.vw, r.vh, r.dpr, r.rot, r.hoverId, r.selectedId, r.follow, r.overlay, r.roomOn, r.roomState, app.dayFrac, app.speedIdx, w && w.day, w && w.townVersion, h.design, h.theme, h.size].join('|'); };
-  function frame(now) {
+  // The next picture is asked for whatever happens in this one: a fault in one frame is shown (window 'error'), it does not stop the clock for good.
+  function frame(now) { try { drawFrame(now); } finally { requestAnimationFrame(frame); } }
+  function drawFrame(now) {
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
     lastFrameAt = performance.now();
@@ -493,13 +495,12 @@
       if (note !== app._roomNote) { app._roomNote = note; $('room-note').classList.toggle('hidden', !note); }
       if (LES.Album) LES.Album.tick(app, now);
       LES.Keep.tick();
-      if (app.awaiting && app.world) { const s = (app.region ? app.region.towns[0] : app.world).player; if (!s || !s.waiting) { if (app.speedIdx === 6) app.speedIdx = app.firstSpeed(); app.awaiting = false; renderSpeed(); app.focusPlayer(); UI.toast(esc(T('teach.born', { name: s && app.world.people[s.id] ? P.name(app.world.people[s.id]) : '' }))); } }
+      if (app.awaiting && app.world) { const s = (app.region ? app.region.towns[0] : app.world).player; if (!s || !s.waiting) { if (app.speedIdx === 6) app.speedIdx = app.firstSpeed(); app.awaiting = false; renderSpeed(); app.focusPlayer(); UI.toast(U.esc(T('teach.born', { name: s && app.world.people[s.id] ? P.name(app.world.people[s.id]) : '' }))); } }
       UI.update(false);
     }
     if (w) UI.directorTick(now);
     LES.Audio.tick(app);
     if (pumpAfterFrame) { pumpAfterFrame = false; lastFrameAt = performance.now(); pump.port2.postMessage(0); }
-    requestAnimationFrame(frame);
   }
 
   // ---------------- Input ----------------
