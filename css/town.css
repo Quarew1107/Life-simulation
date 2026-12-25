@@ -269,3 +269,6 @@ html:not([data-design="evening"]) #app#app #tabs button { margin-bottom: var(--s
 /* (a caption never lies over the answers of a decision) */
 body:has(#life-say:not(.hidden), .life-decisions .life-event.imp) #app#app #caption { visibility: hidden; }
 #app#app#app#app .card h3 small.life-count { color: var(--acx); }
+/* (a decision comes first: the New Year card waits behind it; on a low screen the big moment too) */
+body:has(#life-say:not(.hidden)) #app#app .year-card { visibility: hidden; }
+@media (max-height: 480px) { body:has(#life-say:not(.hidden)) .life-moment#life-moment { visibility: hidden; } }

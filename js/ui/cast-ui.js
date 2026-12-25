@@ -110,6 +110,7 @@
       return out;
     };
     const preview = () => {
+      if (!$('c-first')) { card.oninput = card.onchange = null; return; } // (another window stands on the shared card now: a tick in the album came here and failed)
       const s = read(); // (the person in the mirror: js/ui/character-room.js)
       for (const el of card.querySelectorAll('.cast-sl input')) $(`${el.id}-v`).textContent = el.value;
       $('c-msgs').innerHTML = problems(s).map(t => `<div class="msg warn">⚠️ ${esc(t)}</div>`).join('');

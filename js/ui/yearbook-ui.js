@@ -67,7 +67,7 @@
     c.innerHTML = `<div class="yr-top"><b>📅 ${esc(T('yr.title', { year: e.year, town: LES.townName(w) }))}</b><button class="x" type="button" aria-label="${esc(T('yr.close'))}" title="${esc(T('yr.close'))}">×</button></div>${YU.html(w, e, w.yearbook.length - 1)}`;
     c.querySelector('.x').onclick = close;
     c.addEventListener('click', ev => { const l = ev.target.closest('[data-pid]'); if (l) app.select(Number(l.dataset.pid), true); });
-    const arm = () => { clearTimeout(timer); timer = setTimeout(() => (app.reading && app.reading() ? arm() : close()), LIFE_MS); }; // (its time does not run out behind another window)
+    const arm = () => { clearTimeout(timer); timer = setTimeout(() => (app.reading && app.reading() || app.paused && LES.Player.urgent(app.world) ? arm() : close()), LIFE_MS); }; // (its time does not run out behind another window)
     c.addEventListener('mouseenter', () => clearTimeout(timer));
     c.addEventListener('mouseleave', arm);
     $('map-wrap').appendChild(c);
@@ -105,7 +105,7 @@
   const broke = new WeakMap(), since = new WeakMap();
   YU.offerDirect = function (app) {
     const w = app.world, opts = LES.God.directOptions(w), card = $('modal-card');
-    if (!$('modal').classList.contains('hidden') || LES.Rescue.asking()) { YU.want = w; return; } // (another window is open: asked when it closes)
+    if (!$('modal').classList.contains('hidden') || LES.Rescue.asking() || LES.Report.isOpen()) { YU.want = w; return; } // (another window is open: asked when it closes)
     YU.want = null; if (!opts.length || w.player && w.player.waiting) return;
     if (!opts.some(o => o.ok)) { if (!since.has(w)) since.set(w, w.day); if (w.day - since.get(w) < 300) { YU.want = w; broke.set(w, w.day + 7); } else since.delete(w); return; }
     since.delete(w); broke.delete(w);

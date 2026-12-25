@@ -264,7 +264,7 @@
     const big = (s.moments || []).filter(m => m.big && m.day >= (e.since || 0) && m.day <= e.day).slice(-6);
     const partner = LES.Keepsake.partner(w), left = partner && partner.alive && !partner.away && e.why === 'died';
     return `<div class="card life-remember"><canvas id="life-remember-pic" width="72" height="96" aria-hidden="true"></canvas><div><h3>${esc(T('remember.title'))}</h3><div class="life-name">${esc(P.name(p))}</div>
-      <div class="muted">${esc(T('remember.years', { from: U.fmtDate(p.birthDay), to: U.fmtDate(e.day), age: e.age }))}${e.why === 'died' && p.causeOfDeath ? ` · ${esc(G(p.causeOfDeath))}` : ''}</div>
+      <div class="muted">${esc(p.birthDay < 0 && e.why === 'died' ? `${U.fmtDate(e.day)} · ${T('succ.diedAt', { age: e.age })}` : T('remember.years', { from: U.fmtDate(p.birthDay), to: U.fmtDate(e.day), age: e.age }))}${e.why === 'died' && p.causeOfDeath ? ` · ${esc(G(p.causeOfDeath))}` : ''}</div>
       <ul class="list-plain small">${partner ? `<li>❤️ ${esc(T('remember.partner', { other: P.name(partner) }))}${left ? ` · ${esc(T('remember.leaves', { other: partner.first, age: Math.floor(P.age(w, partner)) }))}` : ''}</li>` : ''}<li>👪 ${esc(T('remember.family', { kids: { key: 'remember.kids', params: { count: kids } }, grand: { key: 'remember.grand', params: { count: grand } } }))}</li>${qual ? `<li>🎓 ${esc(G(qual))}</li>` : ''}<li>💰 ${esc(e.nw > 0 ? T('remember.worth', { worth: U.fmtMoney(e.nw) }) : T('remember.peak', { worth: U.fmtMoney(p.peakNw || 0) }))}</li></ul>
       ${big.length ? `<div class="life-chips">${big.map(m => `<span class="life-chip">${esc(T(`moment.${m.kind}`, m.params))}</span>`).join('')}</div>` : ''}${legacyHtml(e)}<p><button type="button" class="ghost" data-keepsake="1">🖼️ ${esc(T('ks.save'))}</button></p></div></div>`;
   }
@@ -763,7 +763,7 @@
     el.id = 'life-moment'; el.className = `life-moment ${m.kind === 'lost' ? 'sad' : ''}`;
     el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', T(`moment.${m.kind}`, m.params));
     el.innerHTML = `<canvas width="72" height="96" aria-hidden="true"></canvas><div class="life-moment-body"><div class="life-moment-ic">${MOMENT_ICON[m.kind] || '✨'}</div>
-      <div class="life-moment-title">${esc(T(`moment.${m.kind}`, m.params))}</div><div class="muted">${esc(P.name(p))} · ${esc(T('life.ageStage', { age: Math.floor(P.age(w, p)), stage: T(`life.${Pl.stageOf(Math.floor(P.age(w, p)))}`) }))} · ${esc(U.fmtDate(m.day))}</div>
+      <div class="life-moment-title">${esc(T(`moment.${m.kind}`, m.params))}</div><div class="muted">${esc(P.name(p))} · ${esc(T('life.ageStage', { age: Math.floor((m.day - p.birthDay) / 365), stage: T(`life.${Pl.stageOf(Math.floor((m.day - p.birthDay) / 365))}`) }))} · ${esc(U.fmtDate(m.day))}</div>
       <div class="life-moment-foot"><button class="primary" data-go="1">${esc(T('moment.continue'))}</button><span class="life-moment-count"></span></div></div>`;
     document.body.appendChild(el);
     portrait(el.querySelector('canvas'), w, p);
@@ -859,6 +859,7 @@
       if (imp || !s.autoMinor) { UI.lifePage = null; UI.setTab('life'); if (UI.sheet) UI.sheet.atLeast('half'); }
     }
     // Moments: small ones as a toast; big ones slow the clock to 1x with a card (unless a decision holds it).
+    momentQ = momentQ.filter(m => w.day - m.day <= 30); if (card && w.day - card.m.day > 30) closeMoment(false); // (a card nobody closed stood there for years at the fast speeds; own playtest, Dec 25)
     const ms = s.moments || [];
     if (UI._momentSeq === undefined) UI._momentSeq = ms.length ? ms[ms.length - 1].seq : 0; // (a loaded game: old moments are not replayed)
     for (const m of ms) {
