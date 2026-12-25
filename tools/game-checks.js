@@ -374,6 +374,10 @@
     const q = $('.life-planner input'); if (q) { const it = w.player.inbox; w.player.inbox = []; UI._planHtml = null; UI.renderPlanner(); $('.life-planner input').focus(); w.player.inbox = it; UI.renderPlanner(); } ok('A decision comes up while the search box has the cursor, and can be seen', !!$('.life-planner [data-choice]') && $('.life-planner [data-choice]').getClientRects().length > 0);
     UI.sheet.phone = () => true; view('C'); await wait(150); const f = $('.life-story .story-first'); ok('On a phone the Story view begins with the decision', !!f && f === $('.story-body').firstElementChild && !!f.querySelector('[data-choice]')); UI.sheet.phone = was; view('A'); quiet();
   };
+  C.challengeEndTold = async ok => { // (own playtest of Dec 25: at the top speed 100 days and more pass between two looks)
+    const w = await start({ seed: 'ce', founders: 60, challenge: 'million5' }); quiet(); LES.Store.set('les-tour', '1'); const was = LES.Challenges.result; LES.Challenges.result = () => null; LES.Challenges.check(A); days(3); w.day += 300; LES.Challenges.result = () => ({ s: 'lost', day: w.day - 290 }); LES.Challenges.check(A); await wait(50);
+    ok('The end of a challenge is told at every speed', LES.Rescue.asking() && !!$('#ask')); const b = $('#ask [data-a]'); if (b) b.click(); LES.Challenges.result = was; w.day -= 300; quiet();
+  };
   C.plaqueStays = async ok => {
     LES.Setup.open(A, true); await wait(300); const miss = []; for (const l of ['zh-Hans', 'ja', 'es', 'en']) { await new Promise(r => LES.I18n.set(l, r)); await wait(250); for (const v of ['play', 'watch', 'play']) { $(`#modal-card [data-how=${v}]`).click(); await wait(120); const q = $('#set-quick'); if (!q.querySelector('svg.plq')) miss.push(`${l} ${v}`); } }
     ok('The Start button keeps its green frame in every language', miss.length === 0, miss.join()); await new Promise(r => LES.I18n.set('en', r)); LES.Setup.close();

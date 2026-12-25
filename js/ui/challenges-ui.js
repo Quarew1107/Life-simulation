@@ -104,12 +104,14 @@
   const words = (w, r) => T(`ch.${r.s}`) + (CH.mark(w) ? ` (${T(`ch.tag.${CH.mark(w)}`)})` : '');
   CH.words = w => { const c = CH.of(w), r = CH.result(w); return c && r ? `${T(`ch.${c.id}.t`)}: ${words(w, r)}` : ''; }; // for the postcard
   CH.line = w => { const c = CH.of(w); if (!c) return ''; const r = CH.result(w), m = CH.mark(w); return `${c.icon} ${T(`ch.${c.id}.t`)}: ${r ? words(w, r) : c.progress(w) + (m ? ` · ${T(`ch.tag.${m}`)}` : '')}`; };
+  const open = new WeakSet();
   CH.check = function (app) {
     const w = app && app.world, c = CH.of(w);
     if (!c) return;
     const r = CH.result(w);
+    if (!r) open.add(w); // (still going on while somebody watched: its end is always told)
     if (!r || told.get(w) === r.s) return;
-    if (w.day - r.day > 60) { told.set(w, r.s); return; }
+    if (w.day - r.day > 60 && !open.has(w)) { told.set(w, r.s); return; }
     if (!$('modal').classList.contains('hidden') || LES.Rescue.asking()) return;
     told.set(w, r.s); app.paused = true; if (UI.update) UI.update(true);
     const what = T(`ch.${c.id}.t`), who = r.pid !== undefined ? P.name(w.people[r.pid]) : '', m = CH.mark(w);
