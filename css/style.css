@@ -734,7 +734,7 @@ button.teal { border-color: var(--teal); color: var(--teal); }
 /* Day planner, cleaner layout (Nov 2026): one column; the profile and decisions stay in the side panel. */
 .plan-cols { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
 .plan-cols > div { overflow: visible; min-height: auto; }
-.plan-decide { display: none; }
+.plan-decide { display: block; min-width: 0; overflow-y: auto; } /* (the side panel no longer stands beside the planner: it was hidden here, and the clock stood still for no visible reason) */
 .plan-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .plan-head h3 { margin: 0; font-size: 14px; }
 .plan-meta { color: var(--muted); font-size: 12px; flex: 1; }

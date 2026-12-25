@@ -128,15 +128,16 @@
         ${goal ? `<div class="card"><h3>${esc(T('story.goal'))}</h3><div>${goal.icon} ${esc(G(LES.Goals.text(p.goal)))}</div><span class="life-goalbar wide"><i style="width:${Math.round(prog * 100)}%"></i></span></div>` : ''}
         <button class="story-townbtn" data-town="1" title="${esc(T('story.town'))}"><span>🗺 ${esc(T('story.town'))}</span></button>
       </div>`;
+    const top = !s.ended && Pl.urgent(w) && (UI.sheet.phone() || window.innerHeight <= 480) ? `<div class="story-first">${L.decisionsHtml(w, p)}</div>` : ''; // (phones: the decision that holds the clock before everything else)
     const main = s.ended ? `<div class="story-main">${L.successionHtml(w)}</div>`
-      : `<div class="story-main"><div class="story-now">${L.decisionsHtml(w, p) || `<div class="card muted">${esc(T('story.calm', { name: L.name1(p) }))}</div>`}${L.tomorrowHtml(w, p)}</div>
+      : `<div class="story-main"><div class="story-now">${top ? '' : L.decisionsHtml(w, p) || `<div class="card muted">${esc(T('story.calm', { name: L.name1(p) }))}</div>`}${L.tomorrowHtml(w, p)}</div>
         <h3 class="story-title">${esc(T('story.title', { name: L.name1(p) }))}</h3><div class="story-lines">${storyHtml(w, p)}</div></div>`;
     const dock = s.ended ? '' : `<div class="story-dock"><button class="primary big" data-liveon="1" title="${esc(T('story.dockNote'))}">▶ ${esc(T('story.liveOn'))}</button><button class="ghost big teal" data-sheet="suggested" data-toggle="1">＋ ${esc(T('story.do'))}</button></div>`;
     const html = `<div class="story-top"><b>📖 ${esc(T('story.heading', { name: sm.name }))}</b>${L.viewsHtml()}<button class="ghost small" data-town="1">🗺 ${esc(T('story.town'))}</button></div>
-      <div class="story-body">${left}${main}</div>
+      <div class="story-body">${top}${left}${main}</div>
       ${UI.storySheet && !s.ended ? sheetHtml(w, p) : ''}${dock}`;
     if (html === UI._storyHtml && el.firstElementChild) return;
-    el.innerHTML = html; UI._storyHtml = html;
+    el.innerHTML = html; UI._storyHtml = html; { const u = top ? Pl.urgent(w).uid : ''; if (u && u !== UI._storyFirst) { const b = el.querySelector('.story-body'); if (b) b.scrollTop = 0; } UI._storyFirst = u; }
     L.portrait($('story-portrait'), w, p);
     for (const c of el.querySelectorAll('canvas[data-pid]')) L.portrait(c, w, w.people[Number(c.dataset.pid)]);
     if (s.ended) L.portrait(el.querySelector('#life-remember-pic'), w, w.people[s.ended.id]);

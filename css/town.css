@@ -272,3 +272,13 @@ body:has(#life-say:not(.hidden), .life-decisions .life-event.imp) #app#app #capt
 /* (a decision comes first: the New Year card waits behind it; on a low screen the big moment too) */
 body:has(#life-say:not(.hidden)) #app#app .year-card { visibility: hidden; }
 @media (max-height: 480px) { body:has(#life-say:not(.hidden)) .life-moment#life-moment { visibility: hidden; } }
+/* Story and Planner on a phone held sideways: the whole height above the clock (there was room for one line). */
+#app#app .plan-track:has(> .plan-empty) { height: auto; min-height: 54px; } #app#app .plan-track > .plan-empty { padding: 10px 12px; }
+@media (max-height: 480px) and (orientation: landscape) {
+  #app#app#app #map-wrap .life-story, #app#app#app #map-wrap .life-planner:not(.folded) { top: 8px; bottom: 84px; left: calc(8px + var(--sa-l, 0px)); right: calc(8px + var(--sa-r, 0px)); height: auto; min-height: 0; z-index: 40; }
+  #app#app .story-body, #app#app .plan-cols, #app#app .plan-cols:has(.plan-decide) { display: block; overflow-y: auto; } #app#app :is(.story-left, .story-main), #app#app .plan-cols > div { overflow: visible; border: 0; }
+  #app#app .story-first { padding: 4px 14px 0; } #app#app .story-body { padding-bottom: 66px; } #app#app .story-top { padding: 4px 14px; } #app#app .story-top > b { font-size: 16px; }
+  body:has(#map-wrap .life-story:not(.hidden), #map-wrap .life-planner:not(.hidden):not(.folded)) :is(.tb-left, #goal, #toasts, #map-tools, .year-card) { visibility: hidden; }
+}
+#app#app .story-first { padding: 12px 14px 0; }
+@media (max-height: 480px) and (orientation: landscape) { #app#app .life-story:has(.story-first) .story-dock { display: none; } }

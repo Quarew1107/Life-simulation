@@ -106,7 +106,7 @@
     }).join('');
     const hrs = x, cost = list.reduce((t, c) => t + Pl.costOf(w, p, c.kind, c.args), 0);
     const free = Math.max(0, Pl.DAY_HOURS - hrs);
-    const head = `<div class="plan-head"><h3>${esc(T('plan.tomorrow', { date: U.fmtDate(w.day + 1) }))}</h3>
+    const head = `<div class="plan-head"><h3>${esc(T('plan.tomorrow', { date: U.fmtDate(w.day) }))}</h3>
       <span class="plan-meta"><b class="${hrs > Pl.DAY_HOURS ? 'neg' : ''}">${esc(T('tomorrow.used', { hours: hrs, max: Pl.DAY_HOURS }))}</b> · ${cost ? `<b class="neg">−${U.fmtMoney(cost)}</b> · ` : ''}${esc(T('plan.cashAfter', { cash: U.fmtMoney(p.cash - cost) }))}</span>
       ${list.length ? `<button class="ghost small" data-clear="1">${esc(T('plan.clear'))}</button>` : ''}<button class="ghost small plan-fold" data-fold="1" aria-label="${esc(T('plan.drawer', { name: L.name1(p) }))}">▾</button></div>`;
     const rest = free > 0 ? `<div class="plan-free" style="left:${Math.min(hrs / Pl.DAY_HOURS * 100, 100)}%;width:${free / Pl.DAY_HOURS * 100}%" title="${esc(T('plan.routine', { name: L.name1(p) }))}">${esc(T('plan.freeHours', { count: free }))}</div>` : '';
@@ -132,8 +132,8 @@
     const p = on ? Pl.person(w) : null;
     if (!on || !p || w.player.ended) { el.classList.add('hidden'); return; }
     el.classList.remove('hidden'); el.classList.toggle('folded', !UI.planOpen);
-    if (UI._life.busyWith(el)) return;
-    const L = UI._life, decide = L.decisionsHtml(w, p);
+    const L = UI._life, decide = L.decisionsHtml(w, p), u = Pl.urgent(w);
+    if (L.busyWith(el) && !(u && !el.querySelector(`[data-uid="${u.uid}"]`))) return; // (a decision that holds the clock is shown also while the search box has the cursor)
     const html = `<button class="plan-grip" data-fold="1">${UI.planOpen ? '▾' : '▴'} ${esc(T('plan.drawer', { name: L.name1(p) }))}</button>${UI.planOpen ? `<div class="plan-top">${L.viewsHtml()}</div><div class="plan-cols">${decide ? `<div class="plan-decide">${decide}</div>` : ''}${timelineHtml(w, p)}${pickerHtml(w, p)}</div>` : ''}`;
     if (html === UI._planHtml && el.firstElementChild) return;
     el.innerHTML = html; UI._planHtml = html;
